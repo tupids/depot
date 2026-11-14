@@ -134,14 +134,18 @@ pub fn signal(
     Some(rule.build())
 }
 
-/// Started on the host and left be.
+/// Started on the host and left be, in a systemd scope of its own (as GNOME
+/// starts apps): a restart of cabind.service kills every process in its
+/// cgroup, apps launched from here included.
 pub fn spawn(program: &str, args: &[&str], env: &[(&str, &str)]) {
-    let mut command = std::process::Command::new(program);
+    let mut command = std::process::Command::new("systemd-run");
     // Our own library path (the dev loop's, or the wrapper's) is ours alone:
     // another COSMIC program with it crashes in wgpu.
     command
         .env_remove("LD_LIBRARY_PATH")
         .envs(env.iter().copied())
+        .args(["--user", "--scope", "--collect", "--quiet", "--slice=app.slice", "--"])
+        .arg(program)
         .args(args);
     match command.spawn() {
         Ok(mut child) => {

@@ -76,7 +76,7 @@ pub fn view<'a, M: Clone + 'static>(
             .chain(
                 notifications
                     .iter()
-                    .map(|n| card(n, actions, progress(n.id))),
+                    .map(|n| card(n, actions, progress(n.id), true)),
             )
             .collect();
         widget::scrollable(
@@ -179,12 +179,20 @@ pub const LEAVE_MS: u64 = 200;
 const LEAVE_SLIDE: f32 = 24.0;
 
 /// A notification's card. `leaving` is how far through going it is, 0 to
-/// 1: it fades and slides right, and takes no presses meanwhile.
-fn card<'a, M: Clone + 'static>(
+/// 1: it fades and slides right, and takes no presses meanwhile. On a
+/// `plate` (the list's darker pool, darker still under the pointer); without,
+/// straight on the glass (a popup), lit a little under the pointer.
+pub fn card<'a, M: Clone + 'static>(
     notification: &'a Notification,
     actions: &Actions<M>,
     leaving: f32,
+    plate: bool,
 ) -> Element<'a, M> {
+    let (rest, hover) = if plate {
+        (palette::CARD, palette::rgba(8, 12, 26, 0.5))
+    } else {
+        (cosmic::iced::Color::TRANSPARENT, palette::ROW_HOVER)
+    };
     let a = 1.0 - leaving.clamp(0.0, 1.0);
     let live = leaving <= 0.0;
     // An app's own icon is a picture that can't fade: gone halfway.
@@ -296,20 +304,17 @@ fn card<'a, M: Clone + 'static>(
             .width(Length::Fill)
             .padding(0)
             .class(theme::Button::Custom {
-                active: Box::new(move |_, _| card_style(false, a)),
-                disabled: Box::new(move |_| card_style(false, a)),
-                hovered: Box::new(move |_, _| card_style(true, a)),
-                pressed: Box::new(move |_, _| card_style(true, a)),
+                active: Box::new(move |_, _| card_style(a, rest)),
+                disabled: Box::new(move |_| card_style(a, rest)),
+                hovered: Box::new(move |_, _| card_style(a, hover)),
+                pressed: Box::new(move |_, _| card_style(a, hover)),
             })
             .on_press_maybe(live.then(|| (actions.action)(notification.id, "default".to_owned())))
             .into(),
         false => body
             .class(theme::Container::custom(move |_| {
                 widget::container::Style {
-                    background: Some(Background::Color(palette::alpha(
-                        palette::CARD,
-                        palette::CARD.a * a,
-                    ))),
+                    background: Some(Background::Color(palette::alpha(rest, rest.a * a))),
                     text_color: Some(palette::alpha(palette::TEXT, a)),
                     icon_color: Some(palette::alpha(palette::TEXT, a)),
                     border: cosmic::iced::Border {
@@ -452,12 +457,7 @@ fn notice_card<'a, M: Clone + 'static>(notice: &'a Notice, actions: &Actions<M>)
         .into()
 }
 
-fn card_style(hovered: bool, a: f32) -> widget::button::Style {
-    let background = if hovered {
-        palette::rgba(8, 12, 26, 0.5)
-    } else {
-        palette::CARD
-    };
+fn card_style(a: f32, background: cosmic::iced::Color) -> widget::button::Style {
     widget::button::Style {
         background: Some(Background::Color(palette::alpha(
             background,

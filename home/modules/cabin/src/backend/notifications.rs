@@ -1,22 +1,21 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! Notifications, as cosmic-notifications hands them to panel applets.
+//! Notifications: cabind is the session's `org.freedesktop.Notifications`.
 //!
-//! The panel gives applets marked `X-NotificationsApplet` a socket to the
-//! daemon in `COSMIC_NOTIFICATIONS`; new notifications come through it. They
-//! are closed through the usual `org.freedesktop.Notifications`, and their
-//! actions invoked back through the socket. The list is kept across runs.
+//! Apps' notifications come in here and go to the date menu's list (kept
+//! across runs) and the popups under the bar; their actions and closings
+//! go back to the apps as the spec's signals. cosmic-notifications still
+//! runs (cosmic-session restarts the panel whenever it exits), patched to
+//! leave the name to us.
 
-use std::{
-    collections::{HashMap, HashSet},
-    os::unix::io::{FromRawFd, RawFd},
-    time::SystemTime,
-};
+use std::{collections::HashMap, sync::OnceLock, time::SystemTime};
 
-use cosmic::iced::{Subscription, stream};
-use futures::{SinkExt, StreamExt};
-use tokio::sync::OnceCell;
-use zbus::{connection::Builder, zvariant::Value};
+use zbus::zvariant::{OwnedValue, Value};
+
+use crate::bus::Request;
+
+pub const NAME: &str = "org.freedesktop.Notifications";
+const PATH: &str = "/org/freedesktop/Notifications";
 
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct Notification {
@@ -32,10 +31,22 @@ pub struct Notification {
     /// Pairs of action key and label.
     pub actions: Vec<(String, String)>,
     pub time: SystemTime,
-    /// From before the applet started: the daemon has forgotten it, and
-    /// its id may be another's now.
+    /// From before cabind started: its app has likely let go of it.
     #[serde(default)]
     pub restored: bool,
+    /// 0 low, 1 normal, 2 critical.
+    #[serde(default = "normal")]
+    pub urgency: u8,
+    /// How long its popup stays, in ms, as the app asked: -1 for our
+    /// choice, 0 for until it's dealt with.
+    #[serde(default)]
+    pub expire_timeout: i32,
+}
+
+pub const CRITICAL: u8 = 2;
+
+fn normal() -> u8 {
+    1
 }
 
 fn history_file() -> Option<std::path::PathBuf> {
@@ -82,76 +93,176 @@ pub fn save(notifications: &[Notification]) {
 #[derive(Clone, Debug)]
 pub enum Event {
     New(Notification),
-    /// Gone: opened, or closed by its app or from here.
+    /// Gone: closed by its app.
     Closed(u32),
-    /// Its popup closed by hand: it stays in the list, but the daemon has
-    /// let go of it.
-    Dismissed,
 }
 
-/// `NotificationClosed`'s reasons when its popup timed out, and when the
-/// user closed the popup: either way it stays in the list.
-const EXPIRED: u32 = 1;
-const DISMISSED_BY_USER: u32 = 2;
+/// `NotificationClosed`'s reasons: the user dismissed it (or took an
+/// action), or its app closed it.
+const DISMISSED: u32 = 2;
+const CLOSED_BY_CALL: u32 = 3;
 
-#[zbus::proxy(
-    default_service = "com.system76.NotificationsApplet",
-    interface = "com.system76.NotificationsApplet",
-    default_path = "/com/system76/NotificationsApplet"
-)]
-trait NotificationsApplet {
-    #[zbus(signal)]
+/// The connection the server is on, for the signals sent from elsewhere.
+static CONNECTION: OnceLock<zbus::Connection> = OnceLock::new();
+
+struct Server {
+    requests: futures::channel::mpsc::UnboundedSender<Request>,
+    /// The id the next notification gets.
+    next: u32,
+}
+
+#[zbus::interface(name = "org.freedesktop.Notifications")]
+impl Server {
+    fn get_capabilities(&self) -> Vec<&'static str> {
+        vec!["actions", "body", "body-markup", "icon-static", "persistence"]
+    }
+
+    #[zbus(out_args("name", "vendor", "version", "spec_version"))]
+    fn get_server_information(&self) -> (&'static str, &'static str, &'static str, &'static str) {
+        ("cabin", "troy", env!("CARGO_PKG_VERSION"), "1.2")
+    }
+
+    #[allow(clippy::too_many_arguments)]
     fn notify(
-        &self,
-        app_name: &str,
-        id: u32,
-        app_icon: &str,
-        summary: &str,
-        body: &str,
-        actions: Vec<&str>,
-        hints: HashMap<&str, Value<'_>>,
+        &mut self,
+        app_name: String,
+        replaces_id: u32,
+        app_icon: String,
+        summary: String,
+        body: String,
+        actions: Vec<String>,
+        hints: HashMap<String, OwnedValue>,
         expire_timeout: i32,
+    ) -> u32 {
+        let id = if replaces_id != 0 {
+            replaces_id
+        } else {
+            self.next = self.next.wrapping_add(1).max(1);
+            self.next
+        };
+        let notification = notification(
+            id,
+            app_name,
+            &app_icon,
+            summary,
+            &body,
+            &actions,
+            &hints,
+            expire_timeout,
+        );
+        _ = self
+            .requests
+            .unbounded_send(Request::Notified(Box::new(notification)));
+        id
+    }
+
+    async fn close_notification(
+        &self,
+        #[zbus(signal_emitter)] emitter: zbus::object_server::SignalEmitter<'_>,
+        id: u32,
+    ) {
+        _ = self.requests.unbounded_send(Request::NotificationClosed(id));
+        _ = Self::notification_closed(&emitter, id, CLOSED_BY_CALL).await;
+    }
+
+    #[zbus(signal)]
+    async fn notification_closed(
+        emitter: &zbus::object_server::SignalEmitter<'_>,
+        id: u32,
+        reason: u32,
     ) -> zbus::Result<()>;
 
-    fn invoke_action(&self, id: u32, action: String) -> zbus::Result<()>;
-}
-
-#[zbus::proxy(
-    default_service = "org.freedesktop.Notifications",
-    interface = "org.freedesktop.Notifications",
-    default_path = "/org/freedesktop/Notifications"
-)]
-trait Notifications {
-    fn close_notification(&self, id: u32) -> zbus::Result<()>;
-
     #[zbus(signal)]
-    fn notification_closed(&self, id: u32, reason: u32) -> zbus::Result<()>;
+    async fn action_invoked(
+        emitter: &zbus::object_server::SignalEmitter<'_>,
+        id: u32,
+        action_key: &str,
+    ) -> zbus::Result<()>;
 
+    /// Sent just before `ActionInvoked`: the app's window may take the focus.
     #[zbus(signal)]
-    fn action_invoked(&self, id: u32, action_key: &str) -> zbus::Result<()>;
+    async fn activation_token(
+        emitter: &zbus::object_server::SignalEmitter<'_>,
+        id: u32,
+        activation_token: &str,
+    ) -> zbus::Result<()>;
 }
 
-enum Signal {
-    New(Notification),
-    Invoked(u32),
-    Closed(u32, u32),
-}
-
-/// The connection to the daemon, if the panel gave us one.
-async fn daemon() -> Option<NotificationsAppletProxy<'static>> {
-    static DAEMON: OnceCell<Option<NotificationsAppletProxy<'static>>> = OnceCell::const_new();
-    DAEMON
-        .get_or_init(|| async {
-            let fd: RawFd = std::env::var("COSMIC_NOTIFICATIONS").ok()?.parse().ok()?;
-            // SAFETY: the panel opened this descriptor for us and nothing else holds it.
-            let stream = unsafe { std::os::unix::net::UnixStream::from_raw_fd(fd) };
-            stream.set_nonblocking(true).ok()?;
-            let stream = tokio::net::UnixStream::from_std(stream).ok()?;
-            let conn = Builder::socket(stream).p2p().build().await.ok()?;
-            NotificationsAppletProxy::new(&conn).await.ok()
-        })
+/// The server put on cabind's connection, and the name asked for. While
+/// someone else holds it (cosmic-notifications before its patch) we wait in
+/// line for it.
+pub async fn serve(
+    connection: &zbus::Connection,
+    requests: futures::channel::mpsc::UnboundedSender<Request>,
+) {
+    // Past the kept ones' ids, so a new one is never taken for an old one.
+    let next = load().iter().map(|n| n.id).max().unwrap_or(0);
+    if let Err(err) = connection
+        .object_server()
+        .at(PATH, Server { requests, next })
         .await
-        .clone()
+    {
+        tracing::warn!("cannot serve notifications: {err}");
+        return;
+    }
+    _ = CONNECTION.set(connection.clone());
+    // Not DoNotQueue: in line if taken.
+    match connection
+        .request_name_with_flags(NAME, zbus::fdo::RequestNameFlags::ReplaceExisting.into())
+        .await
+    {
+        Ok(zbus::fdo::RequestNameReply::InQueue) => {
+            tracing::warn!("{NAME} is taken (by cosmic-notifications?): waiting for it");
+        }
+        Ok(_) => {}
+        Err(err) => tracing::warn!("cannot take {NAME}: {err}"),
+    }
+}
+
+fn emitter() -> Option<zbus::object_server::SignalEmitter<'static>> {
+    zbus::object_server::SignalEmitter::new(CONNECTION.get()?, PATH).ok()
+}
+
+/// What an app sent, as the list keeps it.
+#[allow(clippy::too_many_arguments)]
+fn notification(
+    id: u32,
+    app: String,
+    app_icon: &str,
+    summary: String,
+    body: &str,
+    actions: &[String],
+    hints: &HashMap<String, OwnedValue>,
+    expire_timeout: i32,
+) -> Notification {
+    let hint = |key: &str| match hints.get(key).map(|v| &**v) {
+        Some(Value::Str(value)) => Some(value.to_string()),
+        _ => None,
+    };
+    Notification {
+        id,
+        app,
+        icon: icon_for(hint("desktop-entry").as_deref(), app_icon, None),
+        image: hint("image-path")
+            .map(|p| p.strip_prefix("file://").unwrap_or(&p).to_owned())
+            .filter(|p| std::path::Path::new(p).exists()),
+        summary,
+        body: plain(body),
+        actions: actions
+            .chunks(2)
+            .filter_map(|pair| match pair {
+                [key, label] => Some((key.clone(), label.clone())),
+                _ => None,
+            })
+            .collect(),
+        time: SystemTime::now(),
+        restored: false,
+        urgency: match hints.get("urgency").map(|v| &**v) {
+            Some(Value::U8(urgency)) => *urgency,
+            _ => normal(),
+        },
+        expire_timeout,
+    }
 }
 
 /// Markup stripped, entities unescaped, whitespace settled.
@@ -192,116 +303,28 @@ fn icon_for(desktop_entry: Option<&str>, app_icon: &str, image: Option<&str>) ->
         .to_owned()
 }
 
-fn event(opened: &mut HashSet<u32>, signal: Signal) -> Option<Event> {
-    Some(match signal {
-        Signal::New(notification) => Event::New(notification),
-        Signal::Invoked(id) => {
-            opened.insert(id);
-            return None;
-        }
-        Signal::Closed(id, EXPIRED | DISMISSED_BY_USER) if !opened.contains(&id) => {
-            Event::Dismissed
-        }
-        Signal::Closed(id, _) => {
-            opened.remove(&id);
-            Event::Closed(id)
-        }
-    })
-}
-
-pub fn subscription() -> Subscription<Event> {
-    Subscription::run(|| {
-        stream::channel(
-            50,
-            |mut output: futures::channel::mpsc::Sender<Event>| async move {
-                let Some(daemon) = daemon().await else {
-                    tracing::info!("no notifications socket from the panel");
-                    return futures::future::pending().await;
-                };
-                let Ok(session) = zbus::Connection::session().await else {
-                    return futures::future::pending().await;
-                };
-                let Ok(freedesktop) = NotificationsProxy::new(&session).await else {
-                    return futures::future::pending().await;
-                };
-                let (Ok(notify), Ok(closed), Ok(invoked)) = (
-                    daemon.receive_notify().await,
-                    freedesktop.receive_notification_closed().await,
-                    freedesktop.receive_action_invoked().await,
-                ) else {
-                    return futures::future::pending().await;
-                };
-                let notify = notify.filter_map(|signal| async move {
-                    let args = signal.args().ok()?;
-                    let actions = args
-                        .actions
-                        .chunks(2)
-                        .filter_map(|pair| match pair {
-                            [key, label] => Some((key.to_string(), label.to_string())),
-                            _ => None,
-                        })
-                        .collect();
-                    let hint = |key: &str| match args.hints.get(key) {
-                        Some(Value::Str(value)) => Some(value.to_string()),
-                        _ => None,
-                    };
-                    Some(Signal::New(Notification {
-                        id: args.id,
-                        app: args.app_name.to_owned(),
-                        icon: icon_for(hint("desktop-entry").as_deref(), args.app_icon, None),
-                        image: hint("image-path")
-                            .map(|p| p.strip_prefix("file://").unwrap_or(&p).to_owned())
-                            .filter(|p| std::path::Path::new(p).exists()),
-                        summary: args.summary.to_owned(),
-                        body: plain(args.body),
-                        actions,
-                        time: SystemTime::now(),
-                        restored: false,
-                    }))
-                });
-                let closed = closed.filter_map(|signal| async move {
-                    let args = signal.args().ok()?;
-                    Some(Signal::Closed(args.id, args.reason))
-                });
-                let invoked = invoked.filter_map(|signal| async move {
-                    Some(Signal::Invoked(signal.args().ok()?.id))
-                });
-                let mut signals =
-                    futures::stream::select_all([notify.boxed(), closed.boxed(), invoked.boxed()]);
-                let mut opened = HashSet::new();
-                while let Some(signal) = signals.next().await {
-                    let Some(event) = event(&mut opened, signal) else {
-                        continue;
-                    };
-                    if output.send(event).await.is_err() {
-                        return;
-                    }
-                }
-                futures::future::pending().await
-            },
-        )
-    })
-}
-
-/// An action of a notification taken, through the daemon.
-pub async fn invoke(id: u32, action: String) {
-    if let Some(daemon) = daemon().await {
-        if let Err(err) = daemon.invoke_action(id, action).await {
-            tracing::warn!("cannot invoke the action: {err}");
-        }
-    }
-}
-
-/// Notifications closed with the daemon, so it forgets them too.
-pub async fn dismiss(ids: Vec<u32>) {
-    let Ok(conn) = zbus::Connection::session().await else {
+/// An action of a notification taken: its app may take the focus, hears
+/// which, and the notification is done with.
+pub async fn invoke(id: u32, action: String, app: String) {
+    let Some(emitter) = emitter() else {
         return;
     };
-    let Ok(proxy) = NotificationsProxy::new(&conn).await else {
+    if let Some(token) = super::toplevels::activation_token(app).await {
+        _ = Server::activation_token(&emitter, id, &token).await;
+    }
+    if let Err(err) = Server::action_invoked(&emitter, id, &action).await {
+        tracing::warn!("cannot invoke the action: {err}");
+    }
+    _ = Server::notification_closed(&emitter, id, DISMISSED).await;
+}
+
+/// Notifications dismissed here: their apps are told.
+pub async fn dismiss(ids: Vec<u32>) {
+    let Some(emitter) = emitter() else {
         return;
     };
     for id in ids {
-        _ = proxy.close_notification(id).await;
+        _ = Server::notification_closed(&emitter, id, DISMISSED).await;
     }
 }
 
@@ -313,5 +336,24 @@ mod tests {
     fn plain_text() {
         assert_eq!(plain("<b>Hi</b> &amp; bye "), "Hi & bye");
         assert_eq!(plain("a <a href=\"x\">link</a>"), "a link");
+    }
+
+    #[test]
+    fn reads_what_an_app_sent() {
+        let hints = HashMap::from([
+            ("urgency".to_owned(), OwnedValue::from(2u8)),
+            (
+                "desktop-entry".to_owned(),
+                OwnedValue::try_from(Value::from("firefox.desktop")).unwrap(),
+            ),
+        ]);
+        let actions = ["default", "Open", "later"].map(str::to_owned);
+        let n = notification(7, "Firefox".into(), "", "Hi".into(), "<b>x</b>", &actions, &hints, -1);
+        assert_eq!((n.id, n.urgency, n.icon.as_str()), (7, CRITICAL, "firefox"));
+        assert_eq!(n.body, "x");
+        // The odd one out (a key with no label) is dropped.
+        assert_eq!(n.actions, vec![("default".to_owned(), "Open".to_owned())]);
+        let plain = notification(8, "a".into(), "", "".into(), "", &[], &HashMap::new(), 0);
+        assert_eq!(plain.urgency, 1);
     }
 }

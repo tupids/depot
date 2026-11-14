@@ -13,7 +13,7 @@
 //!
 //! The volume's on-screen bar is a surface of its own, near the bottom,
 //! and so is the window switcher, over the whole screen while it shows,
-//! and the workspace overview.
+//! the workspace overview, and new notifications' popups under the bar.
 
 use std::time::Duration;
 
@@ -106,6 +106,8 @@ const TOP: f32 = 4.0;
 /// How long the volume bar stays after the last change.
 const OSD_FOR: Duration = Duration::from_millis(1300);
 const OSD_SIZE: Size = Size::new(340.0, 54.0);
+/// The popups' surface: room for the most that show at once.
+const POPUPS_SIZE: Size = Size::new(PANE_WIDTH, 900.0);
 /// How soon after the switcher opens Alt or Super should be seen held; if
 /// the keyboard came and they weren't, the shortcut was let go already.
 const SWITCHER_LATE: Duration = Duration::from_millis(300);
@@ -141,6 +143,9 @@ pub enum Message {
     Bounds(Vec<Rectangle>),
     Refrost,
     OsdRefrost,
+    /// Where the popups' sheet is on its surface: frosted, taking input.
+    PopupsBounds(Vec<Rectangle>),
+    PopupsRefrost,
     /// The volume bar's time is up, unless something showed it since.
     OsdDone(u64),
     Switcher(switcher::Message),
@@ -181,6 +186,9 @@ pub struct Daemon {
     osd: Option<window::Id>,
     osd_level: (f32, bool),
     osd_serial: u64,
+    /// The notifications' popups, and their sheet's place on that surface.
+    popups: Option<window::Id>,
+    popups_rects: Vec<Rectangle>,
     /// The bars as last told to the buttons.
     bars: [String; 3],
     /// The open windows, the one used last first, and the way to raise one.
@@ -337,7 +345,59 @@ impl Daemon {
             (true, Some(id)) => tasks.push(self.set_input(id)),
             (false, None) => {}
         }
+        match (self.clock.popping(), self.popups) {
+            (true, None) => tasks.push(self.make_popups()),
+            (false, Some(id)) => {
+                self.popups = None;
+                tasks.push(destroy_layer_surface(id));
+            }
+            _ => {}
+        }
         Task::batch(tasks)
+    }
+
+    /// The popups' surface, top centre under the panel as the date menu
+    /// opens, over the windows but not the panels. See-through and taking
+    /// no input but where the sheet is: an autosized surface never tells
+    /// its new size, so the frost couldn't follow it.
+    fn make_popups(&mut self) -> app::Task<Message> {
+        let id = window::Id::unique();
+        self.popups = Some(id);
+        self.popups_rects.clear();
+        get_layer_surface(SctkLayerSurfaceSettings {
+            id,
+            keyboard_interactivity: KeyboardInteractivity::None,
+            input_zone: Some(Vec::new()),
+            anchor: Anchor::TOP,
+            output: IcedOutput::Active,
+            namespace: "cabin-notifications".into(),
+            margin: IcedMargin {
+                top: TOP as i32,
+                ..Default::default()
+            },
+            exclusive_zone: 0,
+            size: Some((
+                Some(POPUPS_SIZE.width as u32),
+                Some(POPUPS_SIZE.height as u32),
+            )),
+            size_limits: Limits::NONE
+                .min_width(POPUPS_SIZE.width)
+                .max_width(POPUPS_SIZE.width)
+                .min_height(POPUPS_SIZE.height)
+                .max_height(POPUPS_SIZE.height),
+            ..Default::default()
+        })
+    }
+
+    fn popups_frost(&self) -> app::Task<Message> {
+        match self.popups {
+            Some(id) if !self.popups_rects.is_empty() => blur(
+                id,
+                Some(ui::popup::rounded_region(&self.popups_rects, ui::PANE_RADIUS)),
+            )
+            .map(|()| done()),
+            _ => Task::none(),
+        }
     }
 
     fn make_overlay(&mut self) -> app::Task<Message> {
@@ -1377,6 +1437,8 @@ impl cosmic::Application for Daemon {
             osd: None,
             osd_level: (0.0, false),
             osd_serial: 0,
+            popups: None,
+            popups_rects: Vec::new(),
             bars: Default::default(),
             windows: Vec::new(),
             window_commands: None,
@@ -1415,6 +1477,8 @@ impl cosmic::Application for Daemon {
                     Task::none()
                 } else if Some(id) == self.osd {
                     self.osd_frost()
+                } else if Some(id) == self.popups {
+                    self.popups_frost()
                 } else if let Some(switcher) = self.switcher.as_mut().filter(|s| s.id == id) {
                     switcher.resized(size);
                     // Asked again: an ask before the surface is up is lost.
@@ -1439,6 +1503,9 @@ impl cosmic::Application for Daemon {
                 }
                 if Some(id) == self.osd {
                     self.osd = None;
+                }
+                if Some(id) == self.popups {
+                    self.popups = None;
                 }
                 if self.switcher.as_ref().is_some_and(|s| s.id == id) {
                     self.switcher = None;
@@ -1575,6 +1642,20 @@ impl cosmic::Application for Daemon {
             }
             Message::Refrost => self.frost(),
             Message::OsdRefrost => self.osd_frost(),
+            Message::PopupsBounds(rects) => {
+                self.popups_rects = rects;
+                let input = match self.popups {
+                    Some(id) => set_input_zone(id, Some(self.popups_rects.clone())),
+                    None => Task::none(),
+                };
+                // Asked again: an ask before the surface is up is lost.
+                let again = Task::future(async {
+                    tokio::time::sleep(Duration::from_millis(150)).await;
+                    cosmic::action::app(Message::PopupsRefrost)
+                });
+                Task::batch([input, self.popups_frost(), again])
+            }
+            Message::PopupsRefrost => self.popups_frost(),
             Message::OsdDone(serial) => match self.osd {
                 Some(id) if serial == self.osd_serial => {
                     self.osd = None;
@@ -1673,6 +1754,15 @@ impl cosmic::Application for Daemon {
             self.overlay_view()
         } else if Some(id) == self.osd {
             self.osd_view()
+        } else if Some(id) == self.popups {
+            Placed::new(POPUPS_SIZE)
+                .push(
+                    self.clock.popups_view().map(Message::Clock),
+                    Point::ORIGIN,
+                    POPUPS_SIZE.width,
+                )
+                .on_bounds(self.popups_rects.clone(), Message::PopupsBounds)
+                .into()
         } else if let Some(switcher) = self.switcher.as_ref().filter(|s| s.id == id) {
             switcher.view(&self.pictures).map(Message::Switcher)
         } else if let Some(overview) = self.overview.as_ref().filter(|o| o.id == id) {

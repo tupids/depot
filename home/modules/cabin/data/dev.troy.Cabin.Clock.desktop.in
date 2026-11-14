@@ -8,5 +8,4 @@ Categories=COSMIC;
 NoDisplay=true
 Icon=dev.troy.Cabin
 X-CosmicApplet=true
-X-NotificationsApplet=true
 X-HostWaylandDisplay=true

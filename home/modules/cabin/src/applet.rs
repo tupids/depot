@@ -14,7 +14,7 @@ use cosmic::{
 };
 
 use crate::{
-    backend::{self, notifications},
+    backend,
     bus,
     ui::{icon, palette, text},
 };
@@ -196,8 +196,6 @@ pub enum Message {
     /// The daemon asks to open Settings, at this page or where it was.
     Settings(String),
     Tick,
-    Notification(notifications::Event),
-    Invoke(u32, String),
     Done,
 }
 
@@ -352,7 +350,7 @@ impl cosmic::Application for Status {
                 ));
             }
             Message::Settings(page) => return Self::settings(page),
-            Message::Tick | Message::Notification(_) | Message::Invoke(..) | Message::Done => {}
+            Message::Tick | Message::Done => {}
         }
         Task::none()
     }
@@ -465,28 +463,6 @@ impl cosmic::Application for Clock {
                     |d| async move { d.toggle("date").await },
                 );
             }
-            // Notifications come to this button (the panel hands it the
-            // daemon's socket); the daemon keeps and shows them.
-            Message::Notification(notifications::Event::New(notification)) => {
-                let Ok(json) = serde_json::to_string(&notification) else {
-                    return Task::none();
-                };
-                return ask("pass on a notification", move |d| async move {
-                    d.notified(&json).await
-                });
-            }
-            Message::Notification(notifications::Event::Closed(id)) => {
-                return ask("pass on a closed notification", move |d| async move {
-                    d.notification_closed(id).await
-                });
-            }
-            Message::Notification(notifications::Event::Dismissed) => {}
-            Message::Invoke(id, key) => {
-                return Task::future(async move {
-                    notifications::invoke(id, key).await;
-                    cosmic::action::app(Message::Done)
-                });
-            }
             Message::Privacy
             | Message::Scroll(_)
             | Message::Surface(_)
@@ -500,8 +476,6 @@ impl cosmic::Application for Clock {
         Subscription::batch([
             bus::bar("clock").map(Message::Bar),
             iced::time::every(std::time::Duration::from_secs(2)).map(|_| Message::Tick),
-            notifications::subscription().map(Message::Notification),
-            bus::invoke_requests().map(|(id, key)| Message::Invoke(id, key)),
         ])
     }
 

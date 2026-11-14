@@ -3,9 +3,10 @@
 //! The date menu's state: a wide panel with the notifications at the left
 //! and, at the right, the date, a calendar, the day's events, the weather,
 //! and the world's clocks. The daemon owns it; the clock button on the
-//! panel keeps the time and forwards the notifications it's handed.
+//! panel keeps the time. New notifications also pop up under the bar for a
+//! while, unless the menu shows them already.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Datelike, Duration as Days, Local, NaiveDate, Weekday};
 use cosmic::{
@@ -27,6 +28,9 @@ use crate::{
 
 pub const WIDTH: f32 = 760.0;
 const RIGHT_COLUMN: f32 = 316.0;
+/// How long a popup stays unless its app says, and how many show at once.
+const POPUP_FOR: Duration = Duration::from_secs(5);
+const POPUPS: usize = 3;
 
 /// The other places whose time shows.
 const CLOCKS: &[(&str, chrono_tz::Tz)] = &[
@@ -57,6 +61,8 @@ pub enum Message {
     Notice(backend::nixos::NoticeAction),
     /// A frame of dismissed cards going.
     Frame,
+    /// A look at the popups' times.
+    Expire,
 }
 
 pub struct Clock {
@@ -78,6 +84,9 @@ pub struct Clock {
     /// Dismissed cards still going (fading, sliding out), and since when.
     leaving: Vec<(u32, std::time::Instant)>,
     do_not_disturb: bool,
+    /// What pops up under the bar, newest first, and when each goes (never,
+    /// if critical).
+    popups: Vec<(u32, Option<Instant>)>,
 }
 
 const ACTIONS: ui::notifications::Actions<Message> = ui::notifications::Actions {
@@ -87,6 +96,16 @@ const ACTIONS: ui::notifications::Actions<Message> = ui::notifications::Actions 
     toggle_dnd: Message::SetDnd,
     notice: Message::Notice,
 };
+
+/// When a new notification's popup goes: critical ones stay until dealt
+/// with; the rest after the app's time if it gave one, else ours.
+fn popup_until(notification: &Notification, now: Instant) -> Option<Instant> {
+    match notification.expire_timeout {
+        _ if notification.urgency == notifications::CRITICAL => None,
+        ms if ms > 0 => Some(now + Duration::from_millis(ms as u64)),
+        _ => Some(now + POPUP_FOR),
+    }
+}
 
 fn first_of_month(date: NaiveDate) -> NaiveDate {
     NaiveDate::from_ymd_opt(date.year(), date.month(), 1).unwrap_or(date)
@@ -101,6 +120,8 @@ fn months_on(first: NaiveDate, by: i32) -> NaiveDate {
 impl Clock {
     /// Opened: back to today.
     pub fn opened(&mut self) {
+        // The list shows them all now.
+        self.popups.clear();
         self.now = Local::now();
         self.selected = self.today();
         self.view = first_of_month(self.today());
@@ -130,12 +151,10 @@ impl Clock {
     // ---- the panel
 
     /// The panel's insides, under its grip: the daemon frames and places it.
-    pub fn view(&self) -> Element<'_, Message> {
-        // The notifications take the calendar column's height, with the line
-        // between them along their right edge.
+    /// How far each dismissed card is through going, 0 to 1.
+    fn leaving(&self) -> Vec<(u32, f32)> {
         let gone_after = ui::notifications::LEAVE_MS as f32;
-        let leaving: Vec<(u32, f32)> = self
-            .leaving
+        self.leaving
             .iter()
             .map(|(id, since)| {
                 (
@@ -143,7 +162,40 @@ impl Clock {
                     (since.elapsed().as_millis() as f32 / gone_after).min(1.0),
                 )
             })
-            .collect();
+            .collect()
+    }
+
+    /// Something pops up: the daemon shows the popups' surface.
+    pub fn popping(&self) -> bool {
+        !self.popups.is_empty()
+    }
+
+    /// The popups: the list's own cards, straight on the panels' glass.
+    pub fn popups_view(&self) -> Element<'_, Message> {
+        let leaving = self.leaving();
+        let mut cards = Vec::new();
+        for (id, _) in &self.popups {
+            let Some(notification) = self.notifications.iter().find(|n| n.id == *id) else {
+                continue;
+            };
+            let progress = leaving.iter().find(|(l, _)| l == id).map_or(0.0, |(_, t)| *t);
+            if !cards.is_empty() {
+                cards.push(ui::rule());
+            }
+            cards.push(ui::notifications::card(notification, &ACTIONS, progress, false));
+        }
+        // The glass is the cards' only ground; a line between two.
+        ui::glass(
+            widget::column::with_children(cards),
+            4.0_f32,
+            Some(ui::PANE_WIDTH),
+        )
+    }
+
+    pub fn view(&self) -> Element<'_, Message> {
+        // The notifications take the calendar column's height, with the line
+        // between them along their right edge.
+        let leaving = self.leaving();
         let left = widget::container(ui::notifications::view(
             &self.notifications,
             &self.notices,
@@ -661,6 +713,7 @@ impl Clock {
             notices: Vec::new(),
             leaving: Vec::new(),
             do_not_disturb: backend::dnd::get(),
+            popups: Vec::new(),
         }
     }
 
@@ -679,18 +732,34 @@ impl Clock {
             Message::Weather(weather) => self.weather = Some(weather),
             Message::Notification(event) => match event {
                 notifications::Event::New(notification) => {
-                    self.notifications
-                        .retain(|n| n.id != notification.id || n.restored);
+                    let id = notification.id;
+                    // A replaced one pops up again, in its new words.
+                    self.popups.retain(|(p, _)| *p != id);
+                    if !self.shown
+                        && (!self.do_not_disturb
+                            || notification.urgency == notifications::CRITICAL)
+                    {
+                        let until = popup_until(&notification, Instant::now());
+                        self.popups.insert(0, (id, until));
+                        self.popups.truncate(POPUPS);
+                    }
+                    self.notifications.retain(|n| n.id != id || n.restored);
                     self.notifications.insert(0, notification);
                     self.notifications.truncate(50);
                     notifications::save(&self.notifications);
                 }
                 notifications::Event::Closed(id) => {
+                    self.popups.retain(|(p, _)| *p != id);
                     self.notifications.retain(|n| n.id != id || n.restored);
                     notifications::save(&self.notifications);
                 }
-                notifications::Event::Dismissed => {}
             },
+            // Timed out: off the screen, still in the list.
+            Message::Expire => {
+                let now = Instant::now();
+                self.popups
+                    .retain(|(_, until)| until.is_none_or(|until| until > now));
+            }
             // Dismissed cards go first (fade, slide out), then leave the list.
             Message::Dismiss(id) => self.leave(&[id]),
             Message::Clear => {
@@ -716,6 +785,7 @@ impl Clock {
                     .map(|n| n.id)
                     .collect();
                 self.notifications.retain(|n| !gone.contains(&n.id));
+                self.popups.retain(|(id, _)| !gone.contains(id));
                 notifications::save(&self.notifications);
                 return Task::future(async move {
                     notifications::dismiss(live).await;
@@ -723,17 +793,26 @@ impl Clock {
                 });
             }
             Message::Action(id, action) => {
-                // Taken by the clock button, which holds the notification
-                // daemon's socket; the app it raises takes over.
+                // The app it raises takes over.
+                let app = self
+                    .notifications
+                    .iter()
+                    .find(|n| n.id == id)
+                    .map(|n| n.app.clone())
+                    .unwrap_or_default();
                 self.notifications.retain(|n| n.id != id);
+                self.popups.retain(|(p, _)| *p != id);
                 notifications::save(&self.notifications);
                 self.wants_close = true;
                 return Task::future(async move {
-                    bus::ask_invoke(id, action).await;
+                    notifications::invoke(id, action, app).await;
                     cosmic::action::app(Message::Done)
                 });
             }
             Message::SetDnd(on) => {
+                if on {
+                    self.popups.clear();
+                }
                 self.do_not_disturb = on;
                 backend::dnd::set(on);
             }
@@ -776,11 +855,45 @@ impl Clock {
             backend::ics::subscription().map(Message::Events),
             backend::weather::subscription().map(Message::Weather),
         ];
+        if self.popups.iter().any(|(_, until)| until.is_some()) {
+            subscriptions
+                .push(iced::time::every(Duration::from_millis(250)).map(|_| Message::Expire));
+        }
         // About a frame each, while cards are going.
         if !self.leaving.is_empty() {
             subscriptions
                 .push(iced::time::every(Duration::from_millis(16)).map(|_| Message::Frame));
         }
         Subscription::batch(subscriptions)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn popups_go_in_time() {
+        let now = Instant::now();
+        let sent = |urgency, expire_timeout| Notification {
+            id: 1,
+            app: String::new(),
+            icon: String::new(),
+            image: None,
+            summary: String::new(),
+            body: String::new(),
+            actions: Vec::new(),
+            time: std::time::SystemTime::now(),
+            restored: false,
+            urgency,
+            expire_timeout,
+        };
+        assert_eq!(popup_until(&sent(1, -1), now), Some(now + POPUP_FOR));
+        assert_eq!(popup_until(&sent(1, 0), now), Some(now + POPUP_FOR));
+        assert_eq!(
+            popup_until(&sent(0, 8000), now),
+            Some(now + Duration::from_secs(8))
+        );
+        assert_eq!(popup_until(&sent(notifications::CRITICAL, 3000), now), None);
     }
 }

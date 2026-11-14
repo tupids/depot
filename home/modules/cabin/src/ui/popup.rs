@@ -370,9 +370,11 @@ impl<'a, Message: Clone + 'a> From<Placed<'a, Message>> for cosmic::Element<'a, 
 }
 
 /// Rectangles with rounded corners, as a Wayland region can hold them: the
-/// middle in one piece, each corner row as a strip one pixel high, inset to
-/// follow the curve. The compositor's frost then stops at the panes'
-/// rounded edges instead of filling their corners.
+/// middle in one piece, and for each corner row a strip inset to follow the
+/// curve, reaching from that row into the middle. Strips one pixel high left
+/// rows uncovered once scaled (1.25× makes a pixel 1.25), and the text
+/// behind showed through them sharp. The compositor's frost then stops at
+/// the panes' rounded edges instead of filling their corners.
 pub fn rounded_region(rects: &[Rectangle], radius: f32) -> Vec<Rectangle> {
     let mut region = Vec::new();
     for rect in rects {
@@ -396,17 +398,19 @@ pub fn rounded_region(rects: &[Rectangle], radius: f32) -> Vec<Rectangle> {
             let from_centre = r - row as f32 - 0.5;
             let inset = (r - (r * r - from_centre * from_centre).max(0.0).sqrt()).round();
             let width = rect.width - 2.0 * inset;
+            // Into the middle, a pixel past where it starts.
+            let height = r - row as f32 + 1.0;
             region.push(Rectangle {
                 x: rect.x + inset,
                 y: rect.y + row as f32,
                 width,
-                height: 1.0,
+                height,
             });
             region.push(Rectangle {
                 x: rect.x + inset,
-                y: rect.y + rect.height - 1.0 - row as f32,
+                y: rect.y + rect.height - row as f32 - height,
                 width,
-                height: 1.0,
+                height,
             });
         }
     }
@@ -434,5 +438,12 @@ mod tests {
         assert!(region[1].x >= 5.0);
         assert!(region[region.len() - 2].x <= 1.0);
         assert!(region.iter().all(|r| r.x >= 0.0 && r.x + r.width <= 100.0));
+        // Every strip overlaps the middle: no row left out once scaled.
+        let middle = region[0];
+        assert!(region[1..]
+            .iter()
+            .all(|s| s.y < middle.y && s.y + s.height > middle.y
+                || s.y < middle.y + middle.height && s.y + s.height > middle.y + middle.height));
+        assert!(region.iter().all(|r| r.y >= 0.0 && r.y + r.height <= 60.0));
     }
 }

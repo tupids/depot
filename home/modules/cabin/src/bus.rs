@@ -7,11 +7,12 @@
 //! status icons, the clock's dot, the System bars) from small JSON models
 //! it signals whenever they change. `cabinctl` makes the same calls.
 //!
-//! Two jobs go the other way, to the buttons, because only something the
-//! panel started can do them: the clock button holds the notification
-//! daemon's socket, so it forwards notifications here and invokes their
-//! actions when asked; the status button can raise windows (the toplevel
-//! protocols are for privileged clients), so it opens Settings when asked.
+//! One job goes the other way, to the status button, because only something
+//! the panel started can do it: it can raise windows (the toplevel protocols
+//! are for privileged clients), so it opens Settings when asked.
+//!
+//! The same connection serves `org.freedesktop.Notifications`
+//! (`backend::notifications`), whose news comes through here as requests.
 
 use std::{
     collections::HashMap,
@@ -74,7 +75,7 @@ pub enum Request {
     /// The launcher up, or down if it's up; the app library (every app
     /// listed) if asked.
     Launcher(bool),
-    /// A notification, as the clock button had it from the panel.
+    /// A notification from an app, or one it replaced.
     Notified(Box<crate::backend::notifications::Notification>),
     NotificationClosed(u32),
 }
@@ -192,28 +193,11 @@ impl Server {
             .unwrap_or_default()
     }
 
-    fn notified(&self, notification: &str) -> zbus::fdo::Result<()> {
-        let notification = serde_json::from_str(notification)
-            .map_err(|err| zbus::fdo::Error::InvalidArgs(err.to_string()))?;
-        self.send(Request::Notified(Box::new(notification)))
-    }
-
-    fn notification_closed(&self, id: u32) -> zbus::fdo::Result<()> {
-        self.send(Request::NotificationClosed(id))
-    }
-
     #[zbus(signal)]
     async fn bar_changed(
         emitter: &zbus::object_server::SignalEmitter<'_>,
         kind: &str,
         bar: &str,
-    ) -> zbus::Result<()>;
-
-    #[zbus(signal)]
-    async fn invoke_action(
-        emitter: &zbus::object_server::SignalEmitter<'_>,
-        id: u32,
-        key: &str,
     ) -> zbus::Result<()>;
 
     #[zbus(signal)]
@@ -231,6 +215,7 @@ pub fn serve() -> Subscription<Request> {
             32,
             |mut output: futures::channel::mpsc::Sender<Request>| async move {
                 let (requests, mut incoming) = futures::channel::mpsc::unbounded();
+                let notifications = requests.clone();
                 let built = async {
                     zbus::connection::Builder::session()?
                         .serve_at(PATH, Server { requests })?
@@ -240,6 +225,7 @@ pub fn serve() -> Subscription<Request> {
                 };
                 match built.await {
                     Ok(connection) => {
+                        crate::backend::notifications::serve(&connection, notifications).await;
                         _ = CONNECTION.set(connection);
                     }
                     Err(err) => {
@@ -281,11 +267,6 @@ pub async fn publish_bar(kind: &'static str, bar: String) {
     emit("BarChanged", &(kind, bar.as_str())).await;
 }
 
-/// The clock button asked to take a notification's action.
-pub async fn ask_invoke(id: u32, key: String) {
-    emit("InvokeAction", &(id, key.as_str())).await;
-}
-
 /// The status button asked to open Settings, at a page or where it was.
 pub async fn ask_settings(page: Option<&'static str>) {
     emit("OpenSettings", &(page.unwrap_or_default(),)).await;
@@ -307,13 +288,9 @@ pub trait Cabin {
     fn overview(&self) -> zbus::Result<()>;
     fn launcher(&self, apps: bool) -> zbus::Result<()>;
     fn bar(&self, kind: &str) -> zbus::Result<String>;
-    fn notified(&self, notification: &str) -> zbus::Result<()>;
-    fn notification_closed(&self, id: u32) -> zbus::Result<()>;
 
     #[zbus(signal)]
     fn bar_changed(&self, kind: String, bar: String) -> zbus::Result<()>;
-    #[zbus(signal)]
-    fn invoke_action(&self, id: u32, key: String) -> zbus::Result<()>;
     #[zbus(signal)]
     fn open_settings(&self, page: String) -> zbus::Result<()>;
 }
@@ -407,31 +384,6 @@ pub fn bar(kind: &'static str) -> Subscription<String> {
                     };
                     if let Some(bar) = bar {
                         if output.send(bar).await.is_err() {
-                            return;
-                        }
-                    }
-                }
-                futures::future::pending().await
-            },
-        )
-    })
-}
-
-/// The daemon asking the clock button to take a notification's action.
-pub fn invoke_requests() -> Subscription<(u32, String)> {
-    Subscription::run(|| {
-        stream::channel(
-            8,
-            |mut output: futures::channel::mpsc::Sender<(u32, String)>| async move {
-                let Some(daemon) = daemon().await else {
-                    return futures::future::pending().await;
-                };
-                let Ok(mut signals) = daemon.receive_invoke_action().await else {
-                    return futures::future::pending().await;
-                };
-                while let Some(signal) = signals.next().await {
-                    if let Ok(args) = signal.args() {
-                        if output.send((args.id, args.key.clone())).await.is_err() {
                             return;
                         }
                     }

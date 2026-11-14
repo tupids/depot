@@ -78,6 +78,14 @@
               patches = (old.patches or []) ++ [./patches/cosmic-comp-up-maximizes.patch];
             });
 
+            # cabind serves org.freedesktop.Notifications (popups and the date
+            # menu's list). cosmic-notifications must keep running, as
+            # cosmic-session restarts the panel whenever it exits, so it takes
+            # a name nobody calls instead.
+            cosmic-notifications = prev.cosmic-notifications.overrideAttrs (old: {
+              patches = (old.patches or []) ++ [./patches/cosmic-notifications-unused-name.patch];
+            });
+
             sbctl = prev.sbctl.overrideAttrs (old: {
               version = "0.19-unstable-2026-xx-xx";
               src = final.fetchFromGitHub {
