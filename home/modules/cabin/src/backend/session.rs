@@ -21,16 +21,22 @@ pub fn restart() {
     spawn("cosmic-osd", &["restart"], &[]);
 }
 
-/// Our own capture overlay, next to this program (the wrapper in the Nix
-/// build, the binary in the dev loop), with our environment: it's ours.
-pub fn screenshot() {
-    let capture = std::env::current_exe().map(|exe| exe.with_file_name("cabin-capture"));
-    match capture.and_then(|path| std::process::Command::new(path).spawn()) {
+/// One of our own programs, next to this one (the wrapper in the Nix build,
+/// the binary in the dev loop), with our environment: it's ours, and the dev
+/// binary needs our library path, which `spawn` drops.
+fn own(name: &str, args: &[&str]) {
+    let program = std::env::current_exe().map(|exe| exe.with_file_name(name));
+    match program.and_then(|path| std::process::Command::new(path).args(args).spawn()) {
         Ok(mut child) => {
             std::thread::spawn(move || child.wait());
         }
-        Err(err) => tracing::error!("cannot run cabin-capture: {err}"),
+        Err(err) => tracing::error!("cannot run {name}: {err}"),
     }
+}
+
+/// Our own capture overlay.
+pub fn screenshot() {
+    own("cabin-capture", &[]);
 }
 
 pub fn power_off() {
@@ -40,12 +46,7 @@ pub fn power_off() {
 /// The dialog that logs out to switch graphics: its own process beside
 /// this binary, since an applet can't map a dialog of its own.
 pub fn graphics_logout(mode: u32, name: &str) {
-    let dialog = std::env::current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join("cabin-graphics-logout")))
-        .map(|p| p.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "cabin-graphics-logout".to_owned());
-    spawn(&dialog, &[&mode.to_string(), name], &[]);
+    own("cabin-graphics-logout", &[&mode.to_string(), name]);
 }
 
 /// COSMIC Settings on a page, brought to the front with the activation token

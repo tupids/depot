@@ -83,11 +83,21 @@ const FORMATS: [gbm::Format; 4] = [
     gbm::Format::Xbgr8888,
 ];
 
+/// Which pictures the daemon wants.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Want {
+    Off,
+    /// Kept fresh, as the compositor draws.
+    Live,
+    /// Each taken once and left be: picking a window for a screenshot.
+    Still,
+}
+
 /// What the thread reports.
 #[derive(Clone, Debug)]
 pub enum Event {
-    /// Its ear: whether pictures are wanted now.
-    Ready(calloop::channel::SyncSender<bool>),
+    /// Its ear: which pictures are wanted now.
+    Ready(calloop::channel::SyncSender<Want>),
     /// A new picture of a window (by its id) or a workspace (by
     /// `workspace_key`), to show as a subsurface.
     Picture(String, SubsurfaceBuffer),
@@ -116,7 +126,7 @@ pub fn subscription() -> Subscription<Event> {
     })
 }
 
-fn run(commands: calloop::channel::Channel<bool>, tx: mpsc::Sender<Event>) {
+fn run(commands: calloop::channel::Channel<Want>, tx: mpsc::Sender<Event>) {
     let connection = match Connection::connect_to_env() {
         Ok(connection) => connection,
         Err(err) => return tracing::warn!("live: no wayland connection: {err}"),
@@ -143,7 +153,7 @@ fn run(commands: calloop::channel::Channel<bool>, tx: mpsc::Sender<Event>) {
         tracing::debug!("live: no dmabuf feedback to warm up with: {err}");
     }
     let mut state = State {
-        on: false,
+        want: Want::Off,
         outputs,
         workspaces,
         toplevels,
@@ -166,11 +176,18 @@ fn run(commands: calloop::channel::Channel<bool>, tx: mpsc::Sender<Event>) {
     let inserted = event_loop
         .handle()
         .insert_source(commands, |event, (), state| match event {
-            calloop::channel::Event::Msg(on) => {
-                state.on = on;
+            calloop::channel::Event::Msg(want) => {
+                let thawed = state.want == Want::Still && want == Want::Live;
+                state.want = want;
                 state.sync();
+                // Still pictures left be start coming again.
+                if thawed {
+                    for session in state.jobs.keys().cloned().collect::<Vec<_>>() {
+                        state.capture(&session);
+                    }
+                }
             }
-            calloop::channel::Event::Closed => state.on = false,
+            calloop::channel::Event::Closed => state.want = Want::Off,
         });
     if inserted.is_err() {
         return tracing::error!("live: cannot watch for commands");
@@ -185,7 +202,7 @@ fn run(commands: calloop::channel::Channel<bool>, tx: mpsc::Sender<Event>) {
 
 struct State {
     /// Pictures wanted.
-    on: bool,
+    want: Want,
     registry: RegistryState,
     outputs: OutputState,
     workspaces: WorkspaceState,
@@ -212,6 +229,8 @@ struct Job {
     shown: [Option<SubsurfaceBufferRelease>; 2],
     /// A frame asked for and not yet in.
     pending: bool,
+    /// A picture sent already: a still one is then left be.
+    taken: bool,
 }
 
 struct Buffer {
@@ -234,7 +253,7 @@ impl State {
         let mut wanted: Vec<(String, CaptureSource)> = self
             .toplevels
             .toplevels()
-            .filter(|_| self.on)
+            .filter(|_| self.want != Want::Off)
             .map(|t| {
                 (
                     t.identifier.clone(),
@@ -242,7 +261,11 @@ impl State {
                 )
             })
             .collect();
-        for group in self.workspaces.workspace_groups().filter(|_| self.on) {
+        for group in self
+            .workspaces
+            .workspace_groups()
+            .filter(|_| self.want != Want::Off)
+        {
             let Some(output) = group
                 .outputs
                 .first()
@@ -291,6 +314,7 @@ impl State {
                             back: 0,
                             shown: [None, None],
                             pending: false,
+                            taken: false,
                         },
                     );
                     self.taking.push((key, source, session));
@@ -311,7 +335,7 @@ impl State {
         let Some(job) = self.jobs.get_mut(session) else {
             return;
         };
-        if job.pending || job.buffers.len() < 2 {
+        if job.pending || job.buffers.len() < 2 || (job.taken && self.want == Want::Still) {
             return;
         }
         if let Some(shown) = &mut job.shown[job.back] {
@@ -491,6 +515,7 @@ impl ScreencopyHandler for State {
             return;
         };
         job.pending = false;
+        job.taken = true;
         let Some(filled) = job.buffers.get(job.back) else {
             return;
         };
@@ -640,13 +665,11 @@ mod tests {
 
     /// Needs a running COSMIC session: the pictures that come in 2 s, per
     /// window and workspace, each dropped at once as a view would replace it.
-    #[test]
-    #[ignore = "needs the session's compositor and GPU"]
-    fn pictures_keep_coming() {
+    fn pictures(want: Want) -> HashMap<String, (u32, (i32, i32))> {
         let (commands, receiver) = calloop::channel::sync_channel(4);
         let (tx, mut rx) = mpsc::channel(16);
         std::thread::spawn(move || run(receiver, tx));
-        commands.send(true).unwrap();
+        commands.send(want).unwrap();
         let runtime = tokio::runtime::Runtime::new().unwrap();
         let until = std::time::Instant::now() + Duration::from_secs(2);
         let mut counts: HashMap<String, (u32, (i32, i32))> = HashMap::new();
@@ -671,6 +694,21 @@ mod tests {
             println!("{n:4} pictures {size:?} {key}");
         }
         println!("first of all after {first:?}");
+        counts
+    }
+
+    #[test]
+    #[ignore = "needs the session's compositor and GPU"]
+    fn pictures_keep_coming() {
+        let counts = pictures(Want::Live);
         assert!(counts.values().any(|(n, _)| *n > 10), "frames keep coming");
+    }
+
+    #[test]
+    #[ignore = "needs the session's compositor and GPU"]
+    fn still_pictures_come_once() {
+        let counts = pictures(Want::Still);
+        assert!(!counts.is_empty(), "some pictures");
+        assert!(counts.values().all(|(n, _)| *n == 1), "one each: {counts:?}");
     }
 }

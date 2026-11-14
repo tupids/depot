@@ -210,10 +210,9 @@ pub struct Daemon {
         String,
         iced::platform_specific::shell::subsurface_widget::SubsurfaceBuffer,
     >,
-    /// The live pictures' thread's ear, and whether it was last told to
-    /// take them.
-    live_commands: Option<calloop::channel::SyncSender<bool>>,
-    live_on: bool,
+    /// The live pictures' thread's ear, and which it was last told to take.
+    live_commands: Option<calloop::channel::SyncSender<live::Want>>,
+    live_on: live::Want,
     /// The apps the overview's dock and search show, and the pinned ones.
     apps: Vec<backend::apps::App>,
     favorites: Vec<String>,
@@ -1139,10 +1138,20 @@ impl Daemon {
         })
     }
 
-    /// Whether something shows live pictures.
-    fn live(&self) -> bool {
-        self.overview.as_ref().is_some_and(|o| !o.light)
-            || self.switcher.as_ref().is_some_and(|s| s.previews)
+    /// Which pictures something shows: still ones while picking a window for
+    /// the screenshot tool, as its other modes freeze the screen.
+    fn live(&self) -> live::Want {
+        if self.overview.as_ref().is_some_and(|o| !o.light) {
+            if self.picking {
+                live::Want::Still
+            } else {
+                live::Want::Live
+            }
+        } else if self.switcher.as_ref().is_some_and(|s| s.previews) {
+            live::Want::Live
+        } else {
+            live::Want::Off
+        }
     }
 
     fn send_window(&self, command: windows::Command) {
@@ -1498,7 +1507,7 @@ impl cosmic::Application for Daemon {
             picking: false,
             pictures: Default::default(),
             live_commands: None,
-            live_on: false,
+            live_on: live::Want::Off,
             apps: Vec::new(),
             favorites: Vec::new(),
         };
@@ -1762,12 +1771,12 @@ impl cosmic::Application for Daemon {
                 }
             }
             Message::Live(live::Event::Ready(commands)) => {
-                self.live_on = false;
+                self.live_on = live::Want::Off;
                 self.live_commands = Some(commands);
                 Task::none()
             }
             Message::Live(live::Event::Picture(key, buffer)) => {
-                if self.live() {
+                if self.live() != live::Want::Off {
                     self.pictures.insert(key, buffer);
                 }
                 Task::none()
@@ -1782,7 +1791,7 @@ impl cosmic::Application for Daemon {
         // Pictures on while something shows them; let go of them after,
         // so the compositor can free them.
         let live = self.live();
-        if !live {
+        if live == live::Want::Off {
             self.pictures.clear();
         }
         if live != self.live_on

@@ -17,6 +17,10 @@ in {
       open = true;
       package = config.boot.kernelPackages.nvidiaPackages.stable;
       nvidiaSettings = false; # X11 settings GUI; useless on Wayland
+      # nvidia-vaapi-driver calls cuInit as soon as anything probes VA-API on the
+      # dGPU's render node (OBS does on every start), waking it from D3cold. The
+      # iGPU's VA-API covers video; NVENC/NVDEC don't go through VA-API.
+      videoAcceleration = false;
       modesetting.enable = true;
       # supergfxd must be able to unload the driver, which persistenced prevents.
       nvidiaPersistenced = !cfg.switchable;

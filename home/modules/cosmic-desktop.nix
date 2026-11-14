@@ -167,8 +167,8 @@ in {
               PlayPrev: "playerctl previous",
               /// Power off handler
               PowerOff: "cosmic-osd shutdown",
-              /// Takes a screenshot
-              Screenshot: "cosmic-screenshot",
+              /// Takes a screenshot (Print): Cabin's capture overlay, like Super+Shift+S
+              Screenshot: "${config.modules.cabin.package}/bin/cabin-capture",
               /// Suspend the system
               Suspend: "systemctl suspend",
               /// Toggles the screen reader

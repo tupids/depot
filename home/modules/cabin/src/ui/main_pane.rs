@@ -1018,16 +1018,7 @@ impl App {
         };
         rows.push(rule());
         if let Some(gpu) = &gpus.integrated {
-            rows.push(
-                Row::new(gpu.name.clone())
-                    .icon("gpu-2")
-                    .sub(if gpu.drives_display {
-                        "Integrated · drives the display"
-                    } else {
-                        "Integrated"
-                    })
-                    .view(),
-            );
+            rows.push(igpu_row(gpu));
         }
         let hybrid = graphics.mode != 1;
         if let Some(gpu) = &gpus.discrete {

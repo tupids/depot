@@ -41,7 +41,23 @@ in {
         })
         vscode
         vesktop
-        obs-studio
+        # OBS lists NVENC only if its probe, bin/obs-nvenc-test, succeeds. nixpkgs
+        # gives only lib/ the driver runpath, so the probe can't load
+        # libnvidia-encode; and it gives up after 2.5s, less than the dGPU takes
+        # to wake from D3cold.
+        (obs-studio.overrideAttrs (old: {
+          postPatch =
+            (old.postPatch or "")
+            + ''
+              substituteInPlace plugins/obs-nvenc/obs-nvenc-test/obs-nvenc-test.cpp \
+                --replace-fail 'wait_for(2.5s)' 'wait_for(10s)'
+            '';
+          postFixup =
+            old.postFixup
+            + ''
+              addDriverRunpath $out/bin/.obs-nvenc-test-wrapped
+            '';
+        }))
       ]
       ++ cfg.extraPackages;
 
