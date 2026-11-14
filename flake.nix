@@ -73,9 +73,17 @@
 
             # Super+Up on a free-floating window maximizes it, and pressed again
             # snaps it to the top half (upstream snaps first, then moves it on to
-            # the workspace above).
+            # the workspace above). And a window that asks for blur behind it
+            # (ext-background-effect) gets it with COSMIC's frosted windows off:
+            # Cabin's file explorer is navy glass; libcosmic apps only ask when
+            # frosted windows is on, so they don't change.
             cosmic-comp = prev.cosmic-comp.overrideAttrs (old: {
-              patches = (old.patches or []) ++ [./patches/cosmic-comp-up-maximizes.patch];
+              patches =
+                (old.patches or [])
+                ++ [
+                  ./patches/cosmic-comp-up-maximizes.patch
+                  ./patches/cosmic-comp-window-blur.patch
+                ];
             });
 
             # cabind serves org.freedesktop.Notifications (popups and the date

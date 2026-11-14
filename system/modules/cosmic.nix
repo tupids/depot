@@ -43,6 +43,11 @@ in {
       cosmic-wallpapers
       cosmic-osk
       cosmic-initial-setup
+      # Cabin's explorer (cabin-files) replaces it: folders, "show in
+      # folder" and the Open/Save dialogs. Its cosmic-files-applet, which
+      # cosmic-session starts, held org.freedesktop.FileManager1 and so kept
+      # opening COSMIC Files; the portal links its dialog code in itself.
+      cosmic-files
     ];
     # Several of those are "core"; leaving them out is on purpose.
     services.desktopManager.cosmic.showExcludedPkgsWarning = false;

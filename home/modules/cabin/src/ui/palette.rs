@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
-//! The colors, fixed: the design's periwinkle and pale text on a navy taken
-//! from the wallpaper's own blue, lighter than the design's glass.
+//! The colors, fixed: the design's periwinkle and pale text on a soft slate
+//! glass, as the design's panels look over its wallpaper.
 
 use cosmic::iced::Color;
 
@@ -22,14 +22,16 @@ pub const fn rgba(r: u8, g: u8, b: u8, a: f32) -> Color {
     }
 }
 
-/// A panel: the wallpaper's shadow navy as a glass tint, over the frost the
-/// compositor lays behind the panes (ext-background-effect), opaque enough
-/// that what's behind stays unreadable.
-pub const PANE: Color = rgba(34, 46, 84, 0.84);
+/// A panel: a soft slate as a glass tint, over the frost the compositor lays
+/// behind the panes (ext-background-effect). Light and thin enough that
+/// what's behind shows through as light and shade (a white page lightens
+/// it), never as text: the frost takes the letters. Over a dark editor it
+/// comes out as the design's panel over its snowy wallpaper did.
+pub const PANE: Color = rgba(72, 85, 124, 0.78);
 pub const PANE_BORDER: Color = rgba(200, 220, 255, 0.2);
 pub const PANE_HIGHLIGHT: Color = rgba(255, 255, 255, 0.08);
 /// A menu inside a panel, a notification, the calendar: an inset pool.
-pub const CARD: Color = rgba(12, 18, 40, 0.32);
+pub const CARD: Color = rgba(12, 18, 40, 0.24);
 /// A button or pill resting on the panel, and under the pointer.
 pub const SURFACE: Color = rgba(200, 220, 255, 0.12);
 pub const SURFACE_HOVER: Color = rgba(200, 220, 255, 0.2);
@@ -63,7 +65,7 @@ pub const MUTE_BADGE: Color = rgb(0xd0, 0x43, 0x5a);
 /// The plate behind a player's badge on its cover.
 pub const BADGE_PLATE: Color = rgb(0x15, 0x1b, 0x32);
 /// A right-click menu.
-pub const CTX: Color = rgba(34, 46, 84, 0.97);
+pub const CTX: Color = rgba(58, 69, 103, 0.97);
 pub const CTX_BORDER: Color = rgba(200, 220, 255, 0.2);
 /// A player's card without a cover.
 pub const MEDIA: Color = rgba(12, 18, 40, 0.5);

@@ -106,6 +106,10 @@ const TOP: f32 = 4.0;
 /// How long the volume bar stays after the last change.
 const OSD_FOR: Duration = Duration::from_millis(1300);
 const OSD_SIZE: Size = Size::new(340.0, 54.0);
+/// The overview's glass corners (search, dock, results, menus: 14–24 px):
+/// a frost rounder than a menu's corner leaves a sliver unfrosted under the
+/// tint rather than frost showing past it.
+const OVERVIEW_RADIUS: f32 = 22.0;
 /// The popups' surface: room for the most that show at once.
 const POPUPS_SIZE: Size = Size::new(PANE_WIDTH, 900.0);
 /// How soon after the switcher opens Alt or Super should be seen held; if
@@ -198,6 +202,8 @@ pub struct Daemon {
     /// Each output's workspaces, and the overview while it shows.
     workspaces: Vec<Vec<windows::Workspace>>,
     overview: Option<Overview>,
+    /// The overview is up to pick a window for the screenshot tool.
+    picking: bool,
     /// The live pictures of the windows and workspaces, by window id or
     /// workspace key, while the overview or Super+Tab shows them.
     pictures: std::collections::HashMap<
@@ -773,7 +779,17 @@ impl Daemon {
         let Some(overview) = self.overview.take() else {
             return Task::none();
         };
-        let destroy = destroy_layer_surface(overview.id);
+        let mut destroy = destroy_layer_surface(overview.id);
+        // Closed without a pick: the screenshot tool hears none was made.
+        if std::mem::take(&mut self.picking) {
+            destroy = Task::batch([
+                destroy,
+                Task::future(async {
+                    bus::picked("").await;
+                    done()
+                }),
+            ]);
+        }
         let (Some(handle), Some(commands)) = (raise, self.window_commands.clone()) else {
             return destroy;
         };
@@ -921,6 +937,11 @@ impl Daemon {
             }
             M::Hits(query, hits) if query == overview.query => overview.hits = hits,
             M::Lookup(_) | M::Hits(..) => {}
+            M::Frost(rects) => {
+                let region = ui::popup::rounded_region(&rects, OVERVIEW_RADIUS);
+                overview.frost = rects;
+                return blur(overview.id, Some(region)).map(|()| done());
+            }
             M::Copy(answer) => {
                 // wl-copy stays to serve it.
                 backend::spawn("wl-copy", &["--", &answer], &[]);
@@ -1015,6 +1036,18 @@ impl Daemon {
         };
         let handle = window.handle.clone();
         match (drag.moved, hover) {
+            // Picked for the screenshot tool: told, not raised.
+            (false, _) if self.picking => {
+                self.picking = false;
+                let id = drag.window.clone();
+                Task::batch([
+                    self.close_overview(None),
+                    Task::future(async move {
+                        bus::picked(&id).await;
+                        done()
+                    }),
+                ])
+            }
             (false, _) => self.close_overview(Some(handle)),
             (true, Some(overview::Target::Space(space) | overview::Target::Pin(space))) => {
                 if let (false, Some(output)) =
@@ -1148,6 +1181,20 @@ impl Daemon {
             Request::Switch(step, previews) => return self.open_switcher(step, previews),
             Request::Overview => return self.toggle_overview(false, false),
             Request::Launcher(apps) => return self.toggle_overview(apps, true),
+            Request::PickWindow => {
+                let up = if self.overview.as_ref().is_some_and(|o| !o.light) {
+                    Task::none()
+                } else {
+                    self.toggle_overview(false, false)
+                };
+                self.picking = true;
+                if let Some(overview) = self.overview.as_mut() {
+                    overview.pick = true;
+                }
+                return up;
+            }
+            Request::CancelPick if self.picking => return self.close_overview(None),
+            Request::CancelPick => {}
             Request::Volume(steps) => {
                 let step = lift(
                     self.controls.update(controls::Message::ScrollVolume(
@@ -1418,6 +1465,9 @@ impl cosmic::Application for Daemon {
 
     fn init(mut core: app::Core, _flags: ()) -> (Self, app::Task<Message>) {
         core.set_app_type(cosmic::core::AppType::System);
+        // Cabin asks for frost where it wants it; libcosmic's own would frost
+        // whole surfaces (the overview's, over its window pictures).
+        core.set_auto_blur(Default::default());
         // The design's font, loaded by hand: fontconfig may not see the Nix store.
         let font = ui::text::load_font().map(|()| done());
         let daemon = Self {
@@ -1445,6 +1495,7 @@ impl cosmic::Application for Daemon {
             switcher: None,
             workspaces: Vec::new(),
             overview: None,
+            picking: false,
             pictures: Default::default(),
             live_commands: None,
             live_on: false,

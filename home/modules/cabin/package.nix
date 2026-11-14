@@ -19,6 +19,7 @@
   papirus-icon-theme,
   fetchFromGitHub,
   libgbm,
+  fetchzip,
 }: let
   # The official Rust binaries, same version as nixpkgs' rustc: that one is
   # built from source against a shared libLLVM and took 2m31s to build this
@@ -31,6 +32,14 @@
     repo = "tabler-icons";
     rev = "v3.51.0";
     hash = "sha256-DouIBFdzy/ENlzSCiMkn1iYakO6i66IvKEuTwm4vWRQ=";
+  };
+  # The file explorer's file icons: vscode-icons (the pack Troy's editor
+  # shows), its release archive: the SVGs and its map of names to them.
+  vscode-icons = fetchzip {
+    url = "https://github.com/vscode-icons/vscode-icons/releases/download/v13.0.0/vscode-icons-13.0.0.vsix";
+    extension = "zip";
+    stripRoot = false;
+    hash = "sha256-kf6uq3u1t4y+v6HL/UnXZg0bNs/UGLJPj95WzPxJmiY=";
   };
 in
   rustPlatform.buildRustPackage {
@@ -45,7 +54,7 @@ in
     # All of Cargo.lock vendored in one fixed-output build (git crates too), so
     # evaluating the system doesn't fetch each libcosmic crate. Change the
     # Cargo.lock and the build fails on a hash mismatch: paste the new hash here.
-    cargoHash = "sha256-W8RS3BF/+WrdGfLe0s59Q6UHfWwQIBINY2vJ6xEOVjA=";
+    cargoHash = "sha256-FeGh7FSAcPb+tW1OgaBdXBNhkoGq3o2oUMksMMFGczE=";
 
     nativeBuildInputs = [libcosmicAppHook];
     # The live window pictures' GPU buffers.
@@ -65,12 +74,14 @@ in
     # It shells out to these for sound and cover art, and cabin-capture to
     # ffmpeg (recordings, with PulseAudio for their sound; the headless one
     # has none), pw-cli/pw-link (an app's sound) and wl-copy (screenshots,
-    # and a sum's answer); the search to qalc (sums) and fd (`find`).
+    # and a sum's answer); the search to qalc (sums) and fd (`find`, and the
+    # file explorer's search).
     preFixup = ''
       libcosmicAppWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [pipewire wireplumber pulseaudio curl pciutils ffmpeg wl-clipboard libqalculate fd]})
       libcosmicAppWrapperArgs+=(--set QS_FONT_DIR ${cantarell-fonts}/share/fonts)
       # The overview's web searches show their engine's icon from here.
       libcosmicAppWrapperArgs+=(--set CABIN_WEB_ICONS ${papirus-icon-theme}/share/icons/Papirus/64x64/apps)
+      libcosmicAppWrapperArgs+=(--set CABIN_FILE_ICONS ${vscode-icons}/extension)
     '';
 
     postInstall = ''
@@ -80,6 +91,13 @@ in
       done
       # Started on the first call if the session hasn't started it yet.
       sed "s|@bindir@|$out/bin|" data/dev.troy.Cabin.service.in > $out/share/dbus-1/services/dev.troy.Cabin.service
+      # The file explorer: its window, and the three names its one process
+      # answers to (its own, "show in folder", and the Open/Save portal).
+      sed "s|@bindir@|$out/bin|" data/dev.troy.Cabin.Files.desktop.in > $out/share/applications/dev.troy.Cabin.Files.desktop
+      for name in dev.troy.Cabin.Files org.freedesktop.FileManager1 org.freedesktop.impl.portal.desktop.cabin; do
+        sed -e "s|@bindir@|$out/bin|" -e "s|@name@|$name|" data/cabin-files.service.in > $out/share/dbus-1/services/$name.service
+      done
+      install -Dm644 data/cabin.portal $out/share/xdg-desktop-portal/portals/cabin.portal
       id=dev.troy.Cabin
       install -Dm644 data/$id.svg $out/share/icons/hicolor/scalable/apps/$id.svg
     '';

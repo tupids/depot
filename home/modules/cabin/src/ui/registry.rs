@@ -121,7 +121,12 @@ const KNOWN: &[(&[&str], &str, &str, Option<Color>)] = &[
         "terminal-2",
         None,
     ),
-    (&["cosmicfiles", "cosmic-files"], "Files", "folder", None),
+    (
+        &["cosmicfiles", "cosmic-files", "cabin.files", "cabin-files"],
+        "Files",
+        "folder",
+        None,
+    ),
     (
         &["cosmicsettings", "cosmic-settings"],
         "Settings",

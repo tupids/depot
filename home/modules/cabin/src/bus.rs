@@ -75,6 +75,11 @@ pub enum Request {
     /// The launcher up, or down if it's up; the app library (every app
     /// listed) if asked.
     Launcher(bool),
+    /// The overview up to pick a window (for the screenshot tool), not to
+    /// raise one: the pick, or nothing, comes back as `WindowPicked`.
+    PickWindow,
+    /// The pick given up on: the overview down, `WindowPicked("")` sent.
+    CancelPick,
     /// A notification from an app, or one it replaced.
     Notified(Box<crate::backend::notifications::Notification>),
     NotificationClosed(u32),
@@ -185,6 +190,14 @@ impl Server {
         self.send(Request::Launcher(apps))
     }
 
+    fn pick_window(&self) -> zbus::fdo::Result<()> {
+        self.send(Request::PickWindow)
+    }
+
+    fn cancel_pick(&self) -> zbus::fdo::Result<()> {
+        self.send(Request::CancelPick)
+    }
+
     /// The bar a button draws (`status`, `clock`, `system`), as JSON.
     fn bar(&self, kind: &str) -> String {
         BARS.lock()
@@ -198,6 +211,14 @@ impl Server {
         emitter: &zbus::object_server::SignalEmitter<'_>,
         kind: &str,
         bar: &str,
+    ) -> zbus::Result<()>;
+
+    /// The window picked in the overview (its foreign-toplevel id), or ""
+    /// when it closed without one.
+    #[zbus(signal)]
+    async fn window_picked(
+        emitter: &zbus::object_server::SignalEmitter<'_>,
+        id: &str,
     ) -> zbus::Result<()>;
 
     #[zbus(signal)]
@@ -267,6 +288,11 @@ pub async fn publish_bar(kind: &'static str, bar: String) {
     emit("BarChanged", &(kind, bar.as_str())).await;
 }
 
+/// The overview's pick told (or "" for none).
+pub async fn picked(id: &str) {
+    emit("WindowPicked", &(id,)).await;
+}
+
 /// The status button asked to open Settings, at a page or where it was.
 pub async fn ask_settings(page: Option<&'static str>) {
     emit("OpenSettings", &(page.unwrap_or_default(),)).await;
@@ -287,7 +313,11 @@ pub trait Cabin {
     fn switch(&self, step: i32, previews: bool) -> zbus::Result<()>;
     fn overview(&self) -> zbus::Result<()>;
     fn launcher(&self, apps: bool) -> zbus::Result<()>;
+    fn pick_window(&self) -> zbus::Result<()>;
+    fn cancel_pick(&self) -> zbus::Result<()>;
     fn bar(&self, kind: &str) -> zbus::Result<String>;
+    #[zbus(signal)]
+    fn window_picked(&self, id: String) -> zbus::Result<()>;
 
     #[zbus(signal)]
     fn bar_changed(&self, kind: String, bar: String) -> zbus::Result<()>;

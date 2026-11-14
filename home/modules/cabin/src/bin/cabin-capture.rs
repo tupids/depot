@@ -57,15 +57,14 @@ static RECORDING: std::sync::Mutex<String> = std::sync::Mutex::new(String::new()
 /// The bus connection holding the name, once it's held.
 static CONNECTION: std::sync::OnceLock<zbus::Connection> = std::sync::OnceLock::new();
 /// Over what isn't taken.
-const SHADE: Color = palette::rgba(5, 8, 18, 0.5);
+const SHADE: Color = palette::rgba(5, 8, 18, 0.15);
 /// The stop pill, and its gap from what's recorded.
 const PILL: Size = Size::new(172.0, 44.0);
 const GAP: f32 = 12.0;
+/// The toolbar's top edge.
+const TOOLBAR_TOP: f32 = 28.0;
 /// A drag smaller than this is a slip, not a region.
 const MIN_SIDE: f32 = 8.0;
-/// A window card's picture, and the room above the cards for the toolbar.
-const THUMB: Size = Size::new(240.0, 150.0);
-const TOOLBAR_ROOM: f32 = 120.0;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Kind {
@@ -114,8 +113,10 @@ enum Message {
     Moved(window::Id, Point),
     Pressed(window::Id),
     Released(window::Id),
-    /// A window's card, by window id.
-    Pick(String),
+    /// The window picked in the overview, or "" if it closed without one.
+    Picked(String),
+    /// The toolbar's size as laid out: in Window mode only it takes input.
+    ToolbarSize(Size),
     Cancel,
     Stop,
     Tick,
@@ -148,7 +149,6 @@ struct App {
     stills: HashMap<String, Still>,
     windows: Vec<capture::Window>,
     /// The cards' pictures, by window id; `None` until Window mode asks.
-    thumbs: Option<HashMap<String, image::Handle>>,
     kind: Kind,
     mode: Mode,
     heard: Heard,
@@ -159,6 +159,7 @@ struct App {
     recording: Option<Recording>,
     /// Each overlay's input zone while recording, as last set.
     zones: HashMap<window::Id, Vec<Rectangle>>,
+    toolbar: Option<Size>,
 }
 
 impl App {
@@ -251,11 +252,6 @@ impl App {
                 );
                 return self.open();
             }
-            capture::Event::Thumb(shot) => {
-                if let Some(thumbs) = &mut self.thumbs {
-                    thumbs.insert(shot.name, handle(&shot.image));
-                }
-            }
             capture::Event::Window(shot) => {
                 let (width, height) = shot.image.dimensions();
                 return save(
@@ -343,7 +339,32 @@ impl App {
         Some((screen, area.unwrap_or(Rectangle::with_size(screen.size))))
     }
 
-    /// A window's card pressed: taken whole by the capture thread, or recorded.
+    /// The window to take, picked in the overview under this overlay (its
+    /// workspaces to roam, its live cards); only the toolbar stays here.
+    fn ask_pick(&mut self) -> app::Task<Message> {
+        let asked = Task::future(async {
+            let picked = async {
+                let session = zbus::Connection::session().await?;
+                let daemon = cabin::bus::CabinProxy::new(&session).await?;
+                // Listening first, so the answer can't be missed.
+                let mut answers = daemon.receive_window_picked().await?;
+                daemon.pick_window().await?;
+                let answer = answers
+                    .next()
+                    .await
+                    .ok_or_else(|| zbus::Error::Failure("cabind went away".into()))?;
+                Ok::<String, zbus::Error>(answer.args()?.id)
+            };
+            let id = picked.await.unwrap_or_else(|err| {
+                tracing::warn!("cabin-capture: no window picked: {err}");
+                String::new()
+            });
+            cosmic::action::app(Message::Picked(id))
+        });
+        Task::batch([self.zones(), asked])
+    }
+
+    /// A window picked: taken whole by the capture thread, or recorded.
     fn pick(&mut self, id: String) -> app::Task<Message> {
         if self.recording.is_some() {
             return Task::none();
@@ -502,6 +523,54 @@ impl App {
         Task::batch([announce(String::new()), self.close()])
     }
 
+    /// The region being dragged out on this screen, if one is.
+    fn dragged(&self, screen: &Screen) -> Option<Rectangle> {
+        if self.mode != Mode::Region || self.recording.is_some() {
+            return None;
+        }
+        let (on, at) = self.pointer.filter(|(on, _)| Some(*on) == screen.surface)?;
+        let (_, from) = self.drag.filter(|(from_on, _)| *from_on == on)?;
+        Some(span(from, at))
+    }
+
+    /// The dragged region's size in the screen's own pixels, by it.
+    fn size_label(&self, screen: &Screen) -> Option<Element<'_, Message>> {
+        let area = self.dragged(screen)?;
+        let still = self.stills.get(&screen.name)?;
+        let px = pixels(area, screen.size, still.image.dimensions());
+        let label = format!("{} × {}", px.width, px.height);
+        let width = label.chars().count() as f32 * 7.6 + 24.0;
+        let below = area.y + area.height + GAP / 2.0;
+        let y = if below + 30.0 <= screen.size.height - GAP {
+            below
+        } else {
+            (area.y + area.height - 36.0).max(GAP)
+        };
+        let x = (area.x + area.width - width).clamp(GAP, (screen.size.width - width - GAP).max(GAP));
+        let pill = widget::container(text::small(label))
+            .padding([5, 12])
+            .class(theme::Container::custom(|_| widget::container::Style {
+                background: Some(Background::Color(palette::CTX)),
+                text_color: Some(palette::TEXT),
+                border: iced::Border {
+                    radius: 10.0.into(),
+                    width: 1.0,
+                    color: palette::CTX_BORDER,
+                },
+                ..Default::default()
+            }));
+        Some(
+            widget::container(pill)
+                .padding(Padding {
+                    top: y,
+                    left: x,
+                    right: 0.0,
+                    bottom: 0.0,
+                })
+                .into(),
+        )
+    }
+
     /// Where a screen's stop pill goes: under what's recorded, else over it,
     /// else inside its foot when that's a window (whose recording never
     /// shows the overlay); none on a region that leaves no room, as the
@@ -536,25 +605,45 @@ impl App {
         }
     }
 
-    /// While recording, each overlay takes input only on its pill, so the
-    /// rest clicks through.
+    /// Where each overlay takes input: only on its pill while recording,
+    /// only on the toolbar while a window is picked in the overview under
+    /// it (the rest clicks through), else everywhere.
     fn zones(&mut self) -> app::Task<Message> {
-        if self.recording.is_none() {
-            return Task::none();
-        }
-        let wanted: Vec<(window::Id, Vec<Rectangle>)> = self
+        let wanted: Vec<(window::Id, Option<Vec<Rectangle>>)> = self
             .screens
             .iter()
-            .filter_map(|s| Some((s.surface?, self.pill(s).into_iter().collect())))
+            .filter_map(|s| {
+                let zone = if self.recording.is_some() {
+                    Some(self.pill(s).into_iter().collect())
+                } else if self.mode == Mode::Window {
+                    Some(self.toolbar_rect(s).into_iter().collect())
+                } else {
+                    None
+                };
+                Some((s.surface?, zone))
+            })
             .collect();
         let mut tasks = Vec::new();
         for (id, zone) in wanted {
-            if self.zones.get(&id) != Some(&zone) {
-                self.zones.insert(id, zone.clone());
-                tasks.push(set_input_zone(id, Some(zone)));
+            match zone {
+                Some(zone) if self.zones.get(&id) != Some(&zone) => {
+                    self.zones.insert(id, zone.clone());
+                    tasks.push(set_input_zone(id, Some(zone)));
+                }
+                None if self.zones.remove(&id).is_some() => tasks.push(set_input_zone(id, None)),
+                _ => {}
             }
         }
         Task::batch(tasks)
+    }
+
+    /// The toolbar on a screen, once laid out: centred, at the top.
+    fn toolbar_rect(&self, screen: &Screen) -> Option<Rectangle> {
+        let size = self.toolbar?;
+        Some(Rectangle::new(
+            Point::new(((screen.size.width - size.width) / 2.0).floor(), TOOLBAR_TOP),
+            size,
+        ))
     }
 
     fn toolbar(&self) -> Element<'_, Message> {
@@ -626,10 +715,13 @@ impl App {
                 },
                 ..Default::default()
             }));
+        let card = iced::widget::sensor(card)
+            .on_show(Message::ToolbarSize)
+            .on_resize(Message::ToolbarSize);
         widget::container(card)
             .width(Length::Fill)
             .align_x(Alignment::Center)
-            .padding([28, 0, 0, 0])
+            .padding([TOOLBAR_TOP, 0.0, 0.0, 0.0])
             .into()
     }
 
@@ -668,98 +760,6 @@ impl App {
             .spacing(4)
             .align_y(Alignment::Center)
             .into()
-    }
-
-    /// A card per window, in rows that fit the screen, under the toolbar.
-    fn cards(&self, screen: &Screen) -> Element<'_, Message> {
-        if self.windows.is_empty() {
-            return widget::container(text::sized("No windows", 15.0))
-                .center(Length::Fill)
-                .into();
-        }
-        let card = THUMB.width + 20.0;
-        let per_row = (((screen.size.width - 96.0) / (card + 12.0)).floor() as usize).clamp(1, 6);
-        let rows: Vec<Element<'_, Message>> = self
-            .windows
-            .chunks(per_row)
-            .map(|chunk| {
-                widget::row::with_children(chunk.iter().map(|w| self.card(w)).collect::<Vec<_>>())
-                    .spacing(12)
-                    .into()
-            })
-            .collect();
-        let grid = widget::container(widget::column::with_children(rows).spacing(12))
-            .center_x(Length::Fill);
-        widget::container(widget::scrollable(grid))
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .padding(Padding {
-                top: TOOLBAR_ROOM,
-                bottom: 48.0,
-                left: 48.0,
-                right: 48.0,
-            })
-            .align_y(Alignment::Center)
-            .into()
-    }
-
-    fn card<'a>(&'a self, window: &'a capture::Window) -> Element<'a, Message> {
-        let picture: Element<'a, Message> = match self
-            .thumbs
-            .as_ref()
-            .and_then(|thumbs| thumbs.get(&window.id))
-        {
-            Some(handle) => image(handle.clone())
-                .width(Length::Fixed(THUMB.width))
-                .height(Length::Fixed(THUMB.height))
-                .content_fit(ContentFit::Contain)
-                .into(),
-            None => widget::container(switcher::mark(&window.app_id, 64.0))
-                .center_x(Length::Fixed(THUMB.width))
-                .center_y(Length::Fixed(THUMB.height))
-                .into(),
-        };
-        let title = if window.title.is_empty() {
-            switcher::name(&window.app_id)
-        } else {
-            window.title.clone()
-        };
-        let caption = widget::row::with_children(vec![
-            switcher::mark(&window.app_id, 24.0),
-            text::sized(switcher::ellipsize(&title, 30), 12.5).into(),
-        ])
-        .spacing(6)
-        .align_y(Alignment::Center);
-        let style = |hovered: bool| widget::button::Style {
-            background: Some(Background::Color(if hovered {
-                palette::rgba(48, 62, 104, 0.97)
-            } else {
-                palette::CTX
-            })),
-            text_color: Some(palette::TEXT),
-            icon_color: Some(palette::TEXT),
-            border_radius: 14.0.into(),
-            border_width: if hovered { 2.0 } else { 1.0 },
-            border_color: if hovered {
-                palette::ACCENT
-            } else {
-                palette::CTX_BORDER
-            },
-            ..widget::button::Style::new()
-        };
-        widget::button::custom(
-            widget::column::with_children(vec![picture, caption.into()]).spacing(8),
-        )
-        .padding(10)
-        .width(Length::Fixed(THUMB.width + 20.0))
-        .class(theme::Button::Custom {
-            active: Box::new(move |_, _| style(false)),
-            disabled: Box::new(move |_| style(false)),
-            hovered: Box::new(move |_, _| style(true)),
-            pressed: Box::new(move |_, _| style(true)),
-        })
-        .on_press(Message::Pick(window.id.clone()))
-        .into()
     }
 
     fn stop_pill(&self) -> Element<'_, Message> {
@@ -950,6 +950,9 @@ impl cosmic::Application for App {
 
     fn init(mut core: app::Core, (): ()) -> (Self, app::Task<Message>) {
         core.set_app_type(cosmic::core::AppType::System);
+        // Cabin asks for frost where it wants it; libcosmic's own would frost
+        // whole surfaces (the overview's, over its window pictures).
+        core.set_auto_blur(Default::default());
         let app = Self {
             core,
             commands: None,
@@ -957,7 +960,6 @@ impl cosmic::Application for App {
             screens: Vec::new(),
             stills: HashMap::new(),
             windows: Vec::new(),
-            thumbs: None,
             kind: Kind::Shot,
             mode: Mode::Region,
             heard: Heard::Off,
@@ -967,6 +969,7 @@ impl cosmic::Application for App {
             drag: None,
             recording: None,
             zones: HashMap::new(),
+            toolbar: None,
         };
         let audio_apps = Task::future(async {
             Message::AudioApps(
@@ -1002,20 +1005,39 @@ impl cosmic::Application for App {
                 return self.open();
             }
             Message::Toggle if self.recording.is_some() => return self.stop(),
-            Message::Toggle | Message::Cancel if self.recording.is_none() => std::process::exit(0),
+            Message::Toggle | Message::Cancel if self.recording.is_none() => {
+                if self.mode == Mode::Window {
+                    cancel_pick();
+                }
+                std::process::exit(0)
+            }
             Message::Toggle | Message::Cancel => {}
             Message::Kind(kind) => self.kind = kind,
             Message::Mode(mode) => {
-                self.mode = mode;
-                // The cards' pictures, taken only once they're wanted.
-                if mode == Mode::Window && self.thumbs.is_none() {
-                    self.thumbs = Some(HashMap::new());
-                    if let Some(commands) = &self.commands {
-                        let _ = commands.send(Command::Thumbnails);
-                    }
+                let was = std::mem::replace(&mut self.mode, mode);
+                if self.recording.is_some() || was == mode {
+                    return Task::none();
+                }
+                if mode == Mode::Window {
+                    return self.ask_pick();
+                }
+                if was == Mode::Window {
+                    cancel_pick();
+                }
+                return self.zones();
+            }
+            // The overview closed without a pick while it was wanted: a region.
+            Message::Picked(id) if id.is_empty() => {
+                if self.mode == Mode::Window {
+                    self.mode = Mode::Region;
+                    return self.zones();
                 }
             }
-            Message::Pick(id) => return self.pick(id),
+            Message::ToolbarSize(size) => {
+                self.toolbar = Some(size);
+                return self.zones();
+            }
+            Message::Picked(id) => return self.pick(id),
             Message::Hear(heard) => self.heard = heard,
             Message::Mic => self.mic = !self.mic,
             Message::AudioApps(apps) => self.audio_apps = apps,
@@ -1068,6 +1090,10 @@ impl cosmic::Application for App {
                 );
             }
         } else {
+            // Picking a window: the overview shows under the toolbar.
+            if self.mode == Mode::Window {
+                return self.toolbar();
+            }
             if let Some(still) = self.stills.get(&screen.name) {
                 layers.push(
                     image(still.handle.clone())
@@ -1090,10 +1116,11 @@ impl cosmic::Application for App {
                     .interaction(pointer)
                     .into(),
             );
-            if self.mode == Mode::Window {
-                layers.push(self.cards(screen));
+            // Out of the way while a region is dragged: it can go anywhere.
+            match self.size_label(screen) {
+                Some(label) => layers.push(label),
+                None => layers.push(self.toolbar()),
             }
-            layers.push(self.toolbar());
         }
         stack(layers)
             .width(Length::Fill)
@@ -1244,6 +1271,17 @@ fn fail(why: String) -> app::Task<Message> {
     std::process::exit(1)
 }
 
+/// The overview's pick given up on (back to a region, or quitting).
+fn cancel_pick() {
+    let cancelled = || -> zbus::Result<()> {
+        let session = zbus::blocking::Connection::session()?;
+        cabin::bus::CabinProxyBlocking::new(&session)?.cancel_pick()
+    };
+    if let Err(err) = cancelled() {
+        tracing::warn!("cabin-capture: cannot close the overview: {err}");
+    }
+}
+
 /// Said in a notification, by a helper (`cabin-capture --notify`) that
 /// outlives this one, so a click on it can still show the file.
 fn tell(summary: &str, body: &str, file: Option<&Path>, picture: bool) {
@@ -1350,9 +1388,21 @@ async fn notified(
     }
 }
 
-/// The file shown in its folder by the file manager (COSMIC Files serves
-/// FileManager1), else just the folder opened.
+/// The file shown in its folder: by Cabin's explorer (started if it isn't
+/// up), else whatever serves FileManager1 (COSMIC Files' applet held that
+/// and ignored it), else just the folder opened.
 async fn show(session: &zbus::Connection, file: &Path) {
+    let path = file.to_string_lossy().into_owned();
+    let explorer = async {
+        cabin::files::portal::RunningProxy::new(session)
+            .await?
+            .open(&[path])
+            .await
+    };
+    match explorer.await {
+        Ok(()) => return,
+        Err(err) => tracing::warn!("cabin-capture: no explorer to show {}: {err}", file.display()),
+    }
     let uri = file_uri(file);
     let shown = async {
         FileManagerProxy::new(session)

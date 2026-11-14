@@ -22,6 +22,11 @@ struct Entry {
     comment: String,
     terminal: bool,
     hidden: bool,
+    /// Hidden=true, or not an app at all: not even for opening files (an
+    /// entry merely kept out of the grid, NoDisplay, still opens them).
+    gone: bool,
+    /// The file types it opens (MimeType).
+    mime: Vec<String>,
     /// The entry's own actions ("New Incognito Window"): name and command.
     actions: Vec<(String, String)>,
 }
@@ -107,6 +112,8 @@ fn entries() -> Vec<Entry> {
                 comment: String::new(),
                 terminal: false,
                 hidden: false,
+                gone: false,
+                mime: Vec::new(),
                 actions: actions(&text),
             };
             for line in text
@@ -126,10 +133,23 @@ fn entries() -> Vec<Entry> {
                     Some(("GenericName", value)) => entry.generic = value.trim().to_lowercase(),
                     Some(("Comment", value)) => entry.comment = value.trim().to_owned(),
                     Some(("Terminal", value)) => entry.terminal = value.trim() == "true",
-                    Some(("NoDisplay" | "Hidden", value)) => {
+                    Some(("NoDisplay", value)) => entry.hidden |= value.trim() == "true",
+                    Some(("Hidden", value)) => {
                         entry.hidden |= value.trim() == "true";
+                        entry.gone |= value.trim() == "true";
                     }
-                    Some(("Type", value)) => entry.hidden |= value.trim() != "Application",
+                    Some(("Type", value)) => {
+                        entry.hidden |= value.trim() != "Application";
+                        entry.gone |= value.trim() != "Application";
+                    }
+                    Some(("MimeType", value)) => {
+                        entry.mime = value
+                            .split(';')
+                            .map(str::trim)
+                            .filter(|m| !m.is_empty())
+                            .map(str::to_owned)
+                            .collect();
+                    }
                     Some(("Exec", value)) => {
                         entry.command = value.trim().to_owned();
                         entry.exec = value
@@ -218,16 +238,13 @@ pub struct App {
     keywords: String,
     /// Its own actions ("New Incognito Window"): name and command.
     pub actions: Vec<(String, String)>,
+    /// The file types it opens.
+    pub mime: Vec<String>,
 }
 
-/// Every app a person would start: shown entries with a command, the
-/// first of each id (the user's own entries come first).
-pub fn all() -> Vec<App> {
-    let mut seen = std::collections::HashSet::new();
-    entries()
-        .into_iter()
-        .filter(|e| seen.insert(e.id.clone()) && !e.hidden && !e.command.is_empty())
-        .map(|e| App {
+impl From<Entry> for App {
+    fn from(e: Entry) -> Self {
+        App {
             keywords: format!("{} {} {}", e.keywords, e.generic, e.exec),
             id: e.id,
             name: e.title,
@@ -237,7 +254,31 @@ pub fn all() -> Vec<App> {
             terminal: e.terminal,
             wm_class: e.wm_class,
             actions: e.actions,
-        })
+            mime: e.mime,
+        }
+    }
+}
+
+/// Every app a person would start: shown entries with a command, the
+/// first of each id (the user's own entries come first).
+pub fn all() -> Vec<App> {
+    let mut seen = std::collections::HashSet::new();
+    entries()
+        .into_iter()
+        .filter(|e| seen.insert(e.id.clone()) && !e.hidden && !e.command.is_empty())
+        .map(App::from)
+        .collect()
+}
+
+/// Every app that opens files, kept out of the grid or not: the file
+/// manager's Open With.
+pub fn openers() -> Vec<App> {
+    let mut seen = std::collections::HashSet::new();
+    entries()
+        .into_iter()
+        .filter(|e| seen.insert(e.id.clone()) && !e.gone && !e.command.is_empty())
+        .filter(|e| !e.mime.is_empty())
+        .map(App::from)
         .collect()
 }
 
@@ -255,6 +296,7 @@ impl App {
             wm_class: String::new(),
             keywords: String::new(),
             actions: Vec::new(),
+            mime: Vec::new(),
         }
     }
 
@@ -279,8 +321,24 @@ impl App {
         }
     }
 
+    /// Started on these files, as its Exec line takes them: all at once for
+    /// `%F`/`%U`, one start per file for `%f`/`%u`.
+    pub fn open(&self, files: &[std::path::PathBuf]) {
+        let single = ["%f", "%u"].iter().any(|code| self.command.contains(code));
+        if single && files.len() > 1 {
+            for file in files {
+                self.start(expand(&self.command, std::slice::from_ref(file)));
+            }
+        } else {
+            self.start(expand(&self.command, files));
+        }
+    }
+
     fn run(&self, exec: &str) {
-        let mut args = exec_args(exec);
+        self.start(exec_args(exec));
+    }
+
+    fn start(&self, mut args: Vec<String>) {
         if self.terminal {
             args.splice(0..0, ["ghostty".to_owned(), "-e".to_owned()]);
         }
@@ -295,10 +353,27 @@ impl App {
 /// An Exec line's words: quoting undone, field codes (`%U`, `%f`…) dropped
 /// as nothing is passed, `%%` a `%`.
 fn exec_args(exec: &str) -> Vec<String> {
+    expand(exec, &[])
+}
+
+/// An Exec line's words with these files in its field codes: `%f`/`%u` the
+/// first (a path, a file:// URI), `%F`/`%U` all of them as words of their
+/// own; the other codes dropped.
+fn expand(exec: &str, files: &[std::path::PathBuf]) -> Vec<String> {
+    let path = |f: &std::path::PathBuf| f.to_string_lossy().into_owned();
     let mut args = Vec::new();
     let mut word = String::new();
     let (mut quoted, mut started) = (false, false);
+    let mut list: Option<Vec<String>> = None;
     let mut chars = exec.chars().peekable();
+    let end_word = |word: &mut String, started: bool, list: &mut Option<Vec<String>>, args: &mut Vec<String>| {
+        match list.take() {
+            Some(items) => args.extend(items),
+            None if started || !word.is_empty() => args.push(std::mem::take(word)),
+            None => {}
+        }
+        word.clear();
+    };
     while let Some(c) = chars.next() {
         match c {
             '"' => {
@@ -312,20 +387,22 @@ fn exec_args(exec: &str) -> Vec<String> {
             }
             '%' => match chars.next() {
                 Some('%') => word.push('%'),
+                Some('f') => word.extend(files.first().map(path)),
+                Some('u') => word.extend(files.first().map(|f| crate::files::fs::file_uri(f))),
+                Some('F') => list = Some(files.iter().map(path).collect()),
+                Some('U') => {
+                    list = Some(files.iter().map(|f| crate::files::fs::file_uri(f)).collect());
+                }
                 Some(_) | None => {}
             },
             c if c.is_whitespace() && !quoted => {
-                if started || !word.is_empty() {
-                    args.push(std::mem::take(&mut word));
-                }
+                end_word(&mut word, started, &mut list, &mut args);
                 started = false;
             }
             c => word.push(c),
         }
     }
-    if started || !word.is_empty() {
-        args.push(word);
-    }
+    end_word(&mut word, started, &mut list, &mut args);
     args
 }
 
@@ -392,6 +469,7 @@ mod tests {
             wm_class: String::new(),
             keywords: keywords.into(),
             actions: Vec::new(),
+            mime: Vec::new(),
         }
     }
 
@@ -427,6 +505,16 @@ mod tests {
         );
         assert_eq!(exec_args("printf 100%%"), ["printf", "100%"]);
         assert_eq!(exec_args("env A=1  app"), ["env", "A=1", "app"]);
+        let files = [
+            std::path::PathBuf::from("/tmp/a b.txt"),
+            std::path::PathBuf::from("/tmp/c"),
+        ];
+        assert_eq!(expand("code %F", &files), ["code", "/tmp/a b.txt", "/tmp/c"]);
+        assert_eq!(
+            expand("mpv --open=%u", &files[..1]),
+            ["mpv", "--open=file:///tmp/a%20b.txt"]
+        );
+        assert_eq!(expand("viewer %U --x", &[]), ["viewer", "--x"]);
     }
 
     #[test]

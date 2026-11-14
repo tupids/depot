@@ -28,6 +28,9 @@ fi
 
 systemctl --user restart cabind.service
 echo "daemon restarted (journalctl --user -u cabind -f)"
+# The file explorer, if it's up (its windows close; the next opens the new
+# build). Not there before the first switch.
+systemctl --user try-restart cabin-files.service 2>/dev/null || true
 [ "${1:-}" = daemon ] && exit 0
 
 state=${XDG_CACHE_HOME:-$HOME/.cache}/cabin-reload-last

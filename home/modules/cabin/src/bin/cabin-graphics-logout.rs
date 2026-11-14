@@ -113,6 +113,9 @@ impl cosmic::Application for Dialog {
 
     fn init(mut core: app::Core, (mode, name): (u32, String)) -> (Self, app::Task<Message>) {
         core.set_app_type(cosmic::core::AppType::System);
+        // Cabin asks for frost where it wants it; libcosmic's own would frost
+        // whole surfaces (the overview's, over its window pictures).
+        core.set_auto_blur(Default::default());
         let surface = window::Id::unique();
         let dialog = Self {
             core,

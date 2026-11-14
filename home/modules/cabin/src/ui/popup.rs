@@ -26,6 +26,10 @@ pub struct Placed<'a, Message> {
     z: Vec<u32>,
     /// Children the pointer passes through (a window being dragged).
     passive: Vec<bool>,
+    /// Children to frost behind: with `on_frosted_bounds`, only they are
+    /// reported (none, if none are marked).
+    frosted: Vec<bool>,
+    only_frosted: bool,
     /// Whether a child hidden under another at the pointer is told the
     /// pointer is away (no hover through a menu); see `occluding`.
     occlude: bool,
@@ -44,6 +48,8 @@ impl<'a, Message> Placed<'a, Message> {
             pressing: Vec::new(),
             z: Vec::new(),
             passive: Vec::new(),
+            frosted: Vec::new(),
+            only_frosted: false,
             occlude: false,
             size,
             on_press_outside: None,
@@ -63,6 +69,17 @@ impl<'a, Message> Placed<'a, Message> {
         self.pressing.push(None);
         self.z.push(u32::MAX);
         self.passive.push(false);
+        self.frosted.push(false);
+        self
+    }
+
+    /// The child pushed last is frosted behind: `on_frosted_bounds`
+    /// reports just the children marked so (the overview's chrome, not its
+    /// window pictures, which a frost over them would blur).
+    pub fn frosted(mut self) -> Self {
+        if let Some(last) = self.frosted.last_mut() {
+            *last = true;
+        }
         self
     }
 
@@ -120,6 +137,7 @@ impl<'a, Message> Placed<'a, Message> {
         self.pressing.push(Some(message));
         self.z.push(z);
         self.passive.push(false);
+        self.frosted.push(false);
         self
     }
 
@@ -144,6 +162,17 @@ impl<'a, Message> Placed<'a, Message> {
     ) -> Self {
         self.report = Some((known, Box::new(message)));
         self
+    }
+
+    /// `on_bounds` for the children marked `frosted` only: none marked,
+    /// none reported (an overview picking a window has no glass).
+    pub fn on_frosted_bounds(
+        mut self,
+        known: Vec<Rectangle>,
+        message: impl Fn(Vec<Rectangle>) -> Message + 'a,
+    ) -> Self {
+        self.only_frosted = true;
+        self.on_bounds(known, message)
     }
 }
 
@@ -211,7 +240,12 @@ impl<Message: Clone> Widget<Message, cosmic::Theme, cosmic::Renderer> for Placed
             Event::Window(cosmic::iced::window::Event::RedrawRequested(_)),
         ) = (&self.report, event)
         {
-            let now: Vec<Rectangle> = layout.children().map(|child| child.bounds()).collect();
+            let now: Vec<Rectangle> = layout
+                .children()
+                .zip(&self.frosted)
+                .filter(|(_, frosted)| !self.only_frosted || **frosted)
+                .map(|(child, _)| child.bounds())
+                .collect();
             let same = now.len() == known.len()
                 && now.iter().zip(known.iter()).all(|(a, b)| {
                     (a.x - b.x).abs() < 0.5

@@ -29,8 +29,9 @@ use futures::{SinkExt, StreamExt};
 
 const WIDTH: f32 = 520.0;
 
-static INPUT: std::sync::LazyLock<widget::Id> =
-    std::sync::LazyLock::new(|| widget::Id::new("pinentry-input"));
+// Unique, not named: a named id in a view that changes shape (the repeat
+// field) loses its state in libcosmic. Focus by id works the same.
+static INPUT: std::sync::LazyLock<widget::Id> = std::sync::LazyLock::new(widget::Id::unique);
 
 /// What gpg-agent asks: a passphrase, a yes or no, or just to be read.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -321,6 +322,8 @@ enum Message {
     NotOk,
     Cancel,
     Done,
+    /// A surface is up: the dialog's field can take the keys now.
+    Opened(window::Id),
 }
 
 struct Pinentry {
@@ -365,6 +368,9 @@ impl cosmic::Application for Pinentry {
 
     fn init(mut core: app::Core, _: ()) -> (Self, app::Task<Message>) {
         core.set_app_type(cosmic::core::AppType::System);
+        // Cabin asks for frost where it wants it; libcosmic's own would frost
+        // whole surfaces (the overview's, over its window pictures).
+        core.set_auto_blur(Default::default());
         let font = match text::file().and_then(|path| std::fs::read(path).ok()) {
             Some(bytes) => iced::font::load(std::borrow::Cow::Owned(bytes))
                 .map(|_| cosmic::action::app(Message::Done)),
@@ -395,6 +401,8 @@ impl cosmic::Application for Pinentry {
     fn update(&mut self, message: Message) -> app::Task<Message> {
         match message {
             Message::Done => app::Task::none(),
+            Message::Opened(id) if self.surface == Some(id) => widget::text_input::focus(INPUT.clone()),
+            Message::Opened(_) => app::Task::none(),
             Message::Event(Event::Quit) => std::process::exit(0),
             Message::Event(Event::Ask(request)) => {
                 self.request = Some(request);
@@ -409,7 +417,7 @@ impl cosmic::Application for Pinentry {
                     size_limits: Limits::NONE.min_width(1.0).min_height(1.0),
                     ..Default::default()
                 });
-                app::Task::batch([open, widget::text_input::focus(INPUT.clone())])
+                open
             }
             Message::Typed(pin) => {
                 self.pin = pin;
@@ -559,11 +567,12 @@ impl cosmic::Application for Pinentry {
     fn subscription(&self) -> Subscription<Message> {
         Subscription::batch([
             Subscription::run(events).map(Message::Event),
-            event::listen_with(|event, _, _| match event {
+            event::listen_with(|event, _, id| match event {
                 iced::Event::Keyboard(iced::keyboard::Event::KeyPressed {
                     key: iced::keyboard::Key::Named(iced::keyboard::key::Named::Escape),
                     ..
                 }) => Some(Message::Cancel),
+                iced::Event::Window(window::Event::Opened { .. }) => Some(Message::Opened(id)),
                 _ => None,
             }),
         ])

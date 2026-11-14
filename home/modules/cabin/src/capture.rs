@@ -152,8 +152,6 @@ pub enum Event {
     Shot(Shot),
     /// A window taken whole (`Command::Shoot`).
     Window(Shot),
-    /// A window's small picture (`Command::Thumbnails`).
-    Thumb(Shot),
     /// Every window, again on every change.
     Windows(Vec<Window>),
     /// A recording, finished and saved.
@@ -176,8 +174,6 @@ pub enum Command {
     Stop,
     /// A window, by id, taken whole.
     Shoot(String),
-    /// A small picture of every window, from now on.
-    Thumbnails,
 }
 
 pub fn subscription() -> Subscription<Event> {
@@ -255,7 +251,6 @@ fn run(commands: calloop::channel::Channel<Command>, tx: mpsc::Sender<Event>) {
         tx,
         jobs: HashMap::new(),
         windows: None,
-        thumbs: None,
         running: true,
     };
     for _ in 0..ROUNDTRIPS {
@@ -308,8 +303,6 @@ struct State {
     jobs: HashMap<CaptureSession, Job>,
     /// The windows last sent; `None` until the first list is complete.
     windows: Option<Vec<Window>>,
-    /// The windows whose small pictures were taken; `None` until asked for.
-    thumbs: Option<HashSet<String>>,
     running: bool,
 }
 
@@ -331,7 +324,6 @@ enum Kind {
 enum Still {
     Output(String),
     Window(String),
-    Thumb(String),
 }
 
 struct Recording {
@@ -438,10 +430,6 @@ impl State {
             Kind::Still(Still::Output(name) | Still::Window(name)) => {
                 self.send(Event::Failed(format!("no picture of {name}: {why}")))
             }
-            // A card without a picture is no reason to stop.
-            Kind::Still(Still::Thumb(id)) => {
-                tracing::debug!("capture: no picture of window {id}: {why}")
-            }
         }
     }
 
@@ -450,31 +438,6 @@ impl State {
             .toplevels()
             .find(|t| t.identifier == id)
             .map(|t| CaptureSource::Toplevel(t.foreign_toplevel.clone()))
-    }
-
-    /// A small picture of each window not yet taken, once asked for.
-    fn thumbnails(&mut self) {
-        let Some(taken) = &mut self.thumbs else {
-            return;
-        };
-        let new: Vec<(String, CaptureSource)> = self
-            .toplevels
-            .toplevels()
-            .filter(|t| taken.insert(t.identifier.clone()))
-            .map(|t| {
-                (
-                    t.identifier.clone(),
-                    CaptureSource::Toplevel(t.foreign_toplevel.clone()),
-                )
-            })
-            .collect();
-        for (id, source) in new {
-            self.start(
-                source,
-                CaptureOptions::empty(),
-                Kind::Still(Still::Thumb(id)),
-            );
-        }
     }
 
     fn command(&mut self, command: Command) {
@@ -493,10 +456,6 @@ impl State {
                 }
                 None => self.send(Event::Failed("the window is gone".into())),
             },
-            Command::Thumbnails => {
-                self.thumbs.get_or_insert_default();
-                self.thumbnails();
-            }
             Command::Record {
                 target,
                 crop,
@@ -592,7 +551,6 @@ impl State {
             self.windows = Some(windows.clone());
             self.send(Event::Windows(windows));
         }
-        self.thumbnails();
     }
 
     /// After the first full list, every change.
@@ -673,17 +631,6 @@ impl Drop for Buffer {
         self.buffer.destroy();
         self.pool.pool().destroy();
     }
-}
-
-/// Small enough for a card, at most 480×300, the same shape.
-fn shrink(image: &image::RgbaImage) -> image::RgbaImage {
-    let (width, height) = (image.width() as f32, image.height() as f32);
-    let scale = (480.0 / width).min(300.0 / height).min(1.0);
-    image::imageops::thumbnail(
-        image,
-        ((width * scale) as u32).max(1),
-        ((height * scale) as u32).max(1),
-    )
 }
 
 /// `size` pixels of a `width`-wide BGRX picture from `crop`'s corner, into
@@ -1223,10 +1170,6 @@ impl ScreencopyHandler for State {
                         name: id.clone(),
                         image: Arc::new(image),
                     }),
-                    Still::Thumb(id) => Event::Thumb(Shot {
-                        name: id.clone(),
-                        image: Arc::new(shrink(&image)),
-                    }),
                 };
                 self.jobs.remove(&session);
                 self.send(event);
@@ -1430,16 +1373,12 @@ mod tests {
             }
         }
         let window = window.unwrap();
-        // The window whole, then every window small.
+        // The window whole.
         commands.send(Command::Shoot(window.clone())).unwrap();
-        commands.send(Command::Thumbnails).unwrap();
-        let (mut whole, mut thumb) = (false, false);
-        while !(whole && thumb) {
+        let mut whole = false;
+        while !whole {
             match next() {
                 Event::Window(shot) => whole = shot.name == window && shot.image.width() > 0,
-                Event::Thumb(shot) => {
-                    thumb |= shot.image.width() <= 480 && shot.image.height() <= 300
-                }
                 Event::Failed(err) => panic!("{err}"),
                 _ => {}
             }

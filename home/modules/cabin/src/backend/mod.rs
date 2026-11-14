@@ -138,7 +138,20 @@ pub fn signal(
 /// starts apps): a restart of cabind.service kills every process in its
 /// cgroup, apps launched from here included.
 pub fn spawn(program: &str, args: &[&str], env: &[(&str, &str)]) {
+    spawn_in(None, program, args, env);
+}
+
+/// `spawn`, started in this folder (a terminal opened on it).
+pub fn spawn_in(
+    dir: Option<&std::path::Path>,
+    program: &str,
+    args: &[&str],
+    env: &[(&str, &str)],
+) {
     let mut command = std::process::Command::new("systemd-run");
+    if let Some(dir) = dir {
+        command.current_dir(dir);
+    }
     // Our own library path (the dev loop's, or the wrapper's) is ours alone:
     // another COSMIC program with it crashes in wgpu.
     command

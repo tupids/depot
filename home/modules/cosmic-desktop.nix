@@ -92,11 +92,24 @@ in {
               (modifiers: [Super, Shift], key: "Down"): Focus(Down),
           }
         '';
-        # Theme: blue accent (#5a8ab9) and a 1px active-window outline. These builder
-        # keys keep Settings in sync; the built theme the desktop reads is generated
-        # from them with `cosmic-ext-ctl build-theme` and stored in ./cosmic-theme/dark-v2
-        # (only keys that differ from the shipped default).
-        "com.system76.CosmicTheme.Dark.Builder/v2/accent" = ''Some("#5A8AB9FF")'';
+        # Theme: Cabin's slate glass for every COSMIC app and dialog (Settings,
+        # the logout prompt): the panels' slate as the background, their darker
+        # cards for list sections, the periwinkle accent, frosted windows,
+        # system UI, panel and applets; a 1px active-window outline. These
+        # builder keys keep Settings in sync; the built theme the desktop reads
+        # is generated from them with `cosmic-ctl build-theme` (nixpkgs'
+        # cosmic-ext-ctl) and stored in ./cosmic-theme/dark-v2 (only keys that
+        # differ from the shipped default).
+        "com.system76.CosmicTheme.Dark.Builder/v2/accent" = ''Some("#A9C3ECFF")'';
+        "com.system76.CosmicTheme.Dark.Builder/v2/bg_color" = ''Some("#3E4A6CFF")'';
+        "com.system76.CosmicTheme.Dark.Builder/v2/primary_container_bg" = ''Some("#353D5AFF")'';
+        "com.system76.CosmicTheme.Dark.Builder/v2/secondary_container_bg" = ''Some("#4A5679FF")'';
+        "com.system76.CosmicTheme.Dark.Builder/v2/neutral_tint" = ''Some("#48557CFF")'';
+        "com.system76.CosmicTheme.Dark.Builder/v2/frosted" = "ExtremelyHigh2";
+        "com.system76.CosmicTheme.Dark.Builder/v2/frosted_windows" = "true";
+        "com.system76.CosmicTheme.Dark.Builder/v2/frosted_system_interface" = "true";
+        "com.system76.CosmicTheme.Dark.Builder/v2/frosted_panel" = "true";
+        "com.system76.CosmicTheme.Dark.Builder/v2/frosted_applets" = "true";
         "com.system76.CosmicTheme.Dark.Builder/v2/active_hint" = "1";
         # Pinned to the dock in Cabin's overview, in this order.
         "com.system76.CosmicAppList/v1/favorites" = ''
@@ -131,7 +144,7 @@ in {
               /// Switch between input sources
               InputSourceSwitch: "busctl --user call com.system76.CosmicSettingsDaemon /com/system76/CosmicSettingsDaemon com.system76.CosmicSettingsDaemon InputSourceSwitch",
               /// Opens the home folder in a system default file browser
-              HomeFolder: "xdg-open ~",
+              HomeFolder: "${config.modules.cabin.package}/bin/cabin-files",
               /// Logs out
               LogOut: "cosmic-osd log-out",
               /// Decreases keyboard brightness

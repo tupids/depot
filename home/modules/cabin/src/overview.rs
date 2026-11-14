@@ -38,7 +38,9 @@ use cosmic::{
         self, Background, Color, Length, Point, Rectangle, Size, Vector,
         keyboard::{Key, Modifiers},
         mouse::ScrollDelta,
-        platform_specific::shell::subsurface_widget::{Subsurface, SubsurfaceBuffer},
+        platform_specific::shell::subsurface_widget::{
+            BufferSource, Shmbuf, Subsurface, SubsurfaceBuffer,
+        },
         window,
     },
     theme, widget,
@@ -120,7 +122,9 @@ const MENU_ROW: f32 = 34.0;
 const MENU_PAD: f32 = 6.0;
 const MENU_SEP_PAD: f32 = 4.0;
 const MENU_GAP: f32 = 8.0;
-const MENU_BG: Color = palette::rgba(16, 21, 38, 0.98);
+const MENU_BG: Color = palette::CTX;
+/// Where the cards start while picking: under the screenshot tool's toolbar.
+const PICK_TOP: f32 = 160.0;
 /// A window's row's app icon, in its colours.
 const MENU_ICON: f32 = 18.0;
 /// The search's results: a tile's size and icon, the gap between, the
@@ -152,13 +156,17 @@ const UNKNOWN: Size = Size::new(1600.0, 1000.0);
 const RECENCY: f32 = 0.08;
 /// The title bar: night over whatever the wallpaper is, lighter under the
 /// pointer.
-const TITLE_BG: Color = palette::rgba(16, 21, 38, 0.92);
-const TITLE_HOVER: Color = palette::rgba(44, 56, 96, 0.96);
+// The panels' slate glass, frosted behind where it lies over the desktop.
+const TITLE_BG: Color = palette::PANE;
+const TITLE_HOVER: Color = palette::rgba(96, 110, 152, 0.88);
 /// A picture's outline at rest, a hair to set it off the wallpaper.
 const EDGE: Color = palette::rgba(8, 11, 22, 0.3);
 
 #[derive(Clone, Debug)]
 pub enum Message {
+    /// Where the search, the dock, the results and the menus are now: the
+    /// glass the compositor frosts behind.
+    Frost(Vec<Rectangle>),
     /// The button went down on a window's card (its id).
     Press(String),
     /// A window's × pressed.
@@ -264,6 +272,10 @@ pub struct Overview {
     /// Every app shown (the dock's grid), and the app whose menu is open.
     pub all_apps: bool,
     pub menu: Option<Menu>,
+    /// The glass's rectangles as last reported.
+    pub frost: Vec<Rectangle>,
+    /// Up for the screenshot tool: a card pressed is picked, not raised.
+    pub pick: bool,
     /// Scrolling not yet a step, and the workspace stepped to until the
     /// compositor says it's active.
     pub scrolled: f32,
@@ -298,6 +310,8 @@ impl Overview {
             picked: 0,
             all_apps: false,
             menu: None,
+            frost: Vec::new(),
+            pick: false,
             scrolled: 0.0,
             scroll_at: None,
             stepped_at: None,
@@ -439,7 +453,7 @@ impl Overview {
             .width(Length::Fixed(width))
             .class(panel_style());
         let at = Point::new(((size.width - width) / 2.0).round(), LAUNCHER_TOP);
-        let mut placed = Placed::new(size).occluding().push(card, at, width);
+        let mut placed = Placed::new(size).occluding().push(card, at, width).frosted();
         if let Some(asked) = &self.menu {
             let ordered: Vec<&Window> = windows.iter().collect();
             let item = entry(&asked.key, apps, &ordered);
@@ -452,7 +466,10 @@ impl Overview {
                 size.height - MARGIN,
             );
         }
-        placed.on_press_outside(Message::Close).into()
+        placed
+            .on_press_outside(Message::Close)
+            .on_frosted_bounds(self.frost.clone(), Message::Frost)
+            .into()
     }
 
     /// What the search lists, in order: by the query's prefix (see
@@ -557,8 +574,14 @@ impl Overview {
         // place, and the search's (its text, its focus) must not move when
         // the workspaces step aside for a search.
         // The search, centred on the screen.
+        // Picking for the screenshot tool: no search, no dock; its own
+        // toolbar lies over the top middle.
         let search_at = Point::new(((size.width - SEARCH_WIDTH) / 2.0).round(), MARGIN);
-        placed = placed.push(self.search_bar(SEARCH_WIDTH), search_at, SEARCH_WIDTH);
+        if !self.pick {
+            placed = placed
+                .push(self.search_bar(SEARCH_WIDTH), search_at, SEARCH_WIDTH)
+                .frosted();
+        }
 
         // The dock, centred on the screen at the bottom; in the order the
         // cards keep, so it doesn't shuffle either.
@@ -575,7 +598,11 @@ impl Overview {
             ((size.width - dock_width) / 2.0).round(),
             size.height - DOCK_BOTTOM - DOCK_HEIGHT,
         );
-        placed = placed.push(dock_bar(&items, self.all_apps), dock_at, dock_width);
+        if !self.pick {
+            placed = placed
+                .push(dock_bar(&items, self.all_apps), dock_at, dock_width)
+                .frosted();
+        }
 
         let mut y = MARGIN;
         for space in spaces.iter().filter(|_| !searching) {
@@ -600,11 +627,12 @@ impl Overview {
         // column and between the search and the dock, each row centred on
         // the screen unless that would put it over the column.
         let left = MARGIN + side + GAP;
-        let top = MARGIN + SEARCH_HEIGHT + GAP;
-        let room = Size::new(
-            size.width - left - MARGIN,
-            size.height - top - DOCK_BOTTOM - DOCK_HEIGHT - GAP,
-        );
+        let (top, bottom) = if self.pick {
+            (PICK_TOP, MARGIN)
+        } else {
+            (MARGIN + SEARCH_HEIGHT + GAP, DOCK_BOTTOM + DOCK_HEIGHT + GAP)
+        };
+        let room = Size::new(size.width - left - MARGIN, size.height - top - bottom);
         let centre = size.width / 2.0 - left;
 
         // Searching, as GNOME does: the windows and workspaces step aside,
@@ -623,11 +651,13 @@ impl Overview {
                 } else {
                     results_panel(&listed, picked, room, apps)
                 };
-                placed = placed.push(
-                    panel,
-                    Point::new(((size.width - width) / 2.0).round(), panel_top),
-                    width,
-                );
+                placed = placed
+                    .push(
+                        panel,
+                        Point::new(((size.width - width) / 2.0).round(), panel_top),
+                        width,
+                    )
+                    .frosted();
             }
         } else {
             // Each window's size, from its picture: the cards keep the
@@ -687,9 +717,13 @@ impl Overview {
 
         // See-through: cosmic-comp draws no windows while it shows, so
         // what's behind is the desktop.
-        widget::mouse_area(placed.on_press_outside(Message::Close))
-            .on_scroll(Message::Scroll)
-            .into()
+        widget::mouse_area(
+            placed
+                .on_press_outside(Message::Close)
+                .on_frosted_bounds(self.frost.clone(), Message::Frost),
+        )
+        .on_scroll(Message::Scroll)
+        .into()
     }
 
     /// The search: a text input like any other (selecting, pasting,
@@ -701,7 +735,12 @@ impl Overview {
                 icon_color: Some(palette::MUTED),
                 ..Default::default()
             }));
-        let input = widget::text_input("Type to search, or ? for more", self.query.clone())
+        let hint = if self.pick {
+            "Click a window to capture it · Esc cancels"
+        } else {
+            "Type to search, or ? for more"
+        };
+        let input = widget::text_input(hint, self.query.clone())
             .id(SEARCH.clone())
             .on_input(Message::Query)
             .on_submit(|_| Message::Enter)
@@ -815,39 +854,101 @@ impl Overview {
             w.title.clone()
         };
         let label = switcher::label(w, &title, Some(close_button(&w.id)));
-        let bar = widget::container(label)
-            .padding([0.0, TITLE_PAD])
-            .width(Length::Fixed(width))
-            .center_y(Length::Fixed(TITLE))
-            .class(fill(if hovered { TITLE_HOVER } else { TITLE_BG }, None));
         let size = picture;
         let picture: Element<'a, Message> = match pictures.get(&w.id) {
             // Filling a box of its own shape: nothing round it.
             // Below this surface, as the workspaces' are: a dock menu can lie
             // over it.
-            Some(buffer) => Subsurface::new(buffer.clone())
-                .width(Length::Fill)
-                .height(Length::Fill)
-                .alpha(if dragged { 0.4 } else { 1.0 })
-                .z(-1)
-                .into(),
+            Some(buffer) => {
+                let alpha = if dragged { 0.4 } else { 1.0 };
+                let shot = Subsurface::new(buffer.clone())
+                    .width(Length::Fill)
+                    .height(Length::Fill)
+                    .alpha(alpha)
+                    .z(-1);
+                // The file explorer's glass is see-through by design; under its
+                // picture, what the compositor's frost gives it on the desktop.
+                // Inset to stay inside its rounded corners.
+                match (w.app_id == crate::files::APP_ID).then(backing).flatten() {
+                    Some(back) => iced::widget::stack![
+                        widget::container(
+                            Subsurface::new(back)
+                                .width(Length::Fill)
+                                .height(Length::Fill)
+                                .alpha(alpha)
+                                .z(-2),
+                        )
+                        .padding(2),
+                        shot,
+                    ]
+                    .into(),
+                    None => shot.into(),
+                }
+            }
             None => switcher::mark(&w.app_id, size.height.min(size.width) * 0.6),
         };
-        let edge = if hovered { palette::ACCENT } else { EDGE };
-        let frame = widget::container(picture)
-            .center_x(Length::Fixed(size.width + 2.0 * RING))
-            .center_y(Length::Fixed(size.height + 2.0 * RING))
-            .padding(RING)
-            .class(outline(edge, Color::TRANSPARENT));
-        let card = widget::column::with_children(vec![bar.into(), frame.into()])
-            .spacing(TITLE_GAP)
-            .align_x(iced::Alignment::Center);
-        widget::mouse_area(card)
+        widget::mouse_area(window_card(label, picture, width, size, hovered))
             .on_press(Message::Press(w.id.clone()))
             .on_enter(Message::Hover(target.clone(), true))
             .on_exit(Message::Hover(target, false))
             .into()
     }
+}
+
+/// A window's card as the overview draws it, `width` wide: the title bar
+/// (its label) over the picture at `size`, ringed in the accent under the
+/// pointer.
+fn window_card<'a, M: 'a>(
+    label: Element<'a, M>,
+    picture: Element<'a, M>,
+    width: f32,
+    size: Size,
+    hovered: bool,
+) -> Element<'a, M> {
+    let bar = widget::container(label)
+        .padding([0.0, TITLE_PAD])
+        .width(Length::Fixed(width))
+        .center_y(Length::Fixed(TITLE))
+        .class(fill(if hovered { TITLE_HOVER } else { TITLE_BG }, None));
+    let edge = if hovered { palette::ACCENT } else { EDGE };
+    let frame = widget::container(picture)
+        .center_x(Length::Fixed(size.width + 2.0 * RING))
+        .center_y(Length::Fixed(size.height + 2.0 * RING))
+        .padding(RING)
+        .class(outline(edge, Color::TRANSPARENT));
+    widget::column::with_children(vec![bar.into(), frame.into()])
+        .spacing(TITLE_GAP)
+        .align_x(iced::Alignment::Center)
+        .into()
+}
+
+/// One pixel of the frost the explorer's glass lies on on the desktop (its
+/// tint over this comes out as it looks there), stretched under its
+/// picture: a picture has nothing behind it but the wallpaper.
+fn backing() -> Option<SubsurfaceBuffer> {
+    thread_local! {
+        static BACKING: Option<SubsurfaceBuffer> = {
+            use std::{io::Write, os::fd::FromRawFd};
+            // SAFETY: memfd_create returns a new fd (or -1), owned by the File.
+            let fd = unsafe { libc::memfd_create(c"cabin-backing".as_ptr(), libc::MFD_CLOEXEC) };
+            (fd >= 0)
+                .then(|| unsafe { std::fs::File::from_raw_fd(fd) })
+                // XRGB8888, little-endian: blue, green, red, unused.
+                .filter(|mut file| file.write_all(&[54, 34, 28, 255]).is_ok())
+                .map(|file| {
+                    let source = BufferSource::Shm(Shmbuf {
+                        fd: file.into(),
+                        offset: 0,
+                        width: 1,
+                        height: 1,
+                        stride: 4,
+                        format: cosmic::cctk::sctk::reexports::client::protocol::wl_shm::Format::Xrgb8888,
+                    });
+                    SubsurfaceBuffer::new(std::sync::Arc::new(source)).0
+                })
+        };
+    }
+    BACKING.with(Clone::clone)
 }
 
 /// The workspaces of the output in use: the group holding the window used
@@ -1570,11 +1671,10 @@ fn with_menu<'a>(
     )
     .on_press(Message::CloseMenu)
     .on_right_press(Message::CloseMenu);
-    placed.push(sheet, Point::ORIGIN, size.width).push(
-        menu,
-        Point::new(x.round(), y.max(MARGIN).round()),
-        MENU_WIDTH,
-    )
+    placed
+        .push(sheet, Point::ORIGIN, size.width)
+        .push(menu, Point::new(x.round(), y.max(MARGIN).round()), MENU_WIDTH)
+        .frosted()
 }
 
 /// An app's menu, and its height: its windows (to go to one); its own
