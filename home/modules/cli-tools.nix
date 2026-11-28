@@ -35,6 +35,7 @@ in {
       file
       which
       gnupg
+      devenv
 
       # Archive tools
       unzip

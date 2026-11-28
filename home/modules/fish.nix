@@ -24,6 +24,7 @@ in {
       interactiveShellInit = ''
         set fish_greeting
         export SHELL="${pkgs.fish}/bin/fish"
+        devenv hook fish | source
       '';
 
       shellAliases = {
