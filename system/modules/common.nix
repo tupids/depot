@@ -9,7 +9,7 @@
   config = {
     nix = {
       channel.enable = false;
-      settings.experimental-features = ["nix-command" "flakes" "flake-self-attrs"];
+      settings.experimental-features = ["nix-command" "flakes"];
       settings.trusted-users = ["@wheel" "root"];
       gc = {
         automatic = true;
@@ -25,8 +25,10 @@
     boot.kernelPackages = lib.mkOverride 1001 pkgs.linuxPackages_latest;
 
     environment.systemPackages = with pkgs; [
+      # pkgs.nixos-rebuild wraps nixpkgs' stock nix. The system's own build
+      # wraps nix.package, which is Determinate Nix.
       (writeShellScriptBin "nixos-rebuild-flake" ''
-        rebuild=(${nixos-rebuild}/bin/nixos-rebuild --flake .#${buildName} "$@")
+        rebuild=(${config.system.build.nixos-rebuild}/bin/nixos-rebuild --flake .#${buildName} "$@")
         # Builds go through nom; these need the terminal untouched.
         for arg in "$@"; do
           case $arg in

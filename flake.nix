@@ -37,6 +37,12 @@
       url = "github:cosmic-nightlight/cosmic-nightlight/v0.6.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Builds Cabin's dependencies in their own derivation, so a change to
+    # its code rebuilds only the crate (home/modules/cabin/package.nix).
+    crane.url = "github:ipetkov/crane";
+
+    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
   };
 
   outputs = {
@@ -49,6 +55,8 @@
     technorino,
     lanzaboote,
     cosmic-nightlight,
+    crane,
+    determinate,
     ...
   }: let
     variables = import ./variables.nix;
@@ -63,6 +71,8 @@
         config.allowUnfree = true;
         overlays = [
           (final: prev: {
+            craneLib = crane.mkLib final;
+
             # Keep a package but drop its .desktop files (CLI tools that ship launcher entries).
             noDesktopEntry = pkg:
               final.symlinkJoin {
@@ -115,9 +125,8 @@
         };
         modules =
           [
+            determinate.nixosModules.default
             ({pkgs, ...}: {
-              nix.package = pkgs.lix;
-
               services.envfs.enable = true;
               programs.nix-ld.enable = true;
             })
