@@ -79,6 +79,12 @@ pub fn prefer_integrated_gpu() {
         .filter(|s| !s.is_empty() && !s.contains("nvidia"))
         .map(str::to_owned)
         .collect();
+    // Else every driver installed but NVIDIA's. The disable list below
+    // doesn't last: iced removes VK_LOADER_DRIVERS_DISABLE outright once
+    // its first Vulkan instance is made, after which NVIDIA's driver loads
+    // into our next one and into every app we start (PdfCraft woke the
+    // card from the explorer). It leaves a select list alone.
+    let select = if select.is_empty() { other_vulkan_drivers() } else { select };
     if select.is_empty() {
         unset.push("VK_LOADER_DRIVERS_SELECT");
     } else {
@@ -128,6 +134,27 @@ pub fn prefer_integrated_gpu() {
             std::env::remove_var(key);
         }
     }
+}
+
+/// The Vulkan drivers installed (their manifests' file names, which the
+/// loader's select list matches) but those for NVIDIA cards: NVIDIA's own
+/// and nouveau's.
+fn other_vulkan_drivers() -> Vec<String> {
+    let data = std::env::var("XDG_DATA_DIRS").unwrap_or_default();
+    let dirs = ["/run/opengl-driver/share", "/etc"]
+        .into_iter()
+        .chain(data.split(':').filter(|d| !d.is_empty()))
+        .map(|d| std::path::Path::new(d).join("vulkan/icd.d"));
+    let mut found: Vec<String> = dirs
+        .filter_map(|dir| std::fs::read_dir(dir).ok())
+        .flatten()
+        .flatten()
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|n| n.ends_with(".json") && !n.contains("nvidia") && !n.contains("nouveau"))
+        .collect();
+    found.sort();
+    found.dedup();
+    found
 }
 
 /// Logging to stderr, which the panel or systemd passes on to the journal.

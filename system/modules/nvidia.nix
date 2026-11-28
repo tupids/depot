@@ -61,7 +61,9 @@ in {
 
     environment.systemPackages = [
       (pkgs.writeShellScriptBin "nvidia-offload" ''
-        unset VK_LOADER_DRIVERS_DISABLE
+        # Cabin's apps (and terminals) inherit its select list and layer
+        # list, which keep NVIDIA out (cabin's prefer_integrated_gpu).
+        unset VK_LOADER_DRIVERS_DISABLE VK_LOADER_DRIVERS_SELECT VK_LOADER_LAYERS_DISABLE
         export __EGL_VENDOR_LIBRARY_FILENAMES=/run/opengl-driver/share/glvnd/egl_vendor.d/10_nvidia.json:/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json
         export __NV_PRIME_RENDER_OFFLOAD=1
         export __NV_PRIME_RENDER_OFFLOAD_PROVIDER=NVIDIA-G0
