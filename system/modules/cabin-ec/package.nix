@@ -2,22 +2,28 @@
 # for the cabin Battery menu. Built from the crate next to this file.
 {
   lib,
-  rustPlatform,
-}:
-rustPlatform.buildRustPackage {
-  pname = "cabin-ec";
-  version = "0.1.0";
+  craneLib,
+}: let
+  # Shared by the dependencies' build and the crate's, so the deps stay cached.
+  common = {
+    pname = "cabin-ec";
+    version = "0.1.0";
 
-  src = lib.fileset.toSource {
-    root = ./.;
-    fileset = lib.fileset.unions [./Cargo.toml ./Cargo.lock ./src];
+    src = lib.fileset.toSource {
+      root = ./.;
+      fileset = lib.fileset.unions [./Cargo.toml ./Cargo.lock ./src];
+    };
+
+    strictDeps = true;
   };
+in
+  craneLib.buildPackage (common
+    // {
+      cargoArtifacts = craneLib.buildDepsOnly common;
 
-  cargoLock.lockFile = ./Cargo.lock;
-
-  meta = {
-    description = "The Framework laptop's USB-C charger as its EC sees it, for the cabin panels";
-    license = lib.licenses.gpl3Only;
-    mainProgram = "cabin-ec";
-  };
-}
+      meta = {
+        description = "The Framework laptop's USB-C charger as its EC sees it, for the cabin panels";
+        license = lib.licenses.gpl3Only;
+        mainProgram = "cabin-ec";
+      };
+    })
