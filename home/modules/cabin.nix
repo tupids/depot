@@ -76,11 +76,31 @@ in {
       Install.WantedBy = ["graphical-session.target"];
     };
 
-    # Folders and drives open in it (xdg-open, every app's "open folder").
-    xdg.mimeApps.defaultApplications = {
-      "inode/directory" = "dev.troy.Cabin.Files.desktop";
-      "inode/mount-point" = "dev.troy.Cabin.Files.desktop";
-    };
+    # Folders and drives open in it (xdg-open, every app's "open folder"),
+    # and so do archives (browsed as folders) and disk images (mounted):
+    # the types its desktop entry lists (data/dev.troy.Cabin.Files.desktop.in).
+    xdg.mimeApps.defaultApplications = lib.genAttrs ([
+      "inode/directory"
+      "inode/mount-point"
+      "application/zip"
+      "application/x-7z-compressed"
+      "application/x-tar"
+      "application/x-compressed-tar"
+      "application/x-zstd-compressed-tar"
+      "application/x-xz-compressed-tar"
+      "application/x-bzip2-compressed-tar"
+      "application/x-lz4-compressed-tar"
+      "application/gzip"
+      "application/zstd"
+      "application/x-xz"
+      "application/x-bzip2"
+      "application/x-lz4"
+      "application/x-brotli"
+      "application/vnd.efi.iso"
+      "application/x-cd-image"
+      "application/vnd.efi.img"
+      "application/vnd.squashfs"
+    ]) (_: "dev.troy.Cabin.Files.desktop");
 
     # Apps' Open and Save dialogs from it. These files replace the system's
     # cosmic-portals.conf, so its lines are copied (as NixOS writes them);

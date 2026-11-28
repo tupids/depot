@@ -48,6 +48,12 @@ pub enum Message {
     Open,
     Scroll(ScrollDelta),
     Done,
+    /// A drag over the dots (or off them); held there long enough, the
+    /// overview opened, so the drag can go on into a window.
+    DragOver(bool),
+    /// A frame while a drag waits on the dots: drawn brighter, the
+    /// overview opened when due.
+    Frame,
 }
 
 /// What the wayland thread reports.
@@ -74,6 +80,8 @@ pub struct WorkspacesApp {
     scrolled: f32,
     /// The workspace asked for, until the compositor confirms a change.
     pending: Option<usize>,
+    /// A drag resting on the dots.
+    spring: crate::ui::spring::Spring<()>,
 }
 
 impl WorkspacesApp {
@@ -128,23 +136,22 @@ fn dot<'a>(active: bool, horizontal: bool) -> Element<'a, Message> {
         .into()
 }
 
-fn hover_style() -> theme::Button {
-    fn style(hovered: bool) -> widget::button::Style {
-        widget::button::Style {
-            background: Some(Background::Color(if hovered {
-                palette::alpha(iced::Color::WHITE, 0.16)
-            } else {
-                iced::Color::TRANSPARENT
-            })),
-            border_radius: 12.0.into(),
-            ..widget::button::Style::new()
-        }
-    }
+/// Lit under the pointer; in `glow` while a drag waits on it.
+fn hover_style(glow: Option<iced::Color>) -> theme::Button {
+    let style = move |hovered: bool| widget::button::Style {
+        background: Some(Background::Color(match glow {
+            Some(glow) => glow,
+            None if hovered => palette::alpha(iced::Color::WHITE, 0.16),
+            None => iced::Color::TRANSPARENT,
+        })),
+        border_radius: 12.0.into(),
+        ..widget::button::Style::new()
+    };
     theme::Button::Custom {
-        active: Box::new(|_, _| style(false)),
-        disabled: Box::new(|_| style(false)),
-        hovered: Box::new(|_, _| style(true)),
-        pressed: Box::new(|_, _| style(true)),
+        active: Box::new(move |_, _| style(false)),
+        disabled: Box::new(move |_| style(false)),
+        hovered: Box::new(move |_, _| style(true)),
+        pressed: Box::new(move |_, _| style(true)),
     }
 }
 
@@ -162,6 +169,7 @@ impl cosmic::Application for WorkspacesApp {
                 commands: None,
                 scrolled: 0.0,
                 pending: None,
+                spring: Default::default(),
             },
             Task::none(),
         )
@@ -204,6 +212,12 @@ impl cosmic::Application for WorkspacesApp {
                 });
             }
             Message::Done => {}
+            Message::DragOver(over) => self.spring.over(over.then_some(())),
+            Message::Frame => {
+                if self.spring.due().is_some() {
+                    return self.update(Message::Open);
+                }
+            }
             Message::Scroll(delta) => {
                 let (x, y) = match delta {
                     ScrollDelta::Lines { x, y } => (x * STEP, y * STEP),
@@ -222,7 +236,12 @@ impl cosmic::Application for WorkspacesApp {
     }
 
     fn subscription(&self) -> Subscription<Message> {
-        subscription().map(Message::Wayland)
+        let waiting = if self.spring.waiting() {
+            iced::time::every(crate::ui::spring::FRAME).map(|_| Message::Frame)
+        } else {
+            Subscription::none()
+        };
+        Subscription::batch([subscription().map(Message::Wayland), waiting])
     }
 
     fn view(&self) -> Element<'_, Message> {
@@ -252,9 +271,17 @@ impl cosmic::Application for WorkspacesApp {
         };
         let button = widget::button::custom(content)
             .padding(padding)
-            .class(hover_style())
+            .class(hover_style(match self.spring.progress(&()) {
+                waited if waited > 0.0 => Some(crate::ui::spring::charge(
+                    palette::alpha(iced::Color::WHITE, 0.16),
+                    palette::alpha(palette::ACCENT, 0.7),
+                    waited,
+                )),
+                _ => None,
+            }))
             .on_press(Message::Open);
         let area = widget::mouse_area(button).on_scroll(Message::Scroll);
+        let area = crate::ui::spring::zone(area, Message::DragOver(true), Message::DragOver(false));
         widget::autosize::autosize(area, widget::Id::new("cabin-workspaces")).into()
     }
 }

@@ -311,6 +311,43 @@ pub struct Look {
     pub tint: Color,
 }
 
+/// Whether a file of this type may be a program when it's executable:
+/// a binary, a script or any text (GNOME's rule), or an AppImage.
+pub fn can_run(mime: &str) -> bool {
+    lineage(mime).iter().any(|m| {
+        ["application/x-executable", "text/plain", "application/x-iso9660-appimage", "application/vnd.appimage"].contains(m)
+    })
+}
+
+/// Whether a type is something a handler might run rather than show: a
+/// program, a script, a launcher, a package of code.
+pub fn runs_code(mime: &str) -> bool {
+    lineage(mime).iter().any(|m| {
+        [
+            "application/x-desktop",
+            "application/x-executable",
+            "application/x-pie-executable",
+            "application/x-sharedlib",
+            "application/x-shellscript",
+            "application/x-msdownload",
+            "application/x-ms-dos-executable",
+            "application/vnd.microsoft.portable-executable",
+            "application/x-msi",
+            "application/x-java-archive",
+            "application/vnd.appimage",
+            "application/x-appimage",
+            "application/x-flatpak",
+            "application/x-flatpakref",
+            "text/x-python",
+            "text/x-python3",
+            "application/x-perl",
+            "application/x-ruby",
+            "text/javascript",
+        ]
+        .contains(m)
+    })
+}
+
 pub fn look(mime: &str) -> Look {
     let (icon, tint) = kind(mime);
     Look { icon, tint }
@@ -328,6 +365,9 @@ const DOCUMENT: Color = Color::from_rgb(0.553, 0.722, 0.941);
 const SHEET: Color = Color::from_rgb(0.604, 0.820, 0.604);
 const SLIDES: Color = Color::from_rgb(0.949, 0.651, 0.353);
 const PLAIN: Color = Color::from_rgb(0.80, 0.83, 0.90);
+/// A disc's silver-blue, for ISOs and disk images.
+const DISC: Color = Color::from_rgb(0.62, 0.78, 0.96);
+const APP: Color = Color::from_rgb(0.55, 0.84, 0.86);
 
 fn kind(mime: &str) -> (&'static str, Color) {
     if mime == DIRECTORY {
@@ -351,16 +391,30 @@ fn kind(mime: &str) -> (&'static str, Color) {
         ("presentation", SLIDES)
     } else if sub.contains("wordprocessing") || sub.contains("opendocument.text") || sub == "msword" || sub == "rtf" {
         ("file-description", DOCUMENT)
+    // Images by their own type, most particular first: their lineage runs
+    // AppImage → ISO → disk image, and snap → SquashFS → disk image.
+    } else if ["x-iso9660-appimage", "vnd.appimage", "x-appimage"].contains(&sub) {
+        ("app-window", APP)
+    } else if ["vnd.snap", "vnd.flatpak", "x-flatpak", "vnd.debian.binary-package", "x-rpm", "x-deb"].contains(&sub) {
+        ("package", ARCHIVE)
+    } else if ["vnd.squashfs", "x-squashfs"].contains(&sub) {
+        ("stack-2", ARCHIVE)
+    } else if ["vnd.efi.iso", "x-cd-image", "x-iso9660-image"].contains(&sub) {
+        ("disc", DISC)
+    } else if ["vnd.efi.img", "x-raw-disk-image"].contains(&sub) || sub.contains("disk-image") {
+        ("device-floppy", DISC)
+    } else if is("application/x-tar") || is("application/x-compressed-tar") || sub.ends_with("-compressed-tar") {
+        ("archive", ARCHIVE)
     } else if is("application/zip")
         || is("application/x-tar")
         || is("application/gzip")
         || is("application/x-compressed-tar")
-        || ["x-7z-compressed", "vnd.rar", "x-rar", "x-xz", "zstd", "x-zstd", "x-bzip2", "x-bzip", "x-lzma", "x-cpio", "x-rpm", "vnd.debian.binary-package"].contains(&sub)
+        // Every compressed tar: x-zstd-compressed-tar, x-xz-compressed-tar…
+        || sub.ends_with("-compressed-tar")
+        || ["x-7z-compressed", "vnd.rar", "x-rar", "x-xz", "zstd", "x-zstd", "x-bzip2", "x-bzip", "x-bzip3", "x-lzma", "x-lz4", "x-brotli", "x-cpio"].contains(&sub)
     {
         ("file-zip", ARCHIVE)
-    } else if sub.contains("iso9660") || sub.contains("disk-image") || sub.contains("raw-disk") {
-        ("disc", PLAIN)
-    } else if ["x-executable", "x-sharedlib", "x-pie-executable", "vnd.appimage", "x-msdownload"].contains(&sub) {
+    } else if ["x-executable", "x-sharedlib", "x-pie-executable", "x-msdownload"].contains(&sub) {
         ("app-window", PLAIN)
     } else if top == "text" && sub != "plain"
         || ["json", "xml", "javascript", "x-shellscript", "toml", "yaml", "x-yaml", "sql", "x-perl", "x-ruby", "x-php", "x-python", "wasm"].contains(&sub)
@@ -510,6 +564,116 @@ pub fn default_app(mime: &str) -> Option<App> {
     apps_for(mime).into_iter().next()
 }
 
+/// A type's name inside a sentence: "plain text document", "PDF document".
+pub fn spoken(mime: &'static str) -> String {
+    let name = describe(mime);
+    let mut chars = name.chars();
+    match (chars.next(), chars.next()) {
+        (Some(first), Some(second)) if first.is_uppercase() && second.is_lowercase() => {
+            first.to_lowercase().chain(name[first.len_utf8()..].chars()).collect()
+        }
+        _ => name.to_owned(),
+    }
+}
+
+/// Whether the explorer itself opens this type (an archive it goes into, a
+/// disk image it mounts): it's the default, or nothing else is.
+pub fn ours(mime: &str) -> bool {
+    default_app(mime).is_none_or(|app| app.file == format!("{}.desktop", super::APP_ID))
+}
+
+/// A command line kept as an app of its own, so it can be a type's default
+/// for every app (xdg-open runs desktop entries): a hidden entry in the
+/// user's applications folder, one per command, listing the types it's
+/// been made the default for. Its file name, for a mimeapps list.
+pub fn save_command(command: &str, terminal: bool, mime: &str) -> std::io::Result<String> {
+    use sha2::Digest;
+    let command = crate::backend::apps::with_files(command.trim());
+    if command.contains('\n') {
+        return Err(std::io::Error::other("a command is one line"));
+    }
+    let hash = sha2::Sha256::digest(format!("{command}\n{terminal}"));
+    let file = format!("cabin-command-{:02x}{:02x}{:02x}{:02x}.desktop", hash[0], hash[1], hash[2], hash[3]);
+    let dir = dirs::data_dir().unwrap_or_else(|| super::fs::home().join(".local/share")).join("applications");
+    std::fs::create_dir_all(&dir)?;
+    let path = dir.join(&file);
+    // The types it opens already, and this one.
+    let mut types: Vec<String> = std::fs::read_to_string(&path)
+        .ok()
+        .and_then(|text| text.lines().find_map(|l| l.strip_prefix("MimeType=").map(str::to_owned)))
+        .map(|list| list.split(';').filter(|t| !t.is_empty()).map(str::to_owned).collect())
+        .unwrap_or_default();
+    if !types.iter().any(|t| t == mime) {
+        types.push(mime.to_owned());
+    }
+    // Named for its program ("nvim"), as the Open With list shows it.
+    let program = command.split_whitespace().next().unwrap_or("Command").trim_matches(['"', '\'']);
+    let name = std::path::Path::new(program).file_name().map_or(program.into(), |n| n.to_string_lossy());
+    // shortcut: the command goes in as typed, not re-escaped for a desktop entry's string rules (a `\` in it reads as an escape); fine for ordinary commands.
+    let text = format!(
+        "[Desktop Entry]\nType=Application\nName={name}\nComment=Made in Files' Open With: {command}\nExec={command}\nTerminal={terminal}\nNoDisplay=true\nMimeType={};\n",
+        types.join(";")
+    );
+    let aside = path.with_extension("desktop.new");
+    std::fs::write(&aside, text)?;
+    std::fs::rename(&aside, &path)?;
+    Ok(file)
+}
+
+/// An app (its desktop file's name) made a type's default: written to the
+/// desktop's own list in the config folder (`cosmic-mimeapps.list`), which
+/// outranks the plain `mimeapps.list` (home-manager's, a link not to be
+/// written), for xdg-open, GTK's apps and the portal as for the explorer.
+pub fn set_default(mime: &str, desktop_file: &str) -> std::io::Result<()> {
+    let config = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| super::fs::home().join(".config"));
+    let desktop = std::env::var("XDG_CURRENT_DESKTOP")
+        .ok()
+        .and_then(|d| d.split(':').find(|d| !d.is_empty()).map(str::to_lowercase))
+        .unwrap_or_else(|| "cosmic".to_owned());
+    let file = config.join(format!("{desktop}-mimeapps.list"));
+    let text = std::fs::read_to_string(&file).unwrap_or_default();
+    // Written whole beside it, then put in its place.
+    let aside = file.with_extension("list.new");
+    std::fs::write(&aside, with_default(&text, mime, desktop_file))?;
+    std::fs::rename(&aside, &file)?;
+    reload();
+    Ok(())
+}
+
+/// A mimeapps list with `mime`'s default set to `desktop` (in its
+/// Default Applications group, made if missing), all else as it was.
+fn with_default(text: &str, mime: &str, desktop: &str) -> String {
+    let line = format!("{mime}={desktop}\n");
+    let mut out = String::new();
+    let (mut in_defaults, mut done) = (false, false);
+    for row in text.lines() {
+        if row.trim_start().starts_with('[') {
+            if in_defaults && !done {
+                out.push_str(&line);
+                done = true;
+            }
+            in_defaults = row.trim() == "[Default Applications]";
+        } else if in_defaults && row.split_once('=').is_some_and(|(key, _)| key.trim() == mime) {
+            if !done {
+                out.push_str(&line);
+                done = true;
+            }
+            continue;
+        }
+        out.push_str(row);
+        out.push('\n');
+    }
+    if !done {
+        if !in_defaults {
+            out.push_str("[Default Applications]\n");
+        }
+        out.push_str(&line);
+    }
+    out
+}
+
 /// Every app that opens files, by name: Open With's "Other app".
 pub fn all_openers() -> Vec<App> {
     let Some(openers) = OPENERS.read().ok().and_then(|o| o.clone()) else {
@@ -523,6 +687,23 @@ pub fn all_openers() -> Vec<App> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_default_is_set_in_its_group_and_nothing_else_moves() {
+        let before = "[Added Associations]\ntext/plain=a.desktop\n\n[Default Applications]\ntext/plain=old.desktop\nimage/png=view.desktop\n";
+        let after = with_default(before, "text/plain", "New.desktop");
+        assert_eq!(
+            after,
+            "[Added Associations]\ntext/plain=a.desktop\n\n[Default Applications]\ntext/plain=New.desktop\nimage/png=view.desktop\n"
+        );
+        // No such group yet: made; an empty list likewise.
+        assert_eq!(with_default("[Added Associations]\nx/y=a.desktop\n", "x/y", "b.desktop"),
+            "[Added Associations]\nx/y=a.desktop\n[Default Applications]\nx/y=b.desktop\n");
+        assert_eq!(with_default("", "x/y", "b.desktop"), "[Default Applications]\nx/y=b.desktop\n");
+        // A new type in the group: added at its end, before the next group.
+        assert_eq!(with_default("[Default Applications]\na/b=c.desktop\n[Other]\nk=v\n", "x/y", "d.desktop"),
+            "[Default Applications]\na/b=c.desktop\nx/y=d.desktop\n[Other]\nk=v\n");
+    }
 
     #[test]
     fn globs_match_like_a_shell() {
@@ -548,7 +729,23 @@ mod tests {
         assert_eq!(guess("noext"), UNKNOWN);
         assert_eq!(describe("image/png"), "PNG image");
         assert!(lineage("text/rust").contains(&"text/plain"));
-        assert_eq!(look("application/x-compressed-tar").icon, "file-zip");
+        assert_eq!(look("application/x-compressed-tar").icon, "archive");
+        assert_eq!(look("application/x-zstd-compressed-tar").icon, "archive");
+        // By what the database calls them now, not their older aliases.
+        assert_eq!(look(guess("debian.iso")).icon, "disc");
+        assert_eq!(look(guess("sd.img")).icon, "device-floppy");
+        assert_eq!(look(guess("Krita.AppImage")).icon, "app-window");
+        assert_eq!(look(guess("hello.snap")).icon, "package");
+        assert_eq!(look(guess("root.squashfs")).icon, "stack-2");
+        // What may be run when it's executable: programs, scripts, text, AppImages.
+        assert!(can_run("application/x-executable") && can_run("application/x-shellscript"));
+        assert!(can_run(guess("notes.txt")) && can_run(guess("Krita.AppImage")));
+        assert!(!can_run(guess("photo.png")) && !can_run(guess("report.pdf")) && !can_run(guess("a.zip")));
+        assert_eq!(look("application/zip").icon, "file-zip");
+        assert!(runs_code("application/x-desktop"));
+        assert!(runs_code("application/x-shellscript"));
+        assert!(!runs_code("text/plain"));
+        assert!(!runs_code("image/png"));
         reload();
         let apps: Vec<String> = apps_for("text/plain").into_iter().map(|a| a.name).collect();
         println!("text/plain opens with {apps:?}");

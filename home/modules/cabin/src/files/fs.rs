@@ -381,6 +381,29 @@ fn unescape_octal(s: &str) -> Vec<u8> {
     out
 }
 
+/// Whether the filesystem holding this path is mounted read-only (a disc,
+/// an image mounted so, a drive with its lock on).
+pub fn read_only(path: &Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    let Ok(c) = std::ffi::CString::new(path.as_os_str().as_bytes()) else {
+        return false;
+    };
+    let mut stat: libc::statvfs = unsafe { std::mem::zeroed() };
+    // SAFETY: a valid C string and a zeroed struct for the kernel to fill.
+    unsafe { libc::statvfs(c.as_ptr(), &mut stat) == 0 && stat.f_flag & libc::ST_RDONLY != 0 }
+}
+
+/// Whether things can be made, changed or removed in a folder: its
+/// filesystem isn't read-only, and it's the user's to write to.
+pub fn writable(dir: &Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    let Ok(c) = std::ffi::CString::new(dir.as_os_str().as_bytes()) else {
+        return false;
+    };
+    // SAFETY: a valid C string.
+    !read_only(dir) && unsafe { libc::access(c.as_ptr(), libc::W_OK) == 0 }
+}
+
 /// Free and total bytes on the filesystem holding this path.
 pub fn room(path: &Path) -> Option<(u64, u64)> {
     use std::os::unix::ffi::OsStrExt;
@@ -483,6 +506,12 @@ pub struct Prefs {
     pub hidden: bool,
     pub sort: Sort,
     pub descending: bool,
+    /// The sidebar's width, and the list's Size, Modified and Type
+    /// columns', as dragged.
+    pub sidebar: f32,
+    pub size_w: f32,
+    pub date_w: f32,
+    pub kind_w: f32,
 }
 
 impl Default for Prefs {
@@ -492,6 +521,10 @@ impl Default for Prefs {
             hidden: false,
             sort: Sort::Name,
             descending: false,
+            sidebar: super::SIDEBAR_W,
+            size_w: 96.0,
+            date_w: 150.0,
+            kind_w: 170.0,
         }
     }
 }

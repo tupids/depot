@@ -16,7 +16,10 @@ use std::{
     sync::atomic::{AtomicBool, Ordering::Relaxed},
 };
 
-use super::fs::{self, Entry};
+use super::{
+    archive,
+    fs::{self, Entry},
+};
 
 #[derive(Clone, Debug)]
 pub enum Op {
@@ -30,6 +33,34 @@ pub enum Op {
     EmptyTrash,
     /// (where it was, where it is): back again (a move or rename undone).
     Return(Vec<(PathBuf, PathBuf)>),
+    /// Items packed into a new archive at `to` (replacing what's there,
+    /// once the new one is whole, if `replace`).
+    Compress {
+        items: Vec<PathBuf>,
+        to: PathBuf,
+        format: archive::Format,
+        options: archive::Options,
+        replace: bool,
+    },
+    /// All of an archive unpacked into `to`, in a new folder or loose (see
+    /// `archive::unpack`); that folder shown once out (`show`), the archive
+    /// to the Trash after (`trash`).
+    Unpack {
+        archive: PathBuf,
+        to: PathBuf,
+        folder: Option<String>,
+        taken: archive::Taken,
+        show: bool,
+        trash: bool,
+    },
+    /// Members of an archive (paths inside) unpacked into a folder; to be
+    /// opened once out (`open`, into the cache, an older copy replaced).
+    Extract {
+        archive: PathBuf,
+        members: Vec<PathBuf>,
+        to: PathBuf,
+        open: bool,
+    },
 }
 
 impl Op {
@@ -47,6 +78,10 @@ impl Op {
             Op::Restore(list) => format!("Restoring {}", n(list)),
             Op::EmptyTrash => "Emptying the Trash".to_owned(),
             Op::Return(pairs) => format!("Putting back {} items", pairs.len()),
+            Op::Compress { items, to, .. } => format!("Compressing {} into “{}”", n(items), name(to)),
+            Op::Unpack { archive, .. } => format!("Extracting “{}”", name(archive)),
+            Op::Extract { archive, members, open: true, .. } => format!("Opening {} from “{}”", n(members), name(archive)),
+            Op::Extract { archive, members, .. } => format!("Extracting {} from “{}”", n(members), name(archive)),
         }
     }
 }
@@ -196,6 +231,52 @@ pub fn run(op: &Op, stop: &AtomicBool, progress: &mut dyn FnMut(Progress)) -> Ou
                 }
             }
         }
+        Op::Compress { items, to, format, options, replace } => match archive::create(items, to, *format, options, *replace, stop, progress) {
+            Ok(()) => out.made.push(to.clone()),
+            // Stopped: the part made is gone, and that's all there is to say.
+            Err(_) if stop.load(Relaxed) => {}
+            Err(err) => out.errors.push(format!("{}: {err}", name(to))),
+        },
+        Op::Extract { archive, members, to, open } => {
+            if *open {
+                // The cache is the user's alone; an older copy there goes.
+                use std::os::unix::fs::DirBuilderExt;
+                let _ = std::fs::DirBuilder::new().recursive(true).mode(0o700).create(to);
+                for member in members {
+                    let _ = std::fs::remove_file(to.join(member.file_name().unwrap_or_default()));
+                }
+            }
+            match archive::extract(archive, members, to, archive::Taken::KeepBoth, stop, progress) {
+                Ok(made) => {
+                    // Unpacked to be looked at: never run, and read only, so
+                    // no app saves changes to a copy that never reaches the archive.
+                    for file in made.iter().filter(|_| *open) {
+                        if let Ok(meta) = std::fs::symlink_metadata(file)
+                            && meta.is_file()
+                        {
+                            let _ = std::fs::set_permissions(file, std::fs::Permissions::from_mode(meta.mode() & 0o444));
+                        }
+                    }
+                    out.made = made;
+                }
+                Err(_) if stop.load(Relaxed) => {}
+                Err(err) => out.errors.push(format!("{}: {err}", name(archive))),
+            }
+        }
+        Op::Unpack { archive, to, folder, taken, trash: then_trash, .. } => {
+            match archive::unpack(archive, to, folder.as_deref(), *taken, stop, progress) {
+                Ok(made) => out.made = made,
+                Err(_) if stop.load(Relaxed) => {}
+                Err(err) => out.errors.push(format!("{}: {err}", name(archive))),
+            }
+            // Only once all of it is out: the archive to the Trash, which Undo brings back.
+            if *then_trash && out.errors.is_empty() && !stop.load(Relaxed) {
+                match trash(archive) {
+                    Ok(place) => out.undo = Some(Undo::Trashed(vec![place])),
+                    Err(err) => out.errors.push(format!("{}: {err}", name(archive))),
+                }
+            }
+        }
         Op::EmptyTrash => {
             for trash in trashes() {
                 for sub in ["files", "info"] {
@@ -231,28 +312,34 @@ fn tally(path: &Path) -> u64 {
 /// `wanted` if no file has that name yet, else the first of "name (2).ext",
 /// "name (3).ext"… free; a copy beside its original is "name (copy).ext".
 pub fn free_name(wanted: &Path, copy: bool) -> PathBuf {
-    if std::fs::symlink_metadata(wanted).is_err() {
+    free_name_by(wanted, copy, wanted.is_dir(), |p| std::fs::symlink_metadata(p).is_ok())
+}
+
+/// `free_name`, asking `taken` rather than the disk: a menu naming what a
+/// choice will make, from the listing it's over.
+pub fn free_name_by(wanted: &Path, copy: bool, dir: bool, taken: impl Fn(&Path) -> bool) -> PathBuf {
+    if !taken(wanted) {
         return wanted.to_owned();
     }
     let parent = wanted.parent().unwrap_or(Path::new("/"));
     let full = name(wanted);
     // A folder's dots are part of its name; a file keeps its extension(s).
-    let (stem, ext) = match full.find('.').filter(|&i| i > 0 && !wanted.is_dir()) {
+    let (stem, ext) = match full.find('.').filter(|&i| i > 0 && !dir) {
         Some(i) if full[i..].len() <= 8 => (full[..i].to_owned(), full[i..].to_owned()),
-        _ => match full.rfind('.').filter(|&i| i > 0 && !wanted.is_dir()) {
+        _ => match full.rfind('.').filter(|&i| i > 0 && !dir) {
             Some(i) => (full[..i].to_owned(), full[i..].to_owned()),
             None => (full.clone(), String::new()),
         },
     };
     if copy {
         let candidate = parent.join(format!("{stem} (copy){ext}"));
-        if std::fs::symlink_metadata(&candidate).is_err() {
+        if !taken(&candidate) {
             return candidate;
         }
     }
     (2..)
         .map(|n| parent.join(format!("{stem} ({n}){ext}")))
-        .find(|p| std::fs::symlink_metadata(p).is_err())
+        .find(|p| !taken(p))
         .unwrap_or_else(|| wanted.to_owned())
 }
 
@@ -354,11 +441,39 @@ fn copy_file(
     Ok(())
 }
 
+/// Gone for good. A folder inside that forbids taking things out of it
+/// (read-only, as some zips from Windows unpack) is made writable first if
+/// it's the user's own: it's going anyway.
 fn remove(path: &Path) -> std::io::Result<()> {
-    if std::fs::symlink_metadata(path)?.is_dir() {
-        std::fs::remove_dir_all(path)
-    } else {
-        std::fs::remove_file(path)
+    if !std::fs::symlink_metadata(path)?.is_dir() {
+        return std::fs::remove_file(path);
+    }
+    match std::fs::remove_dir_all(path) {
+        Err(err) if err.kind() == std::io::ErrorKind::PermissionDenied => {
+            unlock(path);
+            std::fs::remove_dir_all(path)
+        }
+        result => result,
+    }
+}
+
+/// This folder and every one in it (links not followed) writable and
+/// enterable by its owner, where that's the user.
+fn unlock(dir: &Path) {
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+    let Ok(meta) = std::fs::symlink_metadata(dir) else {
+        return;
+    };
+    if !meta.is_dir() || meta.uid() != uid() {
+        return;
+    }
+    if meta.mode() & 0o700 != 0o700 {
+        let _ = std::fs::set_permissions(dir, std::fs::Permissions::from_mode(meta.mode() | 0o700));
+    }
+    for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        if entry.file_type().is_ok_and(|t| t.is_dir()) {
+            unlock(&entry.path());
+        }
     }
 }
 
@@ -603,6 +718,21 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn read_only_folders_inside_still_go() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = scratch("locked");
+        let gone = dir.join("driver");
+        let locked = gone.join("x64/rcraid");
+        std::fs::create_dir_all(&locked).unwrap();
+        std::fs::write(locked.join("rcraid.sys"), "x").unwrap();
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o555)).unwrap();
+        assert!(std::fs::remove_dir_all(&gone).is_err(), "as rm -rf finds it");
+        remove(&gone).unwrap();
+        assert!(!gone.exists());
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

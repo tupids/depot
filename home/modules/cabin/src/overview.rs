@@ -227,6 +227,45 @@ pub enum Message {
     /// A workspace's pin pressed.
     Pin(Workspace),
     Close,
+    /// Something from another app dragged over a card, a workspace or an
+    /// app in the dock (None: off them); held there long enough, pressed,
+    /// so the drag can go on into a window.
+    DragOver(Option<Spot>),
+    /// A frame while a drag waits there: drawn brighter, pressed when due.
+    Frame,
+}
+
+/// Where a drag can rest to press it.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Spot {
+    Card(String),
+    Space(Workspace),
+    App(String),
+}
+
+impl Spot {
+    /// What a press there sends.
+    pub fn press(self) -> Message {
+        match self {
+            Spot::Card(id) => Message::RaiseWindow(id),
+            Spot::Space(space) => Message::Space(space),
+            Spot::App(key) => Message::App(key),
+        }
+    }
+
+    /// It as the pointer's hover would light it.
+    pub fn target(&self) -> Option<Target> {
+        match self {
+            Spot::Card(id) => Some(Target::Card(id.clone())),
+            Spot::Space(space) => Some(Target::Space(space.clone())),
+            Spot::App(_) => None,
+        }
+    }
+}
+
+/// `content` springing open as `spot` when a drag rests on it.
+fn springy<'a>(content: impl Into<Element<'a, Message>>, spot: Spot) -> Element<'a, Message> {
+    ui::spring::zone(content, Message::DragOver(Some(spot)), Message::DragOver(None))
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -292,6 +331,8 @@ pub struct Overview {
     /// What looking the query up found (a sum's answer, files), for it or
     /// one of its kind before it.
     pub hits: Vec<Hit>,
+    /// Where a drag from another app is held.
+    pub spring: ui::spring::Spring<Spot>,
 }
 
 impl Overview {
@@ -319,6 +360,7 @@ impl Overview {
             speed: 0.0,
             lull: f32::INFINITY,
             pending: None,
+            spring: Default::default(),
         }
     }
 
@@ -600,7 +642,7 @@ impl Overview {
         );
         if !self.pick {
             placed = placed
-                .push(dock_bar(&items, self.all_apps), dock_at, dock_width)
+                .push(dock_bar(&items, self.all_apps, &self.spring), dock_at, dock_width)
                 .frosted();
         }
 
@@ -816,7 +858,8 @@ impl Overview {
             EDGE
         };
         let tint = if hovered {
-            palette::alpha(palette::ACCENT, 0.16)
+            let waited = self.spring.progress(&Spot::Space(space.clone()));
+            ui::spring::charge(palette::alpha(palette::ACCENT, 0.16), palette::alpha(palette::ACCENT, 0.5), waited)
         } else {
             Color::TRANSPARENT
         };
@@ -825,11 +868,11 @@ impl Overview {
             .center_y(Length::Fixed(box_.height + 2.0 * RING))
             .padding(RING)
             .class(outline(edge, tint));
-        widget::mouse_area(tile)
+        let tile = widget::mouse_area(tile)
             .on_press(Message::Space(space.clone()))
             .on_enter(Message::Hover(target.clone(), true))
-            .on_exit(Message::Hover(target, false))
-            .into()
+            .on_exit(Message::Hover(target, false));
+        springy(tile, Spot::Space(space.clone()))
     }
 
     /// A window's card, `width` wide: its title bar (mark, title, ×) over
@@ -887,29 +930,39 @@ impl Overview {
             }
             None => switcher::mark(&w.app_id, size.height.min(size.width) * 0.6),
         };
-        widget::mouse_area(window_card(label, picture, width, size, hovered))
+        let waited = self.spring.progress(&Spot::Card(w.id.clone()));
+        let card = widget::mouse_area(window_card(label, picture, width, size, hovered, waited))
             .on_press(Message::Press(w.id.clone()))
             .on_enter(Message::Hover(target.clone(), true))
-            .on_exit(Message::Hover(target, false))
-            .into()
+            .on_exit(Message::Hover(target, false));
+        // Picking for a screenshot, a drag has no business here.
+        if self.pick { card.into() } else { springy(card, Spot::Card(w.id.clone())) }
     }
 }
 
 /// A window's card as the overview draws it, `width` wide: the title bar
 /// (its label) over the picture at `size`, ringed in the accent under the
-/// pointer.
+/// pointer; its bar brightening as a drag `waited` on it (0 to 1).
 fn window_card<'a, M: 'a>(
     label: Element<'a, M>,
     picture: Element<'a, M>,
     width: f32,
     size: Size,
     hovered: bool,
+    waited: f32,
 ) -> Element<'a, M> {
     let bar = widget::container(label)
         .padding([0.0, TITLE_PAD])
         .width(Length::Fixed(width))
         .center_y(Length::Fixed(TITLE))
-        .class(fill(if hovered { TITLE_HOVER } else { TITLE_BG }, None));
+        .class(fill(
+            if hovered {
+                ui::spring::charge(TITLE_HOVER, palette::alpha(palette::ACCENT, 0.9), waited)
+            } else {
+                TITLE_BG
+            },
+            None,
+        ));
     let edge = if hovered { palette::ACCENT } else { EDGE };
     let frame = widget::container(picture)
         .center_x(Length::Fixed(size.width + 2.0 * RING))
@@ -1565,7 +1618,7 @@ fn dock_cells(items: &[DockItem]) -> (Vec<f32>, f32) {
 
 /// The dock: each app's icon, a dot under it while it has windows, a menu
 /// on a right press; the grid of every app at the end, lit while it shows.
-fn dock_bar<'a>(items: &[DockItem<'a>], all_apps: bool) -> Element<'a, Message> {
+fn dock_bar<'a>(items: &[DockItem<'a>], all_apps: bool, spring: &ui::spring::Spring<Spot>) -> Element<'a, Message> {
     let divider = || -> Element<'a, Message> {
         widget::container(widget::space::horizontal())
             .width(Length::Fixed(DIVIDER))
@@ -1605,13 +1658,18 @@ fn dock_bar<'a>(items: &[DockItem<'a>], all_apps: bool) -> Element<'a, Message> 
             .width(Length::Fixed(DOCK_CELL))
             .height(Length::Fixed(DOCK_CELL))
             .padding(0)
-            .class(hover_tile(false))
+            .class(match spring.progress(&Spot::App(item.key.clone())) {
+                // A drag waiting on it: lit, brightening.
+                waited if waited > 0.0 => {
+                    lit_tile(ui::spring::charge(palette::ROW_HOVER, palette::alpha(palette::ACCENT, 0.6), waited))
+                }
+                _ => hover_tile(false),
+            })
             .on_press(Message::App(item.key.clone()));
-        cells.push(
-            widget::mouse_area(button)
-                .on_right_press(Message::DockMenu(item.key.clone()))
-                .into(),
-        );
+        cells.push(springy(
+            widget::mouse_area(button).on_right_press(Message::DockMenu(item.key.clone())),
+            Spot::App(item.key.clone()),
+        ));
     }
     if !items.is_empty() {
         cells.push(divider());
@@ -2041,6 +2099,23 @@ fn hover_tile(picked: bool) -> theme::Button {
         disabled: Box::new(move |_| style(false)),
         hovered: Box::new(move |_, _| style(true)),
         pressed: Box::new(move |_, _| style(true)),
+    }
+}
+
+/// A dock tile lit in `color` whatever the pointer does.
+fn lit_tile(color: Color) -> theme::Button {
+    let style = move || widget::button::Style {
+        background: Some(Background::Color(color)),
+        border_radius: 14.0.into(),
+        icon_color: Some(palette::TEXT),
+        text_color: Some(palette::TEXT),
+        ..widget::button::Style::new()
+    };
+    theme::Button::Custom {
+        active: Box::new(move |_, _| style()),
+        disabled: Box::new(move |_| style()),
+        hovered: Box::new(move |_, _| style()),
+        pressed: Box::new(move |_, _| style()),
     }
 }
 

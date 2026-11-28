@@ -378,6 +378,25 @@ impl<Message: Clone> Widget<Message, cosmic::Theme, cosmic::Renderer> for Placed
         }
     }
 
+    // The children's drop zones (iced's default lists none). The last one
+    // listed wins where they overlap: the one drawn on top.
+    fn drag_destinations(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        renderer: &cosmic::Renderer,
+        rectangles: &mut cosmic::iced::advanced::clipboard::DndDestinationRectangles,
+    ) {
+        for ((child, state), child_layout) in self.children.iter().zip(&tree.children).zip(layout.children()) {
+            child.as_widget().drag_destinations(
+                state,
+                child_layout.with_virtual_offset(layout.virtual_offset()),
+                renderer,
+                rectangles,
+            );
+        }
+    }
+
     fn overlay<'b>(
         &'b mut self,
         tree: &'b mut Tree,

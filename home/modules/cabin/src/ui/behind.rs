@@ -163,6 +163,24 @@ impl<Message> Widget<Message, cosmic::Theme, cosmic::Renderer> for Behind<'_, Me
             .operate(&mut tree.children[1], front, renderer, operation);
     }
 
+    // Without this nothing in front could be dropped on: iced's default
+    // registers no drop zones for a widget's children.
+    fn drag_destinations(
+        &self,
+        tree: &Tree,
+        layout: Layout<'_>,
+        renderer: &cosmic::Renderer,
+        rectangles: &mut cosmic::iced::advanced::clipboard::DndDestinationRectangles,
+    ) {
+        let front = layout.children().nth(1).expect("the front");
+        self.front.as_widget().drag_destinations(
+            &tree.children[1],
+            front.with_virtual_offset(layout.virtual_offset()),
+            renderer,
+            rectangles,
+        );
+    }
+
     fn overlay<'b>(
         &'b mut self,
         tree: &'b mut Tree,

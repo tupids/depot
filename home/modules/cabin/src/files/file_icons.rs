@@ -196,7 +196,14 @@ impl Pack {
 pub fn icon(entry: &Entry) -> Option<svg::Handle> {
     static HANDLES: Mutex<Option<HashMap<String, svg::Handle>>> = Mutex::new(None);
     let pack = PACK.get()?.as_ref()?;
-    let file = pack.files.get(pack.id(entry))?;
+    let id = pack.id(entry);
+    // The pack's plain page where the glyphs know better (a disc, a disk
+    // image, an AppImage, a package, an archive): the glyph.
+    let specific = ["disc", "device-floppy", "app-window", "package", "stack-2", "archive", "file-zip"];
+    if id == pack.file && specific.contains(&super::mime::look(entry.mime).icon) {
+        return None;
+    }
+    let file = pack.files.get(id)?;
     let mut handles = HANDLES.lock().ok()?;
     Some(
         handles

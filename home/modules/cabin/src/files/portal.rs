@@ -105,6 +105,17 @@ pub enum Answer {
 static NEXT: AtomicU64 = AtomicU64::new(1);
 static WAITING: Mutex<Option<HashMap<u64, tokio::sync::oneshot::Sender<Answer>>>> = Mutex::new(None);
 
+/// A request of the explorer's own (a dialog's Change… folder): its id for
+/// a `Choice`, and where its answer comes.
+pub fn own_request() -> (u64, tokio::sync::oneshot::Receiver<Answer>) {
+    let id = NEXT.fetch_add(1, Ordering::Relaxed);
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    if let Ok(mut waiting) = WAITING.lock() {
+        waiting.get_or_insert_default().insert(id, sender);
+    }
+    (id, receiver)
+}
+
 /// Tells the app what was chosen (once; later answers are dropped).
 pub fn answer(id: u64, answer: Answer) {
     let sender = WAITING
@@ -139,11 +150,16 @@ fn paths(uris: &[String]) -> Vec<PathBuf> {
 
 #[zbus::interface(name = "dev.troy.Cabin.Files")]
 impl Explorer {
-    /// Windows on these folders (paths or file:// URIs); a file's folder
-    /// with it selected.
+    /// Windows on these folders (paths or file:// URIs), an archive gone
+    /// into, a disk image mounted (what `cabin-files %U` gets from
+    /// xdg-open); any other file's folder with it selected.
     fn open(&self, uris: Vec<String>) -> zbus::fdo::Result<()> {
-        let (dirs, files): (Vec<PathBuf>, Vec<PathBuf>) =
-            paths(&uris).into_iter().partition(|p| p.is_dir());
+        let (dirs, files): (Vec<PathBuf>, Vec<PathBuf>) = paths(&uris).into_iter().partition(|p| {
+            p.is_dir()
+                || (p.is_file()
+                    && (super::archive::Format::of(p).is_some()
+                        || super::mount::Kind::of(p).is_some_and(super::mount::Kind::mounts_on_open)))
+        });
         if !files.is_empty() {
             self.send(Request::Show(files))?;
         }
@@ -250,11 +266,7 @@ impl Chooser {
         options: HashMap<String, OwnedValue>,
         server: &zbus::ObjectServer,
     ) -> (u32, HashMap<String, OwnedValue>) {
-        let id = NEXT.fetch_add(1, Ordering::Relaxed);
-        let (sender, receiver) = tokio::sync::oneshot::channel();
-        if let Ok(mut waiting) = WAITING.lock() {
-            waiting.get_or_insert_default().insert(id, sender);
-        }
+        let (id, receiver) = own_request();
         let _ = server
             .at(
                 &handle,

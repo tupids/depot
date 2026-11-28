@@ -856,6 +856,15 @@ impl Daemon {
                 }
             }
             M::Hover(target, true) => overview.hover = Some(target),
+            M::DragOver(spot) => {
+                overview.hover = spot.as_ref().and_then(overview::Spot::target);
+                overview.spring.over(spot);
+            }
+            M::Frame => {
+                if let Some(spot) = overview.spring.due() {
+                    return self.overview_handle(spot.press());
+                }
+            }
             M::Hover(target, false) => {
                 if overview.hover.as_ref() == Some(&target) {
                     overview.hover = None;
@@ -1841,7 +1850,15 @@ impl cosmic::Application for Daemon {
     }
 
     fn subscription(&self) -> Subscription<Message> {
+        // While a drag waits on something in the overview: frames, to
+        // brighten it and press it when due.
+        let waiting = if self.overview.as_ref().is_some_and(|o| o.spring.waiting()) {
+            iced::time::every(ui::spring::FRAME).map(|_| Message::Overview(overview::Message::Frame))
+        } else {
+            Subscription::none()
+        };
         Subscription::batch([
+            waiting,
             bus::serve().map(Message::Bus),
             self.controls.subscription().map(Message::Controls),
             self.clock.subscription().map(Message::Clock),

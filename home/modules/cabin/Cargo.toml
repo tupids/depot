@@ -20,6 +20,24 @@ libc = "0.2"
 notify = "8"
 png = "0.18"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+# The file explorer's archives (zip, 7z, tar with gzip, zstd, xz, bzip2, lz4
+# or brotli, and those compressing one file alone): made from a selection,
+# with a password for zip and 7z (AES-256), and browsed like folders without
+# unpacking them. Pure Rust but zstd's (the Nix build links the system's).
+tar = { version = "0.4", default-features = false }
+flate2 = "1"
+zstd = { version = "0.14", default-features = false, features = ["zstdmt"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2", "aes-crypto"] }
+# A file's SHA-256 in its Properties (already in the tree, for zip and 7z).
+sha2 = "0.11"
+# Archive listings kept between looks: each folder's entries together under
+# an index, so a folder is read from its own rows (SQLite built in).
+rusqlite = { version = "0.42", features = ["bundled"] }
+bzip2 = "0.6"
+lzma-rust2 = { version = "0.25", default-features = false, features = ["std", "encoder", "optimization", "xz"] }
+lz4_flex = "0.14"
+brotli = "9"
+sevenz-rust2 = { version = "0.25", default-features = false, features = ["compress", "util", "bzip2", "ppmd", "deflate", "aes256"] }
 libcosmic = { git = "https://github.com/pop-os/libcosmic", default-features = false, features = [
     "applet",
     "dbus-config",

@@ -17,6 +17,7 @@ pub mod palette;
 pub mod popup;
 pub mod registry;
 pub mod sparkline;
+pub mod spring;
 pub mod system_pane;
 pub mod text;
 

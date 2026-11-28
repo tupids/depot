@@ -118,6 +118,7 @@ in {
               "code",
               "vesktop",
               "com.mitchellh.ghostty",
+              "dev.troy.Cabin.Files",
           ]
         '';
         "com.system76.CosmicComp/v1/workspaces" = ''

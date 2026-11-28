@@ -10,7 +10,7 @@ StartupNotify=true
 StartupWMClass=dev.troy.Cabin.Files
 Categories=System;FileTools;FileManager;Utility;
 Keywords=folder;explorer;manager;browse;disk;
-MimeType=inode/directory;inode/mount-point;
+MimeType=inode/directory;inode/mount-point;application/zip;application/x-7z-compressed;application/x-tar;application/x-compressed-tar;application/x-zstd-compressed-tar;application/x-xz-compressed-tar;application/x-bzip2-compressed-tar;application/x-lz4-compressed-tar;application/gzip;application/zstd;application/x-xz;application/x-bzip2;application/x-lz4;application/x-brotli;application/vnd.efi.iso;application/x-cd-image;application/vnd.efi.img;application/vnd.squashfs;
 Actions=new-window;
 
 [Desktop Action new-window]

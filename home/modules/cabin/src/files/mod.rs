@@ -13,11 +13,14 @@
 //! Folders are read off the UI thread; only the rows in view are built, so
 //! a folder of fifty thousand files scrolls as one of fifty.
 
+pub mod archive;
 pub mod file_icons;
 pub mod fs;
 pub mod mime;
+pub mod mount;
 pub mod ops;
 pub mod portal;
+pub mod props;
 pub mod thumbs;
 mod view;
 
@@ -27,7 +30,7 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, Ordering::Relaxed},
+        atomic::{AtomicBool, AtomicU64, Ordering::Relaxed},
     },
     time::{Duration, Instant},
 };
@@ -56,6 +59,8 @@ pub const TOOL_H: f32 = 50.0;
 pub const STATUS_H: f32 = 32.0;
 pub const SIDEBAR_W: f32 = 216.0;
 pub const HEADER_H: f32 = 30.0;
+/// How long a listing runs before the tab says it's loading.
+pub const LOADING_SHOWN: Duration = Duration::from_millis(300);
 pub const ROW_H: f32 = 32.0;
 pub const CELL_W: f32 = 112.0;
 pub const CELL_H: f32 = 132.0;
@@ -68,13 +73,16 @@ const OVERSCAN: usize = 6;
 pub enum Loc {
     Dir(PathBuf),
     Trash,
+    /// A folder inside an archive (the archive, the path inside: empty for
+    /// its top), read without unpacking it.
+    Archive(PathBuf, PathBuf),
 }
 
 impl Loc {
     pub fn dir(&self) -> Option<&Path> {
         match self {
             Loc::Dir(path) => Some(path),
-            Loc::Trash => None,
+            Loc::Trash | Loc::Archive(..) => None,
         }
     }
 
@@ -84,6 +92,8 @@ impl Loc {
             Loc::Dir(path) if *path == fs::home() => "Home".into(),
             Loc::Dir(path) if path == Path::new("/") => "Computer".into(),
             Loc::Dir(path) => ops::name(path),
+            Loc::Archive(archive, inner) if inner.as_os_str().is_empty() => ops::name(archive),
+            Loc::Archive(_, inner) => ops::name(inner),
         }
     }
 
@@ -92,6 +102,21 @@ impl Loc {
             Loc::Trash => "trash",
             Loc::Dir(path) if *path == fs::home() => "home",
             Loc::Dir(_) => "folder",
+            Loc::Archive(..) => "file-zip",
+        }
+    }
+
+    /// Where an entry listed here leads when opened: a folder, an archive
+    /// (browsed like one), or a folder inside the archive shown.
+    pub fn entered(&self, entry: &Entry) -> Option<Loc> {
+        match self {
+            Loc::Archive(archive, _) if entry.dir => {
+                Some(Loc::Archive(archive.clone(), archive::member(archive, &entry.path)))
+            }
+            Loc::Archive(..) => None,
+            _ if entry.dir => Some(Loc::Dir(entry.path.clone())),
+            _ if archive::Format::of(&entry.path).is_some() => Some(Loc::Archive(entry.path.clone(), PathBuf::new())),
+            _ => None,
         }
     }
 }
@@ -122,8 +147,15 @@ pub struct Tab {
     /// it turned into a drag.
     pending_single: Option<PathBuf>,
     pub loading: bool,
+    /// When the listing under way began: it's said to be loading once it's
+    /// taken `LOADING_SHOWN` (sooner, a quick one would only flash it).
+    pub loading_since: Instant,
+    /// The archive's bytes the listing under way has read (a compressed
+    /// tar, read through), against its size for how far along it is.
+    pub read: Arc<AtomicU64>,
     pub error: Option<String>,
     generation: u64,
+    listing: Listing,
     pub scroll: f32,
     pub path_edit: Option<String>,
     pub search: Option<Search>,
@@ -132,6 +164,43 @@ pub struct Tab {
     rename_after: Option<PathBuf>,
     /// Free and total bytes where it is.
     pub room: Option<(u64, u64)>,
+    /// Things can be made, changed and removed here (see `fs::writable`):
+    /// else what would is neither offered nor done.
+    pub writable: bool,
+}
+
+/// The one archive picked in a folder, if that's what's picked.
+fn one_archive(win: &Win) -> Option<PathBuf> {
+    match win.tab().selection().as_slice() {
+        [one] if !one.dir && archive::Format::of(&one.path).is_some() => Some(one.path.clone()),
+        _ => None,
+    }
+}
+
+/// The one disk image picked in a folder, if that's what's picked.
+fn one_image(win: &Win) -> Option<PathBuf> {
+    match win.tab().selection().as_slice() {
+        [one] if !one.dir && mount::Kind::of(&one.path).is_some() => Some(one.path.clone()),
+        _ => None,
+    }
+}
+
+/// An extraction with its answer to names already there.
+fn with_taken(mut op: Op, answer: archive::Taken) -> Op {
+    if let Op::Unpack { taken, .. } = &mut op {
+        *taken = answer;
+    }
+    op
+}
+
+/// A tab's listing under way, given up once this goes: the tab moved on
+/// (a new one replaces it) or closed.
+struct Listing(Arc<AtomicBool>);
+
+impl Drop for Listing {
+    fn drop(&mut self) {
+        self.0.store(true, Relaxed);
+    }
 }
 
 impl Tab {
@@ -148,8 +217,11 @@ impl Tab {
             focus: None,
             pending_single: None,
             loading: true,
+            loading_since: Instant::now(),
+            read: Arc::default(),
             error: None,
             generation: 0,
+            listing: Listing(Arc::new(AtomicBool::new(false))),
             scroll: 0.0,
             path_edit: None,
             search: None,
@@ -157,6 +229,7 @@ impl Tab {
             select_after: Vec::new(),
             rename_after: None,
             room: None,
+            writable: true,
         }
     }
 
@@ -190,6 +263,11 @@ impl Tab {
     pub fn in_trash(&self) -> bool {
         self.loc == Loc::Trash
     }
+
+    /// Inside an archive: read only, nothing dragged out or dropped in.
+    pub fn in_archive(&self) -> bool {
+        matches!(self.loc, Loc::Archive(..))
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -201,6 +279,8 @@ pub enum MenuKind {
     /// On a place in the sidebar; whether it's a bookmark.
     Place(PathBuf, bool),
     Tab(usize),
+    /// On the Trash in the sidebar.
+    Trash,
     /// The toolbar's ⋯.
     More,
     /// The dialog's file types.
@@ -211,19 +291,405 @@ pub enum MenuKind {
 pub struct Menu {
     pub at: Point,
     pub kind: MenuKind,
+    /// The row whose submenu shows, by its place in the menu.
+    pub sub: Option<usize>,
 }
 
 pub enum Dialog {
     Delete(Vec<PathBuf>),
     EmptyTrash,
-    OpenWith {
-        files: Vec<PathBuf>,
-        apps: Vec<App>,
-        all: bool,
-    },
+    OpenWith(OpenForm),
     /// A save over files already there.
     Overwrite(Vec<PathBuf>),
     Errors(Vec<String>),
+    /// How to pack the selection: the Compress dialog.
+    Compress(CompressForm),
+    /// Where and how to unpack an archive: the Extract dialog.
+    Extract(ExtractForm),
+    /// Names an extraction would land on, to choose what becomes of them.
+    Clash { op: Op, paths: Vec<PathBuf> },
+    /// How to mount a disk image: the Mount dialog.
+    Mount(MountForm),
+    /// An executable file opened: run it, or show what's in it?
+    Run(PathBuf),
+}
+
+/// The answer to running an executable file.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum RunHow {
+    Run,
+    /// In a terminal that stays open after it, to read what it said.
+    Terminal,
+    /// Opened as a file (in its app), or an AppImage mounted, not run.
+    Show,
+}
+
+/// The Mount dialog's choices, over a read-only look into the image.
+pub struct MountForm {
+    pub image: PathBuf,
+    pub kind: mount::Kind,
+    pub size: u64,
+    /// The image set up read-only to see what's in it; none while looking.
+    pub probe: Option<Result<mount::Loop, String>>,
+    /// Which of the probe's volumes to mount.
+    pub checked: Vec<bool>,
+    pub writable: bool,
+    pub open: bool,
+    pub keep: bool,
+}
+
+impl MountForm {
+    pub fn ready(&self) -> bool {
+        matches!(self.probe, Some(Ok(_))) && self.checked.iter().any(|&on| on)
+    }
+
+    fn edit(&mut self, edit: MountEdit) {
+        match edit {
+            MountEdit::Volume(i, on) => {
+                if let Some(checked) = self.checked.get_mut(i) {
+                    *checked = on;
+                }
+            }
+            MountEdit::Writable(on) => self.writable = on && self.kind.writable(),
+            MountEdit::Open(on) => self.open = on,
+            MountEdit::Keep(on) => self.keep = on,
+        }
+    }
+
+    /// The probe, which a closed dialog lets go of (if it didn't mount it).
+    fn release(self) -> T {
+        match self.probe {
+            Some(Ok(lo)) => Task::future(async move {
+                let _ = mount::detach(&lo).await;
+                Message::Nothing
+            })
+            .map(msg),
+            _ => none(),
+        }
+    }
+}
+
+/// A change in the Mount dialog.
+#[derive(Clone, Debug)]
+pub enum MountEdit {
+    /// A volume, by its place in the probe's list, checked or not.
+    Volume(usize, bool),
+    Writable(bool),
+    Open(bool),
+    Keep(bool),
+}
+
+/// The Compress dialog's choices.
+pub struct CompressForm {
+    pub items: Vec<PathBuf>,
+    names: Vec<String>,
+    /// One file: it may be compressed alone, not wrapped in a tar.
+    pub one_file: bool,
+    pub wrap: bool,
+    pub name: String,
+    /// The name as last offered: a format change renames it until typed over.
+    offered: String,
+    pub format: archive::Format,
+    pub level: u32,
+    pub password: String,
+    pub save_in: PathBuf,
+    /// The file it would make is there already.
+    pub taken: bool,
+    /// (files, bytes) to pack, once counted; none inside if they couldn't be.
+    pub counted: Option<Option<(u64, u64)>>,
+}
+
+impl CompressForm {
+    fn new(items: Vec<PathBuf>, names: Vec<String>, one_file: bool, save_in: PathBuf) -> Self {
+        let format = if one_file {
+            archive::Format::Single(archive::Squeeze::Zst)
+        } else {
+            archive::Format::Tar(archive::Squeeze::Zst)
+        };
+        let refs: Vec<&str> = names.iter().map(String::as_str).collect();
+        let name = format.offered_name(&refs, one_file);
+        let mut form = CompressForm {
+            items,
+            names,
+            one_file,
+            wrap: !one_file,
+            offered: name.clone(),
+            name,
+            format,
+            level: format.levels().map_or(0, |(_, _, default)| default),
+            password: String::new(),
+            save_in,
+            taken: false,
+            counted: None,
+        };
+        form.check();
+        form
+    }
+
+    /// The formats its menu offers now.
+    pub fn choices(&self) -> Vec<archive::Format> {
+        archive::Format::choices(self.wrap || !self.one_file)
+    }
+
+    pub fn file_name(&self) -> String {
+        format!("{}.{}", self.name.trim(), self.format.extension())
+    }
+
+    /// A name that makes a file here: something, and no folder in it.
+    pub fn ready(&self) -> bool {
+        let name = self.name.trim();
+        !name.is_empty() && !name.contains('/') && name != "." && name != ".."
+    }
+
+    fn check(&mut self) {
+        self.taken = self.ready() && std::fs::symlink_metadata(self.save_in.join(self.file_name())).is_ok();
+    }
+
+    fn set_format(&mut self, format: archive::Format) {
+        let names: Vec<&str> = self.names.iter().map(String::as_str).collect();
+        if self.name == self.offered {
+            self.offered = format.offered_name(&names, self.one_file);
+            self.name = self.offered.clone();
+        }
+        // Each format counts its own levels: back to its default.
+        self.level = format.levels().map_or(0, |(_, _, default)| default);
+        self.format = format;
+    }
+
+    fn edit(&mut self, edit: CompressEdit) {
+        use archive::{Format, Squeeze};
+        match edit {
+            CompressEdit::Name(name) => self.name = name,
+            CompressEdit::Format(i) => {
+                if let Some(&format) = self.choices().get(i) {
+                    self.set_format(format);
+                }
+            }
+            CompressEdit::Wrap(wrap) => {
+                self.wrap = wrap;
+                let format = match (self.format, wrap) {
+                    (Format::Single(squeeze), true) => Format::Tar(squeeze),
+                    (Format::Tar(Squeeze::None), false) => Format::Single(Squeeze::Zst),
+                    (Format::Tar(squeeze), false) => Format::Single(squeeze),
+                    (format, _) => format,
+                };
+                self.set_format(format);
+            }
+            CompressEdit::Level(level) => self.level = level,
+            CompressEdit::Password(password) => self.password = password,
+            CompressEdit::KeepBoth => {
+                let free = ops::free_name(&self.save_in.join(self.file_name()), false);
+                let suffix = format!(".{}", self.format.extension());
+                if let Some(name) = ops::name(&free).strip_suffix(&suffix) {
+                    self.name = name.to_owned();
+                }
+            }
+        }
+        self.check();
+    }
+
+    fn op(self) -> Op {
+        let password = (self.format.encrypts() && !self.password.is_empty()).then(|| archive::Secret(self.password.clone()));
+        Op::Compress {
+            to: self.save_in.join(self.file_name()),
+            format: self.format,
+            options: archive::Options {
+                level: self.format.levels().map(|_| self.level),
+                password,
+            },
+            replace: self.taken,
+            items: self.items,
+        }
+    }
+}
+
+/// A change in the Compress dialog.
+#[derive(Clone, Debug)]
+pub enum CompressEdit {
+    Name(String),
+    /// By its place in `CompressForm::choices`.
+    Format(usize),
+    Wrap(bool),
+    Level(u32),
+    Password(String),
+    /// The name taken: the next free one instead.
+    KeepBoth,
+}
+
+/// What the Extract dialog's "If a file already exists" offers.
+pub const TAKEN: [(&str, Option<archive::Taken>); 4] = [
+    ("Ask each time", None),
+    ("Keep both", Some(archive::Taken::KeepBoth)),
+    ("Replace", Some(archive::Taken::Replace)),
+    ("Skip", Some(archive::Taken::Skip)),
+];
+
+/// The Open With dialog: an app picked from those for the type or any
+/// other, or a command typed; made the type's default if asked.
+pub struct OpenForm {
+    pub files: Vec<PathBuf>,
+    /// Their type, when they share one: what "always" is for.
+    pub mime: Option<&'static str>,
+    /// The apps that say they open it, the default first; then the rest.
+    pub suggested: Vec<App>,
+    pub others: Vec<App>,
+    pub query: String,
+    /// The app picked (its id); its command and terminal, as picked or
+    /// as edited since.
+    pub picked: Option<String>,
+    pub command: String,
+    pub terminal: bool,
+    pub always: bool,
+}
+
+#[derive(Clone, Debug)]
+pub enum OpenEdit {
+    Query(String),
+    Pick(String),
+    Command(String),
+    Terminal(bool),
+    Always(bool),
+}
+
+impl OpenForm {
+    pub(super) fn new(files: Vec<PathBuf>) -> Self {
+        let types: Vec<&'static str> = files.iter().map(|f| mime::detect(f)).collect();
+        let mime = types.first().copied().filter(|m| types.iter().all(|t| t == m) && *m != mime::UNKNOWN);
+        let suggested = types.first().map(|m| mime::apps_for(m)).unwrap_or_default();
+        let others = mime::all_openers().into_iter().filter(|a| !suggested.iter().any(|s| s.id == a.id)).collect();
+        let mut form = OpenForm {
+            files,
+            mime,
+            suggested,
+            others,
+            query: String::new(),
+            picked: None,
+            command: String::new(),
+            terminal: false,
+            always: false,
+        };
+        if let Some(first) = form.suggested.first().map(|a| a.id.clone()) {
+            form.edit(OpenEdit::Pick(first));
+        }
+        form
+    }
+
+    fn app(&self) -> Option<&App> {
+        let id = self.picked.as_ref()?;
+        self.suggested.iter().chain(&self.others).find(|a| a.id == *id)
+    }
+
+    /// The app picked, its command untouched: started as itself.
+    pub(super) fn as_is(&self) -> Option<&App> {
+        self.app().filter(|a| a.command() == self.command.trim() && a.terminal() == self.terminal)
+    }
+
+    pub fn ready(&self) -> bool {
+        !self.command.trim().is_empty()
+    }
+
+    /// What's picked made the type's default for every app (xdg-open
+    /// runs desktop entries): the app, or the command kept as an app of
+    /// its own. Its name, to say so.
+    pub(super) fn make_default(&self) -> std::io::Result<String> {
+        let mime = self.mime.ok_or_else(|| std::io::Error::other("these aren't all of one kind"))?;
+        let (file, name) = match self.as_is() {
+            Some(app) => (app.file.clone(), app.name.clone()),
+            None => (
+                mime::save_command(&self.command, self.terminal, mime)?,
+                self.command.split_whitespace().next().unwrap_or_default().to_owned(),
+            ),
+        };
+        mime::set_default(mime, &file)?;
+        Ok(name)
+    }
+
+    pub(super) fn edit(&mut self, edit: OpenEdit) {
+        match edit {
+            OpenEdit::Query(query) => self.query = query,
+            OpenEdit::Pick(id) => {
+                if let Some((command, terminal)) =
+                    self.suggested.iter().chain(&self.others).find(|a| a.id == id).map(|a| (a.command().to_owned(), a.terminal()))
+                {
+                    self.command = command;
+                    self.terminal = terminal;
+                    self.picked = Some(id);
+                }
+            }
+            OpenEdit::Command(command) => self.command = command,
+            OpenEdit::Terminal(on) => self.terminal = on,
+            OpenEdit::Always(on) => self.always = on,
+        }
+    }
+}
+
+/// The Extract dialog's choices.
+pub struct ExtractForm {
+    pub archive: PathBuf,
+    pub to: PathBuf,
+    pub in_folder: bool,
+    pub folder: String,
+    /// None: asked first, once what's there is known.
+    pub taken: Option<archive::Taken>,
+    pub show: bool,
+    pub trash: bool,
+    /// (files, bytes) it holds, once counted; none inside if it couldn't be.
+    pub counted: Option<Option<(u64, u64)>>,
+    /// The counting (a compressed tar is read through), given up with the dialog.
+    counting: Listing,
+}
+
+impl ExtractForm {
+    fn new(archive: PathBuf) -> Self {
+        ExtractForm {
+            to: archive.parent().filter(|p| fs::writable(p)).map(Path::to_owned).unwrap_or_else(fs::home),
+            folder: archive::stem(&archive),
+            archive,
+            in_folder: true,
+            taken: None,
+            show: true,
+            trash: false,
+            counted: None,
+            counting: Listing(Arc::new(AtomicBool::new(false))),
+        }
+    }
+
+    pub fn ready(&self) -> bool {
+        let name = self.folder.trim();
+        !self.in_folder || (!name.is_empty() && !name.contains('/') && name != "." && name != "..")
+    }
+
+    fn edit(&mut self, edit: ExtractEdit) {
+        match edit {
+            ExtractEdit::InFolder(on) => self.in_folder = on,
+            ExtractEdit::Folder(name) => self.folder = name,
+            ExtractEdit::Taken(i) => self.taken = TAKEN.get(i).and_then(|(_, taken)| *taken),
+            ExtractEdit::Show(on) => self.show = on,
+            ExtractEdit::Trash(on) => self.trash = on,
+        }
+    }
+
+    fn op(&self) -> Op {
+        Op::Unpack {
+            archive: self.archive.clone(),
+            to: self.to.clone(),
+            folder: self.in_folder.then(|| self.folder.trim().to_owned()),
+            taken: self.taken.unwrap_or(archive::Taken::KeepBoth),
+            show: self.show,
+            trash: self.trash,
+        }
+    }
+}
+
+/// A change in the Extract dialog.
+#[derive(Clone, Debug)]
+pub enum ExtractEdit {
+    InFolder(bool),
+    Folder(String),
+    /// By its place in `TAKEN`.
+    Taken(usize),
+    Show(bool),
+    Trash(bool),
 }
 
 /// A window that is an Open or Save dialog.
@@ -253,11 +719,34 @@ pub struct Win {
     pub path_id: widget::Id,
     pub rename_id: widget::Id,
     pub name_id: widget::Id,
+    /// A dialog's field that takes the keys when it opens.
+    pub field_id: widget::Id,
     /// A rubber band: where it started and is now (content), and what was
     /// selected before it (kept with Ctrl).
     pub band: Option<(Point, Point, HashSet<PathBuf>)>,
     /// A folder under a drag.
     pub drop_on: Option<PathBuf>,
+    /// The sidebar's width when there's room for it (the one dragged, for all windows).
+    pub side: f32,
+    /// An edge being dragged: which, where the pointer started, the width then.
+    pub resizing: Option<(Edge, f32, f32)>,
+    /// The tab a drag is over, lit.
+    pub drag_tab: Option<usize>,
+    /// The folder or tab a drag is held over: opened after a moment.
+    pub spring: crate::ui::spring::Spring<Spot>,
+    /// Something from here is being dragged (Escape calls it off).
+    pub dragging: bool,
+}
+
+/// An edge that's dragged to resize what's beside it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Edge {
+    /// The sidebar's right edge.
+    Sidebar,
+    /// A list column's left edge (the name takes what's left).
+    Size,
+    Date,
+    Kind,
 }
 
 impl Win {
@@ -269,9 +758,17 @@ impl Win {
         &mut self.tabs[self.active]
     }
 
+    /// No drag from here any more: nothing lit for it, nothing waiting to open.
+    fn end_drag(&mut self) {
+        self.dragging = false;
+        self.drop_on = None;
+        self.drag_tab = None;
+        self.spring.over(None);
+    }
+
     /// The sidebar's width: none in a narrow window, as GNOME's Files folds it.
     pub fn sidebar(&self) -> f32 {
-        if self.size.width < 700.0 { 0.0 } else { SIDEBAR_W }
+        if self.size.width < 700.0 { 0.0 } else { self.side }
     }
 
     /// The folder's width.
@@ -292,6 +789,13 @@ impl Win {
 
 /// Files on the clipboard and in a drag: GNOME's list (with copy or cut),
 /// a URI list, and paths as text.
+/// What a drag held still opens: a folder, a tab (by place).
+#[derive(Clone, Debug, PartialEq)]
+pub enum Spot {
+    Dir(PathBuf),
+    Tab(usize),
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct FileList {
     pub paths: Vec<PathBuf>,
@@ -361,6 +865,10 @@ impl TryFrom<(Vec<u8>, String)> for FileList {
 pub enum Act {
     Open,
     OpenWith,
+    /// Opened with this app (its id), from the Open With submenu.
+    OpenWithApp(String),
+    /// The path of where the tab is, copied (the path bar's button).
+    CopyLocation,
     OpenInTab,
     OpenInWindow,
     Cut,
@@ -386,6 +894,29 @@ pub enum Act {
     PlaceInTab(PathBuf),
     CloseTab(usize),
     CloseOthers(usize),
+    /// The selection packed into an archive of this kind, beside it.
+    CompressAs(archive::Format),
+    /// The members picked (or all shown) out of the archive, beside it.
+    Extract,
+    /// The archive picked, all it holds, into a new folder beside it.
+    ExtractNew,
+    /// The archive picked, all it holds, loose beside it.
+    ExtractHere,
+    /// The Extract dialog for the archive picked.
+    ExtractOther,
+    /// The Compress dialog for the selection.
+    CompressOther,
+    /// The disk image picked mounted (writable if true): what's in it, all of it.
+    Mount(bool),
+    /// The Mount dialog for the disk image picked.
+    MountOther,
+    /// The mounted image picked: its folder.
+    OpenMount,
+    /// Properties of what's picked (or of the folder, picking nothing).
+    Properties,
+    /// Properties of the drive mounted there.
+    DriveProps(PathBuf),
+    Unmount,
 }
 
 #[derive(Clone, Debug)]
@@ -435,7 +966,14 @@ pub enum Message {
     BandStart(window::Id),
     Scrolled(window::Id, f32),
     DragStarted(window::Id),
+    /// A drag from here dropped somewhere, or called off.
+    DragEnded(window::Id),
     DragOver(window::Id, Option<PathBuf>),
+    /// A drag over a tab (or off it).
+    DragOverTab(window::Id, Option<usize>),
+    /// A frame while a drag waits on a folder or tab: drawn brighter, and
+    /// opened once it's waited long enough.
+    Frame,
     Dropped(window::Id, PathBuf, Option<FileList>, DndAction),
     Menu(window::Id, MenuKind),
     CloseMenu(window::Id),
@@ -444,11 +982,46 @@ pub enum Message {
     RenameDone(window::Id),
     DialogClose(window::Id),
     DialogConfirm(window::Id),
-    OpenWithApp(window::Id, usize),
-    OpenWithAll(window::Id),
+    /// The Open With dialog edited; an app in it double-clicked (its id).
+    OpenForm(window::Id, OpenEdit),
+    OpenWithNow(window::Id, String),
+    /// A menu row's submenu shown, or none.
+    MenuSub(window::Id, Option<usize>),
     Op(u64, OpEvent),
     StopJob(u64),
     Thumb(PathBuf, Option<Arc<thumbs::Picture>>),
+    /// An archive's files and their size unpacked, measured.
+    Measured(PathBuf, Option<(u64, u64)>),
+    CompressForm(window::Id, CompressEdit),
+    ExtractForm(window::Id, ExtractEdit),
+    /// The open dialog's folder to be chosen (its Change…), and the one chosen.
+    ChooseFolder(window::Id),
+    FolderChosen(window::Id, PathBuf),
+    /// What a dialog is about (its first item, or its archive), counted.
+    Counted(window::Id, PathBuf, Option<(u64, u64)>),
+    /// What an extraction would land on, found: asked about, or it starts.
+    Clashes(window::Id, Op, Vec<PathBuf>),
+    ClashAnswer(window::Id, archive::Taken),
+    /// The images mounted now, read from udisks.
+    Images(Vec<mount::Loop>),
+    /// An image mounted (where), or why not; its folder shown if `open`,
+    /// unmounted with the explorer unless kept.
+    Mounted { win: window::Id, image: PathBuf, result: Result<Vec<PathBuf>, String>, open: bool, keep: bool },
+    /// An image unmounted from these places, or why not.
+    Unmounted(window::Id, PathBuf, Vec<PathBuf>, Result<(), String>),
+    /// A mounted image ejected (from its drive in the sidebar).
+    Eject(window::Id, PathBuf),
+    /// A drive mounted there ejected (from the sidebar).
+    EjectDrive(window::Id, PathBuf),
+    /// Something in a Properties window.
+    Props(window::Id, props::PropsMsg),
+    /// An edge pressed to be dragged.
+    ResizeStart(window::Id, Edge),
+    /// The answer to the Run dialog.
+    Run(window::Id, RunHow),
+    /// The Mount dialog's look into its image.
+    Probed(window::Id, PathBuf, Result<mount::Loop, String>),
+    MountForm(window::Id, MountEdit),
     Paste(window::Id, Option<FileList>),
     NameInput(window::Id, String),
     Accept(window::Id),
@@ -480,6 +1053,16 @@ pub struct Files {
     pub modifiers: Modifiers,
     pub thumbs: HashMap<PathBuf, widget::image::Handle>,
     asked: HashSet<PathBuf>,
+    /// Archives' sizes unpacked, by path: none while being measured.
+    // shortcut: kept by path alone, so an archive rewritten in place shows
+    // its old size until a restart; key it by the file's time if that shows.
+    pub unpacked: HashMap<PathBuf, Option<(u64, u64)>>,
+    /// Disk images mounted now (by udisks, whoever asked), by image.
+    pub images: HashMap<PathBuf, mount::Loop>,
+    /// Images this mounted not to be kept: unmounted when its last window closes.
+    passing: HashSet<PathBuf>,
+    /// Properties windows, each of its own.
+    pub props: BTreeMap<window::Id, props::Props>,
     pub jobs: Vec<Job>,
     pub undo: Option<Undo>,
     /// A line in the status bar for a while, with Undo when there is one.
@@ -543,6 +1126,29 @@ fn watching<R>(f: impl FnOnce(&mut Watching) -> R) -> Option<R> {
     Some(f(watching))
 }
 
+/// USB sticks mounted as they're plugged in, the sidebar read again after each.
+fn automount() -> Subscription<Message> {
+    Subscription::run(|| {
+        iced::stream::channel(8, |output: futures::channel::mpsc::Sender<Message>| async move {
+            let result = mount::automount(|place| {
+                let _ = output.clone().try_send(Message::RefreshPlaces);
+                let mut output = output.clone();
+                tokio::spawn(async move {
+                    if mount::announce(&place).await {
+                        let _ = futures::SinkExt::send(&mut output, Message::Bus(portal::Request::Open(vec![place]))).await;
+                    }
+                });
+            })
+            .await;
+            if let Err(err) = result {
+                tracing::warn!("files: no automounting: {err}");
+            }
+
+            futures::future::pending().await
+        })
+    })
+}
+
 /// Changes in the folders shown, as the folders they're in.
 fn watch() -> Subscription<Message> {
     Subscription::run(|| {
@@ -592,6 +1198,11 @@ impl Files {
     // ---- windows
 
     fn open_window(&mut self, loc: Loc, select: Vec<PathBuf>, chooser: Option<Chooser>) -> T {
+        self.new_window(loc, select, chooser).1
+    }
+
+    /// A window opened, and which it is.
+    fn new_window(&mut self, loc: Loc, select: Vec<PathBuf>, chooser: Option<Chooser>) -> (window::Id, T) {
         let (id, opened) = window::open(window::Settings {
             size: if chooser.is_some() {
                 Size::new(960.0, 620.0)
@@ -631,9 +1242,15 @@ impl Files {
                 search_id: widget::Id::unique(),
                 path_id: widget::Id::unique(),
                 rename_id: widget::Id::unique(),
+                field_id: widget::Id::unique(),
                 name_id: widget::Id::unique(),
                 band: None,
                 drop_on: None,
+                side: self.prefs.sidebar,
+                resizing: None,
+                drag_tab: None,
+                spring: Default::default(),
+                dragging: false,
             },
         );
         let focus_name = match self.windows.get(&id).and_then(|w| w.chooser.as_ref()) {
@@ -651,16 +1268,19 @@ impl Files {
             }
             _ => none(),
         };
-        Task::batch([
-            opened.map(|_| cosmic::action::none()),
-            // Asked again once it's up, as libcosmic's frosted windows do:
-            // the frost behind the glass keeps what's under unreadable.
-            iced::window::enable_blur(id),
-            self.load(id, tab_id),
-            self.retitle(id),
-            focus_name,
-            self.rewatch(),
-        ])
+        (
+            id,
+            Task::batch([
+                opened.map(|_| cosmic::action::none()),
+                // Asked again once it's up, as libcosmic's frosted windows do:
+                // the frost behind the glass keeps what's under unreadable.
+                iced::window::enable_blur(id),
+                self.load(id, tab_id),
+                self.retitle(id),
+                focus_name,
+                self.rewatch(),
+            ]),
+        )
     }
 
     fn retitle(&self, id: window::Id) -> T {
@@ -685,6 +1305,8 @@ impl Files {
                     Loc::Trash => {
                         dirs.extend(ops::trashes().into_iter().map(|t| t.join("files")));
                     }
+                    // Read again with a reload: its listing is kept by the file's time.
+                    Loc::Archive(..) => {}
                 }
             }
         }
@@ -704,18 +1326,31 @@ impl Files {
         };
         tab.generation += 1;
         tab.loading = true;
+        tab.loading_since = Instant::now();
         let generation = tab.generation;
         let loc = tab.loc.clone();
-        Task::future(async move {
+        // A new listing: one still under way is for somewhere the tab has left.
+        tab.listing = Listing(Arc::new(AtomicBool::new(false)));
+        tab.read = Arc::default();
+        let (stop, read) = (tab.listing.0.clone(), tab.read.clone());
+        let listing = Task::future(async move {
             let listed = tokio::task::spawn_blocking(move || match loc {
                 Loc::Dir(dir) => fs::list(&dir).map_err(|e| e.to_string()),
                 Loc::Trash => Ok(ops::trash_list()),
+                Loc::Archive(archive, inner) => archive::list(&archive, &inner, &stop, &read).map_err(|e| e.to_string()),
             })
             .await
             .unwrap_or_else(|e| Err(e.to_string()));
             Message::Listed(id, tab_id, generation, Arc::new(listed))
         })
-        .map(msg)
+        .map(msg);
+        // Drawn again then, to say it's still loading if it is.
+        let shown = Task::future(async {
+            tokio::time::sleep(LOADING_SHOWN).await;
+            Message::Nothing
+        })
+        .map(msg);
+        Task::batch([listing, shown])
     }
 
     /// The listing again: filtered, sorted, a search's finds by depth.
@@ -881,6 +1516,17 @@ impl Files {
                 None => none(),
             },
             Loc::Trash => self.go(id, Loc::Dir(fs::home()), Vec::new()),
+            // Out of the archive at its top, to its folder with it picked.
+            Loc::Archive(archive, inner) => {
+                let (archive, inner) = (archive.clone(), inner.clone());
+                match inner.parent() {
+                    Some(parent) => self.go(id, Loc::Archive(archive.clone(), parent.to_owned()), vec![archive.join(&inner)]),
+                    None => {
+                        let folder = archive.parent().map(Path::to_owned).unwrap_or_else(|| PathBuf::from("/"));
+                        self.go(id, Loc::Dir(folder), vec![archive])
+                    }
+                }
+            }
         }
     }
 
@@ -967,6 +1613,10 @@ impl Files {
         };
         let range = self.in_view(win);
         let tab = win.tab();
+        // An archive's members aren't on the disk to be read.
+        if tab.in_archive() {
+            return none();
+        }
         let wanted: Vec<(PathBuf, &'static str)> = range
             .filter_map(|i| tab.entry(i))
             .filter(|e| !e.dir && !self.thumbs.contains_key(&e.path) && !self.asked.contains(&e.path))
@@ -1189,23 +1839,158 @@ impl Files {
         if win.tab().in_trash() {
             return none();
         }
-        let (dirs, files): (Vec<Entry>, Vec<Entry>) = picked.into_iter().partition(|e| e.dir);
+        // Folders and archives are gone into; files are opened.
+        let loc = win.tab().loc.clone();
+        let mut places = Vec::new();
+        let mut files = Vec::new();
+        for entry in picked {
+            match loc.entered(&entry) {
+                // An archive whose type opens in another app now (made its
+                // default): opened there, not gone into.
+                Some(Loc::Archive(..)) if !entry.dir && !mime::ours(entry.mime) => files.push(entry.path),
+                Some(place) => places.push(place),
+                None => files.push(entry.path),
+            }
+        }
         let mut tasks = Vec::new();
-        match dirs.as_slice() {
+        match places.as_slice() {
             [] => {}
             [one] if files.is_empty() && !self.modifiers.control() => {
-                tasks.push(self.go(id, Loc::Dir(one.path.clone()), Vec::new()));
+                tasks.push(self.go(id, one.clone(), Vec::new()));
             }
             many => {
-                for dir in many {
-                    tasks.push(self.new_tab(id, Loc::Dir(dir.path.clone())));
+                for place in many {
+                    tasks.push(self.new_tab(id, place.clone()));
                 }
             }
         }
+        // Disk images open as their mounted folder: mounted first if need be.
+        let (images, mut files): (Vec<PathBuf>, Vec<PathBuf>) = files
+            .into_iter()
+            .partition(|f| {
+                !matches!(loc, Loc::Archive(..))
+                    && mount::Kind::of(f).is_some_and(mount::Kind::mounts_on_open)
+                    && mime::ours(mime::detect(f))
+            });
+        for (i, image) in images.into_iter().enumerate() {
+            let open = i == 0 && places.is_empty();
+            match self.images.get(&image).and_then(|l| l.mounts().into_iter().next()) {
+                Some(place) if open => tasks.push(self.go(id, Loc::Dir(place), Vec::new())),
+                Some(_) => {}
+                None => tasks.push(self.mount_image(id, image, false, open, false)),
+            }
+        }
+        use std::os::unix::fs::PermissionsExt;
+        // An executable program or script: asked whether to run it (the
+        // first such; any others opened as files).
+        let runnable = |f: &PathBuf| {
+            !matches!(loc, Loc::Archive(..))
+                && std::fs::metadata(f).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+                && mime::can_run(mime::detect(f))
+        };
+        if let Some(at) = files.iter().position(runnable) {
+            let path = files.remove(at);
+            if let Some(win) = self.windows.get_mut(&id) {
+                win.dialog = Some(Dialog::Run(path));
+            }
+        }
         if !files.is_empty() {
-            tasks.push(self.open_files(id, files.iter().map(|f| f.path.clone()).collect()));
+            tasks.push(match loc {
+                // Out of the archive alone into the cache, then opened.
+                Loc::Archive(archive, _) => {
+                    let members = files.iter().map(|f| archive::member(&archive, f)).collect();
+                    let to = archive::cache_for(&archive);
+                    self.start(id, Op::Extract { archive, members, to, open: true })
+                }
+                _ => self.open_files(id, files),
+            });
         }
         Task::batch(tasks)
+    }
+
+    /// The selection packed into an archive beside it, under the name its
+    /// menu shows (`Format::offered_name`, made free).
+    fn compress(&mut self, id: window::Id, format: archive::Format) -> T {
+        let Some(win) = self.windows.get(&id) else {
+            return none();
+        };
+        let tab = win.tab();
+        let picked = tab.selection();
+        let Some(folder) = tab.loc.dir() else {
+            return none();
+        };
+        if picked.is_empty() {
+            return none();
+        }
+        let names: Vec<&str> = picked.iter().map(|e| e.name.as_str()).collect();
+        let one_file = matches!(picked.as_slice(), [one] if !one.dir);
+        let name = format.offered_name(&names, one_file);
+        let to = ops::free_name(&folder.join(format!("{name}.{}", format.extension())), false);
+        let items = picked.iter().map(|e| e.path.clone()).collect();
+        self.start(id, Op::Compress { items, to, format, options: Default::default(), replace: false })
+    }
+
+    /// An image mounted, all of what's in it (`Loop::everything`).
+    fn mount_image(&mut self, id: window::Id, image: PathBuf, writable: bool, open: bool, keep: bool) -> T {
+        Task::future(async move {
+            let result = async {
+                let lo = mount::attach(&image, writable).await?;
+                mount::mount(&lo, &lo.everything()).await
+            }
+            .await;
+            Message::Mounted { win: id, image, result, open, keep }
+        })
+        .map(msg)
+    }
+
+    /// The Run dialog answered: the file run where it is, run in a
+    /// terminal, or shown.
+    fn run(&mut self, id: window::Id, how: RunHow) -> T {
+        let Some(Dialog::Run(path)) = self.windows.get_mut(&id).and_then(|w| w.dialog.take()) else {
+            return none();
+        };
+        let dir = path.parent().map(Path::to_owned);
+        let program = path.to_string_lossy().into_owned();
+        match how {
+            RunHow::Run => {
+                crate::backend::spawn_in(dir.as_deref(), &program, &[], &[]);
+                none()
+            }
+            RunHow::Terminal => {
+                crate::backend::spawn_in(dir.as_deref(), "ghostty", &["--wait-after-command=true", "-e", &program], &[]);
+                none()
+            }
+            RunHow::Show if mount::Kind::of(&path).is_some() => self.mount_image(id, path, false, true, false),
+            RunHow::Show => self.open_files(id, vec![path]),
+        }
+    }
+
+    /// A mounted image unmounted, its loop device let go.
+    fn unmount_image(&mut self, id: window::Id, image: &Path) -> T {
+        let Some(lo) = self.images.get(image).cloned() else {
+            return none();
+        };
+        Task::future(async move {
+            let places = lo.mounts();
+            let result = mount::detach(&lo).await;
+            Message::Unmounted(id, lo.image, places, result)
+        })
+        .map(msg)
+    }
+
+    /// What's mounted, read again from udisks.
+    fn read_images() -> T {
+        Task::future(async { Message::Images(mount::loops().await.unwrap_or_default()) }).map(msg)
+    }
+
+    /// What the Compress dialog packs, counted off the UI thread.
+    fn count(id: window::Id, items: Vec<PathBuf>) -> T {
+        let key = items.first().cloned().unwrap_or_default();
+        Task::future(async move {
+            let counted = tokio::task::spawn_blocking(move || archive::count(&items).ok()).await.ok().flatten();
+            Message::Counted(id, key, counted)
+        })
+        .map(msg)
     }
 
     fn choosing_folders(&self, id: window::Id) -> bool {
@@ -1240,20 +2025,34 @@ impl Files {
     }
 
     fn open_with(&mut self, id: window::Id, files: Vec<PathBuf>) -> T {
-        let Some(first) = files.first() else {
+        if files.is_empty() {
+            return none();
+        }
+        let Some(win) = self.windows.get_mut(&id) else {
             return none();
         };
-        let apps = mime::apps_for(mime::detect(first));
-        let all = apps.is_empty();
-        if let Some(win) = self.windows.get_mut(&id) {
-            win.menu = None;
-            win.dialog = Some(Dialog::OpenWith {
-                files,
-                apps: if all { mime::all_openers() } else { apps },
-                all,
-            });
+        win.menu = None;
+        win.dialog = Some(Dialog::OpenWith(OpenForm::new(files)));
+        // Typing finds an app.
+        widget::text_input::focus(win.field_id.clone())
+    }
+
+    /// The Open With dialog's answer: the files opened with the app picked
+    /// (as itself), or the command as typed; made the type's default for
+    /// every app if asked, a command kept as an app of its own for it.
+    fn open_as_asked(&mut self, form: OpenForm) -> T {
+        let app = form.as_is();
+        match app {
+            Some(app) => app.open(&form.files),
+            None => crate::backend::apps::run_on(form.command.trim(), form.terminal, &form.files),
         }
-        none()
+        let (Some(mime), true) = (form.mime, form.always) else {
+            return none();
+        };
+        match form.make_default() {
+            Ok(name) => self.notify(format!("Every {} opens with {name} now", mime::spoken(mime))),
+            Err(err) => self.notify(format!("Couldn't make it the default: {err}")),
+        }
     }
 
     // ---- the dialog's answer
@@ -1361,16 +2160,166 @@ impl Files {
         let selected = win.tab().selected_paths();
         let here = win.tab().loc.dir().map(Path::to_owned);
         let in_trash = win.tab().in_trash();
+        let loc = win.tab().loc.clone();
+        let places: Vec<Loc> = win.tab().selection().iter().filter_map(|e| loc.entered(e)).collect();
         match act {
+            // A read-only folder: nothing made, changed or removed in it.
+            Act::Cut
+            | Act::Paste
+            | Act::Rename
+            | Act::Trash
+            | Act::Delete
+            | Act::NewFolder
+            | Act::CompressAs(_)
+            | Act::ExtractNew
+            | Act::ExtractHere
+                if !win.tab().writable =>
+            {
+                none()
+            }
+            // An archive is read only: what would change it, or take its
+            // members' paths for real ones, does nothing there.
+            Act::OpenWith
+            | Act::OpenWithApp(_)
+            | Act::Cut
+            | Act::Copy
+            | Act::Paste
+            | Act::CopyPath
+            | Act::Rename
+            | Act::Trash
+            | Act::Delete
+            | Act::NewFolder
+            | Act::Terminal
+            | Act::CompressAs(_)
+            | Act::CompressOther
+            | Act::ExtractNew
+            | Act::ExtractHere
+            | Act::ExtractOther
+            | Act::Mount(_)
+            | Act::MountOther
+            | Act::OpenMount
+            | Act::Unmount
+                if win.tab().in_archive() =>
+            {
+                none()
+            }
             Act::Open => self.activate(id),
             Act::OpenWith => self.open_with(id, selected),
-            Act::OpenInTab => {
-                let dirs: Vec<PathBuf> = win.tab().selection().iter().filter(|e| e.dir).map(|e| e.path.clone()).collect();
-                Task::batch(dirs.into_iter().map(|d| self.new_tab(id, Loc::Dir(d))).collect::<Vec<_>>())
+            Act::OpenWithApp(app) => {
+                let kind = selected.first().map_or(mime::UNKNOWN, |f| mime::detect(f));
+                if let Some(app) = mime::apps_for(kind).into_iter().chain(mime::all_openers()).find(|a| a.id == app) {
+                    app.open(&selected);
+                }
+                none()
             }
+            Act::OpenInTab => Task::batch(places.into_iter().map(|p| self.new_tab(id, p)).collect::<Vec<_>>()),
             Act::OpenInWindow => {
-                let dirs: Vec<PathBuf> = win.tab().selection().iter().filter(|e| e.dir).map(|e| e.path.clone()).collect();
-                Task::batch(dirs.into_iter().map(|d| self.open_window(Loc::Dir(d), Vec::new(), None)).collect::<Vec<_>>())
+                Task::batch(places.into_iter().map(|p| self.open_window(p, Vec::new(), None)).collect::<Vec<_>>())
+            }
+            Act::CompressAs(format) => self.compress(id, format),
+            Act::CompressOther => {
+                let Some(here) = here else {
+                    return none();
+                };
+                let picked = win.tab().selection();
+                if picked.is_empty() {
+                    return none();
+                }
+                let one_file = matches!(picked.as_slice(), [one] if !one.dir);
+                let names = picked.iter().map(|e| e.name.clone()).collect();
+                let items: Vec<PathBuf> = picked.iter().map(|e| e.path.clone()).collect();
+                // A read-only folder can't take it: Home, to start with.
+                let save_in = if win.tab().writable { here } else { fs::home() };
+                win.dialog = Some(Dialog::Compress(CompressForm::new(items.clone(), names, one_file, save_in)));
+                Self::count(id, items)
+            }
+            Act::ExtractNew | Act::ExtractHere => {
+                let (Some(to), Some(archive)) = (here, one_archive(win)) else {
+                    return none();
+                };
+                let folder = (act == Act::ExtractNew).then(|| archive::stem(&archive));
+                let taken = archive::Taken::KeepBoth;
+                self.start(id, Op::Unpack { archive, to, folder, taken, show: false, trash: false })
+            }
+            Act::Mount(writable) => match one_image(win) {
+                Some(image) => self.mount_image(id, image, writable, false, false),
+                None => none(),
+            },
+            Act::MountOther => {
+                let Some(image) = one_image(win) else {
+                    return none();
+                };
+                let kind = mount::Kind::of(&image).unwrap_or(mount::Kind::Disk);
+                let size = std::fs::metadata(&image).map_or(0, |m| m.len());
+                win.dialog = Some(Dialog::Mount(MountForm {
+                    image: image.clone(),
+                    kind,
+                    size,
+                    probe: None,
+                    checked: Vec::new(),
+                    writable: false,
+                    open: true,
+                    keep: false,
+                }));
+                Task::future(async move {
+                    let probe = mount::attach(&image, false).await;
+                    Message::Probed(id, image, probe)
+                })
+                .map(msg)
+            }
+            Act::Properties => {
+                let target = match win.tab().selection().as_slice() {
+                    [one] => Some(one.path.clone()),
+                    [] => here.clone(),
+                    _ => None,
+                };
+                match target {
+                    Some(path) if !win.tab().in_archive() => self.open_props(path, false),
+                    _ => none(),
+                }
+            }
+            Act::DriveProps(place) => self.open_props(place, true),
+            Act::OpenMount => {
+                let place = one_image(win).and_then(|image| self.images.get(&image)?.mounts().into_iter().next());
+                match place {
+                    Some(place) => self.go(id, Loc::Dir(place), Vec::new()),
+                    None => none(),
+                }
+            }
+            Act::Unmount => match one_image(win) {
+                Some(image) => self.unmount_image(id, &image),
+                None => none(),
+            },
+            Act::ExtractOther => {
+                let Some(path) = one_archive(win) else {
+                    return none();
+                };
+                let form = ExtractForm::new(path.clone());
+                let stop = form.counting.0.clone();
+                win.dialog = Some(Dialog::Extract(form));
+                Task::future(async move {
+                    let at = path.clone();
+                    let counted = tokio::task::spawn_blocking(move || archive::summary(&at, &stop).ok())
+                        .await
+                        .ok()
+                        .flatten();
+                    Message::Counted(id, path, counted)
+                })
+                .map(msg)
+            }
+            Act::Extract => {
+                let Loc::Archive(archive, _) = loc else {
+                    return none();
+                };
+                let tab = win.tab();
+                let picked = if selected.is_empty() {
+                    (0..tab.shown.len()).filter_map(|i| tab.entry(i).map(|e| e.path.clone())).collect()
+                } else {
+                    selected
+                };
+                let members = picked.iter().map(|p| archive::member(&archive, p)).collect();
+                let to = archive.parent().map(Path::to_owned).unwrap_or_else(|| PathBuf::from("/"));
+                self.start(id, Op::Extract { archive, members, to, open: false })
             }
             Act::PlaceInTab(path) => self.new_tab(id, Loc::Dir(path)),
             Act::Cut | Act::Copy if !selected.is_empty() => {
@@ -1387,6 +2336,16 @@ impl Files {
             }
             Act::Cut | Act::Copy => none(),
             Act::Paste => iced::clipboard::read_data::<FileList>().map(move |data| msg(Message::Paste(id, data))),
+            Act::CopyLocation => {
+                let text = match &win.tab().loc {
+                    Loc::Dir(dir) => dir.to_string_lossy().into_owned(),
+                    // Inside an archive: the archive's path and the folder in it.
+                    Loc::Archive(archive, inner) => archive.join(inner).to_string_lossy().into_owned(),
+                    Loc::Trash => return none(),
+                };
+                let notice = self.notify(format!("Copied the path to “{}”", ops::name(Path::new(&text))));
+                Task::batch([iced::clipboard::write(text), notice])
+            }
             Act::CopyPath => {
                 let text = if selected.is_empty() {
                     here.map(|h| h.to_string_lossy().into_owned()).unwrap_or_default()
@@ -1574,28 +2533,51 @@ impl Files {
     /// a copy across disks (or with Ctrl), as other desktops do.
     fn drop_files(&mut self, id: window::Id, target: PathBuf, files: FileList, action: DndAction) -> T {
         use std::os::unix::fs::MetadataExt;
-        let sources: Vec<PathBuf> = files
+        // Members of an archive (dragged out of one) are no files yet.
+        let (members, sources): (Vec<PathBuf>, Vec<PathBuf>) = files
             .paths
             .into_iter()
             .filter(|p| *p != target && p.parent() != Some(target.as_path()))
-            .collect();
-        if sources.is_empty() || !target.is_dir() || ops::in_trash(&target) {
+            .partition(|p| !p.exists() && archive::split(p).is_some());
+        // Onto the Trash: trashed, as Delete does (not moved into its folder).
+        if target == ops::home_trash() {
+            return if sources.is_empty() { none() } else { self.start(id, Op::Trash(sources)) };
+        }
+        if !target.is_dir() || ops::in_trash(&target) {
             return none();
         }
-        let dev = std::fs::metadata(&target).map(|m| m.dev()).ok();
-        let same_disk = sources
-            .iter()
-            .all(|s| std::fs::symlink_metadata(s).map(|m| m.dev()).ok() == dev);
-        let moving = if self.modifiers.control() || !action.contains(DndAction::Move) {
-            false
-        } else {
-            self.modifiers.shift() || same_disk
-        };
-        if moving {
-            self.start(id, Op::Move(sources, target))
-        } else {
-            self.start(id, Op::Copy(sources, target))
+        let mut tasks = Vec::new();
+        // Extracted there, an archive at a time.
+        let mut by_archive: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
+        for (archive, member) in members.iter().filter_map(|m| archive::split(m)) {
+            match by_archive.iter_mut().find(|(a, _)| *a == archive) {
+                Some((_, list)) => list.push(member),
+                None => by_archive.push((archive, vec![member])),
+            }
         }
+        for (archive, members) in by_archive {
+            tasks.push(self.start(id, Op::Extract { archive, members, to: target.clone(), open: false }));
+        }
+        if !sources.is_empty() {
+            let dev = std::fs::metadata(&target).map(|m| m.dev()).ok();
+            let same_disk = sources
+                .iter()
+                .all(|s| std::fs::symlink_metadata(s).map(|m| m.dev()).ok() == dev);
+            // From a folder that can't lose them (a read-only drive, another
+            // user's), they're copied, whatever the drag asked.
+            let movable = sources.iter().all(|s| s.parent().is_some_and(fs::writable));
+            let moving = if self.modifiers.control() || !action.contains(DndAction::Move) || !movable {
+                false
+            } else {
+                self.modifiers.shift() || same_disk
+            };
+            tasks.push(if moving {
+                self.start(id, Op::Move(sources, target))
+            } else {
+                self.start(id, Op::Copy(sources, target))
+            });
+        }
+        Task::batch(tasks)
     }
 
     fn refresh_places(&self) -> T {
@@ -1609,14 +2591,23 @@ impl Files {
     }
 
     fn escape(&mut self, id: window::Id) -> T {
+        // A drag from here going: called off, nothing dropped. The
+        // compositor ends it when its source goes.
+        if self.windows.values().any(|w| w.dragging) {
+            self.windows.values_mut().for_each(Win::end_drag);
+            return iced::runtime::dnd::end_dnd();
+        }
         let Some(win) = self.windows.get_mut(&id) else {
             return none();
         };
         if win.menu.take().is_some() {
             return none();
         }
-        if win.dialog.take().is_some() {
-            return none();
+        if let Some(dialog) = win.dialog.take() {
+            return match dialog {
+                Dialog::Mount(form) => form.release(),
+                _ => none(),
+            };
         }
         let tab = win.tab_mut();
         if tab.rename.take().is_some() || tab.path_edit.take().is_some() {
@@ -1655,7 +2646,7 @@ impl Files {
             None => Point::new(left + 60.0, top + 40.0),
         };
         let kind = if focused.is_some() { MenuKind::Items } else { MenuKind::Background };
-        win.menu = Some(Menu { at, kind });
+        win.menu = Some(Menu { at, kind, sub: None });
         none()
     }
 
@@ -1722,6 +2713,9 @@ impl Files {
             }
             (Key::Named(Named::Delete), _) if shift => self.act(id, Act::Delete),
             (Key::Named(Named::Delete), _) => self.act(id, Act::Trash),
+            (Key::Named(Named::Enter), _) if alt && self.windows.get(&id).is_some_and(|w| w.dialog.is_none()) => {
+                return self.act(id, Act::Properties);
+            }
             (Key::Named(Named::Enter), _) => {
                 let open = self.windows.get(&id).is_some_and(|w| w.dialog.is_none());
                 if open { self.activate(id) } else { self.update(Message::DialogConfirm(id)) }
@@ -1779,6 +2773,8 @@ impl cosmic::Application for Files {
     }
 
     fn init(mut core: app::Core, start: Start) -> (Self, T) {
+        // What an earlier run opened from archives, cleared off the UI thread.
+        std::thread::spawn(archive::sweep_cache);
         // Its windows ask for their own frost (open_window); none from libcosmic.
         core.set_auto_blur(Default::default());
         let mut files = Files {
@@ -1788,6 +2784,10 @@ impl cosmic::Application for Files {
             modifiers: Modifiers::empty(),
             thumbs: HashMap::new(),
             asked: HashSet::new(),
+            unpacked: HashMap::new(),
+            images: HashMap::new(),
+            passing: HashSet::new(),
+            props: BTreeMap::new(),
             jobs: Vec::new(),
             undo: None,
             notice: None,
@@ -1814,6 +2814,7 @@ impl cosmic::Application for Files {
         if let Some(open) = start.open {
             tasks.push(files.update(Message::Bus(portal::Request::Open(open))));
         }
+        tasks.push(Self::read_images());
         (files, Task::batch(tasks))
     }
 
@@ -1833,6 +2834,7 @@ impl cosmic::Application for Files {
         let mut subscriptions = vec![
             portal::serve().map(Message::Bus),
             watch(),
+            automount(),
             event::listen_with(|event, status, id| match event {
                 iced::Event::Keyboard(iced::keyboard::Event::KeyPressed { key, modifiers, .. }) => {
                     Some(Message::Key(id, key, modifiers, status == event::Status::Captured))
@@ -1857,6 +2859,13 @@ impl cosmic::Application for Files {
                 _ => None,
             }),
         ];
+        // While a listing runs: drawn again now and then, its bar moving.
+        if self.windows.values().any(|w| w.tabs.iter().any(|t| t.loading)) {
+            subscriptions.push(iced::time::every(Duration::from_millis(250)).map(|_| Message::Nothing));
+        }
+        if self.windows.values().any(|w| w.spring.waiting()) {
+            subscriptions.push(iced::time::every(crate::ui::spring::FRAME).map(|_| Message::Frame));
+        }
         if !self.windows.is_empty() {
             subscriptions.push(iced::time::every(Duration::from_secs(3)).map(|_| Message::RefreshPlaces));
         }
@@ -1868,6 +2877,9 @@ impl cosmic::Application for Files {
     }
 
     fn view_window(&self, id: window::Id) -> Element<'_, Message> {
+        if let Some(props) = self.props.get(&id) {
+            return self.props_window(id, props);
+        }
         match self.windows.get(&id) {
             Some(win) => self.window(id, win),
             None => widget::text("").into(),
@@ -1875,11 +2887,78 @@ impl cosmic::Application for Files {
     }
 
     fn update(&mut self, message: Message) -> T {
+        let task = self.handle(message);
+        Task::batch([task, self.measure()])
+    }
+}
+
+impl Files {
+    /// An archive picked on its own is measured unpacked, once, off the
+    /// UI thread. Checked after every message, so only the cheap way:
+    /// the selection's count before anything else.
+    fn measure(&mut self) -> T {
+        let mut tasks = Vec::new();
+        for win in self.windows.values() {
+            let tab = win.tab();
+            if tab.selected.len() != 1 || tab.in_archive() {
+                continue;
+            }
+            let Some(path) = tab.selected.iter().next() else {
+                continue;
+            };
+            // Not a compressed tar: knowing its size means decompressing it all,
+            // which only going in should cost.
+            if archive::Format::of(path).is_none_or(archive::Format::read_through) || self.unpacked.contains_key(path) {
+                continue;
+            }
+            self.unpacked.insert(path.clone(), None);
+            let path = path.clone();
+            tasks.push(
+                Task::future(async move {
+                    let at = path.clone();
+                    let size = tokio::task::spawn_blocking(move || archive::summary(&at, &AtomicBool::new(false)).ok())
+                        .await
+                        .ok()
+                        .flatten();
+                    Message::Measured(path, size)
+                })
+                .map(msg),
+            );
+        }
+        Task::batch(tasks)
+    }
+
+    fn handle(&mut self, message: Message) -> T {
         match message {
+            Message::Measured(path, size) => {
+                self.unpacked.insert(path, size);
+                none()
+            }
             Message::Nothing | Message::Font => none(),
             Message::Bus(portal::Request::Open(dirs)) => {
                 let dirs = if dirs.is_empty() { vec![fs::home()] } else { dirs };
-                Task::batch(dirs.into_iter().map(|d| self.open_window(Loc::Dir(d), Vec::new(), None)).collect::<Vec<_>>())
+                let mut tasks = Vec::new();
+                for d in dirs {
+                    // A disk image given opens as its folder once mounted (its
+                    // own folder showing, it picked, till then); an archive as
+                    // the folder it is.
+                    if d.is_file() && mount::Kind::of(&d).is_some_and(mount::Kind::mounts_on_open) {
+                        let folder = d.parent().map(Path::to_owned).unwrap_or_else(fs::home);
+                        let (id, opened) = self.new_window(Loc::Dir(folder), vec![d.clone()], None);
+                        tasks.push(opened);
+                        tasks.push(match self.images.get(&d).and_then(|l| l.mounts().into_iter().next()) {
+                            Some(place) => self.go(id, Loc::Dir(place), Vec::new()),
+                            None => self.mount_image(id, d, false, true, false),
+                        });
+                    } else {
+                        let loc = match archive::Format::of(&d) {
+                            Some(_) if d.is_file() => Loc::Archive(d, PathBuf::new()),
+                            _ => Loc::Dir(d),
+                        };
+                        tasks.push(self.open_window(loc, Vec::new(), None));
+                    }
+                }
+                Task::batch(tasks)
             }
             Message::Bus(portal::Request::Show(files)) => {
                 let mut by_dir: Vec<(PathBuf, Vec<PathBuf>)> = Vec::new();
@@ -1922,6 +3001,10 @@ impl cosmic::Application for Files {
                 }
             }
             Message::Closed(id) => {
+                // A Properties window: gone, its counting given up with it.
+                if self.props.remove(&id).is_some() {
+                    return none();
+                }
                 if let Some(win) = self.windows.remove(&id) {
                     if let Some(chooser) = win.chooser {
                         portal::answer(chooser.choice.id, portal::Answer::Cancelled);
@@ -1932,12 +3015,26 @@ impl cosmic::Application for Files {
                         }
                     }
                 }
+                let mut tasks = vec![self.rewatch()];
                 if self.windows.is_empty() {
                     // Kept running for the next window; the pictures can go.
                     self.thumbs.clear();
                     self.asked.clear();
+                    // And images mounted for a look, not to keep, are unmounted.
+                    for image in std::mem::take(&mut self.passing) {
+                        if let Some(lo) = self.images.get(&image).cloned() {
+                            tasks.push(
+                                Task::future(async move {
+                                    let places = lo.mounts();
+                                    let result = mount::detach(&lo).await;
+                                    Message::Unmounted(window::Id::NONE, lo.image, places, result)
+                                })
+                                .map(msg),
+                            );
+                        }
+                    }
                 }
-                self.rewatch()
+                Task::batch(tasks)
             }
             Message::Resized(id, size) => {
                 if let Some(win) = self.windows.get_mut(&id) {
@@ -1959,6 +3056,25 @@ impl cosmic::Application for Files {
                 none()
             }
             Message::Cursor(id, at) => {
+                // An edge dragged: the sidebar grows rightward, a column (its
+                // handle on its left) leftward.
+                if let Some((edge, from, start)) = self.windows.get(&id).and_then(|w| w.resizing) {
+                    let moved = at.x - from;
+                    match edge {
+                        Edge::Sidebar => {
+                            self.prefs.sidebar = (start + moved).clamp(150.0, 480.0);
+                            let side = self.prefs.sidebar;
+                            self.windows.values_mut().for_each(|w| w.side = side);
+                        }
+                        Edge::Size => self.prefs.size_w = (start - moved).clamp(60.0, 400.0),
+                        Edge::Date => self.prefs.date_w = (start - moved).clamp(80.0, 400.0),
+                        Edge::Kind => self.prefs.kind_w = (start - moved).clamp(80.0, 500.0),
+                    }
+                    if let Some(win) = self.windows.get_mut(&id) {
+                        win.cursor = at;
+                    }
+                    return none();
+                }
                 let band = self.windows.get(&id).filter(|w| w.band.is_some()).map(|w| self.band_point(w, at));
                 if let Some(win) = self.windows.get_mut(&id) {
                     win.cursor = at;
@@ -1977,6 +3093,10 @@ impl cosmic::Application for Files {
             }
             Message::Key(id, key, mods, captured) => self.key(id, key, mods, captured),
             Message::Released(id) => {
+                if self.windows.get_mut(&id).and_then(|w| w.resizing.take()).is_some() {
+                    self.prefs.save();
+                    return none();
+                }
                 if let Some(win) = self.windows.get_mut(&id) {
                     win.band = None;
                     let tab = win.tab_mut();
@@ -2025,6 +3145,7 @@ impl cosmic::Application for Files {
                     }
                 }
                 tab.room = tab.loc.dir().and_then(fs::room);
+                tab.writable = tab.loc.dir().is_none_or(fs::writable);
                 let select = std::mem::take(&mut tab.select_after);
                 let rename = tab.rename_after.take();
                 self.arrange(id, tab_id);
@@ -2056,6 +3177,7 @@ impl cosmic::Application for Files {
                     w.tabs.iter().any(|t| match &t.loc {
                         Loc::Dir(dir) => *dir == path,
                         Loc::Trash => path.ends_with("Trash/files") || path.file_name().is_some_and(|n| n == "files"),
+                        Loc::Archive(..) => false,
                     })
                 });
                 if !shown || !self.reloads.insert(path.clone()) {
@@ -2278,18 +3400,22 @@ impl cosmic::Application for Files {
                         MenuKind::Background
                     }
                 };
-                win.menu = Some(Menu { at, kind });
+                win.menu = Some(Menu { at, kind, sub: None });
                 none()
             }
             Message::MiddlePress(id, index) => {
-                let Some(entry) = self.windows.get(&id).and_then(|w| w.tab().entry(index).cloned()) else {
+                let Some((place, chooser)) = self
+                    .windows
+                    .get(&id)
+                    .and_then(|w| Some((w.tab().loc.entered(w.tab().entry(index)?)?, w.chooser.is_some())))
+                else {
                     return none();
                 };
-                if entry.dir {
-                    self.new_tab(id, Loc::Dir(entry.path))
-                } else {
-                    none()
+                // A dialog hands back real files: an archive is one, not a folder.
+                if chooser && matches!(place, Loc::Archive(..)) {
+                    return none();
                 }
+                self.new_tab(id, place)
             }
             Message::BandStart(id) => {
                 let ctrl = self.modifiers.control();
@@ -2315,18 +3441,56 @@ impl cosmic::Application for Files {
                 if let Some(win) = self.windows.get_mut(&id) {
                     win.tab_mut().pending_single = None;
                     win.band = None;
+                    win.dragging = true;
+                }
+                none()
+            }
+            Message::DragEnded(id) => {
+                if let Some(win) = self.windows.get_mut(&id) {
+                    win.end_drag();
                 }
                 none()
             }
             Message::DragOver(id, target) => {
-                if let Some(win) = self.windows.get_mut(&id) {
-                    win.drop_on = target;
-                }
+                let Some(win) = self.windows.get_mut(&id) else {
+                    return none();
+                };
+                // The folder showing has nothing to open.
+                let here = win.tab().loc.dir().map(Path::to_path_buf);
+                win.spring.over(target.clone().filter(|dir| Some(dir) != here.as_ref()).map(Spot::Dir));
+                win.drop_on = target;
                 none()
+            }
+            Message::DragOverTab(id, over) => {
+                let Some(win) = self.windows.get_mut(&id) else {
+                    return none();
+                };
+                win.drag_tab = over;
+                let active = win.active;
+                win.spring.over(over.filter(|index| *index != active).map(Spot::Tab));
+                none()
+            }
+            // Held long enough: the folder or tab opened, to drop into
+            // what's in it.
+            Message::Frame => {
+                let due: Vec<(window::Id, Spot)> = self
+                    .windows
+                    .iter_mut()
+                    .filter_map(|(id, win)| Some((*id, win.spring.due()?)))
+                    .collect();
+                Task::batch(due.into_iter().map(|(id, spot)| match spot {
+                    Spot::Tab(index) => self.pick_tab(id, Some(index)),
+                    Spot::Dir(dir) => self.go(id, Loc::Dir(dir), Vec::new()),
+                }))
             }
             Message::Dropped(id, target, files, action) => {
                 if let Some(win) = self.windows.get_mut(&id) {
                     win.drop_on = None;
+                    win.drag_tab = None;
+                    win.spring.over(None);
+                }
+                if !fs::writable(&target) {
+                    return self.notify(format!("“{}” is read-only: nothing can be put in it", ops::name(&target)));
                 }
                 match files {
                     Some(files) => self.drop_files(id, target, files, action),
@@ -2338,7 +3502,7 @@ impl cosmic::Application for Files {
                     win.menu = if win.menu.as_ref().is_some_and(|m| m.kind == kind) {
                         None
                     } else {
-                        Some(Menu { at: win.cursor, kind })
+                        Some(Menu { at: win.cursor, kind, sub: None })
                     };
                 }
                 none()
@@ -2359,9 +3523,193 @@ impl cosmic::Application for Files {
                 none()
             }
             Message::RenameDone(id) => self.finish_rename(id),
-            Message::DialogClose(id) => {
+            Message::DialogClose(id) => match self.windows.get_mut(&id).and_then(|w| w.dialog.take()) {
+                Some(Dialog::Mount(form)) => form.release(),
+                _ => none(),
+            },
+            Message::CompressForm(id, edit) => {
+                if let Some(Dialog::Compress(form)) = self.windows.get_mut(&id).and_then(|w| w.dialog.as_mut()) {
+                    form.edit(edit);
+                }
+                none()
+            }
+            Message::ExtractForm(id, edit) => {
+                if let Some(Dialog::Extract(form)) = self.windows.get_mut(&id).and_then(|w| w.dialog.as_mut()) {
+                    form.edit(edit);
+                }
+                none()
+            }
+            // The explorer's own folder dialog, answering this one.
+            Message::ChooseFolder(id) => {
+                let start = match self.windows.get(&id).and_then(|w| w.dialog.as_ref()) {
+                    Some(Dialog::Compress(form)) => form.save_in.clone(),
+                    Some(Dialog::Extract(form)) => form.to.clone(),
+                    _ => return none(),
+                };
+                let (request, answer) = portal::own_request();
+                let choice = portal::Choice {
+                    id: request,
+                    title: "Choose a Folder".into(),
+                    mode: portal::Mode::Open { multiple: false, directory: true },
+                    accept: Some("Choose".into()),
+                    filters: Vec::new(),
+                    filter: None,
+                    folder: Some(start.clone()),
+                };
+                let chooser = Chooser { choice, name: String::new(), filter: None };
+                Task::batch([
+                    self.open_window(Loc::Dir(start), Vec::new(), Some(chooser)),
+                    Task::future(async move {
+                        match answer.await {
+                            Ok(portal::Answer::Chosen { files, .. }) => {
+                                files.into_iter().next().map_or(Message::Nothing, |f| Message::FolderChosen(id, f))
+                            }
+                            _ => Message::Nothing,
+                        }
+                    })
+                    .map(msg),
+                ])
+            }
+            Message::FolderChosen(id, folder) => {
+                match self.windows.get_mut(&id).and_then(|w| w.dialog.as_mut()) {
+                    Some(Dialog::Compress(form)) => {
+                        form.save_in = folder;
+                        form.check();
+                    }
+                    Some(Dialog::Extract(form)) => form.to = folder,
+                    _ => {}
+                }
+                none()
+            }
+            Message::Counted(id, key, counted) => {
+                match self.windows.get_mut(&id).and_then(|w| w.dialog.as_mut()) {
+                    Some(Dialog::Compress(form)) if form.items.first() == Some(&key) => form.counted = Some(counted),
+                    Some(Dialog::Extract(form)) if form.archive == key => form.counted = Some(counted),
+                    _ => {}
+                }
+                none()
+            }
+            Message::Clashes(id, op, paths) => {
+                if paths.is_empty() {
+                    return self.start(id, op);
+                }
                 if let Some(win) = self.windows.get_mut(&id) {
-                    win.dialog = None;
+                    win.dialog = Some(Dialog::Clash { op, paths });
+                }
+                none()
+            }
+            Message::ClashAnswer(id, taken) => match self.windows.get_mut(&id).and_then(|w| w.dialog.take()) {
+                Some(Dialog::Clash { op, .. }) => self.start(id, with_taken(op, taken)),
+                _ => none(),
+            },
+            Message::Images(loops) => {
+                self.images = loops
+                    .into_iter()
+                    .filter(|l| !l.mounts().is_empty())
+                    .map(|l| (l.image.clone(), l))
+                    .collect();
+                self.passing.retain(|image| self.images.contains_key(image));
+                none()
+            }
+            Message::Mounted { win, image, result, open, keep } => match result {
+                Ok(places) => {
+                    if !keep {
+                        self.passing.insert(image);
+                    }
+                    let shown = match places.first() {
+                        Some(place) if open => self.go(win, Loc::Dir(place.clone()), Vec::new()),
+                        _ => none(),
+                    };
+                    Task::batch([shown, Self::read_images(), self.refresh_places()])
+                }
+                Err(err) => self.notify(format!("Couldn't mount “{}”: {err}", ops::name(&image))),
+            },
+            Message::Unmounted(id, image, places, result) => {
+                if let Err(err) = result {
+                    return Task::batch([self.notify(format!("Couldn't unmount “{}”: {err}", ops::name(&image))), Self::read_images()]);
+                }
+                self.passing.remove(&image);
+                // Tabs inside it go back to where the image is.
+                let back = match image.parent() {
+                    Some(parent) if image.is_file() => parent.to_owned(),
+                    _ => fs::home(),
+                };
+                let inside: Vec<(window::Id, u64)> = self
+                    .windows
+                    .iter()
+                    .flat_map(|(win, w)| {
+                        w.tabs
+                            .iter()
+                            .filter(|t| t.loc.dir().is_some_and(|d| places.iter().any(|p| d.starts_with(p))))
+                            .map(move |t| (*win, t.id))
+                    })
+                    .collect();
+                let mut tasks = vec![Self::read_images(), self.refresh_places()];
+                for (win, tab) in inside {
+                    if let Some(t) = self.windows.get_mut(&win).and_then(|w| w.tabs.iter_mut().find(|t| t.id == tab)) {
+                        t.loc = Loc::Dir(back.clone());
+                        t.select_after = vec![image.clone()];
+                    }
+                    tasks.push(self.load(win, tab));
+                }
+                if id == window::Id::NONE {
+                    return Task::batch(tasks);
+                }
+                tasks.push(self.notify(format!("Unmounted “{}”", ops::name(&image))));
+                Task::batch(tasks)
+            }
+            Message::Eject(id, image) => self.unmount_image(id, &image),
+            Message::EjectDrive(id, place) => Task::future(async move {
+                let result = async { mount::eject(&mount::drive(&place).await?).await }.await;
+                Message::Unmounted(id, place.clone(), vec![place], result)
+            })
+            .map(msg),
+            Message::Props(id, message) => self.props_msg(id, message),
+            Message::Run(id, how) => self.run(id, how),
+            Message::ResizeStart(id, edge) => {
+                let width = match edge {
+                    Edge::Sidebar => self.prefs.sidebar,
+                    Edge::Size => self.prefs.size_w,
+                    Edge::Date => self.prefs.date_w,
+                    Edge::Kind => self.prefs.kind_w,
+                };
+                if let Some(win) = self.windows.get_mut(&id) {
+                    win.resizing = Some((edge, win.cursor.x, width));
+                }
+                none()
+            }
+            Message::Probed(id, image, probe) => {
+                match self.windows.get_mut(&id).and_then(|w| w.dialog.as_mut()) {
+                    Some(Dialog::Mount(form)) if form.image == image => {
+                        if let Ok(lo) = &probe {
+                            // Checked to start: what one click would mount.
+                            let everything = lo.everything();
+                            form.checked = lo.volumes.iter().map(|v| everything.contains(&v.number)).collect();
+                        }
+                        form.probe = Some(probe);
+                    }
+                    // The dialog went before the look was done: let it go.
+                    _ => {
+                        if let Ok(lo) = probe {
+                            return Task::future(async move {
+                                let _ = mount::detach(&lo).await;
+                                Message::Nothing
+                            })
+                            .map(msg);
+                        }
+                    }
+                }
+                none()
+            }
+            Message::MountForm(id, edit) => {
+                if let Some(Dialog::Mount(form)) = self.windows.get_mut(&id).and_then(|w| w.dialog.as_mut()) {
+                    form.edit(edit);
+                }
+                none()
+            }
+            Message::MenuSub(id, sub) => {
+                if let Some(menu) = self.windows.get_mut(&id).and_then(|w| w.menu.as_mut()) {
+                    menu.sub = sub;
                 }
                 none()
             }
@@ -2376,34 +3724,83 @@ impl cosmic::Application for Files {
                         win.dialog = Some(Dialog::Overwrite(taken));
                         self.accept(id)
                     }
-                    Some(Dialog::OpenWith { files, apps, .. }) => {
-                        if let Some(app) = apps.first() {
-                            app.open(&files);
-                        }
+                    Some(Dialog::OpenWith(form)) if !form.ready() => {
+                        win.dialog = Some(Dialog::OpenWith(form));
                         none()
                     }
+                    Some(Dialog::OpenWith(form)) => self.open_as_asked(form),
+                    Some(Dialog::Compress(form)) if !form.ready() => {
+                        win.dialog = Some(Dialog::Compress(form));
+                        none()
+                    }
+                    Some(Dialog::Compress(form)) => self.start(id, form.op()),
+                    Some(Dialog::Extract(form)) if !form.ready() => {
+                        win.dialog = Some(Dialog::Extract(form));
+                        none()
+                    }
+                    Some(Dialog::Extract(form)) if form.taken.is_some() => self.start(id, form.op()),
+                    // Asked first: what it would land on, found off the UI thread.
+                    Some(Dialog::Extract(form)) => {
+                        let op = form.op();
+                        let (archive, to) = (form.archive.clone(), form.to.clone());
+                        let folder = form.in_folder.then(|| form.folder.trim().to_owned());
+                        Task::future(async move {
+                            let paths = tokio::task::spawn_blocking(move || {
+                                archive::clashes(&archive, &to, folder.as_deref(), &AtomicBool::new(false)).unwrap_or_default()
+                            })
+                            .await
+                            .unwrap_or_default();
+                            Message::Clashes(id, op, paths)
+                        })
+                        .map(msg)
+                    }
+                    Some(Dialog::Mount(form)) if !form.ready() => {
+                        win.dialog = Some(Dialog::Mount(form));
+                        none()
+                    }
+                    Some(Dialog::Mount(form)) => {
+                        let MountForm { image, probe, checked, writable, open, keep, .. } = form;
+                        let Some(Ok(probe)) = probe else {
+                            return none();
+                        };
+                        let numbers: Vec<Option<u32>> =
+                            probe.volumes.iter().zip(&checked).filter(|(_, on)| **on).map(|(v, _)| v.number).collect();
+                        Task::future(async move {
+                            let result = async {
+                                // The look was read-only: writable needs the image set up again.
+                                let lo = if writable {
+                                    mount::detach(&probe).await?;
+                                    mount::attach(&image, true).await?
+                                } else {
+                                    probe
+                                };
+                                mount::mount(&lo, &numbers).await
+                            }
+                            .await;
+                            Message::Mounted { win: id, image, result, open, keep }
+                        })
+                        .map(msg)
+                    }
+                    Some(Dialog::Run(path)) => {
+                        win.dialog = Some(Dialog::Run(path));
+                        self.run(id, RunHow::Run)
+                    }
+                    // Enter on the question: keep both, the gentlest.
+                    Some(Dialog::Clash { op, .. }) => self.start(id, with_taken(op, archive::Taken::KeepBoth)),
                     Some(Dialog::Errors(_)) | None => none(),
                 }
             }
-            Message::OpenWithApp(id, index) => {
-                let Some(win) = self.windows.get_mut(&id) else {
-                    return none();
-                };
-                if let Some(Dialog::OpenWith { files, apps, .. }) = win.dialog.take()
-                    && let Some(app) = apps.get(index)
-                {
-                    app.open(&files);
+            Message::OpenForm(id, edit) => {
+                if let Some(Dialog::OpenWith(form)) = self.windows.get_mut(&id).and_then(|w| w.dialog.as_mut()) {
+                    form.edit(edit);
                 }
                 none()
             }
-            Message::OpenWithAll(id) => {
-                if let Some(win) = self.windows.get_mut(&id)
-                    && let Some(Dialog::OpenWith { apps, all, .. }) = win.dialog.as_mut()
-                {
-                    *apps = mime::all_openers();
-                    *all = true;
+            Message::OpenWithNow(id, app) => {
+                if let Some(Dialog::OpenWith(form)) = self.windows.get_mut(&id).and_then(|w| w.dialog.as_mut()) {
+                    form.edit(OpenEdit::Pick(app));
                 }
-                none()
+                self.handle(Message::DialogConfirm(id))
             }
             Message::Op(job, OpEvent::Progress(progress)) => {
                 if let Some(job) = self.jobs.iter_mut().find(|j| j.id == job) {
@@ -2427,6 +3824,7 @@ impl cosmic::Application for Files {
                         Op::Trash(list) => format!("Moved {} to the Trash", count(list.len())),
                         Op::Copy(list, _) => format!("Copied {}", count(list.len())),
                         Op::Move(list, _) => format!("Moved {}", count(list.len())),
+                        Op::Unpack { archive, .. } => format!("Extracted “{}”", ops::name(archive)),
                         _ => String::new(),
                     };
                     self.undo = Some(undo);
@@ -2435,6 +3833,26 @@ impl cosmic::Application for Files {
                     }
                 } else if matches!(job.op, Op::Restore(_) | Op::Return(_)) && outcome.errors.is_empty() {
                     tasks.push(self.notify(format!("Put back {}", count(outcome.made.len()))));
+                } else if !outcome.made.is_empty() {
+                    match &job.op {
+                        Op::Extract { open: true, .. } => {
+                            // Anything that could run code goes to an app picked for it.
+                            let (risky, plain): (Vec<PathBuf>, Vec<PathBuf>) =
+                                outcome.made.iter().cloned().partition(|p| mime::runs_code(mime::detect(p)));
+                            if !plain.is_empty() {
+                                tasks.push(self.open_files(job.win, plain));
+                            }
+                            if !risky.is_empty() {
+                                tasks.push(self.open_with(job.win, risky));
+                            }
+                        }
+                        Op::Extract { to, .. } => {
+                            tasks.push(self.notify(format!("Extracted {} into “{}”", count(outcome.made.len()), ops::name(to))));
+                        }
+                        Op::Compress { to, .. } => tasks.push(self.notify(format!("Made “{}”", ops::name(to)))),
+                        Op::Unpack { archive, .. } => tasks.push(self.notify(format!("Extracted “{}”", ops::name(archive)))),
+                        _ => {}
+                    }
                 }
                 // What a paste made, picked where it landed.
                 let made_in = outcome.made.first().and_then(|m| m.parent().map(Path::to_owned));
@@ -2466,6 +3884,8 @@ impl cosmic::Application for Files {
                         true
                     }
                     Op::Restore(_) | Op::EmptyTrash => true,
+                    // What they made is all they touched (its folder is read again above).
+                    Op::Compress { .. } | Op::Extract { .. } | Op::Unpack { .. } => false,
                 };
                 let tabs: Vec<(window::Id, u64)> = self
                     .windows
@@ -2476,11 +3896,20 @@ impl cosmic::Application for Files {
                             .filter(|t| match &t.loc {
                                 Loc::Dir(dir) => touched.contains(dir),
                                 Loc::Trash => trash,
+                                Loc::Archive(..) => false,
                             })
                             .map(move |t| (*id, t.id))
                     })
                     .collect();
                 tasks.extend(tabs.into_iter().map(|(id, tab)| self.load(id, tab)));
+                // Unpacked into a new folder, and asked to show it: there.
+                if let Op::Unpack { show: true, .. } = &job.op
+                    && outcome.errors.is_empty()
+                    && let [folder] = outcome.made.as_slice()
+                    && folder.is_dir()
+                {
+                    tasks.push(self.go(job.win, Loc::Dir(folder.clone()), Vec::new()));
+                }
                 Task::batch(tasks)
             }
             Message::StopJob(job) => {
@@ -2550,6 +3979,7 @@ impl cosmic::Application for Files {
                 for win in self.windows.values_mut() {
                     for tab in &mut win.tabs {
                         tab.room = tab.loc.dir().and_then(fs::room);
+                        tab.writable = tab.loc.dir().is_none_or(fs::writable);
                     }
                 }
                 self.refresh_places()

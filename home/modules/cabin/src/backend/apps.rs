@@ -9,6 +9,9 @@ use std::{collections::HashMap, sync::Mutex};
 
 struct Entry {
     id: String,
+    /// The entry's file name as it is (`org.gnome.TextEditor.desktop`):
+    /// what a mimeapps list names.
+    file: String,
     name: String,
     /// The name as written, to show.
     title: String,
@@ -101,6 +104,7 @@ fn entries() -> Vec<Entry> {
                     .unwrap_or_default()
                     .to_string_lossy()
                     .to_lowercase(),
+                file: path.file_name().unwrap_or_default().to_string_lossy().into_owned(),
                 name: String::new(),
                 title: String::new(),
                 wm_class: String::new(),
@@ -227,6 +231,8 @@ pub fn find(app: &str, binary: Option<&str>) -> Option<(String, String)> {
 pub struct App {
     /// Its desktop entry's name, lower case (`com.mitchellh.ghostty`).
     pub id: String,
+    /// Its desktop entry's file name as it is, for a mimeapps list.
+    pub file: String,
     pub name: String,
     pub icon: String,
     /// What it is, from its entry's comment ("Access the Internet").
@@ -247,6 +253,7 @@ impl From<Entry> for App {
         App {
             keywords: format!("{} {} {}", e.keywords, e.generic, e.exec),
             id: e.id,
+            file: e.file,
             name: e.title,
             icon: e.icon,
             about: e.comment,
@@ -288,6 +295,7 @@ impl App {
     pub fn test(name: &str) -> Self {
         App {
             id: name.to_lowercase(),
+            file: format!("{name}.desktop"),
             name: name.into(),
             icon: String::new(),
             about: String::new(),
@@ -321,33 +329,59 @@ impl App {
         }
     }
 
-    /// Started on these files, as its Exec line takes them: all at once for
-    /// `%F`/`%U`, one start per file for `%f`/`%u`.
+    /// Started on these files, as its Exec line takes them (`run_on`).
     pub fn open(&self, files: &[std::path::PathBuf]) {
-        let single = ["%f", "%u"].iter().any(|code| self.command.contains(code));
-        if single && files.len() > 1 {
-            for file in files {
-                self.start(expand(&self.command, std::slice::from_ref(file)));
-            }
-        } else {
-            self.start(expand(&self.command, files));
-        }
+        run_on(&self.command, self.terminal, files);
+    }
+
+    /// Its Exec line, field codes and all (`code %F`).
+    pub fn command(&self) -> &str {
+        &self.command
+    }
+
+    /// Whether it runs in a terminal.
+    pub fn terminal(&self) -> bool {
+        self.terminal
     }
 
     fn run(&self, exec: &str) {
-        self.start(exec_args(exec));
+        start(exec_args(exec), self.terminal);
     }
+}
 
-    fn start(&self, mut args: Vec<String>) {
-        if self.terminal {
-            args.splice(0..0, ["ghostty".to_owned(), "-e".to_owned()]);
+/// A command line (an Exec line's quoting and field codes) started on
+/// these files: all at once for `%F`/`%U`, one start per file for
+/// `%f`/`%u`; with no code for them, all at the end, as xdg-open does.
+pub fn run_on(exec: &str, terminal: bool, files: &[std::path::PathBuf]) {
+    let exec = with_files(exec);
+    if ["%f", "%u"].iter().any(|code| exec.contains(code)) && files.len() > 1 {
+        for file in files {
+            start(expand(&exec, std::slice::from_ref(file)), terminal);
         }
-        let Some((program, rest)) = args.split_first() else {
-            return tracing::warn!("{} has no command", self.id);
-        };
-        let rest: Vec<&str> = rest.iter().map(String::as_str).collect();
-        super::spawn(program, &rest, &[]);
+    } else {
+        start(expand(&exec, files), terminal);
     }
+}
+
+/// An Exec line that takes files: as it is if it has a code for them (a
+/// word of its own, as xdg-open reads them), else with `%F` at the end.
+pub fn with_files(exec: &str) -> String {
+    if exec.split_whitespace().any(|word| ["%f", "%F", "%u", "%U"].contains(&word)) {
+        exec.to_owned()
+    } else {
+        format!("{} %F", exec.trim_end())
+    }
+}
+
+fn start(mut args: Vec<String>, terminal: bool) {
+    if terminal {
+        args.splice(0..0, ["ghostty".to_owned(), "-e".to_owned()]);
+    }
+    let Some((program, rest)) = args.split_first() else {
+        return tracing::warn!("an empty command, not run");
+    };
+    let rest: Vec<&str> = rest.iter().map(String::as_str).collect();
+    super::spawn(program, &rest, &[]);
 }
 
 /// An Exec line's words: quoting undone, field codes (`%U`, `%f`…) dropped
@@ -461,6 +495,7 @@ mod tests {
     fn app(id: &str, name: &str, keywords: &str) -> App {
         App {
             id: id.into(),
+            file: format!("{id}.desktop"),
             name: name.into(),
             icon: String::new(),
             about: String::new(),
@@ -515,6 +550,12 @@ mod tests {
             ["mpv", "--open=file:///tmp/a%20b.txt"]
         );
         assert_eq!(expand("viewer %U --x", &[]), ["viewer", "--x"]);
+        // A command with no code for the files: they go at the end.
+        assert_eq!(with_files("nvim"), "nvim %F");
+        assert_eq!(with_files("code --wait %f"), "code --wait %f");
+        assert_eq!(with_files("printf 100%%f "), "printf 100%%f %F");
+        assert_eq!(with_files("touch %f.done"), "touch %f.done %F", "xdg-open passes no code inside a word");
+        assert_eq!(expand(&with_files("gimp -n"), &files), ["gimp", "-n", "/tmp/a b.txt", "/tmp/c"]);
     }
 
     #[test]
