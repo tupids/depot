@@ -41,6 +41,15 @@ in {
         })
         vscode
         vesktop
+        # Sony's push server leaves out its intermediate cert, so chiaki-ng
+        # rebuilds the chain from the CA bundle libcurl reports. nixpkgs curl
+        # reports none (it only falls back to OpenSSL's), so PSN remote play
+        # failed; give its curl the NixOS bundle path.
+        (chiaki-ng.override {
+          curlFull = curlFull.overrideAttrs (old: {
+            configureFlags = old.configureFlags ++ ["--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt"];
+          });
+        })
         # OBS lists NVENC only if its probe, bin/obs-nvenc-test, succeeds. nixpkgs
         # gives only lib/ the driver runpath, so the probe can't load
         # libnvidia-encode; and it gives up after 2.5s, less than the dGPU takes
