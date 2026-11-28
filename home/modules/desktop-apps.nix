@@ -7,7 +7,8 @@
   ...
 }: let
   cfg = config.modules.desktop-apps;
-  browser = "chromium";
+  # Its desktop file's name: chromium installs chromium-browser.desktop.
+  browser = "chromium-browser";
   # Kept (they still open their files) but out of the app grid and the
   # launcher: Cabin covers screenshots and night light, and the rest are
   # config tools or viewers only opened through a file.
@@ -41,6 +42,7 @@ in {
         })
         vscode
         vesktop
+        pdfcraft
         # Sony's push server leaves out its intermediate cert, so chiaki-ng
         # rebuilds the chain from the CA bundle libcurl reports. nixpkgs curl
         # reports none (it only falls back to OpenSSL's), so PSN remote play
@@ -77,12 +79,48 @@ in {
 
     xdg.mimeApps = {
       enable = true;
-      defaultApplications = {
-        "text/html" = "${browser}.desktop";
-        "x-scheme-handler/http" = "${browser}.desktop";
-        "x-scheme-handler/https" = "${browser}.desktop";
-        "x-scheme-handler/terminal" = "com.mitchellh.ghostty.desktop";
-      };
+      defaultApplications =
+        {
+          "text/html" = "${browser}.desktop";
+          "x-scheme-handler/http" = "${browser}.desktop";
+          "x-scheme-handler/https" = "${browser}.desktop";
+          "x-scheme-handler/terminal" = "com.mitchellh.ghostty.desktop";
+          "application/pdf" = "ai.storyteller.pdfcraft.desktop";
+        }
+        # Text and code in VS Code: xdg-open doesn't fall back from a kind
+        # of text (Markdown, JSON…) to plain text's app, so each is named.
+        // lib.genAttrs [
+          "text/plain"
+          "text/markdown"
+          "application/json"
+          "text/x-python"
+          "text/x-shellscript"
+          "application/x-shellscript"
+          "text/csv"
+          "text/tab-separated-values"
+          "text/x-csrc"
+          "text/x-chdr"
+          "text/x-c++src"
+          "text/x-c++hdr"
+          "text/rust"
+          "text/javascript"
+          "application/yaml"
+          "application/toml"
+          "text/x-nix"
+          "application/xml"
+          "text/xml"
+          "text/x-go"
+          "text/x-java"
+          "text/x-log"
+          "text/css"
+          "text/x-scss"
+          "application/sql"
+          "text/x-lua"
+          "application/x-ruby"
+          "text/x-patch"
+          "text/x-kotlin"
+          "text/x-haskell"
+        ] (_: "code.desktop");
     };
     xdg.configFile."mimeapps.list".force = true;
 
