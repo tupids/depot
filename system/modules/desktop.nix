@@ -73,6 +73,8 @@ in {
         ghostty
         xdg-terminal-exec
         libinput
+        libimobiledevice
+        ideviceinstaller
       ];
 
       etc."xdg/xdg-terminals.list".text = ''
