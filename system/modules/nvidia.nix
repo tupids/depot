@@ -15,7 +15,18 @@ in {
   config = lib.mkIf cfg.enable {
     hardware.nvidia = {
       open = true;
-      package = config.boot.kernelPackages.nvidiaPackages.stable;
+      # Pinned to the last driver that powered the dGPU down when idle. From
+      # the bump to 620.73.04, /proc/driver/nvidia/gpus/*/power reports
+      # "Runtime D3 status: Disabled by default" and the card never suspends.
+      # Go back to nvidiaPackages.stable once a newer driver reports
+      # "Enabled (fine-grained)" there.
+      package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
+        version = "595.112.07";
+        sha256_64bit = "sha256-Gjjs1Tii2mIypzMBhAY69Z6fyUbJCMylVb0HkJhIufA=";
+        openSha256 = "sha256-nQnXGCcvo4i7eGaVft3Xc9dRUPPH0v9Zi87cfI4i/Ys=";
+        settingsSha256 = "sha256-2bWSou/9J3EojhSRXBol/+yGGu2XZ6EuCptb5qXHM14=";
+        persistencedSha256 = "sha256-cGMEUXN7WPu822zZDLTSu6Owj8VXG4PNmhe9oKqMMKI=";
+      };
       nvidiaSettings = false; # X11 settings GUI; useless on Wayland
       # nvidia-vaapi-driver calls cuInit as soon as anything probes VA-API on the
       # dGPU's render node (OBS does on every start), waking it from D3cold. The
