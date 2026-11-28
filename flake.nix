@@ -104,6 +104,19 @@
               patches = (old.patches or []) ++ [./patches/cosmic-notifications-unused-name.patch];
             });
 
+            # SSH over QUIC; not in nixpkgs.
+            quicssh-rs = final.rustPlatform.buildRustPackage {
+              pname = "quicssh-rs";
+              version = "0.1.5-unstable-2026-11-19";
+              src = final.fetchFromGitHub {
+                owner = "oowl";
+                repo = "quicssh-rs";
+                rev = "0823c97eda51d82d5df34e5fd6ca1083879378df";
+                hash = "sha256-fUqlwAEgzE4mJaMvLoEtwn+wIYmcAV1/Av9rMmYX83w=";
+              };
+              cargoHash = "sha256-qN8QcKs/tITeCPb+3MsIhLRtYHqkACw2A0L/yHN/tY8=";
+            };
+
             sbctl = prev.sbctl.overrideAttrs (old: {
               version = "0.19-unstable-2026-xx-xx";
               src = final.fetchFromGitHub {

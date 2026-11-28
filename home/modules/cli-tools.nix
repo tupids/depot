@@ -55,6 +55,7 @@ in {
       pciutils
       usbutils
       dig
+      quicssh-rs
 
       # System info
       fastfetch
