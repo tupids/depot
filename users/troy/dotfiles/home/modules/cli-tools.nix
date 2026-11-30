@@ -60,6 +60,23 @@ in {
 
       # System info
       fastfetch
+
+      # lsp
+      nixd
+      (pkgs.writeShellApplication {
+        name = "nixd-fmt";
+        runtimeInputs = [ pkgs.git pkgs.coreutils ];
+        text = ''
+          root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+          tmp=$(mktemp --suffix=.nix "$root/.nixd-fmt-XXXXXX")
+          trap 'rm -f "$tmp"' EXIT
+
+          cat > "$tmp"
+          # Formatter chatter goes to stderr; only the file goes to stdout.
+          (cd "$root" && nix fmt -- "$tmp") >&2
+          cat "$tmp"
+        '';
+      })
     ];
 
     home.sessionVariables = {

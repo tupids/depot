@@ -21,10 +21,23 @@ in {
     programs.fish = {
       enable = true;
 
-      interactiveShellInit = ''
+      # mkAfter so the `nix` function from nix-your-shell exists before it is wrapped.
+      interactiveShellInit = lib.mkAfter ''
         set fish_greeting
         export SHELL="${pkgs.fish}/bin/fish"
         devenv hook fish | source
+
+        # nom only has build, shell and develop subcommands, so nix-your-shell
+        # leaves `nix flake check` alone. Its JSON log goes to `nom --json` here.
+        functions --copy nix __nix_your_shell
+        function nix --wraps nix
+            if test "$argv[1]" = flake -a "$argv[2]" = check
+                command nix $argv --log-format internal-json &| nom --json
+                return $pipestatus[1]
+            end
+
+            __nix_your_shell $argv
+        end
       '';
 
       shellAliases = {

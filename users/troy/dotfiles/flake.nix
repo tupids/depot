@@ -21,11 +21,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    technorino = {
-      url = "git+https://github.com/2547techno/technorino?submodules=1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     lanzaboote = {
       url = "github:nix-community/lanzaboote";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -38,9 +33,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Builds Cabin's dependencies in their own derivation, so a change to
+    # Builds Cabin with one derivation per rustc invocation, so a change to
     # its code rebuilds only the crate (home/modules/cabin/package.nix).
-    crane.url = "github:ipetkov/crane";
+    cargo-nix = {
+      url = "github:troymoder/cargo-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
   };
@@ -52,10 +50,9 @@
     home-manager,
     vscode-server,
     nix-index-database,
-    technorino,
     lanzaboote,
     cosmic-nightlight,
-    crane,
+    cargo-nix,
     determinate,
     ...
   }: let
@@ -71,7 +68,7 @@
         config.allowUnfree = true;
         overlays = [
           (final: prev: {
-            craneLib = crane.mkLib final;
+            cargoNixLib = cargo-nix.lib;
 
             # Keep a package but drop its .desktop files (CLI tools that ship launcher entries).
             noDesktopEntry = pkg:
@@ -139,10 +136,10 @@
         modules =
           [
             determinate.nixosModules.default
-            ({pkgs, ...}: {
+            {
               services.envfs.enable = true;
               programs.nix-ld.enable = true;
-            })
+            }
             home-manager.nixosModules.home-manager
             nix-index-database.nixosModules.default
             vscode-server.nixosModules.default
@@ -151,7 +148,7 @@
             {
               home-manager.useGlobalPkgs = true;
               home-manager.extraSpecialArgs = {
-                inherit technorino variables;
+                inherit variables;
               };
               home-manager.sharedModules = [
                 nix-index-database.homeModules.default
