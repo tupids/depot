@@ -26,6 +26,13 @@
     dns.enable = false;
   };
 
+  # For cargo-nix's dynamic-derivation mode. All three features are
+  # experimental, and `recursive-nix` lets a build call Nix itself.
+  nix.settings = {
+    experimental-features = ["dynamic-derivations" "ca-derivations" "recursive-nix"];
+    extra-system-features = ["recursive-nix"];
+  };
+
   # fwupd's synaptics_cape plugin probes the Audio Expansion Card (32ac:0010) over HID
   # to read its firmware version; the card's firmware does not answer and hangs until
   # power-cycled (kernel logs "cannot get freq ... err -110"). No LVFS firmware exists

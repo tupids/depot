@@ -17,6 +17,27 @@
         "type": "github"
       }
     },
+    "cargo-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "rust-overlay": "rust-overlay"
+      },
+      "locked": {
+        "lastModified": 1796023463,
+        "narHash": "sha256-uh/ep+jxUYHXZTEEUsmJ0oTmrkrn6GEFsBEPx3CznZw=",
+        "owner": "troymoder",
+        "repo": "cargo-nix",
+        "rev": "476490cf65303334988061ecd30cfc34b3834a16",
+        "type": "github"
+      },
+      "original": {
+        "owner": "troymoder",
+        "repo": "cargo-nix",
+        "type": "github"
+      }
+    },
     "cosmic-nightlight": {
       "inputs": {
         "nixpkgs": [
@@ -39,21 +60,6 @@
       }
     },
     "crane": {
-      "locked": {
-        "lastModified": 1794962885,
-        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
-    "crane_2": {
       "locked": {
         "lastModified": 1793836618,
         "narHash": "sha256-TREenflwEjxOSq292FYwbc3kEm7TDRtXCZRNWEdjBmg=",
@@ -240,12 +246,12 @@
     },
     "lanzaboote": {
       "inputs": {
-        "crane": "crane_2",
+        "crane": "crane",
         "nixpkgs": [
           "nixpkgs"
         ],
         "pre-commit": "pre-commit",
-        "rust-overlay": "rust-overlay"
+        "rust-overlay": "rust-overlay_2"
       },
       "locked": {
         "lastModified": 1794657966,
@@ -418,8 +424,8 @@
     },
     "root": {
       "inputs": {
+        "cargo-nix": "cargo-nix",
         "cosmic-nightlight": "cosmic-nightlight",
-        "crane": "crane",
         "determinate": "determinate",
         "home-manager": "home-manager",
         "lanzaboote": "lanzaboote",
@@ -431,6 +437,27 @@
       }
     },
     "rust-overlay": {
+      "inputs": {
+        "nixpkgs": [
+          "cargo-nix",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795860178,
+        "narHash": "sha256-ohgonNy3+RvquNpQVDOiI7lanO246mw1qZ/RaBIXUFE=",
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "rev": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oxalica",
+        "repo": "rust-overlay",
+        "type": "github"
+      }
+    },
+    "rust-overlay_2": {
       "inputs": {
         "nixpkgs": [
           "lanzaboote",
