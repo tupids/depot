@@ -1,0 +1,65 @@
+--- a/src/shell/element/window.rs	2026-11-14 19:01:57.199322322 +0200
++++ b/src/shell/element/window.rs	2026-11-14 19:01:57.267327009 +0200
+@@ -378,11 +378,9 @@
+ 
+         self.0.with_program(|p| {
+             let theme = p.theme.lock().unwrap();
+-            let frosted = if theme.cosmic().frosted_windows {
+-                (theme.cosmic().frosted as u8 + 1) as usize
+-            } else {
+-                0
+-            };
++            // A window that asks for blur gets it, frosted windows on or
++            // not: libcosmic apps only ask when the theme says so.
++            let frosted = (theme.cosmic().frosted as u8 + 1) as usize;
+ 
+             p.window.push_popup_render_elements(
+                 renderer,
+@@ -565,11 +563,9 @@
+                 radii[1] = 0;
+             }
+             let theme = p.theme.lock().unwrap();
+-            let frosted = if theme.cosmic().frosted_windows {
+-                (theme.cosmic().frosted as u8 + 1) as usize
+-            } else {
+-                0
+-            };
++            // A window that asks for blur gets it, frosted windows on or
++            // not: libcosmic apps only ask when the theme says so.
++            let frosted = (theme.cosmic().frosted as u8 + 1) as usize;
+             p.window.push_render_elements(
+                 renderer,
+                 window_loc,
+--- a/src/shell/element/stack.rs	2026-11-14 19:01:57.202322251 +0200
++++ b/src/shell/element/stack.rs	2026-11-14 19:01:57.268259378 +0200
+@@ -675,11 +675,9 @@
+             let windows = p.windows.lock().unwrap();
+             let active = p.active.load(Ordering::SeqCst);
+             let theme = p.theme.lock().unwrap();
+-            let frosted = if theme.cosmic().frosted_windows {
+-                (theme.cosmic().frosted as u8 + 1) as usize
+-            } else {
+-                0
+-            };
++            // A window that asks for blur gets it, frosted windows on or
++            // not: libcosmic apps only ask when the theme says so.
++            let frosted = (theme.cosmic().frosted as u8 + 1) as usize;
+ 
+             windows[active].push_popup_render_elements(
+                 renderer,
+@@ -788,13 +786,10 @@
+             .to_physical_precise_round(scale);
+         let stack_loc = location + geometry.loc;
+         let window_loc = location + Point::from((0, (TAB_HEIGHT as f64 * scale.y) as i32));
++        // A window that asks for blur gets it, frosted windows on or not.
+         let frosted = self.0.with_program(|p| {
+             let theme = p.theme.lock().unwrap();
+-            if theme.cosmic().frosted_windows {
+-                (theme.cosmic().frosted as u8 + 1) as usize
+-            } else {
+-                0
+-            }
++            (theme.cosmic().frosted as u8 + 1) as usize
+         });
+         let radii = self.0.with_program(|p| {
+             let windows = p.windows.lock().unwrap();

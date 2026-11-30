@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=@name@
+Exec=@bindir@/cabin-files --service
+SystemdService=cabin-files.service
