@@ -1,0 +1,12 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+fast = ["dep:helper"]
+# Turns on `helper/extra` only once something else enabled helper.
+weak = ["helper?/extra"]
+
+[dependencies]
+helper = { path = "../helper", optional = true }

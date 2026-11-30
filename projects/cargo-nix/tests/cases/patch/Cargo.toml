@@ -1,0 +1,14 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+scopeguard = "1"
+
+[patch.crates-io]
+scopeguard = { path = "patches/scopeguard" }
+
+[workspace]
+# The patch would otherwise become a member.
+exclude = ["patches"]

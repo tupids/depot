@@ -1,0 +1,13 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+[features]
+fancy = ["text/fancy"]
+
+[dependencies]
+text = { path = "../text" }
+
+[dev-dependencies]
+text = { path = "../text", features = ["testing"] }

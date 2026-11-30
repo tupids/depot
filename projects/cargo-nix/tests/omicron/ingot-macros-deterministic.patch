@@ -1,0 +1,52 @@
+diff -ru a/src/packet/mod.rs b/src/packet/mod.rs
+--- a/src/packet/mod.rs	2026-11-30 02:29:05.933015564 +0200
++++ b/src/packet/mod.rs	2026-11-30 02:29:05.942328304 +0200
+@@ -13,7 +13,8 @@
+ use regex::Regex;
+ use std::{
+     cell::RefCell,
+-    collections::{HashMap, HashSet},
++    collections::{HashMap as StdHashMap, HashSet as StdHashSet},
++    hash::{BuildHasherDefault, DefaultHasher},
+     rc::Rc,
+ };
+ use syn::{
+@@ -26,6 +27,11 @@
+ 
+ type Shared<T> = Rc<RefCell<T>>;
+ 
++// Generated code follows these collections' iteration order. A fixed hasher
++// keeps that order the same in every compile, so the output is reproducible.
++type HashMap<K, V> = StdHashMap<K, V, BuildHasherDefault<DefaultHasher>>;
++type HashSet<T> = StdHashSet<T, BuildHasherDefault<DefaultHasher>>;
++
+ pub fn derive(input: IngotArgs) -> TokenStream {
+     match StructParseDeriveCtx::new(input.clone()) {
+         Ok(x) => x.into_token_stream(),
+@@ -462,7 +468,7 @@
+                 "header definition is not a valid struct",
+             ));
+         };
+-        let mut validated = HashMap::new();
++        let mut validated = HashMap::default();
+         let validated_order: RefCell<Vec<Shared<ValidField>>> = vec![].into();
+         let mut nominated_next_header = None;
+         let mut chunk_layout = vec![];
+@@ -511,7 +517,7 @@
+                         size: ChunkSize {
+                             bytes: size.bits / 8,
+                             zc_fields: size.zc_fields,
+-                            parsable_fields: HashMap::new(),
++                            parsable_fields: HashMap::default(),
+                         },
+                         fw_idx,
+                     });
+@@ -2118,7 +2124,7 @@
+                     // have a full write before reads. We could avoid this
+                     // on the block copy portion in left-aligned LE fields or
+                     // right-aligned BE fields (but do not, yet).
+-                    let mut bitfield_ct: HashMap<_, usize> = HashMap::new();
++                    let mut bitfield_ct: HashMap<_, usize> = HashMap::default();
+ 
+                     let per_field_sets = fields.iter().map(|id| self.validated.get_key_value(id).unwrap())
+                         .map(|(id, field)| {

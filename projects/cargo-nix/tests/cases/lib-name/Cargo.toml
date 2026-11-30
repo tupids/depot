@@ -1,0 +1,8 @@
+[package]
+name = "tool"
+version = "0.1.0"
+edition = "2021"
+
+# The library is named apart from the package.
+[lib]
+name = "engine"

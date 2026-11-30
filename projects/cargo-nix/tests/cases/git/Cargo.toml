@@ -1,0 +1,11 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# thiserror-impl is in a subdirectory of the same repository.
+thiserror = { git = "https://github.com/dtolnay/thiserror", tag = "2.0.12" }
+# Pinned by revision, and by branch, which Cargo.lock then pins.
+itoa = { git = "https://github.com/dtolnay/itoa", rev = "8ee97f64bf3cbfa42d357a2c39955fd062492e7d" }
+ryu = { git = "https://github.com/dtolnay/ryu", branch = "master" }

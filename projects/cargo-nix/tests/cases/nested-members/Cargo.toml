@@ -1,0 +1,4 @@
+[workspace]
+resolver = "2"
+# `inner` lives inside `outer`'s directory, and is a package of its own.
+members = ["outer", "outer/inner"]

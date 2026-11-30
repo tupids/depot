@@ -1,0 +1,25 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+# Dependencies gated on cfgs that a profile changes.
+[target.'cfg(debug_assertions)'.dependencies]
+debug-only = { path = "../debug-only" }
+
+[target.'cfg(not(debug_assertions))'.dependencies]
+release-only = { path = "../release-only" }
+
+[target.'cfg(panic = "abort")'.dependencies]
+abort-only = { path = "../abort-only" }
+
+[target.'cfg(panic = "unwind")'.dependencies]
+unwind-only = { path = "../unwind-only" }
+
+# rustc --print cfg never reports these, so cargo never adds the dependency.
+[target.'cfg(test)'.dependencies]
+test-only = { path = "../test-only" }
+
+[target.'cfg(proc_macro)'.dependencies]
+macro-only = { path = "../macro-only" }

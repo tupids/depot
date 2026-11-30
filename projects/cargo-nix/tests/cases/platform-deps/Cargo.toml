@@ -1,0 +1,5 @@
+[workspace]
+resolver = "2"
+members = ["crates/app", "crates/arm"]
+# `outside` holds a crate that only a Windows build may compile.
+exclude = ["outside"]

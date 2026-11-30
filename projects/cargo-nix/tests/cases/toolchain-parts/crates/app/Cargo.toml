@@ -1,0 +1,8 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+# Only a toolchain whose cfg names `custom_platform` selects this.
+[target.'cfg(custom_platform)'.dependencies]
+custom = { path = "../custom" }

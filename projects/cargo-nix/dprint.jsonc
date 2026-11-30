@@ -1,0 +1,57 @@
+{
+	// The plugins are pinned in nix and passed by the `dprint` in the dev shell
+	// (nix/dprint.nix), so this file only holds their settings.
+	"lineWidth": 100,
+	"useTabs": true,
+	"biome": {},
+	"alejandra": {
+		"useTabs": false,
+		"indentWidth": 2
+	},
+	"shfmt": {
+		"associations": [".envrc"]
+	},
+	// cacheKeyFiles lists the config files each formatter would read, so that
+	// adding or changing one formats again.
+	"exec": {
+		"cwd": "${configDir}",
+		"commands": [
+			{
+				"command": "rustfmt --edition 2024",
+				"exts": ["rs"],
+				"cacheKeyFiles": ["rust-toolchain.toml"]
+			}
+		]
+	},
+	"markdown": {
+		"textWrap": "always"
+	},
+	"toml": {
+		"useTabs": false,
+		"indentWidth": 4,
+		// Keeps the order the manifests are written in.
+		"cargo.applyConventions": false
+	},
+	// Python is indented with spaces whatever the rest uses.
+	"ruff": {
+		"indentStyle": "space"
+	},
+	"malva": {},
+	"markup": {},
+	"excludes": [
+		// Rust source with template tags, which no formatter understands.
+		"**/*.jinja",
+		// A bench target that must not compile, which rustfmt cannot parse.
+		"tests/cases/target-settings/benches/ignored.rs",
+		"**/node_modules",
+		"**/generated",
+		"**/*-lock.json",
+		".devenv/",
+		".direnv/",
+		"result",
+		"target/",
+		".cache",
+		".android",
+		".vscode/settings.json"
+	]
+}

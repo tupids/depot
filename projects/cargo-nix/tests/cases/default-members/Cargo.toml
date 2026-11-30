@@ -1,0 +1,5 @@
+[workspace]
+resolver = "2"
+members = ["crates/a", "crates/b", "crates/c"]
+# A plain `cargo build` at the root builds these two.
+default-members = ["crates/a", "crates/b"]

@@ -1,0 +1,15 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+description = "Selects targets the way cargo does"
+repository = "https://example.com/app"
+license = "MIT OR Apache-2.0"
+
+[features]
+gate = []
+
+[[bin]]
+name = "gated"
+path = "src/bin/gated.rs"
+required-features = ["gate"]

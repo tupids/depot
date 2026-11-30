@@ -1,0 +1,16 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+dep = { path = "../dep" }
+itoa = "=1.0.19"
+
+[build-dependencies]
+helper = { path = "../helper" }
+
+[[bin]]
+name = "crash"
+path = "src/bin/crash.rs"

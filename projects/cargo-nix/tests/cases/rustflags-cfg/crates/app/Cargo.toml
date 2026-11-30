@@ -1,0 +1,15 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+
+# Cargo matches these against `rustc --print cfg` with the rustflags, so
+# flags pick the dependencies.
+[target.'cfg(fast_path)'.dependencies]
+fast = { path = "../fast" }
+
+[target.'cfg(level = "high")'.dependencies]
+high = { path = "../high" }
+
+[target.'cfg(target_feature = "avx2")'.dependencies]
+wide = { path = "../wide" }

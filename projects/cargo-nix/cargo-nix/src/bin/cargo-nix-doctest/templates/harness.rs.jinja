@@ -1,0 +1,65 @@
+{# The executable that runs a crate's doctests under libtest. A test calls its
+   function in a merged library, starts its own executable, or reports what
+   went wrong when it was compiled. #}
+#![feature(test)]
+#![allow(dead_code)]
+extern crate test;
+{% for name in crates %}
+extern crate {{ name }};
+{% endfor %}
+
+fn fail(message: &str) {
+    panic!("{message}");
+}
+
+fn run(path: &str) {
+    // The toolchain's runner, such as an emulator, starts the executable as it
+    // started this one.
+    let runner = std::env::var("{{ runner_variable }}").unwrap_or_default();
+    let mut command = runner.split_whitespace().chain([path]);
+    let status = std::process::Command::new(command.next().expect("there is a program to run"))
+        .args(command)
+        .status()
+        .expect("the doctest's executable runs");
+
+    assert!(status.success(), "the doctest exited with {status}");
+}
+
+{% macro outcome(case) %}
+  {%- if case.problem -%}
+    fail({{ case.problem | literal }})
+  {%- elif case.executable -%}
+    run({{ case.executable | literal }})
+  {%- elif case.function -%}
+    {{ case.function }}()
+  {%- else -%}
+    ()
+  {%- endif %}
+{% endmacro %}
+fn main(){{ " -> std::process::ExitCode" if current }} {
+    let tests = &[
+{% for case in cases %}
+        &const {
+            test::TestDescAndFn::new_doctest(
+                {{ case.name | literal }},
+                {{ case.ignored | lower }},
+                {{ case.file | literal }},
+                {{ case.line }},
+                {{ case.no_run | lower }},
+                {{ case.should_panic | lower }},
+                test::StaticTestFn(|| test::assert_test_result({{ outcome(case) | trim }})),
+            )
+        },
+{% endfor %}
+    ];
+
+{# libtest's entry point is internal to the toolchain. Rust 1.100 changed it
+   to the first form. #}
+{% if current %}
+    let arguments: Vec<String> = std::env::args().collect();
+
+    test::test_main(&arguments, tests)
+{% else %}
+    test::test_main_static(tests);
+{% endif %}
+}

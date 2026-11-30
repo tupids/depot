@@ -1,0 +1,5 @@
+[build]
+rustflags = ["--cfg", "from_config"]
+
+[env]
+GREETING = "hello"

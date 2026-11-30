@@ -1,0 +1,9 @@
+[package]
+name = "shared"
+version = "0.1.0"
+edition = "2021"
+
+# A dev-dependency on a crate that depends on this one. Its tests link a
+# second build of this crate through app.
+[dev-dependencies]
+app = { path = "../app" }
