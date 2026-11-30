@@ -431,7 +431,6 @@
         "lanzaboote": "lanzaboote",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_3",
-        "technorino": "technorino",
         "vscode-server": "vscode-server",
         "x1e-nixos-config": "x1e-nixos-config"
       }
@@ -476,28 +475,6 @@
         "owner": "oxalica",
         "repo": "rust-overlay",
         "type": "github"
-      }
-    },
-    "technorino": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1794976089,
-        "narHash": "sha256-k1S4XMPlimQBPq1xprZWmeO59S5v7dMJQUr0RNWku+4=",
-        "ref": "refs/heads/technorino",
-        "rev": "9b2c66683466848590dc748ee841b0683e1bd106",
-        "revCount": 6745,
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/2547techno/technorino"
-      },
-      "original": {
-        "submodules": true,
-        "type": "git",
-        "url": "https://github.com/2547techno/technorino"
       }
     },
     "vscode-server": {

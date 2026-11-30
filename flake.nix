@@ -21,11 +21,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    technorino = {
-      url = "git+https://github.com/2547techno/technorino?submodules=1";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     lanzaboote = {
       url = "github:nix-community/lanzaboote";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -55,7 +50,6 @@
     home-manager,
     vscode-server,
     nix-index-database,
-    technorino,
     lanzaboote,
     cosmic-nightlight,
     cargo-nix,
@@ -142,10 +136,10 @@
         modules =
           [
             determinate.nixosModules.default
-            ({pkgs, ...}: {
+            {
               services.envfs.enable = true;
               programs.nix-ld.enable = true;
-            })
+            }
             home-manager.nixosModules.home-manager
             nix-index-database.nixosModules.default
             vscode-server.nixosModules.default
@@ -154,7 +148,7 @@
             {
               home-manager.useGlobalPkgs = true;
               home-manager.extraSpecialArgs = {
-                inherit technorino variables;
+                inherit variables;
               };
               home-manager.sharedModules = [
                 nix-index-database.homeModules.default

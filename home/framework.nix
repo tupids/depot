@@ -1,6 +1,5 @@
 {
   pkgs,
-  technorino,
   ...
 }: let
   bunOptions = "--preload=${./no-agent-summary.js}";
@@ -17,7 +16,6 @@ in {
     cabin.enable = true;
 
     desktop-apps.extraPackages = with pkgs; [
-      technorino.packages.${pkgs.stdenv.hostPlatform.system}.package
       spotifast
       vlc
       slack
