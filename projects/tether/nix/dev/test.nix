@@ -41,6 +41,10 @@
     enable = true;
     settings.port = system;
   };
+
+  # Google publishes no Android emulator for arm Linux, so nixpkgs has no SDK
+  # with one to build there.
+  emulators = pkgs.stdenv.hostPlatform.isx86_64;
 in
   pkgs.testers.runNixOSTest {
     name = "tether";
@@ -55,7 +59,7 @@ in
       services.tether =
         service
         // {
-          android.enable = true;
+          android.enable = emulators;
           gpu.enable = true;
         };
       # tetherd starts the first of these for an emulator, and the second
@@ -114,8 +118,13 @@ in
 
           # No emulator is started, which would need KVM inside this machine.
           # This shows tetherd is given the SDK and its user can run the tools.
-          sdk = gpu.succeed("grep -o '/nix/store/[^\"]*androidsdk' $(systemctl show -P ExecStart tetherd | grep -o '/nix/store/[^ ]*tetherd.toml' | head -1)").strip()
-          gpu.succeed(f"{as_tetherd} HOME=/var/lib/tetherd {sdk}/bin/avdmanager list device -c | grep -q pixel_6")
+          if ${
+        if emulators
+        then "True"
+        else "False"
+      }:
+              sdk = gpu.succeed("grep -o '/nix/store/[^\"]*androidsdk' $(systemctl show -P ExecStart tetherd | grep -o '/nix/store/[^ ]*tetherd.toml' | head -1)").strip()
+              gpu.succeed(f"{as_tetherd} HOME=/var/lib/tetherd {sdk}/bin/avdmanager list device -c | grep -q pixel_6")
 
       with subtest("the home-manager module"):
           user_service(home)
