@@ -22,7 +22,13 @@
   }: let
     invalid = (import ./.nix/modules.nix {inherit lib;}).invalidIncludes ./. (lib.attrValues workspace);
   in
-    eachSystem ({pkgs, ...}: {
+    eachSystem ({
+      pkgs,
+      workspaceShell,
+      ...
+    }: {
+      devShells.default = workspaceShell;
+
       # This check is in the root mod.nix because a view lacks that file, and only the monorepo has
       # every module and every source.
       checks.includes = pkgs.runCommand "workspace-includes" {} (
