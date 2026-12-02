@@ -5,7 +5,7 @@
 - The tree usually has uncommitted work, and files may change while you work. Re-read a file before
   rewriting it, and never revert a change you did not make.
 - Make the change that was asked for, then stop. Verify with quiet checks:
-  `nix build .#checks.<system>.<name>` or `just check --no-build`.
+  `nix build .#checks.<system>.tether/<name>` or `just check --dry-run`.
 - Do not write probe edits into source files, and do not `git checkout` a file to undo one. Ask
   before a long live test, such as booting an emulator or running the whole dev loop.
 - Update every comment and doc your change affects, in the same change.

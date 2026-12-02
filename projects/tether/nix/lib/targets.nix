@@ -1,6 +1,6 @@
-# What a build for each Rust target needs from outside cargo: the variables
-# the nix builds (nix/lib/workspace.nix) and the dev shell share, and how dev
-# builds a package for the target in the working tree.
+# The variables a build for each Rust target needs from outside cargo, which the nix builds
+# (nix/lib/toolchain.nix) and the dev shell share. `host` and `wasm` hold the command dev builds a
+# package with in the working tree.
 {pkgs}: let
   inherit (pkgs) lib;
 

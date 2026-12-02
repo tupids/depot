@@ -10,9 +10,9 @@
   inherit (pkgs) lib;
   fs = lib.fileset;
 
-  # rust-toolchain.toml names every component and target that the builds and
-  # the dev shell use.
-  rust = (rust-overlay.lib.mkRustBin {} pkgs).fromRustupToolchainFile ../../rust-toolchain.toml;
+  # rust-toolchain.toml names every component and target that the builds and the dev shell use. The
+  # overlay is laid over `pkgs` alone, since `pkgs.extend` would evaluate a second nixpkgs.
+  rust = (lib.fix (final: import rust-overlay (pkgs // final) pkgs)).rust-bin.fromRustupToolchainFile ../../rust-toolchain.toml;
 
   toolchain = {
     inherit pkgs;
@@ -59,15 +59,13 @@
     };
   };
 
-  base = cargo-nix.lib.fromCargoLock {
+  cargo = cargo-nix.fromCargoLock {
     src = ../..;
     cargoNix = ../../Cargo.nix;
-    inherit toolchain;
+    inherit toolchain crates;
   };
 
-  cargo = base.extend {inherit crates;};
-
-  inherit (base) data;
+  inherit (cargo) data;
 
   # A member's files, by package name. A member inside another, as the codec
   # is in web, is left out of the outer one.
@@ -75,7 +73,7 @@
     package = data.packages.${data.members.${name}};
   in
     fs.unions (
-      [(fs.fromSource (cargo-nix.lib.cleanRustSource (../.. + "/${package.source.path}")))]
+      [(fs.fromSource (cargo-nix.cleanRustSource (../.. + "/${package.source.path}")))]
       ++ lib.optional (extraFiles ? ${name}) extraFiles.${name}
     );
 
@@ -110,7 +108,7 @@ in {
   host = cargo;
   wasm = (cargo.extend {profile = "web-release";}).toolchain.wasm;
 
-  # What a dev build of one member reads (nix/lib/dev-helpers.nix): the
-  # member, the members it depends on, and what every cargo build reads.
+  # The paths a dev build of one member reads (nix/dev/helpers.nix): the member, the members it
+  # depends on, and the files every cargo build reads.
   watched = name: ["Cargo.toml" "Cargo.lock" ".cargo"] ++ foldersOf name;
 }

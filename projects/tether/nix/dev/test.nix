@@ -15,7 +15,7 @@
 
   # home-manager for alice, whose services start at boot because she lingers.
   alice = port: {
-    imports = [home-manager.nixosModules.home-manager];
+    imports = ["${home-manager}/nixos"];
 
     users.users.alice = {
       isNormalUser = true;

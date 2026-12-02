@@ -1,9 +1,9 @@
 # The NixOS module runs one tetherd for the machine, as a system service. The
 # home-manager module runs one for its user, which is the one that can draw
 # emulators through that user's desktop.
-#
-# `packagesFor` builds tether's packages from a `pkgs` (nix/flake/packages.nix).
-{packagesFor, ...}: let
+{buildFor}: let
+  packagesFor = pkgs: (buildFor pkgs).packages;
+
   options = {
     config,
     lib,
@@ -21,7 +21,7 @@
       package = lib.mkOption {
         type = lib.types.package;
         default = packages.default;
-        defaultText = lib.literalMD "tetherd from the tether flake, built with this `pkgs`";
+        defaultText = lib.literalMD "tetherd, built with this `pkgs`'s config";
         description = "The tetherd to run.";
       };
 
@@ -52,14 +52,14 @@
               web = lib.mkOption {
                 type = lib.types.path;
                 default = "${packages.web}";
-                defaultText = lib.literalMD "the page from the tether flake";
+                defaultText = lib.literalMD "tether's page";
                 description = "The folder with the built page.";
               };
 
               android_helper = lib.mkOption {
                 type = lib.types.path;
                 default = "${packages.helper}";
-                defaultText = lib.literalMD "the helper from the tether flake";
+                defaultText = lib.literalMD "tether's helper";
                 description = "The helper tetherd gives Android devices, as a .dex file.";
               };
             }
@@ -68,7 +68,7 @@
               vcam = lib.mkOption {
                 type = lib.types.path;
                 default = "${packages.vcam}/lib/libvcam.so";
-                defaultText = lib.literalMD "the shim from the tether flake";
+                defaultText = lib.literalMD "tether's shim";
                 description = "The shim that gives emulators their cameras, `libvcam.so`.";
               };
             };
@@ -98,9 +98,13 @@
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ENV{ID_USB_INTERFACES}=="*:dc0201:*|*:ff4201:*|*:ff4203:*", GROUP="tether", MODE="0660"
   '';
 in {
-  flake.overlays.default = final: _: {tetherd = (packagesFor final).default;};
+  # `tetherBuild` lets the modules reuse the overlay's build.
+  overlays.default = final: prev: {
+    tetherBuild = buildFor prev;
+    tetherd = final.tetherBuild.packages.default;
+  };
 
-  flake.nixosModules.default = {
+  nixosModules.default = {
     config,
     lib,
     pkgs,
@@ -117,7 +121,7 @@ in {
 
     config = lib.mkMerge [
       (lib.mkIf config.hardware.tether.enable {
-        services.udev.packages = [(rules pkgs "70-tether.rules" (builtins.readFile ../lib/70-tether.rules))];
+        services.udev.packages = [(rules pkgs "70-tether.rules" (builtins.readFile ./70-tether.rules))];
       })
       (lib.mkIf cfg.enable {
         services.tether.settings.data = lib.mkDefault "/var/lib/tetherd";
@@ -180,7 +184,7 @@ in {
     ];
   };
 
-  flake.homeModules.default = {
+  homeModules.default = {
     config,
     lib,
     pkgs,

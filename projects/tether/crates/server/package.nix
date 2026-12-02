@@ -1,6 +1,6 @@
 {
   pkgs,
-  workspace,
+  rust-workspace,
   targets,
   android,
   web,
@@ -10,7 +10,7 @@
   inherit (pkgs) lib;
   inherit (targets) host;
 
-  server = workspace.host.build {package = "tetherd";};
+  server = rust-workspace.host.build {package = "tetherd";};
 
   # The wrapper passes its own config file first, so a later `--config` or a
   # flag overrides it. It has no Android SDK, so it runs no emulators, unless
@@ -67,7 +67,7 @@ in {
       command = host.build "tetherd";
       from = "${host.output}/tetherd";
       to = binary;
-      sources = workspace.watched "tetherd";
+      sources = rust-workspace.watched "tetherd";
     }
     // {
       # systemfd holds the listening socket across restarts, so the page's

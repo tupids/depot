@@ -1,6 +1,6 @@
 {
   pkgs,
-  workspace,
+  rust-workspace,
   targets,
   test-codec,
 }: let
@@ -118,14 +118,14 @@
         pkgs.brotli
         pkgs.zstd
       ];
-      src = source (assets ++ [(workspace.crateFiles "web")]);
+      src = source (assets ++ [(rust-workspace.crateFiles "web")]);
     }
     ''
       export HOME=$TMPDIR
       cp -r --no-preserve=mode $src/. .
       ln -s ${nodeModules}/node_modules crates/web/node_modules
       ${generate {
-        module = "${workspace.wasm.build {package = "web";}}/bin/web.wasm";
+        module = "${rust-workspace.wasm.build {package = "web";}}/bin/web.wasm";
         generated = "$TMPDIR/web/generated";
         work = "$TMPDIR/web/styles";
         optimise = true;
@@ -201,7 +201,7 @@ in {
 
   checks =
     {
-      clippy-web = workspace.wasm.clippy {package = "web";};
+      clippy-web = rust-workspace.wasm.clippy {package = "web";};
 
       # bun.lock has to match package.json. `nodeModules` cannot tell, as nix
       # does not build it again while it has an output with its hash.
@@ -257,7 +257,7 @@ in {
         '';
     };
 
-  # The argument is nix/lib/dev-helpers.nix.
+  # The argument is nix/dev/helpers.nix.
   dev = {
     step,
     built,
@@ -286,7 +286,7 @@ in {
       '';
       from = "target/tmp/web/generated";
       to = out "web";
-      sources = workspace.watched "web";
+      sources = rust-workspace.watched "web";
     }
     // {
       web = {

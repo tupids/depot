@@ -77,7 +77,6 @@ in {
     step
     out
     linked
-    publish
     built
     started
     completed
