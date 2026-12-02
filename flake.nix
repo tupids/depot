@@ -128,9 +128,22 @@
 
     strays = lib.filter (m: !(m ? workspace) && builtins.pathExists (joshFile m)) exposed;
 
-    generateJosh = pkgs:
+    # direnv applies the nearest .envrc, so only modules with their own dev shell get one. It is
+    # checked here and not in the root mod.nix so that views check it too.
+    envrc = ''
+      # this file is generated do not modify it.
+      # you can either add a `.local.envrc` which should be ignored in the vcs,
+      # or a `.mod.envrc` which is an envrc specific for this project.
+      source "$(git rev-parse --show-toplevel)/.nix/envrc.sh"
+    '';
+    hasShell = m: outputs.${m.name} ? devShells;
+    envrcFile = m: m.outPath + "/.envrc";
+    staleEnvrc = lib.filter (m: hasShell m && (!builtins.pathExists (envrcFile m) || builtins.readFile (envrcFile m) != envrc)) exposed;
+    strayEnvrc = lib.filter (m: !(hasShell m) && builtins.pathExists (envrcFile m)) exposed;
+
+    workspaceRepair = pkgs:
       pkgs.writeShellApplication {
-        name = "generate-josh";
+        name = "workspace-repair";
         runtimeInputs = [pkgs.git];
         text = ''
           top=$(git rev-parse --show-toplevel)
@@ -142,12 +155,20 @@
               rm "$top/${m.dir}/workspace.josh"
             '')
             strays}
+          ${lib.concatMapStrings (m: ''
+              install -m644 ${pkgs.writeText "envrc" envrc} "$top/${m.dir}/.envrc"
+            '')
+            staleEnvrc}
+          ${lib.concatMapStrings (m: ''
+              rm "$top/${m.dir}/.envrc"
+            '')
+            strayEnvrc}
         '';
       };
 
-    joshCheck = pkgs:
-      pkgs.runCommand "workspace-josh" {} (
-        if stale == [] && strays == []
+    workspaceCheck = pkgs:
+      pkgs.runCommand "workspace-check" {} (
+        if stale == [] && strays == [] && staleEnvrc == [] && strayEnvrc == []
         then "touch $out"
         else ''
           ${lib.optionalString (stale != []) ''
@@ -156,7 +177,13 @@
           ${lib.optionalString (strays != []) ''
             echo "${lib.concatMapStringsSep ", " (m: "${m.dir}/workspace.josh") strays} are in modules that do not declare workspace." >&2
           ''}
-          echo "Run generate-josh in the dev shell." >&2
+          ${lib.optionalString (staleEnvrc != []) ''
+            echo "${lib.concatMapStringsSep ", " (m: "${m.dir}/.envrc") staleEnvrc} are missing or differ from the one that loads .nix/envrc.sh." >&2
+          ''}
+          ${lib.optionalString (strayEnvrc != []) ''
+            echo "${lib.concatMapStringsSep ", " (m: "${m.dir}/.envrc") strayEnvrc} are in modules without a dev shell." >&2
+          ''}
+          echo "Run workspace-repair in the dev shell." >&2
           exit 1
         ''
       );
@@ -166,7 +193,7 @@
         packages = [
           pkgs.npins
           pkgs.josh
-          (generateJosh pkgs)
+          (workspaceRepair pkgs)
         ];
         # npins looks in ./npins by default. The pins are in .nix/npins at the top of the checkout,
         # in the monorepo and in a view.
@@ -192,13 +219,14 @@
   in
     lib.foldl' lib.recursiveUpdate {
       devShells = lib.mapAttrs (_: shell: {default = shell;}) shells;
-      checks = perSystem (_: pkgs: {josh = joshCheck pkgs;});
+      checks = perSystem (_: pkgs: {workspace = workspaceCheck pkgs;});
       formatter = perSystem formatter;
     } (
       [deploymentOutputs]
       ++ map (p: modules.rename p.name (removeAttrs outputs.${p.name} ["deployments"])) exposed
       # A view is also its top module's own flake, so that module's outputs are there unprefixed as
-      # well, and its `devShells.default` replaces the tools shell above.
+      # well, and its `devShells.default` replaces the tools shell above, which stays for a view of a
+      # module without one.
       ++ lib.optional (root.name != "") (modules.rename "" (removeAttrs outputs.${root.name} ["deployments"]))
     );
 }
