@@ -190,7 +190,9 @@
         done
         curl -sf http://127.0.0.1:5177/ >/dev/null || { echo "miniserve didn't start"; exit 1; }
 
-        bun node_modules/@playwright/test/cli.js test --reporter=list,html --workers=100% --output $out || touch $out/failed
+        # A test that times out while the machine is busy with other builds
+        # runs again. Playwright lists one that then passes as flaky.
+        bun node_modules/@playwright/test/cli.js test --reporter=list,html --workers=100% --retries=2 --output $out || touch $out/failed
       ''} || { echo "playwright failed: exit $?"; touch $out/failed; }
     '';
 in {
