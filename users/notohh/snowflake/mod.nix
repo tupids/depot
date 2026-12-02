@@ -1,6 +1,6 @@
 {
   location = "users/notohh/snowflake";
-  workspace = { };
+  workspace.imports = [ "projects/awakened-poe-flake" ];
 
   outputs =
     {
@@ -28,10 +28,10 @@
       nix-topology,
       copyparty,
       stylix,
-      awakened-poe-flake,
       awww,
       chaotic,
       rust-overlay,
+      workspace,
       ...
     }:
     let
@@ -92,20 +92,9 @@
               copypartyFlake = flakes.sourceInfo copyparty;
             };
         };
-        awakened-poe-flake.packages = perSystem (pkgs: {
-          awakened-poe-trade = pkgs.callPackage "${awakened-poe-flake}/pkgs/awakened-poe-trade.nix" {
-            # The PoE CDN changed TransferOrb.png after awakened-poe-flake (6a63e06) pinned its hash.
-            fetchurl =
-              args:
-              pkgs.fetchurl (
-                args
-                // lib.optionalAttrs (lib.hasSuffix "/TransferOrb.png" args.url) {
-                  sha256 = "sha256-AUiqB48PL1gBmgu96gukx7JBENTOvvrxGer85xjXWiE=";
-                }
-              );
-          };
-          exiled-exchange-2 = pkgs.callPackage "${awakened-poe-flake}/pkgs/exiled-exchange-2.nix" { };
-        });
+        awakened-poe-flake.packages = perSystem (
+          pkgs: import workspace.awakened-poe-flake { inherit pkgs; }
+        );
         # These upstream default.nix files call flake-compat themselves, with their own flake.lock.
         deploy-rs = import deploy-rs;
         nix-gaming = import nix-gaming;
