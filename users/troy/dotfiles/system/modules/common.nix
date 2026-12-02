@@ -28,7 +28,7 @@
       # pkgs.nixos-rebuild wraps nixpkgs' stock nix. The system's own build
       # wraps nix.package, which is Determinate Nix.
       (writeShellScriptBin "nixos-rebuild-flake" ''
-        rebuild=(${config.system.build.nixos-rebuild}/bin/nixos-rebuild --flake .#${buildName} "$@")
+        rebuild=(${config.system.build.nixos-rebuild}/bin/nixos-rebuild --flake .#troy/dotfiles/${buildName} "$@")
         # Builds go through nom; these need the terminal untouched.
         for arg in "$@"; do
           case $arg in

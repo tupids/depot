@@ -1,7 +1,4 @@
-{
-  pkgs,
-  ...
-}: let
+{pkgs, ...}: let
   bunOptions = "--preload=${./no-agent-summary.js}";
 in {
   imports = [

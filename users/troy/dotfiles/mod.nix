@@ -1,61 +1,40 @@
 {
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-
-    x1e-nixos-config = {
-      url = "github:kuruczgy/x1e-nixos-config";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    vscode-server = {
-      url = "github:nix-community/nixos-vscode-server";
-    };
-
-    nix-index-database = {
-      url = "github:nix-community/nix-index-database";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    lanzaboote = {
-      url = "github:nix-community/lanzaboote";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Night light for COSMIC until it has its own: a root helper writes the
-    # colour curve to the display (briefly taking the screen, hence a flicker).
-    cosmic-nightlight = {
-      url = "github:cosmic-nightlight/cosmic-nightlight/v0.6.0";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Builds Cabin with one derivation per rustc invocation, so a change to
-    # its code rebuilds only the crate (home/modules/cabin/package.nix).
-    cargo-nix = {
-      url = "github:troymoder/cargo-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    determinate.url = "https://flakehub.com/f/DeterminateSystems/determinate/*";
-  };
+  location = "users/troy/dotfiles";
+  workspace.imports = ["projects/cargo-nix"];
 
   outputs = {
-    self,
+    npins,
+    workspace,
+    lib,
+    pkgsFor,
     nixpkgs,
     x1e-nixos-config,
     home-manager,
-    vscode-server,
+    nixos-vscode-server,
     nix-index-database,
     lanzaboote,
     cosmic-nightlight,
-    cargo-nix,
     determinate,
+    flake-compat,
     ...
   }: let
+    nixosSystem = args:
+      import "${nixpkgs}/nixos/lib/eval-config.nix" (args
+        // {
+          # lib.nixosSystem from nixpkgs' flake sets these. flake.source pins <nixpkgs> and the
+          # nixpkgs registry entry to this nixpkgs (home/modules/cabin/build-dev.sh uses <nixpkgs>).
+          # npins has no commit date, so the version suffix is the short revision alone.
+          modules =
+            args.modules
+            ++ [
+              {
+                nixpkgs.flake.source = nixpkgs.outPath;
+                system.nixos.revision = nixpkgs.revision;
+                system.nixos.versionSuffix = ".${builtins.substring 0 7 nixpkgs.revision}";
+              }
+            ];
+        });
+
     variables = import ./variables.nix;
 
     mkSystem = {
@@ -63,12 +42,18 @@
       system,
       extraModules ? [],
     }: let
+      # cargo-nix, lanzaboote and cosmic-nightlight build with nixpkgs as it comes, without the
+      # overlay below or unfree packages.
+      plain = pkgsFor.${system};
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
         overlays = [
           (final: prev: {
-            cargoNixLib = cargo-nix.lib;
+            cargoNixLib = import workspace.cargo-nix {
+              inherit npins;
+              pkgs = plain;
+            };
 
             # Keep a package but drop its .desktop files (CLI tools that ship launcher entries).
             noDesktopEntry = pkg:
@@ -91,6 +76,10 @@
                   ./patches/cosmic-comp-up-maximizes.patch
                   ./patches/cosmic-comp-window-blur.patch
                 ];
+              # The patches keep it off the binary cache, and the test pass compiles the crate a second time.
+              doCheck = false;
+              # Upstream's Cargo.toml sets lto = "fat" for release, and its link step dominates the local rebuild.
+              env = (old.env or {}) // {CARGO_PROFILE_RELEASE_LTO = "thin";};
             });
 
             # cabind serves org.freedesktop.Notifications (popups and the date
@@ -128,30 +117,36 @@
         ];
       };
     in
-      nixpkgs.lib.nixosSystem {
+      nixosSystem {
         inherit system pkgs;
         specialArgs = {
           inherit buildName nixpkgs variables;
         };
         modules =
           [
-            determinate.nixosModules.default
+            # Determinate's module builds Determinate Nix from the inputs in its own flake.lock.
+            (import flake-compat {src = determinate;}).defaultNix.nixosModules.default
             {
               services.envfs.enable = true;
               programs.nix-ld.enable = true;
             }
-            home-manager.nixosModules.home-manager
-            nix-index-database.nixosModules.default
-            vscode-server.nixosModules.default
-            lanzaboote.nixosModules.lanzaboote
-            cosmic-nightlight.nixosModules.default
+            "${home-manager}/nixos"
+            "${nix-index-database}/nixos-module.nix"
+            "${nixos-vscode-server}/modules/vscode-server"
+            (import lanzaboote {
+              inherit (npins) rust-overlay;
+              pkgs = plain;
+            }).nixosModules.lanzaboote
+            (import "${cosmic-nightlight}/nix/module.nix" {
+              self.packages.${system}.default = plain.callPackage "${cosmic-nightlight}/nix/package.nix" {};
+            })
             {
               home-manager.useGlobalPkgs = true;
               home-manager.extraSpecialArgs = {
                 inherit variables;
               };
               home-manager.sharedModules = [
-                nix-index-database.homeModules.default
+                "${nix-index-database}/home-manager-module.nix"
                 ./home/modules
               ];
 
@@ -162,12 +157,12 @@
           ]
           ++ extraModules;
       };
-  in {
+
     nixosConfigurations = {
       thinkpad = mkSystem {
         buildName = "thinkpad";
         system = "aarch64-linux";
-        extraModules = [x1e-nixos-config.nixosModules.x1e];
+        extraModules = [(import x1e-nixos-config).nixosModules.x1e];
       };
       framework = mkSystem {
         buildName = "framework";
@@ -181,7 +176,7 @@
         buildName = "hetznerVpn";
         system = "x86_64-linux";
       };
-      liveIso = nixpkgs.lib.nixosSystem {
+      liveIso = nixosSystem {
         system = "x86_64-linux";
         modules = [
           "${nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-graphical-gnome.nix"
@@ -198,8 +193,15 @@
         ];
       };
     };
-
-    packages.x86_64-linux.iso = self.nixosConfigurations.liveIso.config.system.build.isoImage;
-    formatter = nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-linux"] (s: nixpkgs.legacyPackages.${s}.alejandra);
+  in {
+    inherit nixosConfigurations;
+    packages.x86_64-linux.iso = nixosConfigurations.liveIso.config.system.build.isoImage;
+    # The monorepo's `nix fmt` runs this with no paths, where alejandra would read stdin.
+    # cargo-nix writes the Cargo.nix files, so they stay as it writes them.
+    formatter = lib.mapAttrs (_: pkgs:
+      pkgs.writeShellScriptBin "alejandra" ''
+        exec ${pkgs.alejandra}/bin/alejandra --exclude ./home/modules/cabin/Cargo.nix --exclude ./system/modules/cabin-ec/Cargo.nix "''${@:-.}"
+      '')
+    pkgsFor;
   };
 }

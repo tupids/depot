@@ -1,5 +1,28 @@
 {
   "pins": {
+    "cosmic-nightlight": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "cosmic-nightlight",
+        "repo": "cosmic-nightlight"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v0.6.0",
+      "revision": "1d47568c05a11631ba08872d8016c150b3d23817",
+      "url": "https://api.github.com/repos/cosmic-nightlight/cosmic-nightlight/tarball/refs/tags/v0.6.0",
+      "hash": "sha256-Q6UJDfNiscqlpnydq88UnMkvsoOLiQmtNEBnqBWcTA0=",
+      "frozen": true
+    },
+    "determinate": {
+      "type": "Url",
+      "url": "https://api.flakehub.com/f/pinned/DeterminateSystems/determinate/3.24.3/01a1f12b-29f0-7623-8ebb-9b32a98f9538/source.tar.gz",
+      "unpack": true,
+      "hash": "sha256-cIFgw0dKxzQULB8OSVLsXSrKfPfWzfzJA17rss9dqCg="
+    },
     "dprint-plugin-alejandra": {
       "type": "Url",
       "url": "https://plugins.dprint.dev/alejandra-0.2.0.wasm",
@@ -24,6 +47,19 @@
       "unpack": false,
       "hash": "sha256-efox6swe4nNaBUv7O05N4omMlfBeo1SfRrOzBjaJtQk="
     },
+    "flake-compat": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "NixOS",
+        "repo": "flake-compat"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
+      "url": "https://github.com/NixOS/flake-compat/archive/5edf11c44bc78a0d334f6334cdaf7d60d732daab.tar.gz",
+      "hash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns="
+    },
     "home-manager": {
       "type": "Git",
       "repository": {
@@ -36,6 +72,45 @@
       "revision": "84b10ba48b25ae0e8a87867684e5f025f550db58",
       "url": "https://github.com/nix-community/home-manager/archive/84b10ba48b25ae0e8a87867684e5f025f550db58.tar.gz",
       "hash": "sha256-eJpMNE/0ncEv/deNrr8wxhF4E/LZqHeDFDOkumUoR8c="
+    },
+    "lanzaboote": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-community",
+        "repo": "lanzaboote"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "69c7f74b872aae4f360bdd0050106e0fddfed7aa",
+      "url": "https://github.com/nix-community/lanzaboote/archive/69c7f74b872aae4f360bdd0050106e0fddfed7aa.tar.gz",
+      "hash": "sha256-Yb47Gb1KlSGsedQuAqdDz/NNr9goz9PI+uCBDybN9Cs="
+    },
+    "nix-index-database": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-community",
+        "repo": "nix-index-database"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "905f3e6f1e78165e79457c0bbe7ec4b885a5fce1",
+      "url": "https://github.com/nix-community/nix-index-database/archive/905f3e6f1e78165e79457c0bbe7ec4b885a5fce1.tar.gz",
+      "hash": "sha256-p1dA8lUFQTLJfDI2gaTZQ+CcMKw3nxvyHNbwpVMy2rY="
+    },
+    "nixos-vscode-server": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-community",
+        "repo": "nixos-vscode-server"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "e8aac40ed8d76486859741b1608badeca3475943",
+      "url": "https://github.com/nix-community/nixos-vscode-server/archive/e8aac40ed8d76486859741b1608badeca3475943.tar.gz",
+      "hash": "sha256-vJCjuYXp06XZ9rufttvv/W3mkzQzefYxEvmmsZfUmvw="
     },
     "nixpkgs": {
       "type": "Git",
@@ -107,6 +182,19 @@
       "revision": "36ed5bdee452978d0e9c4450de872483ab541006",
       "url": "https://api.github.com/repos/terranix/terranix/tarball/refs/tags/2.9.0",
       "hash": "sha256-Jh0Zk+g0pEbNopADEtqvrnhrl83rlNFHpn3Zhz4s+VM="
+    },
+    "x1e-nixos-config": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "kuruczgy",
+        "repo": "x1e-nixos-config"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "0b46072347252f83d40439f4a95d9d1fa37d6cf8",
+      "url": "https://github.com/kuruczgy/x1e-nixos-config/archive/0b46072347252f83d40439f4a95d9d1fa37d6cf8.tar.gz",
+      "hash": "sha256-nRRlnGDNHB4yRqsWK5pYX89nV8J+l1uPMFOoWPjq6LA="
     }
   },
   "version": 8
