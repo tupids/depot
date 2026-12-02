@@ -30,6 +30,24 @@ test("the gallery shows the phone's photos, newest first", async ({ tetherd, tet
 	expect(played.asked.find((asked) => asked.kind === Kind.Count)?.arguments).toContain(CAMERA);
 });
 
+test("the gallery asks a new helper once a lost connection is back", async ({
+	tetherd,
+	tether,
+}) => {
+	const played = await gallery(tetherd, tether);
+	const opens = tether.page.getByRole("button", { name: /^Open .* at full size$/ });
+	const counts = () => played.asked.filter((asked) => asked.kind === Kind.Count).length;
+
+	await expect(opens).toHaveCount(3);
+	expect(counts()).toBe(1);
+
+	tetherd.stop();
+	await connect(tetherd, { devices: [pixel8] });
+
+	await expect.poll(counts).toBe(2);
+	await expect(opens).toHaveCount(3);
+});
+
 test("pick in the viewer picks the photo it shows after stepping", async ({ tetherd, tether }) => {
 	await gallery(tetherd, tether);
 	await tether.page.getByRole("button", { name: "Open new.jpg at full size" }).click();
