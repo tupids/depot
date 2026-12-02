@@ -10,17 +10,21 @@ default:
 check *names:
     #!/usr/bin/env bash
     set -euo pipefail
-    if [[ -z "{{ names }}" ]]; then
-        nom flake check
-    else
-        for name in {{ names }}; do
-            nom build --no-link -L ".#checks.{{ system }}.$name"
-        done
+    names="{{ names }}"
+    if [[ -z "$names" ]]; then
+        names=$(just checks)
     fi
+
+    attrs=()
+    for name in $names; do
+        attrs+=(".#checks.{{ system }}.cargo-nix/$name")
+    done
+
+    nom build --no-link -L --keep-going "${attrs[@]}"
 
 # The names of the flake checks, optionally only those containing a word.
 checks word="":
-    @nom eval --json .#checks.{{ system }} --apply builtins.attrNames | jq -r '.[]' | grep -F -- "{{ word }}"
+    @nix eval --json .#checks.{{ system }} --apply builtins.attrNames | jq -r '.[] | select(startswith("cargo-nix/")) | ltrimstr("cargo-nix/")' | grep -F -- "{{ word }}"
 
 # Regenerate every Cargo.nix in the repository. `just generate --check` only checks them.
 generate *args:
@@ -32,11 +36,11 @@ update-targets:
 
 # Build omicron's `build`, `is-current` or `deterministic` (tests/omicron/README.md).
 omicron target="build":
-    nom build --no-link -L --keep-going .#omicron.{{ target }}
+    nom build --no-link -L --keep-going .#cargo-nix/omicron.{{ target }}
 
 # Time evaluating all of omicron, without building anything.
 omicron-eval:
-    time nix eval --raw .#omicron.build.drvPath
+    time nix eval --raw .#cargo-nix/omicron.build.drvPath
 
 # Time one builder on one project, such as `just bench ripgrep cargo-nix` (bench/README.md).
 bench *args:
@@ -48,7 +52,7 @@ bench-generate *projects:
 
 # Build the book and print where it is.
 docs:
-    nom build .#docs -o result-docs
+    nom build .#cargo-nix/docs -o result-docs
     @echo "result-docs/index.html"
 
 # Build the book and serve it at http://localhost:8080. Rerun after edits.
@@ -57,4 +61,4 @@ docs-serve: docs
 
 # Format every file with dprint, as `nix fmt` does.
 fmt:
-    nix fmt
+    nix run .#cargo-nix/fmt

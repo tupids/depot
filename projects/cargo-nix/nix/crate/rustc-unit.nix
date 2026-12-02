@@ -29,6 +29,8 @@ in
     suffix ? "",
     features,
     externs,
+    # The crates rustc locates for `externs`, given when the caller has them.
+    transitive ? closure externs,
     metadata,
     isMember,
     # The derivation that ran the package's build script, if it has one.
@@ -139,7 +141,7 @@ in
         "-o"
         "${placeholder "out"}/${directory}/${fileName}${toolchain.executableSuffix}"
       ];
-    found = lib.attrValues (closure externs);
+    found = lib.attrValues transitive;
 
     featureFlags =
       concatMap (feature: [

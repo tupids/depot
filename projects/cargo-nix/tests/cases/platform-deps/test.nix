@@ -1,7 +1,8 @@
 # Dependencies for one platform only, matched against the target.
 {
   workspace,
-  armRunner,
+  crossRunner,
+  onArm,
   prints,
   ...
 }: let
@@ -9,18 +10,28 @@
 in {
   facts = {
     "a Windows-only dependency is left out" = !(crates {} ? "windows-only-0.1.0");
-    "an aarch64-only dependency is left out of an x86_64 build" = !(crates {} ? "arm-0.1.0");
+    "an aarch64-only dependency is in the build only on aarch64" = crates {} ? "arm-0.1.0" == onArm;
   };
 
-  checks.runs = prints "${workspace.build {package = "app";}}/bin/app" "other";
+  checks.runs = prints "${workspace.build {package = "app";}}/bin/app" (
+    if onArm
+    then "arm"
+    else "other"
+  );
 
-  crossFacts."an aarch64-only dependency is in an aarch64 build" = (workspace.toolchain.arm.crates {package = "app";}).transitive ? "arm-0.1.0";
+  crossFacts."an aarch64-only dependency is in the other architecture's build only when that is aarch64" =
+    (workspace.toolchain.cross.crates {package = "app";}).transitive ? "arm-0.1.0" == !onArm;
 
-  crossChecks.runs = prints "${armRunner} ${
-    workspace.toolchain.arm.build {
-      package = "app";
-    }
-  }/bin/app" "arm";
+  crossChecks.runs =
+    prints "${crossRunner} ${
+      workspace.toolchain.cross.build {
+        package = "app";
+      }
+    }/bin/app" (
+      if onArm
+      then "other"
+      else "arm"
+    );
 
   # Features, compared with cargo's unit graph.
   oracle = [

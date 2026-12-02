@@ -6,7 +6,7 @@
   pkgs,
   lib,
   cargo-nix,
-  # The aarch64 package set the cross comparisons build for.
+  # The other architecture's package set, which the cross comparisons build for.
   crossPkgs,
 }: let
   hostTriple = pkgs.stdenv.hostPlatform.rust.rustcTarget;
@@ -118,7 +118,7 @@
       else throw "compare: unknown flag ${flag}";
 in {
   # The features every built package gets, on each side, for a `build` with
-  # `arguments`. `cross` builds for aarch64.
+  # `arguments`. `cross` builds for the other architecture.
   oracle = {
     source,
     workspace,

@@ -1,0 +1,73 @@
+name: CI
+
+# Builds every check of the flake for each system on one RunsOn runner per system. What a run builds
+# is uploaded to cache.tupids.dev, so a later run only builds what changed.
+
+on:
+  push:
+
+# A newer commit on the same branch replaces a run still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: x86_64-linux
+            labels: family=c8a+m8a+c7a/cpu=8/image=ubuntu24-minimal-x64/volume=50gb
+          - system: aarch64-linux
+            labels: family=c8g+m8g+c7g/cpu=8/image=ubuntu24-minimal-arm64/volume=50gb
+    runs-on: runs-on=${{ github.run_id }}/${{ matrix.labels }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+
+      # Ubuntu's AppArmor stops a build from making a user namespace of its own, which the
+      # Playwright check does for a network (`unshare -rn` in projects/tether/crates/web/package.nix)
+      # and Chromium does for its sandbox. Written to /proc because the minimal image may have no
+      # `sysctl`.
+      - name: Let builds make user namespaces
+        run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+      # Nix's installer unpacks a .tar.xz, and the minimal image is not known to have xz.
+      - name: Install xz
+        run: command -v xz > /dev/null || { sudo apt-get update && sudo apt-get install -y --no-install-recommends xz-utils; }
+
+      # These runners have no KVM, which the NixOS VM tests ask for as a system feature. Claiming it
+      # lets them run, and QEMU falls back to emulation (`accel=kvm:tcg` in nixpkgs'
+      # nixos/lib/qemu-common.nix).
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = https://cache.tupids.dev
+            extra-trusted-public-keys = tupids-cache:ictvPKcj2la3pJWzVugj2CgSArJN3bjyw083rKbA/L4=
+            extra-system-features = kvm
+
+      # nix-fast-build starts an evaluation worker per core by default, each of which may grow to
+      # 4 GiB, which is more than the smallest of these runners has. `--push-build-closure` uploads
+      # every derivation the run built, since a check's own output is often an empty file. The
+      # secrets and the variable come from infrastructure/bootstrap/cache.nix.
+      - name: Build every check
+        env:
+          SYSTEM: ${{ matrix.system }}
+          NIX_CACHE_UPLOAD: ${{ vars.NIX_CACHE_UPLOAD }}
+          NIX_CACHE_SIGNING_KEY: ${{ secrets.NIX_CACHE_SIGNING_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.NIX_CACHE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.NIX_CACHE_SECRET_ACCESS_KEY }}
+        run: |
+          key=$RUNNER_TEMP/cache.key
+          (umask 077 && printf '%s' "$NIX_CACHE_SIGNING_KEY" > "$key")
+
+          nix shell --impure --expr '(import (import ./.nix/npins).nixpkgs {}).nix-fast-build' -c \
+            nix-fast-build --no-nom --no-link --skip-cached \
+            --eval-workers 4 --eval-max-memory-size 4096 \
+            --copy-to "$NIX_CACHE_UPLOAD&secret-key=$key" --push-build-closure \
+            --flake ".#checks.$SYSTEM"

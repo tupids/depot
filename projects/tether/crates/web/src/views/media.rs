@@ -77,8 +77,15 @@ pub(crate) fn Media() -> impl IntoView {
     ui.drops.take(move |file| add.run(file));
 
     // The listing also changes for other reasons, such as an emulator being
-    // rotated. Only a new connection needs a new helper.
-    let reached = Memo::new(move |_| listed.with(|listed| listed.connected().cloned()));
+    // rotated. Only a new connection needs a new helper. That includes a new
+    // connection to the server, which ends the helper's channels while the
+    // listing stays the same.
+    let reached = Memo::new(move |_| {
+        let linked = link.connected.get();
+
+        (linked, listed.with(|listed| listed.connected().cloned()))
+    });
+
     let helper = use_load_local(
         move || reached.get(),
         move |_| {

@@ -1,0 +1,113 @@
+{
+  "pins": {
+    "dprint-plugin-alejandra": {
+      "type": "Url",
+      "url": "https://plugins.dprint.dev/alejandra-0.2.0.wasm",
+      "unpack": false,
+      "hash": "sha256-4lmmC7Np0tPfcLvlm+/nxsFT+BYv1DfANMooMbAYiOk="
+    },
+    "dprint-plugin-exec-aarch64-linux": {
+      "type": "Url",
+      "url": "https://plugins.dprint.dev/dprint/dprint-plugin-exec/0.9.0/asset/dprint-plugin-exec-aarch64-unknown-linux-musl.zip",
+      "unpack": false,
+      "hash": "sha256-X2CHEdwwXck29ygoXi10GG5IZXKzBouCgQri+IvEVKc="
+    },
+    "dprint-plugin-exec-x86_64-linux": {
+      "type": "Url",
+      "url": "https://plugins.dprint.dev/dprint/dprint-plugin-exec/0.9.0/asset/dprint-plugin-exec-x86_64-unknown-linux-musl.zip",
+      "unpack": false,
+      "hash": "sha256-0/yuCOOPCjIk3VZXl/668ZOFzTWEdT+Ju0Sv6EHjfHg="
+    },
+    "dprint-plugin-shfmt": {
+      "type": "Url",
+      "url": "https://plugins.dprint.dev/shfmt-0.2.0.wasm",
+      "unpack": false,
+      "hash": "sha256-efox6swe4nNaBUv7O05N4omMlfBeo1SfRrOzBjaJtQk="
+    },
+    "home-manager": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-community",
+        "repo": "home-manager"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "84b10ba48b25ae0e8a87867684e5f025f550db58",
+      "url": "https://github.com/nix-community/home-manager/archive/84b10ba48b25ae0e8a87867684e5f025f550db58.tar.gz",
+      "hash": "sha256-eJpMNE/0ncEv/deNrr8wxhF4E/LZqHeDFDOkumUoR8c="
+    },
+    "nixpkgs": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "NixOS",
+        "repo": "nixpkgs"
+      },
+      "branch": "nixos-unstable",
+      "submodules": false,
+      "revision": "e713fda5ec9fad59317d86214b1ee646a11896ea",
+      "url": "https://github.com/NixOS/nixpkgs/archive/e713fda5ec9fad59317d86214b1ee646a11896ea.tar.gz",
+      "hash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg="
+    },
+    "process-compose-flake": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "Platonic-Systems",
+        "repo": "process-compose-flake"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "8e27bc993c0156b5e033ad5889094d65fd27f623",
+      "url": "https://github.com/Platonic-Systems/process-compose-flake/archive/8e27bc993c0156b5e033ad5889094d65fd27f623.tar.gz",
+      "hash": "sha256-ak6baHPCy6SUTskWRfxdlgF5mtEfFx9kIMskKVPpaMY="
+    },
+    "runs-on-terraform": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "runs-on",
+        "repo": "terraform-aws-runs-on"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v3.7.0",
+      "revision": "7c6c806ef20db37f08b602467ca5b97328365c9a",
+      "url": "https://api.github.com/repos/runs-on/terraform-aws-runs-on/tarball/refs/tags/v3.7.0",
+      "hash": "sha256-A+57JizsADVYjmBMs+5fHfjnqnQsxaMswlV6O5xVhMU="
+    },
+    "rust-overlay": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "oxalica",
+        "repo": "rust-overlay"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "f88aa8dea8f4136a0897fd7baddb3a07481f29f6",
+      "url": "https://github.com/oxalica/rust-overlay/archive/f88aa8dea8f4136a0897fd7baddb3a07481f29f6.tar.gz",
+      "hash": "sha256-ohgonNy3+RvquNpQVDOiI7lanO246mw1qZ/RaBIXUFE="
+    },
+    "terranix": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "terranix",
+        "repo": "terranix"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "2.9.0",
+      "revision": "36ed5bdee452978d0e9c4450de872483ab541006",
+      "url": "https://api.github.com/repos/terranix/terranix/tarball/refs/tags/2.9.0",
+      "hash": "sha256-Jh0Zk+g0pEbNopADEtqvrnhrl83rlNFHpn3Zhz4s+VM="
+    }
+  },
+  "version": 8
+}

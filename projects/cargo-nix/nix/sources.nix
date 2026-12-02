@@ -39,9 +39,10 @@ crate's Rust files for building it.
       else throw "cargo-nix: cleanMetadataSource takes a path or a filtered source, not a store path";
     files = fileset.difference (fileset.fromSource src) (fileset.maybeMissing (root + "/target"));
 
-    manifests = fileset.toList (
-      fileset.intersection files (fileset.fileFilter (file: file.name == "Cargo.toml") root)
+    kept = fileset.intersection files (
+      fileset.fileFilter (file: file.name == "Cargo.toml" || file.name == "Cargo.lock") root
     );
+    manifests = lib.filter (file: baseNameOf file == "Cargo.toml") (fileset.toList kept);
 
     # The files cargo looks at to find a package's targets: its own
     # discovery places, and the paths the manifest names.
@@ -94,9 +95,7 @@ crate's Rust files for building it.
       __structuredAttrs = true;
       manifests = fileset.toSource {
         inherit root;
-        fileset = fileset.intersection files (
-          fileset.fileFilter (file: file.name == "Cargo.toml" || file.name == "Cargo.lock") root
-        );
+        fileset = kept;
       };
       sources = map (lib.path.removePrefix root) (
         fileset.toList (fileset.intersection files (fileset.unions (lib.concatMap targetFiles manifests)))

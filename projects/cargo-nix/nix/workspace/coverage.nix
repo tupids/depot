@@ -7,7 +7,9 @@
 {
   lib,
   data,
-}: final: previous: let
+}: let
+  inherit (import ./features.nix {inherit lib;}) isProcMacro;
+  instrumented = lib.genAttrs (lib.filter (key: !isProcMacro data.packages.${key}) (lib.attrValues data.members)) (_: null);
   instrument = [
     "-C"
     "instrument-coverage"
@@ -19,39 +21,30 @@
     "cfg(coverage,coverage_nightly)"
   ];
 in
-  lib.mapAttrs
-  (
-    _: crate:
-      crate.override (old: {
-        rustflags = (old.rustflags or []) ++ instrument;
-        # A target's own flags replace the crate's, so they are instrumented too.
-        targets =
-          lib.mapAttrs (
-            _: settings:
-              settings // lib.optionalAttrs (settings ? rustflags) {rustflags = settings.rustflags ++ instrument;}
-          )
-          (old.targets or {});
-        unitOverrides =
-          (old.unitOverrides or [])
-          ++ [
-            (previous: {
-              env =
-                previous.env
-                // {
-                  RUSTC_BOOTSTRAP = "1";
-                };
-            })
-          ];
-      })
-  )
-  (
-    lib.filterAttrs (
-      key: crate:
-        previous.category
-        != "host"
-        && lib.elem key (lib.attrValues data.members)
-        && crate ? isProcMacro
-        && !crate.isProcMacro
+  final: previous:
+    lib.mapAttrs
+    (
+      _: crate:
+        crate.override (old: {
+          rustflags = (old.rustflags or []) ++ instrument;
+          # A target's own flags replace the crate's, so they are instrumented too.
+          targets =
+            lib.mapAttrs (
+              _: settings:
+                settings // lib.optionalAttrs (settings ? rustflags) {rustflags = settings.rustflags ++ instrument;}
+            )
+            (old.targets or {});
+          unitOverrides =
+            (old.unitOverrides or [])
+            ++ [
+              (previous: {
+                env =
+                  previous.env
+                  // {
+                    RUSTC_BOOTSTRAP = "1";
+                  };
+              })
+            ];
+        })
     )
-    previous
-  )
+    (lib.optionalAttrs (previous.category != "host") (builtins.intersectAttrs instrumented previous))

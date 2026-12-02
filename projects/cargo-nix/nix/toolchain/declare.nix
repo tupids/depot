@@ -10,10 +10,12 @@
 
   # nixpkgs' rustc keeps its library source apart, and a bundle such as
   # rust-overlay's has it inside when it has the `rust-src` component.
+  # nixpkgs' rustc is the one carrying `llvmPackages`, which spares
+  # evaluating nixpkgs' own rustc to compare against.
   library =
     if config.rustSrc != null
     then config.rustSrc
-    else if rustc == null || rustc == pkgs.buildPackages.rustc || rustc == pkgs.rustc
+    else if rustc == null || rustc ? llvmPackages
     then pkgs.rustPlatform.rustLibSrc
     else "${rustc}/lib/rustlib/src/rust/library";
 

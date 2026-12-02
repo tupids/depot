@@ -5,21 +5,16 @@
   lib,
   resolved,
   unitsFor,
+  derivationsOf,
   nameOf,
   derivationArguments,
   ...
 }: args: let
+  inherit (import ../workspace/arguments.nix {inherit lib;}) targetFlags;
   # Cargo benches with the `bench` profile, which inherits `release`.
   arguments = {profile = "bench";} // args;
   inherit (resolved arguments "bench") crates toolchain;
-  explicit = lib.any (flag: args ? ${flag}) [
-    "lib"
-    "bins"
-    "tests"
-    "benches"
-    "examples"
-    "allTargets"
-  ];
+  explicit = lib.any (flag: args ? ${flag}) (lib.remove "doc" targetFlags);
 
   # Without a target flag cargo benches every target marked `bench`, which
   # is what `--benches` selects in a test build.
@@ -31,16 +26,7 @@
       else arguments // {benches = true;};
     verb = "test";
   };
-  # Each package's units are single derivations or attribute sets of them.
-  executables = lib.concatMap (
-    package:
-      lib.concatMap (unit:
-        if lib.isDerivation unit
-        then [unit]
-        else lib.attrValues unit) (
-        lib.filter (unit: unit != null) (lib.attrValues package)
-      )
-  ) (lib.attrValues units);
+  executables = lib.concatMap derivationsOf (lib.attrValues units);
   runner = lib.optionalString (!toolchain.canRun) (toString toolchain.runner);
   name = "${nameOf crates args}-bench";
 in

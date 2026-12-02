@@ -1,7 +1,7 @@
 default:
     @just --list
 
-# The dev processes (nix/flake/dev.nix): `just dev up web`.
+# The dev processes (nix/dev/shell.nix): `just dev up web`.
 dev *args:
     tether-dev-compose {{args}}
 
@@ -10,14 +10,18 @@ build:
     tether-dev-build
 
 fmt:
-    dprint fmt
+    dprint-fmt
 
 # Rewrites Cargo.nix after a Cargo.toml or Cargo.lock changes.
 generate:
-    cargo-nix-generate --formatter "dprint fmt -L silent"
+    cargo-nix-generate --formatter "dprint-fmt -L silent"
 
 check *args:
-    nix flake check {{args}}
+    #!/usr/bin/env bash
+    set -euo pipefail
+    system=$(nix eval --impure --raw --expr builtins.currentSystem)
+    names=$(nix eval --json ".#checks.$system" --apply builtins.attrNames | jq -r '.[] | select(startswith("tether/"))')
+    nix build --no-link -L --keep-going $(printf ".#checks.$system.%s " $names) {{args}}
 
 test: test-rust test-ui
 

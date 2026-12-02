@@ -31,6 +31,16 @@ in
     wrap = crate: methods wrap crate;
     overridable = function: args: wrap (lib.makeOverridable function args);
 
+    members = lib.genAttrs (lib.attrValues data.members) (_: null);
+    root = sources.pathOf data.root;
+    srcs = lib.mapAttrs (_: package:
+      sourceOf {
+        inherit package;
+        inherit (data) root;
+        inherit (toolchain.host) pkgs;
+      })
+    data.packages;
+
     scope = cat: scopeToolchain: let
       base = final:
         lib.mapAttrs (
@@ -53,7 +63,7 @@ in
                 (lib.filter (dependency: kindOf dependency == kind) node.dependencies)
               );
             package = data.packages.${key};
-            isMember = lib.elem key (lib.attrValues data.members);
+            isMember = members ? ${key};
             settings = isHost:
               profiles.settingsFor {
                 profiles = data.profiles or {};
@@ -65,12 +75,8 @@ in
               inherit key package;
               inherit (node) features;
               toolchain = scopeToolchain;
-              root = sources.pathOf data.root;
-              src = sourceOf {
-                inherit package;
-                inherit (data) root;
-                inherit (toolchain.host) pkgs;
-              };
+              inherit root;
+              src = srcs.${key};
               deps = ofKind "normal";
               buildDeps = ofKind "build";
               devDeps = ofKind "dev";

@@ -1,15 +1,15 @@
 {
-  workspace,
+  rust-workspace,
   targets,
 }: let
   inherit (targets) host;
 
   # libvcam.so, in its lib folder.
-  vcam = workspace.host.build {package = "vcam";};
+  vcam = rust-workspace.host.build {package = "vcam";};
 in {
   packages = {inherit vcam;};
 
-  # The argument is nix/lib/dev-helpers.nix. A running emulator picks up a new
+  # The argument is nix/dev/helpers.nix. A running emulator picks up a new
   # build only when it restarts.
   dev = {
     built,
@@ -20,6 +20,6 @@ in {
       command = host.build "vcam";
       from = "${host.output}/libvcam.so";
       to = "${out "vcam"}/libvcam.so";
-      sources = workspace.watched "vcam";
+      sources = rust-workspace.watched "vcam";
     };
 }

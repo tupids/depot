@@ -1,6 +1,6 @@
 {
 	// The plugins are pinned in nix and passed by the `dprint` in the dev shell
-	// (nix/lib/dprint.nix), so this file only holds their settings.
+	// (nix/dev/dprint.nix), so this file only holds their settings.
 	"lineWidth": 100,
 	"useTabs": true,
 	"biome": {},
@@ -40,6 +40,12 @@
 	"malva": {},
 	"markup": {},
 	"excludes": [
+		// In a josh view these are the workspace's shared files and the linked
+		// projects, which their own formatters own.
+		".workspace/",
+		".nix/",
+		"flake.nix",
+		"flake.lock",
 		"**/node_modules",
 		"**/generated",
 		"**/*-lock.json",

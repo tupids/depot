@@ -5,7 +5,7 @@
 }: let
   inherit (import ../crate/names.nix {inherit lib;}) libTarget crateName targetTmpdir;
   inherit (import ./results.nix {inherit lib;}) nameOf join;
-  inherit (import ./units.nix {inherit lib;}) unitsFor;
+  inherit (import ./units.nix {inherit lib;}) unitsFor derivationsOf testsOf;
   inherit (import ./arguments.nix {inherit lib;}) derivationArguments;
   commands = import ../commands;
   crateOverrides = import ./crate-overrides.nix {inherit lib;};
@@ -62,6 +62,8 @@
         lib
         resolved
         unitsFor
+        derivationsOf
+        testsOf
         join
         nameOf
         derivationArguments
@@ -72,7 +74,7 @@
 
       # The generator crate's helper binaries for the steps of a build that
       # they run, on the build machine.
-      tools = import ../tools.nix {inherit cargo-nix;} toolchain;
+      tools = cargo-nix.toolsFor toolchain.host.host.pkgs;
 
       coverageReport = import ../commands/coverage-report.nix {inherit lib;};
       # True when the workspace compiles its members instrumented.

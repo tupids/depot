@@ -70,5 +70,5 @@ nix build .#server
 
 ## Documentation
 
-This page starts the book in `docs/`. Build it with `nix build .#docs`, which also generates the
-reference from the library's doc comments.
+This page starts the book in `docs/`. Build it with `just docs`, which also generates the reference
+from the library's doc comments.

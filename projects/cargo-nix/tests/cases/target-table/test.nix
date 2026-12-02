@@ -7,7 +7,8 @@
   cargo-nix,
   source,
   workspace,
-  armRunner,
+  crossRunner,
+  onArm,
   prints,
   fails,
   platformsOf,
@@ -45,15 +46,6 @@ in {
         imports = [{host.cfg = printed;}];
         host.cfg = printed // {names = [];};
       }).host.cfg;
-    # The table and rustcCfg parse rustc's output the same way.
-    "rustcCfg reads what the table holds" =
-      cargo-nix.rustcCfg {
-        inherit pkgs;
-        inherit (pkgs) rustc;
-        triple = hostTriple;
-      }
-      == printed;
-
     # nixpkgs' platform data has no `target_has_atomic`, so the table in
     # atomic.toml only matches against rustc's own cfg set.
     "a configuration table is matched against rustc's cfg" = let
@@ -69,13 +61,33 @@ in {
       builtins.elem "atomic_flags" (configured.build {package = "app";}).bins.app.rustcArgs;
   };
 
-  crossFacts."another target gets its own keys" = (workspace.toolchain.arm.crates {package = "app";}).transitive ? "wide-0.1.0";
+  # `wide` is for targets with neon, which aarch64 has and x86_64 lacks.
+  crossFacts."another target gets its own keys" = (workspace.toolchain.cross.crates {package = "app";}).transitive ? "wide-0.1.0" == !onArm;
 
-  checks.runs = prints "${workspace.build {package = "app";}}/bin/app" "atomic";
+  checks.runs = prints "${workspace.build {package = "app";}}/bin/app" (
+    if onArm
+    then "atomic wide"
+    else "atomic"
+  );
 
-  crossChecks.runs = prints "${armRunner} ${workspace.toolchain.arm.build {
-    package = "app";
-  }}/bin/app" "atomic wide";
+  # The table and rustcCfg parse rustc's output the same way. rustcCfg runs rustc during
+  # evaluation, and as a fact that build would be needed just to list the checks.
+  checks.rustc-cfg-ifd = assert lib.assertMsg (cargo-nix.rustcCfg {
+      inherit pkgs;
+      inherit (pkgs) rustc;
+      triple = hostTriple;
+    }
+    == printed) "rustcCfg and the table differ for ${hostTriple}";
+    pkgs.runCommand "rustc-cfg-ifd" {} "touch $out";
+
+  crossChecks.runs =
+    prints "${crossRunner} ${workspace.toolchain.cross.build {
+      package = "app";
+    }}/bin/app" (
+      if onArm
+      then "atomic"
+      else "atomic wide"
+    );
 
   oracle = [
     {arguments.packages = ["app"];}

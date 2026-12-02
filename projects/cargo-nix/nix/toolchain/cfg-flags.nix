@@ -25,7 +25,9 @@
   # A cfg set as cargo sees it with these rustflags: `--cfg` adds a name or a
   # value, and `-C target-feature` adds and removes features.
   # shortcut: features a feature implies, such as `avx` for `+avx2`, are not
-  # added. Set the platform's `cfg` with them where a dependency table needs them.
+  # added, and a feature the target does not have, such as `+avx2` on aarch64,
+  # is added although rustc ignores it. Set the platform's `cfg` where a
+  # dependency table depends on either.
   withFlags = cfg: flags: let
     arguments = cfgArguments flags;
     cfgs = map (argument: argument.cfg) (lib.filter (argument: argument ? cfg) arguments);

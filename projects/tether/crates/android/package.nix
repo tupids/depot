@@ -50,7 +50,7 @@
 in {
   packages = {inherit helper;};
 
-  # The argument is nix/lib/dev-helpers.nix.
+  # The argument is nix/dev/helpers.nix.
   dev = {
     built,
     out,

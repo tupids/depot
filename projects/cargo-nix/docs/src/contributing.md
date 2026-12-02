@@ -2,27 +2,35 @@
 
 ## Commands
 
-`direnv allow`, or `nix develop`, gives a shell with the toolchain from `rust-toolchain.toml` and
-`just`, whose recipes are in the `justfile`:
+`direnv allow`, or `nix develop` (`nix develop .#cargo-nix` in the monorepo), gives a shell with the
+toolchain from `rust-toolchain.toml` and `just`, whose recipes are in the `justfile`:
 
 ```sh
 just                         # list the recipes
-just check                   # every flake check
+just check                   # every check of cargo-nix
 just check bin-runs          # some checks, by name
 just checks oracle           # the names of checks containing "oracle"
 just generate                # regenerate every Cargo.nix, or `just generate --check`
 just update-targets          # rewrite nix/toolchain/targets.nix
 just docs                    # build this book into result-docs/
-just fmt                     # format every file, the same as `nix fmt`
+just fmt                     # format every file with dprint
 ```
 
 ## Layout
 
-- `cargo-nix/`: The generator, built from its own `Cargo.nix`. After changing its `Cargo.lock`,
-  regenerate with `just generate`.
-- `nix/lib.nix`: The library: the public modules merged into one set.
+- `cargo-nix/`: The generator and the helpers, built from their own `Cargo.nix`. After changing its
+  `Cargo.lock`, regenerate with `just generate`.
+- `default.nix`: What consumers get: the library's functions and the packages, for a `pkgs`.
+  `mod.nix` is cargo-nix's module in the workspace, which gives the flake those and the checks and
+  the dev shell.
+- `nix/build.nix`: The only build of `cargo-nix/`, with the toolchain in `rust-toolchain.toml`, and
+  the library and packages made from it.
+- `nix/lib.nix`: The library: the public modules merged into one set, with the generator and the
+  helpers by the system they run on.
 - `nix/toolchain/`, `nix/workspaces.nix`, `nix/generating.nix`, `nix/sources.nix`: The public
   functions, with their doc comments.
+- `nix/generator.nix`: Runs the generator on a workspace's `cargo metadata`, for `generateCargoNix`
+  and the checks that a Cargo.nix is current.
 - `nix/workspace/`: A workspace: selecting packages, resolving a call, its units and methods.
 - `nix/commands/`: One file per command, and `default.nix` documenting them.
 - `nix/options/`: The option declarations of the workspace, the toolchain and a crate.
@@ -64,7 +72,7 @@ Arguments and examples of the public functions live in `/** */` doc comments. ni
 into the reference pages when the book is built, and the guides link there. To read the book:
 
 ```sh
-nix build .#docs && xdg-open result/index.html
+nix build .#cargo-nix/docs && xdg-open result/index.html
 ```
 
 Record changes that users would notice in `CHANGELOG.md`, under "Unreleased".

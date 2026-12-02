@@ -85,6 +85,8 @@ in {
     optionalFact = pkg: cat: dep: fact "D" pkg cat dep "";
     weakFact = pkg: cat: dep: feature: fact "W" pkg cat dep feature;
 
+    procMacros = lib.mapAttrs (_: isProcMacro) packages;
+
     lockedPackage = pkg: dependency:
       dependency.package
           or (throw "cargo-nix: `${pkg}` needs `${dependency.name}`, which is not in Cargo.nix. Regenerate it.");
@@ -108,7 +110,7 @@ in {
     buildCategoryOf = pkg: cat: dependency:
       if cat == "host"
       then "host"
-      else if kindOf dependency == "build" || isProcMacro packages.${lockedPackage pkg dependency}
+      else if kindOf dependency == "build" || procMacros.${lockedPackage pkg dependency}
       then "host"
       else "target";
 
@@ -203,8 +205,8 @@ in {
           inherit startSet operator;
         };
 
-      # A weak feature needs two facts at once, which a closure step cannot
-      # see. They are applied between closures until nothing new appears.
+      # A weak feature needs two facts at once, which a closure step cannot see. They are applied
+      # between closures until nothing new appears, and each round closes over the new facts alone.
       settle = facts: let
         known = lib.genAttrs (map (current: current.key) facts) (_: true);
         has = candidate: known ? ${candidate.key};
@@ -220,7 +222,12 @@ in {
       in
         if new == []
         then facts
-        else settle (close (facts ++ new));
+        else
+          settle (facts
+            ++ builtins.genericClosure {
+              startSet = new;
+              operator = current: filter (candidate: !has candidate) (operator current);
+            });
 
       rootByName = lib.listToAttrs (map (root: lib.nameValuePair packages.${root}.name root) roots);
 

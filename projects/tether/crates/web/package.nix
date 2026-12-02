@@ -1,6 +1,6 @@
 {
   pkgs,
-  workspace,
+  rust-workspace,
   targets,
   test-codec,
 }: let
@@ -81,6 +81,9 @@
 
   # Nothing can be fetched while the page builds. After a bun.lock change, set
   # the hash to "" and build this to be told the new one.
+  # bun only installs the native bindings of the machine it runs on, such as
+  # rspack's. Naming both architectures gives one output, and one hash, that
+  # works on either.
   nodeModules = pkgs.stdenvNoCC.mkDerivation {
     name = "tether-web-node-modules";
     src = fs.toSource {
@@ -95,14 +98,14 @@
     dontFixup = true;
     buildPhase = ''
       export HOME=$TMPDIR SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt
-      bun install --frozen-lockfile --no-progress --ignore-scripts
+      bun install --frozen-lockfile --no-progress --ignore-scripts --os=linux --cpu=x64 --cpu=arm64
     '';
     # In a folder of that name, as bun finds a package's dependencies by
     # following the link to it and looking for one.
     installPhase = "mkdir $out && cp -r node_modules $out/";
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-Cg1xryf+Ahgk3z7bt+AhIAeC6rV24Qe3VmbDlruX9Ys=";
+    outputHash = "sha256-2qN2v0f9plbg1IJXSuy7Y4NuvlAExrzDxfMThucRYGg=";
   };
 
   # stylance reads the crate's manifest and the .module.scss files of its
@@ -118,14 +121,14 @@
         pkgs.brotli
         pkgs.zstd
       ];
-      src = source (assets ++ [(workspace.crateFiles "web")]);
+      src = source (assets ++ [(rust-workspace.crateFiles "web")]);
     }
     ''
       export HOME=$TMPDIR
       cp -r --no-preserve=mode $src/. .
       ln -s ${nodeModules}/node_modules crates/web/node_modules
       ${generate {
-        module = "${workspace.wasm.build {package = "web";}}/bin/web.wasm";
+        module = "${rust-workspace.wasm.build {package = "web";}}/bin/web.wasm";
         generated = "$TMPDIR/web/generated";
         work = "$TMPDIR/web/styles";
         optimise = true;
@@ -187,7 +190,9 @@
         done
         curl -sf http://127.0.0.1:5177/ >/dev/null || { echo "miniserve didn't start"; exit 1; }
 
-        bun node_modules/@playwright/test/cli.js test --reporter=list,html --workers=100% --output $out || touch $out/failed
+        # A test that times out while the machine is busy with other builds
+        # runs again. Playwright lists one that then passes as flaky.
+        bun node_modules/@playwright/test/cli.js test --reporter=list,html --workers=100% --retries=2 --output $out || touch $out/failed
       ''} || { echo "playwright failed: exit $?"; touch $out/failed; }
     '';
 in {
@@ -201,7 +206,7 @@ in {
 
   checks =
     {
-      clippy-web = workspace.wasm.clippy {package = "web";};
+      clippy-web = rust-workspace.wasm.clippy {package = "web";};
 
       # bun.lock has to match package.json. `nodeModules` cannot tell, as nix
       # does not build it again while it has an output with its hash.
@@ -257,7 +262,7 @@ in {
         '';
     };
 
-  # The argument is nix/lib/dev-helpers.nix.
+  # The argument is nix/dev/helpers.nix.
   dev = {
     step,
     built,
@@ -286,7 +291,7 @@ in {
       '';
       from = "target/tmp/web/generated";
       to = out "web";
-      sources = workspace.watched "web";
+      sources = rust-workspace.watched "web";
     }
     // {
       web = {

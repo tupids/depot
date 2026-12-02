@@ -231,8 +231,10 @@ in
         )
       );
 
+    transitive = closure libSettings.deps;
+
     library = unit {
-      inherit target;
+      inherit target transitive;
       kind = "lib";
       externs = libSettings.deps;
     };
@@ -251,7 +253,7 @@ in
       ];
     pipelined = pipelining && pipelinable;
     metadataOnly = unit {
-      inherit target;
+      inherit target transitive;
       kind = "lib";
       externs = libSettings.deps;
       metadataOnly = true;
@@ -273,6 +275,17 @@ in
       lib.attrValues (
         lib.listToAttrs (map (extern: lib.nameValuePair extern.name extern) (settings.deps ++ settings.devDeps))
       );
+
+    binaries = lib.listToAttrs (
+      map
+      (
+        bin:
+          lib.nameValuePair bin.name "${info.unit {target = bin;}}/bin/${bin.name}${toolchain.executableSuffix}"
+      )
+      (
+        lib.filter (bin: bin.kind == "bin" && lib.all (feature: lib.elem feature features) (bin.required_features or [])) package.targets
+      )
+    );
 
     info = {
       inherit
@@ -307,7 +320,7 @@ in
       };
       metadataPath = "${metadataOnly}/lib/lib${crateName target.name}-${metadata}.rmeta";
       externPath = "${library}/lib/lib${crateName target.name}-${metadata}${extension}";
-      transitive = closure libSettings.deps;
+      inherit transitive;
 
       # Builds one cargo target of the package. `test` compiles it as a
       # test harness, and `clippy` checks it instead of building it.
@@ -323,7 +336,6 @@ in
         inherit (target) kind;
         isTest = kind == "test" || kind == "bench";
         isDoctest = doctest != null;
-        enabled = bin: lib.all (feature: lib.elem feature features) (bin.required_features or []);
       in
         unit ({
             inherit
@@ -351,18 +363,7 @@ in
 
             # Integration tests and benches find the package's binaries
             # through these, as with cargo.
-            binaries = optionalAttrs isTest (
-              lib.listToAttrs (
-                map
-                (
-                  bin:
-                    lib.nameValuePair bin.name "${self.unit {target = bin;}}/bin/${bin.name}${toolchain.executableSuffix}"
-                )
-                (
-                  lib.filter (bin: bin.kind == "bin" && enabled bin) package.targets
-                )
-              )
-            );
+            binaries = optionalAttrs isTest binaries;
           }
           // optionalAttrs (clippyConfig != null) {inherit clippyConfig;});
     };

@@ -1,0 +1,7 @@
+# Written by the deployment scripts in the folder they run in. State and the backend file hold secrets.
+.terraform/
+config.tf.json
+state.tfbackend
+*.tfstate
+*.tfstate.*
+**/*.env

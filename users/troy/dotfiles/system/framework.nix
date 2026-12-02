@@ -100,6 +100,9 @@
     softdep framework_laptop pre: cros_ec_lpcs
   '';
 
+  # For building the arm builder system of infrastructure/ci on this machine.
+  boot.binfmt.emulatedSystems = ["aarch64-linux"];
+
   # Night light (the cabin Display menu switches it): no password for wheel.
   programs.cosmic-nightlight.enable = true;
   # Upstream reads its git crates (libcosmic and co.) with allowBuiltinFetchGit,

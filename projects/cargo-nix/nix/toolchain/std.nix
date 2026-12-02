@@ -17,11 +17,6 @@
   # `{ crates; features; }`, as cargo's `-Zbuild-std` and
   # `-Zbuild-std-features` take them.
   buildStd,
-}: {
-  # The profiles of the workspace being built and the name of the one in
-  # use. std is built with them, as cargo does.
-  profiles,
-  profile,
 }: let
   workspace = import ../workspace {inherit lib cargo-nix;};
 
@@ -74,34 +69,19 @@
         package.targets;
     };
 
-  std =
-    (workspace {
-      data =
-        data
-        // {
-          inherit profiles;
-          packages = lib.mapAttrs (_: package:
-            if package.name == "std"
-            then rlibOnly package
-            else package)
-          data.packages;
-        };
-      generation = {
-        src = rustSrc;
-        cargoNix = file;
-      };
-      inherit toolchain profile;
-      # Members read files beside their directories, such as core's
-      # ../../stdarch, so each is compiled from its directory in rust-src,
-      # which is one store path already.
-      crates = lib.listToAttrs (map (key:
-        lib.nameValuePair key {
-          src = "${rustSrc}/${data.packages.${key}.source.path}";
-        }) (lib.attrValues data.members));
-      remapMemberPaths = true;
-      pipelining = true;
-      coverage = false;
-    }).toolchain.std;
+  libraryPackages = lib.mapAttrs (_: package:
+    if package.name == "std"
+    then rlibOnly package
+    else package)
+  data.packages;
+
+  # Members read files beside their directories, such as core's
+  # ../../stdarch, so each is compiled from its directory in rust-src,
+  # which is one store path already.
+  memberSources = lib.listToAttrs (map (key:
+    lib.nameValuePair key {
+      src = "${rustSrc}/${data.packages.${key}.source.path}";
+    }) (lib.attrValues data.members));
 
   # Asking for `std` builds the library's `sysroot` package, which pulls in
   # std, panic_unwind, panic_abort and the rest, as cargo does.
@@ -109,16 +89,40 @@
     if lib.elem "std" buildStd.crates
     then ["sysroot"]
     else buildStd.crates;
-
-  roots = lib.toList (std.crates {
-    inherit packages;
-    inherit (buildStd) features;
-  });
-  crates = lib.unique (roots ++ lib.concatMap (root: lib.attrValues root.transitive) roots);
 in
-  pkgs.runCommand "sysroot-${platform.triple}" {} ''
-    mkdir -p $out/lib/rustlib/${platform.triple}/lib
-    for crate in ${lib.concatMapStringsSep " " (crate: "${crate.lib}") crates}; do
-      ln -sf $crate/lib/* $out/lib/rustlib/${platform.triple}/lib/
-    done
-  ''
+  {
+    # std is built with the workspace's profiles and the name of the one in use, as cargo does.
+    profiles,
+    profile,
+  }: let
+    std =
+      (workspace {
+        data =
+          data
+          // {
+            inherit profiles;
+            packages = libraryPackages;
+          };
+        generation = {
+          src = rustSrc;
+          cargoNix = file;
+        };
+        inherit toolchain profile;
+        crates = memberSources;
+        remapMemberPaths = true;
+        pipelining = true;
+        coverage = false;
+      }).toolchain.std;
+
+    roots = lib.toList (std.crates {
+      inherit packages;
+      inherit (buildStd) features;
+    });
+    crates = lib.unique (roots ++ lib.concatMap (root: lib.attrValues root.transitive) roots);
+  in
+    pkgs.runCommand "sysroot-${platform.triple}" {} ''
+      mkdir -p $out/lib/rustlib/${platform.triple}/lib
+      for crate in ${lib.concatMapStringsSep " " (crate: "${crate.lib}") crates}; do
+        ln -sf $crate/lib/* $out/lib/rustlib/${platform.triple}/lib/
+      done
+    ''

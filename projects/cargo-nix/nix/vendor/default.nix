@@ -16,7 +16,7 @@
   commitOf = package: let
     source = git.parse package.source;
   in "${source.url}#${source.rev}";
-  repositories = lib.mapAttrs (_: git.repository pkgs) (lib.groupBy commitOf gitPackages);
+  repositories = lib.mapAttrs (lib.const (git.repository pkgs)) (lib.groupBy commitOf gitPackages);
 
   # Cargo treats each git source in Cargo.lock as its own, even two at one
   # commit, such as with and without `?rev=`. Each gets its own directory

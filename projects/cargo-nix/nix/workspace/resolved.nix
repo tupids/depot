@@ -18,6 +18,16 @@
   instrumented = import ./coverage.nix {inherit lib data;};
   crateOverrides = import ./crate-overrides.nix {inherit lib;};
   inherit (import ./arguments.nix {inherit lib;}) needsDev;
+
+  # A target that builds std is compiled against the std built with the
+  # call's profile. Each profile's std is built once and shared by every call
+  # that uses it.
+  sysrootOf = profile:
+    platform.stdSysroot {
+      profiles = data.profiles or {};
+      inherit profile;
+    };
+  sysroots = lib.genAttrs (["dev" "release" "test" "bench"] ++ lib.attrNames (data.profiles or {})) sysrootOf;
 in
   {
     features ? [],
@@ -27,8 +37,7 @@ in
     profile ? defaultProfile,
     ...
   } @ args: verb: let
-    # A target that builds std is compiled against the std built with this
-    # call's profile. Its build machine's side keeps the normal std.
+    # The build machine's side keeps the normal std.
     toolchain =
       if platform ? stdSysroot
       then
@@ -38,10 +47,7 @@ in
             platform.rustflags
             ++ [
               "--sysroot"
-              "${platform.stdSysroot {
-                profiles = data.profiles or {};
-                inherit profile;
-              }}"
+              "${sysroots.${profile} or (sysrootOf profile)}"
             ];
         }
       else platform;

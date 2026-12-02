@@ -29,7 +29,7 @@ in {
 
   # A standalone doctest is started by the doctest executable, through the
   # emulator as well.
-  crossChecks.run = workspace.toolchain.arm.test {
+  crossChecks.run = workspace.toolchain.cross.test {
     package = "docs";
     doc = true;
   };

@@ -1,6 +1,6 @@
 {
   pkgs,
-  workspace,
+  rust-workspace,
   targets,
   wasm-bindgen-cli,
 }: let
@@ -13,11 +13,11 @@
 
   test-codec =
     pkgs.runCommand "tether-test-codec" {nativeBuildInputs = [wasm-bindgen-cli];}
-    (bindgen "${workspace.wasm.build {package = "test-codec";}}/lib/libtest_codec.wasm" "$out");
+    (bindgen "${rust-workspace.wasm.build {package = "test-codec";}}/lib/libtest_codec.wasm" "$out");
 in {
   packages = {inherit test-codec;};
 
-  # See nix/flake/dev.nix. The argument is nix/lib/dev-helpers.nix.
+  # The argument is nix/dev/helpers.nix.
   dev = {
     built,
     out,
@@ -31,6 +31,6 @@ in {
       '';
       from = "target/tmp/codec";
       to = out "codec";
-      sources = workspace.watched "test-codec";
+      sources = rust-workspace.watched "test-codec";
     };
 }
