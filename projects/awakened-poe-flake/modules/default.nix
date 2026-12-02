@@ -6,10 +6,9 @@
   perSystem.pre-commit = {
     check.enable = true;
     settings = {
-      excludes = [ "flake.lock" ];
       hooks = {
         statix.enable = true;
-        nixfmt-rfc-style.enable = true;
+        nixfmt.enable = true;
         flake-checker.enable = true;
         deadnix.enable = true;
       };

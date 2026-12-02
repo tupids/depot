@@ -9,16 +9,12 @@
 let
   pname = "awakened-poe-trade";
   version = "3.27.106";
-  icon = fetchurl {
-    url = "https://web.poecdn.com/image/Art/2DItems/Currency/TransferOrb.png";
-    sha256 = "sha256-DR6kzgwNefz4Va11QNP2GuieQss6OW6q74GBDwOUaD0=";
-  };
-
+  icon = ../static/TransferOrb.png;
   desktopItem = makeDesktopItem {
+    inherit icon;
     desktopName = "Awakened PoE Trade";
     name = pname;
     exec = pname;
-    icon = icon;
   };
 in
 

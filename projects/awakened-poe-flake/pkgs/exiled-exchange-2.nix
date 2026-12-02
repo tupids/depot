@@ -9,16 +9,12 @@
 let
   pname = "exiled-exchange-2";
   version = "0.13.10";
-  icon = fetchurl {
-    url = "https://github.com/Kvan7/Exiled-Exchange-2/raw/master/renderer/public/images/jeweler.png";
-    sha256 = "sha256-30GXskIwOQ4m1a6dcm7MXVwlHsYvQ+SnavEGTKHqHUo=";
-  };
-
+  icon = ../static/TransferOrb.png;
   desktopItem = makeDesktopItem {
+    inherit icon;
     desktopName = "Exiled Exchange 2";
     name = pname;
     exec = pname;
-    icon = icon;
   };
 in
 

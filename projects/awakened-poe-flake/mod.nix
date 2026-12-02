@@ -13,7 +13,7 @@
         inherit self;
         inherit (flakes) nixpkgs;
         pre-commit-hooks.flakeModule = "${git-hooks}/flake-module.nix";
-        flake-parts = flakes.call flake-parts;
+        flake-parts = flakes.call flake-parts { nixpkgs-lib = flakes.nixpkgs; };
       };
 
       self =
@@ -37,7 +37,9 @@
                   gh-markdown-preview
                 ];
               };
-              formatter = pkgs.nixfmt;
+              formatter = pkgs.writeShellScriptBin "nixfmt" ''
+                exec ${pkgs.lib.getExe pkgs.nixfmt-tree} "''${@:-.}"
+              '';
             };
         }
         // {
@@ -50,5 +52,4 @@
       "outPath"
       "inputs"
     ];
-
 }
