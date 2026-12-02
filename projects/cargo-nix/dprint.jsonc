@@ -39,6 +39,12 @@
 	"malva": {},
 	"markup": {},
 	"excludes": [
+		// In a josh view these are the workspace's shared files and the linked
+		// projects, which their own formatters own.
+		".workspace/",
+		".nix/",
+		"flake.nix",
+		"flake.lock",
 		// Rust source with template tags, which no formatter understands.
 		"**/*.jinja",
 		// A bench target that must not compile, which rustfmt cannot parse.

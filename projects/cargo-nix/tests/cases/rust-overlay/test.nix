@@ -9,7 +9,7 @@
   armRunner,
   ...
 }: let
-  overlaid = pkgs.extend rust-overlay.overlays.default;
+  overlaid = pkgs.lib.fix (final: import rust-overlay (pkgs // final) pkgs);
   rust = overlaid.rust-bin.stable.latest.default.override {
     targets = [
       "aarch64-unknown-linux-gnu"

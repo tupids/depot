@@ -1,9 +1,11 @@
 # The documentation book. The API reference is rendered from the library's
 # doc comments by nixdoc and from its option declarations, so it is never
 # stale and never checked in.
-{pkgs}: let
+{
+  pkgs,
+  cargo-nix,
+}: let
   inherit (pkgs) lib;
-  cargo-nix = import ../nix/lib.nix {inherit lib;};
 
   # The options of the workspace module, the toolchain's among them, and of
   # one crate in `crates`, as nixpkgs renders option sets.

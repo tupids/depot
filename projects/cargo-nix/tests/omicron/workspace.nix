@@ -8,7 +8,7 @@
   rust-overlay,
 }: let
   src = import ./source.nix;
-  overlaid = pkgs.extend rust-overlay.overlays.default;
+  overlaid = pkgs.lib.fix (final: import rust-overlay (pkgs // final) pkgs);
 in
   cargo-nix.fromCargoLock {
     inherit src;

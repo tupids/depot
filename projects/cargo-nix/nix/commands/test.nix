@@ -4,6 +4,7 @@
   lib,
   resolved,
   unitsFor,
+  testsOf,
   join,
   derivationArguments,
   targetTmpdir,
@@ -88,20 +89,7 @@
     crates
   );
 
-  # Every run, from the groups each package has.
-  allRuns = lib.concatMap (
-    package:
-      lib.filter (run: run != null) [
-        package.libTest
-        package.doctest
-      ]
-      ++ lib.concatMap lib.attrValues [
-        package.binTests
-        package.tests
-        package.benches
-        package.exampleTests
-      ]
-  ) (lib.attrValues runs);
+  allRuns = lib.concatMap testsOf (lib.attrValues runs);
   result = join {
     inherit toolchain crates args;
     suffix = "-tests";

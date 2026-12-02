@@ -7,10 +7,11 @@
 - **The library** is the Nix code in `nix/`, exported as the flake's `lib`. It turns Cargo.nix into
   one derivation per rustc invocation.
 - **The helpers** are `cargo-nix-doctest` and `cargo-nix-nextest` in `cargo-nix/src/bin`. The
-  library runs them inside builds. `cargo-nix-diff`, also there, compares a checked-in Nix file with
-  a generated one by meaning, for the tests.
-- **The book** is `docs/`, built with `nix build .#docs`. Its API reference is generated from the
-  doc comments in `nix/` and the option declarations in `nix/options`.
+  library runs them inside builds. `nix/build.nix` builds them and the generator once, with the
+  toolchain in `rust-toolchain.toml`, whatever toolchain a workspace uses. `cargo-nix-diff`, also
+  there, compares a checked-in Nix file with a generated one by meaning, for the tests.
+- **The book** is `docs/`, built with `just docs`. Its API reference is generated from the doc
+  comments in `nix/` and the option declarations in `nix/options`.
 - **The tests** are `tests/cases/<name>`, each a workspace and a `test.nix` with evaluation-time
   `facts` and built `checks`. `tests/omicron` is a large real workspace, built on request only.
 
@@ -19,8 +20,8 @@
 - The tree usually has uncommitted work, and files may change while you work. Re-read a file before
   rewriting it, and never revert a change you did not make.
 - Make the change that was asked for, then stop. Verify with quiet checks: `just check <name>` for
-  one flake check, or `nix flake check` for all of them. New files must be added with `git add -N`
-  before Nix can see them.
+  one check, or `just check` for all of them. New files must be added with `git add -N` before Nix
+  can see them.
 - Regenerate every Cargo.nix with `just generate` after changing the generator or a test case's
   manifest. `just generate --check` only compares.
 - Do not write probe edits into source files, and do not `git checkout` a file to undo one. Ask

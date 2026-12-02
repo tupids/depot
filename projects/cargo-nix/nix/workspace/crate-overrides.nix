@@ -202,7 +202,7 @@ in {
     };
     definitions = checked packages (definitionsOf cratesModule arguments);
     change = key: crate: let
-      modules = modulesFor definitions key crate.package.name;
+      modules = modulesFor definitions key packages.${key}.name;
     in
       if modules == []
       then crate
@@ -221,5 +221,5 @@ in {
   in
     if definitions == {}
     then {}
-    else lib.mapAttrs change (lib.filterAttrs (_: value: value ? package && value ? metadata) previous);
+    else lib.mapAttrs change (builtins.intersectAttrs packages previous);
 }

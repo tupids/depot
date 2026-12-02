@@ -1,5 +1,5 @@
-# A toolchain's platforms from a toolchain module, for code inside cargo-nix
-# that needs a toolchain without a workspace: std's, and the generator's.
+# A toolchain's platforms from a toolchain module, for std's build, which
+# needs a toolchain without a workspace.
 {
   lib,
   cargo-nix,

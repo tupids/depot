@@ -76,7 +76,7 @@
       llvmTools =
         if llvmTools != null
         then "${llvmTools}/bin"
-        else if rustc == null || rustc == defaultPkgs.buildPackages.rustc || rustc == defaultPkgs.rustc
+        else if rustc == null || rustc ? llvmPackages
         then "${self.rustc.llvmPackages.llvm}/bin"
         else "${rustc}/lib/rustlib/${defaultPkgs.stdenv.buildPlatform.rust.rustcTarget}/bin";
 
@@ -90,7 +90,7 @@
       clippy =
         if clippy != null
         then clippy
-        else if rustc != null && rustc != defaultPkgs.buildPackages.rustc && rustc != defaultPkgs.rustc
+        else if rustc != null && !(rustc ? llvmPackages)
         then rustc
         else defaultPkgs.buildPackages.clippy;
 

@@ -6,6 +6,7 @@
   lib,
   resolved,
   unitsFor,
+  testsOf,
   nameOf,
   derivationArguments,
   libTarget,
@@ -116,19 +117,7 @@
           coverageReport {
             inherit toolchain resolution name;
             runs = [run];
-            units = lib.concatMap (
-              package:
-                lib.filter (unit: unit != null) [
-                  package.libTest
-                  package.doctest
-                ]
-                ++ lib.concatMap lib.attrValues [
-                  package.binTests
-                  package.tests
-                  package.benches
-                  package.exampleTests
-                ]
-            ) (lib.attrValues units);
+            units = lib.concatMap testsOf (lib.attrValues units);
             members = memberKeys;
             ignore = args.coverageIgnore or [];
           };

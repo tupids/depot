@@ -1,7 +1,6 @@
-# nix/toolchain/targets.nix: what nixpkgs' rustc prints for `--print cfg` for
-# every triple it knows, read with rustc-cfg.nix. `update-targets [file]`
-# writes it, always with nixpkgs' rustc, even in the dev shell, whose rustc
-# comes from rust-overlay.
+# Builds nix/toolchain/targets.nix from `rustc --print cfg` for every triple nixpkgs' rustc knows.
+# `update-targets [file]` writes it with nixpkgs' rustc even in the dev shell, whose rustc comes
+# from rust-overlay.
 {pkgs}: let
   inherit (pkgs) lib;
   inherit (import ./rustc-cfg.nix {inherit lib;}) parse;
@@ -54,12 +53,21 @@
 in {
   inherit table file;
 
+  # The table is built when the script runs. Interpolating `file` here would make evaluating the dev
+  # shell run rustc for every triple.
   update-targets = pkgs.writeShellApplication {
     name = "update-targets";
-    runtimeInputs = [pkgs.git];
+    runtimeInputs = [pkgs.git pkgs.nix];
     text = ''
-      output=''${1:-$(git rev-parse --show-toplevel)/nix/toolchain/targets.nix}
-      cp ${file} "$output"
+      # cargo-nix is at projects/cargo-nix in the monorepo and at the top of its own josh view.
+      top=$(git rev-parse --show-toplevel)
+      root=$top
+      if [[ -d "$top/projects/cargo-nix" ]]; then
+        root="$top/projects/cargo-nix"
+      fi
+
+      output=''${1:-$root/nix/toolchain/targets.nix}
+      cp "$(nix build --no-link --print-out-paths "$top#cargo-nix/targets")" "$output"
       chmod u+w "$output"
     '';
   };

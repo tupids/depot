@@ -51,14 +51,7 @@
   # cargo itself finds where each one is, and each is copied out with its
   # manifest filled with what it inherits from the repository's workspace,
   # since cargo then reads it on its own.
-  repository = pkgs: listed: let
-    # The same commit can be locked through several sources, such as with and
-    # without `?rev=`, which list the same packages.
-    members = lib.attrValues (lib.listToAttrs (map (package: lib.nameValuePair "${package.name}-${package.version}" package) listed));
-    source = parse (lib.head members).source;
-    tree = checkout {inherit (source) url rev;};
-    wanted = map (package: "${package.name} ${package.version}") members;
-
+  repository = pkgs: let
     replaceWorkspaceValues = pkgs.writers.writePython3 "replace-workspace-values" {
       libraries = [
         pkgs.python3Packages.tomli
@@ -69,77 +62,83 @@
         "W503"
       ];
     } (builtins.readFile ./replace-workspace-values.py);
+  in
+    listed: let
+      # The same commit can be locked through several sources, such as with and
+      # without `?rev=`, which list the same packages.
+      members = lib.attrValues (lib.listToAttrs (map (package: lib.nameValuePair "${package.name}-${package.version}" package) listed));
+      source = parse (lib.head members).source;
+      tree = checkout {inherit (source) url rev;};
+      wanted = map (package: "${package.name} ${package.version}") members;
 
-    # A JSON object from `name-version` to the package's directory and its
-    # workspace root, both relative to the repository.
-    locations =
-      pkgs.runCommand "${lib.last (lib.splitString "/" source.url)}-${lib.substring 0 7 source.rev}-locations" {
-        nativeBuildInputs = [
-          pkgs.cargo
-          pkgs.jq
-        ];
-        inherit wanted;
-        __structuredAttrs = true;
-      } ''
-        export CARGO_HOME=$TMPDIR/cargo
-        tree=${tree}
-        relative() {
-          local path=''${1#"$tree"}
-          path=''${path#/}
-          echo "''${path:-.}"
-        }
+      locations =
+        pkgs.runCommand "${lib.last (lib.splitString "/" source.url)}-${lib.substring 0 7 source.rev}-locations" {
+          nativeBuildInputs = [
+            pkgs.cargo
+            pkgs.jq
+          ];
+          inherit wanted;
+          __structuredAttrs = true;
+        } ''
+          export CARGO_HOME=$TMPDIR/cargo
+          tree=${tree}
+          relative() {
+            local path=''${1#"$tree"}
+            path=''${path#/}
+            echo "''${path:-.}"
+          }
 
-        echo '{}' > locations.json
-        for entry in "''${wanted[@]}"; do
-          name=''${entry% *}
-          version=''${entry#* }
-          manifest=
-          # The repository's own workspace, then any manifest in it, as cargo
-          # and importCargoLock look for a git package.
-          for candidate in "$tree/Cargo.toml" $(find "$tree" -name Cargo.toml -not -path '*/target/*' | sort); do
-            [[ -f $candidate ]] || continue
-            found=$(cargo metadata --format-version 1 --no-deps --offline --manifest-path "$candidate" 2>/dev/null || true)
-            manifest=$(jq -r --arg name "$name" --arg version "$version" \
-              '.packages[]? | select(.name == $name and .version == $version) | .manifest_path' <<< "$found" | head -1)
-            if [[ -n $manifest ]]; then
-              workspace=$(jq -r .workspace_root <<< "$found")
-              break
+          echo '{}' > locations.json
+          for entry in "''${wanted[@]}"; do
+            name=''${entry% *}
+            version=''${entry#* }
+            manifest=
+            # The repository's own workspace, then any manifest in it, as cargo
+            # and importCargoLock look for a git package.
+            for candidate in "$tree/Cargo.toml" $(find "$tree" -name Cargo.toml -not -path '*/target/*' | sort); do
+              [[ -f $candidate ]] || continue
+              found=$(cargo metadata --format-version 1 --no-deps --offline --manifest-path "$candidate" 2>/dev/null || true)
+              manifest=$(jq -r --arg name "$name" --arg version "$version" \
+                '.packages[]? | select(.name == $name and .version == $version) | .manifest_path' <<< "$found" | head -1)
+              if [[ -n $manifest ]]; then
+                workspace=$(jq -r .workspace_root <<< "$found")
+                break
+              fi
+            done
+
+            if [[ -z $manifest ]]; then
+              echo "${source.url} at ${source.rev} has no package $name $version" >&2
+              exit 1
             fi
+
+            jq --arg key "$name-$version" --arg subdir "$(relative "$(dirname "$manifest")")" --arg workspace "$(relative "$workspace")" \
+              '. + {($key): {subdir: $subdir, workspace: $workspace}}' locations.json > next.json
+            mv next.json locations.json
           done
 
-          if [[ -z $manifest ]]; then
-            echo "${source.url} at ${source.rev} has no package $name $version" >&2
-            exit 1
+          cp locations.json $out
+        '';
+
+      crateOf = package:
+        pkgs.runCommand "${package.name}-${package.version}-vendored" {
+          nativeBuildInputs = [pkgs.jq];
+        } ''
+          key=${lib.escapeShellArg "${package.name}-${package.version}"}
+          subdir=$(jq -r --arg key "$key" '.[$key].subdir' ${locations})
+          workspace=$(jq -r --arg key "$key" '.[$key].workspace' ${locations})
+          cp -rL ${tree}/"$subdir" $out
+          chmod -R u+w $out
+          if grep -q workspace $out/Cargo.toml; then
+            ${replaceWorkspaceValues} $out/Cargo.toml ${tree}/"$workspace"/Cargo.toml
           fi
 
-          jq --arg key "$name-$version" --arg subdir "$(relative "$(dirname "$manifest")")" --arg workspace "$(relative "$workspace")" \
-            '. + {($key): {subdir: $subdir, workspace: $workspace}}' locations.json > next.json
-          mv next.json locations.json
-        done
-
-        cp locations.json $out
-      '';
-
-    crateOf = package:
-      pkgs.runCommand "${package.name}-${package.version}-vendored" {
-        nativeBuildInputs = [pkgs.jq];
-      } ''
-        key=${lib.escapeShellArg "${package.name}-${package.version}"}
-        subdir=$(jq -r --arg key "$key" '.[$key].subdir' ${locations})
-        workspace=$(jq -r --arg key "$key" '.[$key].workspace' ${locations})
-        cp -rL ${tree}/"$subdir" $out
-        chmod -R u+w $out
-        if grep -q workspace $out/Cargo.toml; then
-          ${replaceWorkspaceValues} $out/Cargo.toml ${tree}/"$workspace"/Cargo.toml
-        fi
-
-        # Cargo checks nothing for a package without a checksum, as a git
-        # package in Cargo.lock has none.
-        printf '{"files":{},"package":null}' > $out/.cargo-checksum.json
-      '';
-  in {
-    inherit source locations;
-    checkout = tree;
-    crates = lib.listToAttrs (map (package: lib.nameValuePair "${package.name}-${package.version}" (crateOf package)) members);
-  };
+          # Cargo checks nothing for a package without a checksum, as a git
+          # package in Cargo.lock has none.
+          printf '{"files":{},"package":null}' > $out/.cargo-checksum.json
+        '';
+    in {
+      inherit source locations;
+      checkout = tree;
+      crates = lib.listToAttrs (map (package: lib.nameValuePair "${package.name}-${package.version}" (crateOf package)) members);
+    };
 }

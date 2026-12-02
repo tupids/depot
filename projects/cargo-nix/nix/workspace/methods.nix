@@ -18,31 +18,26 @@ commands, it has these.
 }: let
   inherit (import ./arguments.nix {inherit lib;}) selectionArguments;
 
-  vendor = import ../vendor {inherit lib;};
+  generator = import ../generator.nix {inherit lib cargo-nix;};
 
   # Runs the generator's `--check` against a checked-in file. It compares
   # parsed forms with nix-instantiate, so formatting does not count.
-  isCurrent = name: src: checked: message: locks: let
-    inherit (settings.toolchain.host) host;
-  in
-    host.pkgs.runCommand name {
-      nativeBuildInputs = [host.pkgs.nix];
-      metadata = cargo-nix.cargoMetadata {
-        inherit (host) pkgs;
-        inherit src;
-      };
-      gitLocks = builtins.toJSON locks;
-      passAsFile = ["gitLocks"];
-    } ''
-      export NIX_STATE_DIR=$TMPDIR/state HOME=$TMPDIR
-      cp ${checked} Cargo.nix
-      if ! ${cargo-nix.generatorFor settings.toolchain}/bin/cargo-nix --metadata $metadata --git-locks "$gitLocksPath" --output Cargo.nix --check; then
-        echo ${lib.escapeShellArg message} >&2
-        exit 1
-      fi
+  isCurrent = name: src: checked: message:
+    generator.run {
+      inherit (settings.toolchain.host.host) pkgs;
+      inherit name src;
+      attrs.nativeBuildInputs = [settings.toolchain.host.host.pkgs.nix];
+      script = command: ''
+        export NIX_STATE_DIR=$TMPDIR/state HOME=$TMPDIR
+        cp ${checked} Cargo.nix
+        if ! ${command} --output Cargo.nix --check; then
+          echo ${lib.escapeShellArg message} >&2
+          exit 1
+        fi
 
-      touch $out
-    '';
+        touch $out
+      '';
+    };
 in {
   /**
   Everything in `Cargo.nix`, available during evaluation with nothing
@@ -146,11 +141,7 @@ in {
   in
     assert lib.assertMsg (!generation.generated)
     "cargo-nix: cargoNixCheck compares a checked-in Cargo.nix, and this workspace generates its Cargo.nix with generateCargoNix, which is always current.";
-      isCurrent "cargo-nix-is-current" src cargoNix "Cargo.nix is out of date. Regenerate it with: nix run github:troymoder/cargo-nix#generate"
-      (vendor {
-        inherit (settings.toolchain.host.host) pkgs;
-        lockFile = src + "/Cargo.lock";
-      }).gitLocks;
+      isCurrent "cargo-nix-is-current" src cargoNix "Cargo.nix is out of date. Regenerate it with: nix run github:troymoder/cargo-nix#generate";
 
   /**
   A program that writes `Cargo.rust-src.nix` in the current directory: the
@@ -183,7 +174,7 @@ in {
       # bootstrapping.
       text = ''
         export RUSTC_BOOTSTRAP=1
-        exec ${cargo-nix.generatorFor settings.toolchain}/bin/cargo-nix \
+        exec ${(cargo-nix.toolsFor host.pkgs).cargo-nix}/bin/cargo-nix \
           --manifest-path ${settings.toolchain.rustSrc}/Cargo.toml \
           --output Cargo.rust-src.nix "$@"
       '';
@@ -205,7 +196,7 @@ in {
   in
     assert lib.assertMsg (stdCargoNix != null && !lib.isFunction stdCargoNix)
     "cargo-nix: stdCargoNixCheck compares a checked-in stdCargoNix, and this toolchain has none.";
-      isCurrent "std-cargo-nix-is-current" rustSrc stdCargoNix "The checked-in std Cargo.nix is out of date. Regenerate it with the workspace's generateStd." [];
+      isCurrent "std-cargo-nix-is-current" rustSrc stdCargoNix "The checked-in std Cargo.nix is out of date. Regenerate it with the workspace's generateStd.";
 
   /**
   The root crate of a call, or a list of them when several packages are

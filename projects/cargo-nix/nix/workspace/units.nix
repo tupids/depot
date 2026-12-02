@@ -265,6 +265,18 @@ in rec {
       lib.filter (unit: unit != null) (lib.attrValues units)
     );
 
+  testsOf = units:
+    lib.filter (unit: unit != null) [
+      units.libTest
+      units.doctest
+    ]
+    ++ lib.concatMap lib.attrValues [
+      units.binTests
+      units.tests
+      units.benches
+      units.exampleTests
+    ];
+
   # The units of every selected package, by package name.
   unitsFor = {
     crates,

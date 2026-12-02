@@ -7,12 +7,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -59,9 +59,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "macos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["macos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-ios" = {
@@ -70,12 +70,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "neon"
@@ -98,9 +98,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "ios" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["ios"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-ios-macabi" = {
@@ -109,12 +109,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "macabi" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "macabi" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["macabi"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["macabi"];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -151,9 +151,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "ios" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["ios"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-ios-sim" = {
@@ -162,12 +162,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "sim" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "sim" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["sim"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["sim"];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -204,9 +204,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "ios" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["ios"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-tvos" = {
@@ -215,12 +215,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "neon"
@@ -243,9 +243,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "tvos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["tvos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-tvos-sim" = {
@@ -254,12 +254,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "sim" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "sim" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["sim"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["sim"];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -296,9 +296,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "tvos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["tvos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-visionos" = {
@@ -307,12 +307,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "neon"
@@ -335,9 +335,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "visionos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["visionos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-visionos-sim" = {
@@ -346,12 +346,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "sim" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "sim" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["sim"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["sim"];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -388,9 +388,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "visionos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["visionos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-watchos" = {
@@ -399,12 +399,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "neon"
@@ -427,9 +427,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "watchos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["watchos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-apple-watchos-sim" = {
@@ -438,12 +438,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "sim" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "sim" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["sim"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["sim"];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -480,20 +480,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "watchos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["watchos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "aarch64-kmc-solid_asp3" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -510,9 +510,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "solid_asp3" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "kmc" ];
+      target_os = ["solid_asp3"];
+      target_pointer_width = ["64"];
+      target_vendor = ["kmc"];
     };
   };
   "aarch64-linux-android" = {
@@ -521,13 +521,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -544,19 +544,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "android" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["android"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-nintendo-switch-freestanding" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "aes"
         "crc"
@@ -579,9 +579,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "horizon" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "nintendo" ];
+      target_os = ["horizon"];
+      target_pointer_width = ["64"];
+      target_vendor = ["nintendo"];
     };
   };
   "aarch64-oe-linux-gnu" = {
@@ -590,13 +590,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -613,9 +613,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-pc-windows-gnullvm" = {
@@ -624,13 +624,13 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "llvm" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = ["llvm"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -647,9 +647,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "aarch64-pc-windows-msvc" = {
@@ -658,13 +658,13 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -681,9 +681,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "aarch64-unknown-freebsd" = {
@@ -692,13 +692,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -715,9 +715,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-fuchsia" = {
@@ -726,12 +726,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -754,20 +754,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "fuchsia" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["fuchsia"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-helenos" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "neon" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -784,20 +784,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "helenos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["helenos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-hermit" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "neon" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -814,9 +814,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "hermit" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["hermit"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-illumos" = {
@@ -825,13 +825,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -848,9 +848,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "illumos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["illumos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-l4re-uclibc" = {
@@ -859,13 +859,13 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "uclibc" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["uclibc"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -882,9 +882,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "l4re" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["l4re"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-linux-gnu" = {
@@ -893,13 +893,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -916,9 +916,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-linux-gnu_ilp32" = {
@@ -927,13 +927,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "ilp32" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = ["ilp32"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -950,9 +950,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-linux-musl" = {
@@ -961,12 +961,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_feature = [
         "crt-static"
         "neon"
@@ -987,9 +987,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-linux-ohos" = {
@@ -998,13 +998,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "ohos" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["ohos"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1021,9 +1021,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-linux-pauthtest" = {
@@ -1032,12 +1032,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "pauthtest" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["pauthtest"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_feature = [
         "crc"
         "dpb"
@@ -1070,9 +1070,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-managarm-mlibc" = {
@@ -1081,13 +1081,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "mlibc" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["mlibc"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1104,9 +1104,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "managarm" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["managarm"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-netbsd" = {
@@ -1115,13 +1115,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1138,20 +1138,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "neon" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1168,19 +1168,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-none-softfloat" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "softfloat" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["softfloat"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "128"
         "16"
@@ -1197,9 +1197,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-nto-qnx700" = {
@@ -1208,13 +1208,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "nto70" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["nto70"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1231,9 +1231,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nto" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nto"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-nto-qnx710" = {
@@ -1242,13 +1242,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "nto71" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["nto71"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1265,9 +1265,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nto" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nto"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-nto-qnx710_iosock" = {
@@ -1276,13 +1276,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "nto71_iosock" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["nto71_iosock"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1299,9 +1299,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nto" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nto"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-nuttx" = {
@@ -1310,13 +1310,13 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1333,9 +1333,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-openbsd" = {
@@ -1344,13 +1344,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1367,9 +1367,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "openbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["openbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-qnx" = {
@@ -1378,13 +1378,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1401,9 +1401,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "qnx" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["qnx"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-redox" = {
@@ -1412,12 +1412,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "relibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["relibc"];
+      target_family = ["unix"];
       target_feature = [
         "crt-static"
         "neon"
@@ -1438,20 +1438,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "redox" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["redox"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-teeos" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "neon" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1468,19 +1468,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "teeos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["teeos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-trusty" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "crt-static"
         "neon"
@@ -1501,20 +1501,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "trusty" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["trusty"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-unknown-uefi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "neon" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1531,9 +1531,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "uefi" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["uefi"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64-uwp-windows-msvc" = {
@@ -1542,13 +1542,13 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "uwp" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = ["uwp"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1565,9 +1565,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "uwp" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["uwp"];
     };
   };
   "aarch64-wrs-vxworks" = {
@@ -1576,12 +1576,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "crt-static"
         "neon"
@@ -1602,20 +1602,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["64"];
+      target_vendor = ["wrs"];
     };
   };
   "aarch64_be-unknown-hermit" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_feature = [ "neon" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1632,9 +1632,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "hermit" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["hermit"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64_be-unknown-linux-gnu" = {
@@ -1643,13 +1643,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1666,9 +1666,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64_be-unknown-linux-gnu_ilp32" = {
@@ -1677,13 +1677,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "ilp32" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = ["ilp32"];
+      target_arch = ["aarch64"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1700,9 +1700,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64_be-unknown-linux-musl" = {
@@ -1711,13 +1711,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "big" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["big"];
+      target_env = ["musl"];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1734,9 +1734,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64_be-unknown-netbsd" = {
@@ -1745,13 +1745,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -1768,19 +1768,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64_be-unknown-none-softfloat" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "softfloat" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["softfloat"];
+      target_arch = ["aarch64"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic = [
         "128"
         "16"
@@ -1797,19 +1797,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64v8r-unknown-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "crc"
         "dit"
@@ -1840,19 +1840,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "aarch64v8r-unknown-none-softfloat" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "softfloat" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["softfloat"];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "crc"
         "dit"
@@ -1882,19 +1882,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "amdgcn-amd-amdhsa" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "amdgpu" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["amdgpu"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -1909,9 +1909,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "amdhsa" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "amd" ];
+      target_os = ["amdhsa"];
+      target_pointer_width = ["64"];
+      target_vendor = ["amd"];
     };
   };
   "arm-linux-androideabi" = {
@@ -1920,12 +1920,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -1938,9 +1938,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "android" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["android"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "arm-unknown-linux-gnueabi" = {
@@ -1949,12 +1949,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -1969,9 +1969,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "arm-unknown-linux-gnueabihf" = {
@@ -1980,12 +1980,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2000,9 +2000,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "arm-unknown-linux-musleabi" = {
@@ -2011,13 +2011,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -2032,9 +2032,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "arm-unknown-linux-musleabihf" = {
@@ -2043,13 +2043,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -2064,9 +2064,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "arm64_32-apple-watchos" = {
@@ -2075,12 +2075,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -2117,9 +2117,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "watchos" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "apple" ];
+      target_os = ["watchos"];
+      target_pointer_width = ["32"];
+      target_vendor = ["apple"];
     };
   };
   "arm64e-apple-darwin" = {
@@ -2128,12 +2128,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -2180,9 +2180,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "macos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["macos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "arm64e-apple-ios" = {
@@ -2191,12 +2191,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -2233,9 +2233,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "ios" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["ios"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "arm64e-apple-tvos" = {
@@ -2244,12 +2244,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "aarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["aarch64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "aes"
         "crc"
@@ -2286,9 +2286,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "tvos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["tvos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "arm64ec-pc-windows-msvc" = {
@@ -2297,13 +2297,13 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "arm64ec" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
-      target_feature = [ "neon" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["arm64ec"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
+      target_feature = ["neon"];
       target_has_atomic = [
         "128"
         "16"
@@ -2320,9 +2320,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "armeb-unknown-linux-gnueabi" = {
@@ -2331,12 +2331,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2351,19 +2351,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armebv7r-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -2378,19 +2378,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armebv7r-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -2405,22 +2405,22 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv4t-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv4t-unknown-linux-gnueabi" = {
@@ -2429,12 +2429,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2447,22 +2447,22 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv5te-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv5te-unknown-linux-gnueabi" = {
@@ -2471,12 +2471,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2489,9 +2489,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv5te-unknown-linux-musleabi" = {
@@ -2500,13 +2500,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -2519,9 +2519,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv5te-unknown-linux-uclibceabi" = {
@@ -2530,12 +2530,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "uclibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["uclibc"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2548,19 +2548,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv6-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -2575,19 +2575,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv6-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -2602,9 +2602,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv6-unknown-freebsd" = {
@@ -2613,12 +2613,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2633,9 +2633,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv6-unknown-netbsd-eabihf" = {
@@ -2644,12 +2644,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2664,9 +2664,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv6k-nintendo-3ds" = {
@@ -2675,12 +2675,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "newlib" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["newlib"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2693,9 +2693,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "horizon" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "nintendo" ];
+      target_os = ["horizon"];
+      target_pointer_width = ["32"];
+      target_vendor = ["nintendo"];
     };
   };
   "armv7-linux-androideabi" = {
@@ -2704,12 +2704,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2724,9 +2724,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "android" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["android"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-oe-linux-gnueabihf" = {
@@ -2735,12 +2735,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2755,9 +2755,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-rtems-eabihf" = {
@@ -2766,12 +2766,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "newlib" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["newlib"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2786,9 +2786,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "rtems" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["rtems"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-sony-vita-newlibeabihf" = {
@@ -2797,12 +2797,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "newlib" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["newlib"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2817,9 +2817,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vita" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "sony" ];
+      target_os = ["vita"];
+      target_pointer_width = ["32"];
+      target_vendor = ["sony"];
     };
   };
   "armv7-unknown-freebsd" = {
@@ -2828,12 +2828,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2848,9 +2848,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-linux-gnueabi" = {
@@ -2859,12 +2859,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2879,9 +2879,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-linux-gnueabihf" = {
@@ -2890,12 +2890,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -2910,9 +2910,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-linux-musleabi" = {
@@ -2921,13 +2921,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -2942,9 +2942,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-linux-musleabihf" = {
@@ -2953,13 +2953,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -2974,9 +2974,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-linux-ohos" = {
@@ -2985,12 +2985,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "ohos" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["ohos"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3005,9 +3005,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-linux-uclibceabi" = {
@@ -3016,12 +3016,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "uclibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["uclibc"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3036,9 +3036,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-linux-uclibceabihf" = {
@@ -3047,12 +3047,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "uclibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["uclibc"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3067,9 +3067,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-netbsd-eabihf" = {
@@ -3078,12 +3078,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3098,20 +3098,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-unknown-trusty" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "crt-static" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -3126,9 +3126,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "trusty" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["trusty"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7-wrs-vxworks-eabihf" = {
@@ -3137,13 +3137,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -3158,19 +3158,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["32"];
+      target_vendor = ["wrs"];
     };
   };
   "armv7a-kmc-solid_asp3-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -3185,19 +3185,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "solid_asp3" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "kmc" ];
+      target_os = ["solid_asp3"];
+      target_pointer_width = ["32"];
+      target_vendor = ["kmc"];
     };
   };
   "armv7a-kmc-solid_asp3-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -3212,19 +3212,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "solid_asp3" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "kmc" ];
+      target_os = ["solid_asp3"];
+      target_pointer_width = ["32"];
+      target_vendor = ["kmc"];
     };
   };
   "armv7a-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -3239,19 +3239,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7a-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -3266,9 +3266,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7a-nuttx-eabi" = {
@@ -3277,12 +3277,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3297,9 +3297,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7a-nuttx-eabihf" = {
@@ -3308,12 +3308,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3328,9 +3328,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7k-apple-watchos" = {
@@ -3339,12 +3339,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3359,19 +3359,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "watchos" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "apple" ];
+      target_os = ["watchos"];
+      target_pointer_width = ["32"];
+      target_vendor = ["apple"];
     };
   };
   "armv7r-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -3386,19 +3386,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7r-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -3413,9 +3413,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "armv7s-apple-ios" = {
@@ -3424,12 +3424,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3443,19 +3443,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "ios" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "apple" ];
+      target_os = ["ios"];
+      target_pointer_width = ["32"];
+      target_vendor = ["apple"];
     };
   };
   "armv8r-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -3470,57 +3470,57 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "avr-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "avr" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_has_atomic_primitive_alignment = [ "8" ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "16" ];
-      target_vendor = [ "unknown" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["avr"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_has_atomic_primitive_alignment = ["8"];
+      target_os = ["none"];
+      target_pointer_width = ["16"];
+      target_vendor = ["unknown"];
     };
   };
   "bpfeb-unknown-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "bpf" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["bpf"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic_primitive_alignment = [
         "64"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "bpfel-unknown-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "bpf" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["bpf"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic_primitive_alignment = [
         "64"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "hexagon-unknown-linux-musl" = {
@@ -3529,12 +3529,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "hexagon" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["hexagon"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3547,19 +3547,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "hexagon-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "hexagon" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["hexagon"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -3572,9 +3572,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "hexagon-unknown-qurt" = {
@@ -3583,12 +3583,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "hexagon" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["hexagon"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3601,9 +3601,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "qurt" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["qurt"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i386-apple-ios" = {
@@ -3612,12 +3612,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "sim" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "sim" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["sim"];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["sim"];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -3640,9 +3640,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "ios" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "apple" ];
+      target_os = ["ios"];
+      target_pointer_width = ["32"];
+      target_vendor = ["apple"];
     };
   };
   "i586-unknown-linux-gnu" = {
@@ -3651,12 +3651,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3670,9 +3670,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i586-unknown-linux-musl" = {
@@ -3681,13 +3681,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -3701,9 +3701,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i586-unknown-netbsd" = {
@@ -3712,12 +3712,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -3731,9 +3731,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i586-unknown-redox" = {
@@ -3742,13 +3742,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "relibc" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["relibc"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -3762,9 +3762,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "redox" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["redox"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-apple-darwin" = {
@@ -3773,12 +3773,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -3801,9 +3801,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "macos" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "apple" ];
+      target_os = ["macos"];
+      target_pointer_width = ["32"];
+      target_vendor = ["apple"];
     };
   };
   "i686-linux-android" = {
@@ -3812,12 +3812,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -3838,9 +3838,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "android" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["android"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-oe-linux-gnu" = {
@@ -3849,12 +3849,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -3876,9 +3876,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-pc-nto-qnx700" = {
@@ -3887,12 +3887,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "nto70" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["nto70"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -3911,9 +3911,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nto" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "pc" ];
+      target_os = ["nto"];
+      target_pointer_width = ["32"];
+      target_vendor = ["pc"];
     };
   };
   "i686-pc-windows-gnu" = {
@@ -3922,12 +3922,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -3947,9 +3947,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["pc"];
     };
   };
   "i686-pc-windows-gnullvm" = {
@@ -3958,12 +3958,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "llvm" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = ["llvm"];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -3983,9 +3983,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["pc"];
     };
   };
   "i686-pc-windows-msvc" = {
@@ -3994,12 +3994,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4019,9 +4019,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["pc"];
     };
   };
   "i686-unknown-freebsd" = {
@@ -4030,12 +4030,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4054,9 +4054,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-unknown-haiku" = {
@@ -4065,12 +4065,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4089,19 +4089,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "haiku" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["haiku"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-unknown-helenos" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "fxsr"
         "sse"
@@ -4120,9 +4120,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "helenos" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["helenos"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-unknown-hurd-gnu" = {
@@ -4131,12 +4131,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4155,9 +4155,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "hurd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["hurd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-unknown-linux-gnu" = {
@@ -4166,12 +4166,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4190,9 +4190,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-unknown-linux-musl" = {
@@ -4201,12 +4201,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_feature = [
         "crt-static"
         "fxsr"
@@ -4226,9 +4226,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-unknown-netbsd" = {
@@ -4237,12 +4237,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4261,9 +4261,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-unknown-openbsd" = {
@@ -4272,12 +4272,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4296,20 +4296,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "openbsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["openbsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-unknown-uefi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "fxsr" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["fxsr"];
       target_has_atomic = [
         "16"
         "32"
@@ -4324,9 +4324,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "uefi" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["uefi"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "i686-uwp-windows-gnu" = {
@@ -4335,12 +4335,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "uwp" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = ["uwp"];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4360,9 +4360,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "uwp" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["uwp"];
     };
   };
   "i686-uwp-windows-msvc" = {
@@ -4371,12 +4371,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "uwp" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = ["uwp"];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4396,9 +4396,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "uwp" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["uwp"];
     };
   };
   "i686-win7-windows-gnu" = {
@@ -4407,12 +4407,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4432,9 +4432,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "win7" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["win7"];
     };
   };
   "i686-win7-windows-msvc" = {
@@ -4443,12 +4443,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -4468,9 +4468,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "win7" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["win7"];
     };
   };
   "i686-wrs-vxworks" = {
@@ -4479,12 +4479,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "crt-static"
         "fxsr"
@@ -4504,19 +4504,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["32"];
+      target_vendor = ["wrs"];
     };
   };
   "loongarch32-unknown-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "loongarch32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["loongarch32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "d"
         "f"
@@ -4533,19 +4533,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "loongarch32-unknown-none-softfloat" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "softfloat" ];
-      target_arch = [ "loongarch32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["softfloat"];
+      target_arch = ["loongarch32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -4558,9 +4558,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "loongarch64-unknown-linux-gnu" = {
@@ -4569,12 +4569,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "loongarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["loongarch64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "d"
         "f"
@@ -4594,9 +4594,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "loongarch64-unknown-linux-musl" = {
@@ -4605,12 +4605,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "loongarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["loongarch64"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_feature = [
         "d"
         "f"
@@ -4630,9 +4630,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "loongarch64-unknown-linux-ohos" = {
@@ -4641,12 +4641,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "loongarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "ohos" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["loongarch64"];
+      target_endian = ["little"];
+      target_env = ["ohos"];
+      target_family = ["unix"];
       target_feature = [
         "d"
         "f"
@@ -4666,19 +4666,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "loongarch64-unknown-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "loongarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["loongarch64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "d"
         "f"
@@ -4697,19 +4697,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "loongarch64-unknown-none-softfloat" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "softfloat" ];
-      target_arch = [ "loongarch64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["softfloat"];
+      target_arch = ["loongarch64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -4724,19 +4724,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "mips-mti-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -4749,9 +4749,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "mti" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["mti"];
     };
   };
   "mips-unknown-linux-gnu" = {
@@ -4760,12 +4760,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -4778,9 +4778,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mips-unknown-linux-musl" = {
@@ -4789,12 +4789,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "big" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["big"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -4807,9 +4807,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mips-unknown-linux-uclibc" = {
@@ -4818,12 +4818,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "big" ];
-      target_env = [ "uclibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["big"];
+      target_env = ["uclibc"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -4836,9 +4836,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mips64-openwrt-linux-musl" = {
@@ -4847,12 +4847,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "abi64" ];
-      target_arch = [ "mips64" ];
-      target_endian = [ "big" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["abi64"];
+      target_arch = ["mips64"];
+      target_endian = ["big"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -4867,9 +4867,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "openwrt" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["openwrt"];
     };
   };
   "mips64-unknown-linux-gnuabi64" = {
@@ -4878,12 +4878,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "abi64" ];
-      target_arch = [ "mips64" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["abi64"];
+      target_arch = ["mips64"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -4898,9 +4898,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "mips64-unknown-linux-muslabi64" = {
@@ -4909,12 +4909,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "abi64" ];
-      target_arch = [ "mips64" ];
-      target_endian = [ "big" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["abi64"];
+      target_arch = ["mips64"];
+      target_endian = ["big"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -4929,9 +4929,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "mips64el-unknown-linux-gnuabi64" = {
@@ -4940,12 +4940,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "abi64" ];
-      target_arch = [ "mips64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["abi64"];
+      target_arch = ["mips64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -4960,9 +4960,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "mips64el-unknown-linux-muslabi64" = {
@@ -4971,12 +4971,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "abi64" ];
-      target_arch = [ "mips64" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["abi64"];
+      target_arch = ["mips64"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -4991,19 +4991,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsel-mti-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -5016,19 +5016,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "mti" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["mti"];
     };
   };
   "mipsel-sony-psp" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -5041,22 +5041,22 @@
         "8"
         "ptr"
       ];
-      target_os = [ "psp" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "sony" ];
+      target_os = ["psp"];
+      target_pointer_width = ["32"];
+      target_vendor = ["sony"];
     };
   };
   "mipsel-sony-psx" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_os = [ "psx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "sony" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_os = ["psx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["sony"];
     };
   };
   "mipsel-unknown-linux-gnu" = {
@@ -5065,12 +5065,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5083,9 +5083,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsel-unknown-linux-musl" = {
@@ -5094,12 +5094,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5112,9 +5112,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsel-unknown-linux-uclibc" = {
@@ -5123,12 +5123,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "little" ];
-      target_env = [ "uclibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["little"];
+      target_env = ["uclibc"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5141,9 +5141,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsel-unknown-netbsd" = {
@@ -5152,12 +5152,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5170,19 +5170,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsel-unknown-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["mips"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -5195,9 +5195,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsisa32r6-unknown-linux-gnu" = {
@@ -5206,12 +5206,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips32r6" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips32r6"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5224,9 +5224,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsisa32r6el-unknown-linux-gnu" = {
@@ -5235,12 +5235,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "mips32r6" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["mips32r6"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5253,9 +5253,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsisa64r6-unknown-linux-gnuabi64" = {
@@ -5264,12 +5264,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "abi64" ];
-      target_arch = [ "mips64r6" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["abi64"];
+      target_arch = ["mips64r6"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5284,9 +5284,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "mipsisa64r6el-unknown-linux-gnuabi64" = {
@@ -5295,12 +5295,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "abi64" ];
-      target_arch = [ "mips64r6" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["abi64"];
+      target_arch = ["mips64r6"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5315,32 +5315,32 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "msp430-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "msp430" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "16" ];
-      target_vendor = [ "unknown" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["msp430"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_os = ["none"];
+      target_pointer_width = ["16"];
+      target_vendor = ["unknown"];
     };
   };
   "nvptx64-nvidia-cuda" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "nvptx64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["nvptx64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -5355,9 +5355,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "cuda" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "nvidia" ];
+      target_os = ["cuda"];
+      target_pointer_width = ["64"];
+      target_vendor = ["nvidia"];
     };
   };
   "powerpc-unknown-freebsd" = {
@@ -5366,12 +5366,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5384,19 +5384,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc-unknown-helenos" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -5409,9 +5409,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "helenos" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["helenos"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc-unknown-linux-gnu" = {
@@ -5420,12 +5420,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5438,9 +5438,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc-unknown-linux-gnuspe" = {
@@ -5449,12 +5449,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "spe" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["spe"];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5467,9 +5467,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc-unknown-linux-musl" = {
@@ -5478,12 +5478,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5496,9 +5496,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc-unknown-linux-muslspe" = {
@@ -5507,12 +5507,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "spe" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["spe"];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5525,9 +5525,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc-unknown-netbsd" = {
@@ -5536,12 +5536,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5554,9 +5554,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc-unknown-openbsd" = {
@@ -5565,12 +5565,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5583,9 +5583,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "openbsd" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["openbsd"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc-wrs-vxworks" = {
@@ -5594,13 +5594,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -5613,9 +5613,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["32"];
+      target_vendor = ["wrs"];
     };
   };
   "powerpc-wrs-vxworks-spe" = {
@@ -5624,13 +5624,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "spe" ];
-      target_arch = [ "powerpc" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["spe"];
+      target_arch = ["powerpc"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -5643,9 +5643,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["32"];
+      target_vendor = ["wrs"];
     };
   };
   "powerpc64-ibm-aix" = {
@@ -5654,12 +5654,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "vec-extabi" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["vec-extabi"];
+      target_arch = ["powerpc64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5674,9 +5674,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "aix" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "ibm" ];
+      target_os = ["aix"];
+      target_pointer_width = ["64"];
+      target_vendor = ["ibm"];
     };
   };
   "powerpc64-unknown-freebsd" = {
@@ -5685,12 +5685,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv2" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["elfv2"];
+      target_arch = ["powerpc64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5705,9 +5705,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc64-unknown-linux-gnu" = {
@@ -5716,12 +5716,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv1" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["elfv1"];
+      target_arch = ["powerpc64"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5736,9 +5736,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc64-unknown-linux-gnuelfv2" = {
@@ -5747,12 +5747,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv2" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["elfv2"];
+      target_arch = ["powerpc64"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5767,9 +5767,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc64-unknown-linux-musl" = {
@@ -5778,12 +5778,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv2" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["elfv2"];
+      target_arch = ["powerpc64"];
+      target_endian = ["big"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5798,9 +5798,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc64-unknown-openbsd" = {
@@ -5809,12 +5809,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv2" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["elfv2"];
+      target_arch = ["powerpc64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5829,9 +5829,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "openbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["openbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc64-wrs-vxworks" = {
@@ -5840,13 +5840,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv1" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["elfv1"];
+      target_arch = ["powerpc64"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -5861,9 +5861,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["64"];
+      target_vendor = ["wrs"];
     };
   };
   "powerpc64le-unknown-freebsd" = {
@@ -5872,12 +5872,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv2" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["elfv2"];
+      target_arch = ["powerpc64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5892,9 +5892,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc64le-unknown-linux-gnu" = {
@@ -5903,12 +5903,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv2" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["elfv2"];
+      target_arch = ["powerpc64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -5923,9 +5923,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "powerpc64le-unknown-linux-musl" = {
@@ -5934,13 +5934,13 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "elfv2" ];
-      target_arch = [ "powerpc64" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
-      target_feature = [ "crt-static" ];
+      panic = ["unwind"];
+      target_abi = ["elfv2"];
+      target_arch = ["powerpc64"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
+      target_feature = ["crt-static"];
       target_has_atomic = [
         "16"
         "32"
@@ -5955,9 +5955,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32-wrs-vxworks" = {
@@ -5966,12 +5966,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -5995,58 +5995,58 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["32"];
+      target_vendor = ["wrs"];
     };
   };
   "riscv32e-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "ilp32e" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["ilp32e"];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic_primitive_alignment = [
         "16"
         "32"
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32em-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "ilp32e" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "m" ];
+      panic = ["abort"];
+      target_abi = ["ilp32e"];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["m"];
       target_has_atomic_primitive_alignment = [
         "16"
         "32"
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32emc-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "ilp32e" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["ilp32e"];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "c"
         "m"
@@ -6058,9 +6058,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32gc-unknown-linux-gnu" = {
@@ -6069,12 +6069,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6097,9 +6097,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32gc-unknown-linux-musl" = {
@@ -6108,12 +6108,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6136,39 +6136,39 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32i-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic_primitive_alignment = [
         "16"
         "32"
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32im-risc0-zkvm-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "m" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["m"];
       target_has_atomic = [
         "16"
         "32"
@@ -6183,39 +6183,39 @@
         "8"
         "ptr"
       ];
-      target_os = [ "zkvm" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "risc0" ];
+      target_os = ["zkvm"];
+      target_pointer_width = ["32"];
+      target_vendor = ["risc0"];
     };
   };
   "riscv32im-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "m" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["m"];
       target_has_atomic_primitive_alignment = [
         "16"
         "32"
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32ima-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "a"
         "m"
@@ -6234,9 +6234,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32imac-esp-espidf" = {
@@ -6245,12 +6245,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "newlib" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = ["newlib"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6271,19 +6271,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "espidf" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "espressif" ];
+      target_os = ["espidf"];
+      target_pointer_width = ["32"];
+      target_vendor = ["espressif"];
     };
   };
   "riscv32imac-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "a"
         "c"
@@ -6304,9 +6304,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32imac-unknown-nuttx-elf" = {
@@ -6315,12 +6315,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6341,19 +6341,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32imac-unknown-xous-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "a"
         "c"
@@ -6374,9 +6374,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "xous" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["xous"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32imafc-esp-espidf" = {
@@ -6385,12 +6385,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "newlib" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = ["newlib"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6412,19 +6412,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "espidf" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "espressif" ];
+      target_os = ["espidf"];
+      target_pointer_width = ["32"];
+      target_vendor = ["espressif"];
     };
   };
   "riscv32imafc-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "a"
         "c"
@@ -6446,9 +6446,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32imafc-unknown-nuttx-elf" = {
@@ -6457,12 +6457,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6484,9 +6484,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32imc-esp-espidf" = {
@@ -6495,12 +6495,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "newlib" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = ["newlib"];
+      target_family = ["unix"];
       target_feature = [
         "c"
         "m"
@@ -6518,19 +6518,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "espidf" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "espressif" ];
+      target_os = ["espidf"];
+      target_pointer_width = ["32"];
+      target_vendor = ["espressif"];
     };
   };
   "riscv32imc-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "c"
         "m"
@@ -6542,9 +6542,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32imc-unknown-nuttx-elf" = {
@@ -6553,12 +6553,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "c"
         "m"
@@ -6576,19 +6576,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv32imfc-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "c"
         "m"
@@ -6601,9 +6601,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64-linux-android" = {
@@ -6612,12 +6612,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "b"
@@ -6646,9 +6646,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "android" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["android"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64-oe-linux-gnu" = {
@@ -6657,12 +6657,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6687,9 +6687,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64-wrs-vxworks" = {
@@ -6698,12 +6698,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6729,9 +6729,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["64"];
+      target_vendor = ["wrs"];
     };
   };
   "riscv64a23-unknown-linux-gnu" = {
@@ -6740,12 +6740,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "b"
@@ -6793,9 +6793,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-freebsd" = {
@@ -6804,12 +6804,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6834,9 +6834,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-fuchsia" = {
@@ -6845,12 +6845,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6875,19 +6875,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "fuchsia" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["fuchsia"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-hermit" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "a"
         "c"
@@ -6912,9 +6912,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "hermit" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["hermit"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-linux-gnu" = {
@@ -6923,12 +6923,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6953,9 +6953,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-linux-musl" = {
@@ -6964,12 +6964,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -6994,9 +6994,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-managarm-mlibc" = {
@@ -7005,12 +7005,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "mlibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = ["mlibc"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -7034,9 +7034,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "managarm" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["managarm"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-netbsd" = {
@@ -7045,12 +7045,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -7075,19 +7075,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "a"
         "c"
@@ -7112,9 +7112,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-nuttx-elf" = {
@@ -7123,12 +7123,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -7153,9 +7153,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-openbsd" = {
@@ -7164,12 +7164,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -7194,9 +7194,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "openbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["openbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64gc-unknown-redox" = {
@@ -7205,12 +7205,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "relibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = ["relibc"];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -7235,20 +7235,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "redox" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["redox"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64im-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "m" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["m"];
       target_has_atomic_primitive_alignment = [
         "16"
         "32"
@@ -7256,19 +7256,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64imac-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "a"
         "c"
@@ -7291,9 +7291,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "riscv64imac-unknown-nuttx-elf" = {
@@ -7302,12 +7302,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "riscv64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["riscv64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "a"
         "c"
@@ -7330,9 +7330,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "s390x-unknown-linux-gnu" = {
@@ -7341,12 +7341,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "s390x" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["s390x"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "128"
         "16"
@@ -7362,9 +7362,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "s390x-unknown-linux-musl" = {
@@ -7373,12 +7373,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "s390x" ];
-      target_endian = [ "big" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["s390x"];
+      target_endian = ["big"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "128"
         "16"
@@ -7394,19 +7394,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "s390x-unknown-none-softfloat" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "softfloat" ];
-      target_arch = [ "s390x" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["softfloat"];
+      target_arch = ["s390x"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic = [
         "128"
         "16"
@@ -7422,9 +7422,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "sparc-unknown-linux-gnu" = {
@@ -7433,12 +7433,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "sparc" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["sparc"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -7451,19 +7451,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "sparc-unknown-none-elf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "sparc" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["sparc"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -7476,19 +7476,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "sparc64-unknown-helenos" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "sparc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["sparc64"];
+      target_endian = ["big"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -7503,9 +7503,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "helenos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["helenos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "sparc64-unknown-linux-gnu" = {
@@ -7514,12 +7514,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "sparc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["sparc64"];
+      target_endian = ["big"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -7534,9 +7534,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "sparc64-unknown-netbsd" = {
@@ -7545,12 +7545,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "sparc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["sparc64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -7565,9 +7565,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "sparc64-unknown-openbsd" = {
@@ -7576,12 +7576,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "sparc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["sparc64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -7596,9 +7596,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "openbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["openbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "sparcv9-sun-solaris" = {
@@ -7607,12 +7607,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "sparc64" ];
-      target_endian = [ "big" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["sparc64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -7627,45 +7627,45 @@
         "8"
         "ptr"
       ];
-      target_os = [ "solaris" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "sun" ];
+      target_os = ["solaris"];
+      target_pointer_width = ["64"];
+      target_vendor = ["sun"];
     };
   };
   "thumbv4t-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv5te-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv6-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -7678,28 +7678,28 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv6m-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic_primitive_alignment = [
         "16"
         "32"
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv6m-nuttx-eabi" = {
@@ -7708,12 +7708,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -7726,19 +7726,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7a-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -7753,19 +7753,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7a-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -7780,9 +7780,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7a-nuttx-eabi" = {
@@ -7791,12 +7791,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -7811,9 +7811,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7a-nuttx-eabihf" = {
@@ -7822,12 +7822,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -7842,9 +7842,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7a-pc-windows-msvc" = {
@@ -7853,12 +7853,12 @@
       "windows"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
       target_has_atomic = [
         "16"
         "32"
@@ -7873,9 +7873,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["pc"];
     };
   };
   "thumbv7a-uwp-windows-msvc" = {
@@ -7884,12 +7884,12 @@
       "windows"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "uwp" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
+      panic = ["abort"];
+      target_abi = ["uwp"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
       target_has_atomic = [
         "16"
         "32"
@@ -7904,19 +7904,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "uwp" ];
+      target_os = ["windows"];
+      target_pointer_width = ["32"];
+      target_vendor = ["uwp"];
     };
   };
   "thumbv7a-vex-v5" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "v5" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["v5"];
       target_has_atomic = [
         "16"
         "32"
@@ -7931,19 +7931,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vexos" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "vex" ];
+      target_os = ["vexos"];
+      target_pointer_width = ["32"];
+      target_vendor = ["vex"];
     };
   };
   "thumbv7em-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -7956,19 +7956,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7em-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -7981,9 +7981,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7em-nuttx-eabi" = {
@@ -7992,12 +7992,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8010,9 +8010,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7em-nuttx-eabihf" = {
@@ -8021,12 +8021,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8039,19 +8039,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7m-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -8064,9 +8064,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7m-nuttx-eabi" = {
@@ -8075,12 +8075,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8093,9 +8093,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7neon-linux-androideabi" = {
@@ -8104,12 +8104,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8124,9 +8124,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "android" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["android"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7neon-unknown-linux-gnueabihf" = {
@@ -8135,12 +8135,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8155,9 +8155,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7neon-unknown-linux-musleabihf" = {
@@ -8166,12 +8166,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8186,19 +8186,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7r-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -8213,19 +8213,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv7r-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -8240,19 +8240,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv8m.base-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -8265,9 +8265,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv8m.base-nuttx-eabi" = {
@@ -8276,12 +8276,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8294,19 +8294,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv8m.main-none-eabi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -8319,19 +8319,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv8m.main-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -8344,9 +8344,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv8m.main-nuttx-eabi" = {
@@ -8355,12 +8355,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabi" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabi"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8373,9 +8373,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv8m.main-nuttx-eabihf" = {
@@ -8384,12 +8384,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_has_atomic = [
         "16"
         "32"
@@ -8402,19 +8402,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nuttx" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["nuttx"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "thumbv8r-none-eabihf" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "eabihf" ];
-      target_arch = [ "arm" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = ["eabihf"];
+      target_arch = ["arm"];
+      target_endian = ["little"];
+      target_env = [""];
       target_has_atomic = [
         "16"
         "32"
@@ -8429,9 +8429,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm32-unknown-emscripten" = {
@@ -8440,11 +8440,11 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["wasm32"];
+      target_endian = ["little"];
+      target_env = [""];
       target_family = [
         "unix"
         "wasm"
@@ -8472,20 +8472,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "emscripten" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["emscripten"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm32-unknown-unknown" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "wasm" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["wasm32"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["wasm"];
       target_feature = [
         "bulk-memory"
         "multivalue"
@@ -8508,9 +8508,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "unknown" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["unknown"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm32-wali-linux-musl" = {
@@ -8519,11 +8519,11 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm32" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["wasm32"];
+      target_endian = ["little"];
+      target_env = ["musl"];
       target_family = [
         "unix"
         "wasm"
@@ -8551,20 +8551,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm32-wasip1" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm32" ];
-      target_endian = [ "little" ];
-      target_env = [ "p1" ];
-      target_family = [ "wasm" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["wasm32"];
+      target_endian = ["little"];
+      target_env = ["p1"];
+      target_family = ["wasm"];
       target_feature = [
         "bulk-memory"
         "crt-static"
@@ -8588,20 +8588,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "wasi" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["wasi"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm32-wasip1-threads" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm32" ];
-      target_endian = [ "little" ];
-      target_env = [ "p1" ];
-      target_family = [ "wasm" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["wasm32"];
+      target_endian = ["little"];
+      target_env = ["p1"];
+      target_family = ["wasm"];
       target_feature = [
         "bulk-memory"
         "crt-static"
@@ -8625,20 +8625,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "wasi" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["wasi"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm32-wasip2" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm32" ];
-      target_endian = [ "little" ];
-      target_env = [ "p2" ];
-      target_family = [ "wasm" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["wasm32"];
+      target_endian = ["little"];
+      target_env = ["p2"];
+      target_family = ["wasm"];
       target_feature = [
         "bulk-memory"
         "crt-static"
@@ -8662,20 +8662,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "wasi" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["wasi"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm32-wasip3" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm32" ];
-      target_endian = [ "little" ];
-      target_env = [ "p3" ];
-      target_family = [ "wasm" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["wasm32"];
+      target_endian = ["little"];
+      target_env = ["p3"];
+      target_family = ["wasm"];
       target_feature = [
         "bulk-memory"
         "crt-static"
@@ -8699,21 +8699,21 @@
         "8"
         "ptr"
       ];
-      target_os = [ "wasi" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["wasi"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm32v1-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm32" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "wasm" ];
-      target_feature = [ "mutable-globals" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["wasm32"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["wasm"];
+      target_feature = ["mutable-globals"];
       target_has_atomic = [
         "16"
         "32"
@@ -8728,20 +8728,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "wasm64-unknown-unknown" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "wasm64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "wasm" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["wasm64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["wasm"];
       target_feature = [
         "bulk-memory"
         "multivalue"
@@ -8764,9 +8764,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "unknown" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["unknown"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-apple-darwin" = {
@@ -8775,12 +8775,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -8806,9 +8806,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "macos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["macos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "x86_64-apple-ios" = {
@@ -8817,12 +8817,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "sim" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "sim" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["sim"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["sim"];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -8848,9 +8848,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "ios" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["ios"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "x86_64-apple-ios-macabi" = {
@@ -8859,12 +8859,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "macabi" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "macabi" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["macabi"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["macabi"];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -8890,9 +8890,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "ios" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["ios"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "x86_64-apple-tvos" = {
@@ -8901,12 +8901,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "sim" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "sim" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["sim"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["sim"];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -8932,9 +8932,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "tvos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["tvos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "x86_64-apple-watchos-sim" = {
@@ -8943,12 +8943,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "sim" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "sim" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["sim"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["sim"];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -8974,19 +8974,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "watchos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["watchos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
   "x86_64-fortanix-unknown-sgx" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "fortanix" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "sgx" ];
+      panic = ["unwind"];
+      target_abi = ["fortanix"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["sgx"];
       target_feature = [
         "fxsr"
         "rdrand"
@@ -9008,9 +9008,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "unknown" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "fortanix" ];
+      target_os = ["unknown"];
+      target_pointer_width = ["64"];
+      target_vendor = ["fortanix"];
     };
   };
   "x86_64-linux-android" = {
@@ -9019,12 +9019,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "popcnt"
@@ -9049,9 +9049,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "android" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["android"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-lynx-lynxos178" = {
@@ -9060,12 +9060,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9085,9 +9085,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "lynxos178" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["lynxos178"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-oe-linux-gnu" = {
@@ -9096,12 +9096,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9121,9 +9121,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-pc-cygwin" = {
@@ -9132,12 +9132,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9157,9 +9157,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "cygwin" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["cygwin"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "x86_64-pc-nto-qnx710" = {
@@ -9168,12 +9168,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "nto71" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["nto71"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9193,9 +9193,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nto" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["nto"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "x86_64-pc-nto-qnx710_iosock" = {
@@ -9204,12 +9204,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "nto71_iosock" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["nto71_iosock"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9229,9 +9229,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "nto" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["nto"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "x86_64-pc-qnx" = {
@@ -9240,12 +9240,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9265,9 +9265,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "qnx" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["qnx"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "x86_64-pc-solaris" = {
@@ -9276,12 +9276,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9301,9 +9301,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "solaris" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["solaris"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "x86_64-pc-windows-gnu" = {
@@ -9312,12 +9312,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -9341,9 +9341,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "x86_64-pc-windows-gnullvm" = {
@@ -9352,12 +9352,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "llvm" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = ["llvm"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -9381,9 +9381,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "x86_64-pc-windows-msvc" = {
@@ -9392,12 +9392,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -9421,9 +9421,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "pc" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["pc"];
     };
   };
   "x86_64-unikraft-linux-musl" = {
@@ -9432,12 +9432,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9457,9 +9457,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unikraft" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unikraft"];
     };
   };
   "x86_64-unknown-dragonfly" = {
@@ -9468,12 +9468,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9493,9 +9493,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "dragonfly" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["dragonfly"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-freebsd" = {
@@ -9504,12 +9504,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9529,9 +9529,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "freebsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["freebsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-fuchsia" = {
@@ -9540,12 +9540,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -9573,9 +9573,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "fuchsia" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["fuchsia"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-haiku" = {
@@ -9584,12 +9584,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9609,19 +9609,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "haiku" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["haiku"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-helenos" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "fxsr"
         "sse"
@@ -9641,19 +9641,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "helenos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["helenos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-hermit" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "fxsr"
         "rdrand"
@@ -9675,9 +9675,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "hermit" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["hermit"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-hurd-gnu" = {
@@ -9686,12 +9686,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9711,9 +9711,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "hurd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["hurd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-illumos" = {
@@ -9722,12 +9722,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9747,9 +9747,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "illumos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["illumos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-l4re-uclibc" = {
@@ -9758,12 +9758,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "uclibc" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["uclibc"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9783,9 +9783,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "l4re" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["l4re"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-linux-gnu" = {
@@ -9794,12 +9794,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9819,9 +9819,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-linux-gnuasan" = {
@@ -9830,12 +9830,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9855,9 +9855,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-linux-gnumsan" = {
@@ -9866,12 +9866,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9891,9 +9891,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-linux-gnutsan" = {
@@ -9902,12 +9902,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9927,9 +9927,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-linux-gnux32" = {
@@ -9938,12 +9938,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "x32" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = ["x32"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -9963,9 +9963,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "32" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["32"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-linux-musl" = {
@@ -9974,12 +9974,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "musl" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["musl"];
+      target_family = ["unix"];
       target_feature = [
         "crt-static"
         "fxsr"
@@ -10000,9 +10000,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-linux-none" = {
@@ -10011,12 +10011,12 @@
       "unix"
     ];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -10036,9 +10036,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-linux-ohos" = {
@@ -10047,12 +10047,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "ohos" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["ohos"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -10072,9 +10072,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "linux" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["linux"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-managarm-mlibc" = {
@@ -10083,12 +10083,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "mlibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["mlibc"];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -10108,19 +10108,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "managarm" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["managarm"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-motor" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "crt-static"
         "fxsr"
@@ -10141,9 +10141,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "motor" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["motor"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-netbsd" = {
@@ -10152,12 +10152,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -10177,20 +10177,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "netbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["netbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-none" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "fxsr" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["fxsr"];
       target_has_atomic = [
         "16"
         "32"
@@ -10205,9 +10205,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "none" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["none"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-openbsd" = {
@@ -10216,12 +10216,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "fxsr"
         "sse"
@@ -10241,9 +10241,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "openbsd" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["openbsd"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-redox" = {
@@ -10252,12 +10252,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "relibc" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["relibc"];
+      target_family = ["unix"];
       target_feature = [
         "crt-static"
         "fxsr"
@@ -10278,19 +10278,19 @@
         "8"
         "ptr"
       ];
-      target_os = [ "redox" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["redox"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-trusty" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
       target_feature = [
         "crt-static"
         "sse"
@@ -10310,20 +10310,20 @@
         "8"
         "ptr"
       ];
-      target_os = [ "trusty" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["trusty"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-unknown-uefi" = {
-    names = [ "debug_assertions" ];
+    names = ["debug_assertions"];
     values = {
-      panic = [ "abort" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_feature = [ "fxsr" ];
+      panic = ["abort"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_feature = ["fxsr"];
       target_has_atomic = [
         "16"
         "32"
@@ -10338,9 +10338,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "uefi" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "unknown" ];
+      target_os = ["uefi"];
+      target_pointer_width = ["64"];
+      target_vendor = ["unknown"];
     };
   };
   "x86_64-uwp-windows-gnu" = {
@@ -10349,12 +10349,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "uwp" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = ["uwp"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -10378,9 +10378,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "uwp" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["uwp"];
     };
   };
   "x86_64-uwp-windows-msvc" = {
@@ -10389,12 +10389,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "uwp" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = ["uwp"];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
       target_feature = [
         "cmpxchg16b"
         "fxsr"
@@ -10418,9 +10418,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "uwp" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["uwp"];
     };
   };
   "x86_64-win7-windows-gnu" = {
@@ -10429,12 +10429,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -10454,9 +10454,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "win7" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["win7"];
     };
   };
   "x86_64-win7-windows-msvc" = {
@@ -10465,12 +10465,12 @@
       "windows"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "msvc" ];
-      target_family = [ "windows" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["msvc"];
+      target_family = ["windows"];
       target_feature = [
         "fxsr"
         "sse"
@@ -10490,9 +10490,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "windows" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "win7" ];
+      target_os = ["windows"];
+      target_pointer_width = ["64"];
+      target_vendor = ["win7"];
     };
   };
   "x86_64-wrs-vxworks" = {
@@ -10501,12 +10501,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "gnu" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = ["gnu"];
+      target_family = ["unix"];
       target_feature = [
         "crt-static"
         "fxsr"
@@ -10527,9 +10527,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "vxworks" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "wrs" ];
+      target_os = ["vxworks"];
+      target_pointer_width = ["64"];
+      target_vendor = ["wrs"];
     };
   };
   "x86_64h-apple-darwin" = {
@@ -10538,12 +10538,12 @@
       "unix"
     ];
     values = {
-      panic = [ "unwind" ];
-      target_abi = [ "" ];
-      target_arch = [ "x86_64" ];
-      target_endian = [ "little" ];
-      target_env = [ "" ];
-      target_family = [ "unix" ];
+      panic = ["unwind"];
+      target_abi = [""];
+      target_arch = ["x86_64"];
+      target_endian = ["little"];
+      target_env = [""];
+      target_family = ["unix"];
       target_feature = [
         "avx"
         "avx2"
@@ -10581,9 +10581,9 @@
         "8"
         "ptr"
       ];
-      target_os = [ "macos" ];
-      target_pointer_width = [ "64" ];
-      target_vendor = [ "apple" ];
+      target_os = ["macos"];
+      target_pointer_width = ["64"];
+      target_vendor = ["apple"];
     };
   };
 }
