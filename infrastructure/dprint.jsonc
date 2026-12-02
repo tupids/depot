@@ -1,0 +1,32 @@
+{
+	"lineWidth": 100,
+	"useTabs": true,
+	"biome": {},
+	"alejandra": {
+		"useTabs": false,
+		"indentWidth": 2
+	},
+	"shfmt": {
+		"switchCaseIndent": true,
+		"spaceRedirects": true
+	},
+	"markdown": {
+		"textWrap": "always"
+	},
+	"yaml": {
+		"indentWidth": 2
+	},
+	"excludes": [
+		// In a josh view these are the workspace's shared files and the linked modules, which their
+		// own formatters own.
+		".workspace/",
+		".nix/",
+		"flake.nix",
+		"flake.lock",
+		".terraform/",
+		// sops writes this file in its own layout each time it is changed.
+		"bootstrap/secrets/secrets.json",
+		".direnv/",
+		"result"
+	]
+}
