@@ -1,0 +1,4 @@
+::flake.nix
+::flake.lock
+::.nix/
+.workspace/cargo-nix = :/projects/cargo-nix

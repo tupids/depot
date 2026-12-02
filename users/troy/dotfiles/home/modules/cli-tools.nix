@@ -65,7 +65,7 @@ in {
       nixd
       (pkgs.writeShellApplication {
         name = "nixd-fmt";
-        runtimeInputs = [ pkgs.git pkgs.coreutils ];
+        runtimeInputs = [pkgs.git pkgs.coreutils];
         text = ''
           root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
           tmp=$(mktemp --suffix=.nix "$root/.nixd-fmt-XXXXXX")

@@ -79,7 +79,7 @@ in {
     # Folders and drives open in it (xdg-open, every app's "open folder"),
     # and so do archives (browsed as folders) and disk images (mounted):
     # the types its desktop entry lists (data/dev.troy.Cabin.Files.desktop.in).
-    xdg.mimeApps.defaultApplications = lib.genAttrs ([
+    xdg.mimeApps.defaultApplications = lib.genAttrs [
       "inode/directory"
       "inode/mount-point"
       "application/zip"
@@ -100,7 +100,7 @@ in {
       "application/x-cd-image"
       "application/vnd.efi.img"
       "application/vnd.squashfs"
-    ]) (_: "dev.troy.Cabin.Files.desktop");
+    ] (_: "dev.troy.Cabin.Files.desktop");
 
     # Apps' Open and Save dialogs from it. These files replace the system's
     # cosmic-portals.conf, so its lines are copied (as NixOS writes them);
