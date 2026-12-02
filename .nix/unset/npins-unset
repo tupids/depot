@@ -1,0 +1,1 @@
+The nixpkgs and flake-parts inputs of flake.nix point here until a consumer overrides them. flake.nix uses the pin in npins for an input still pointing here.
