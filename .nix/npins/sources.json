@@ -1,19 +1,5 @@
 {
   "pins": {
-    "awakened-poe-flake": {
-      "type": "Git",
-      "repository": {
-        "type": "Forgejo",
-        "server": "https://git.flake.sh/",
-        "owner": "notohh",
-        "repo": "awakened-poe-flake"
-      },
-      "branch": "master",
-      "submodules": false,
-      "revision": "6a63e06b8dd5ec72b54b5b155dc838de1606f862",
-      "url": "https://git.flake.sh/notohh/awakened-poe-flake/archive/6a63e06b8dd5ec72b54b5b155dc838de1606f862.tar.gz",
-      "hash": "sha256-UGsb6Dico/1A5Sm981a8vGm0EFFG8zCQAK99n0LGRhI="
-    },
     "awww": {
       "type": "Git",
       "repository": {
