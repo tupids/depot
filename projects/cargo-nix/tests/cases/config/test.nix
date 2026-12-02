@@ -8,6 +8,7 @@
   prints,
   fails,
   platformsOf,
+  hostTriple,
   ...
 }: let
   configured = settings:
@@ -65,7 +66,7 @@ in {
         cargoConfig = ./source.toml;
         cargoConfigIgnore = ["source"];
       }).host.triple
-      == "x86_64-unknown-linux-gnu";
+      == hostTriple;
 
     "an ignored path that matches nothing is refused" =
       fails

@@ -27,7 +27,7 @@
     touch $out
   '';
 
-  crossChecks.run = workspace.toolchain.arm.nextest {
+  crossChecks.run = workspace.toolchain.cross.nextest {
     package = "app";
   };
 }

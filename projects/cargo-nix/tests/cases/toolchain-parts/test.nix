@@ -8,7 +8,9 @@
   workspace,
   prints,
   fails,
-  armRunner,
+  crossRunner,
+  crossPkgs,
+  crossTriple,
   platformsOf,
   ...
 }: let
@@ -25,7 +27,7 @@
       exec ${cc}/bin/${cc.targetPrefix}cc -Wl,--build-id=0xcafecafecafecafecafecafecafecafecafecafe "$@"
     '';
   linker = marking pkgs.stdenv.cc;
-  cross = pkgs.pkgsCross.aarch64-multiplatform;
+  cross = crossPkgs;
   marked = binary:
     pkgs.runCommand "marked" {nativeBuildInputs = [pkgs.binutils];} ''
       readelf --notes ${binary} | grep -q "Build ID: cafecafecafecafecafecafecafecafecafecafe"
@@ -84,8 +86,8 @@ in {
         host.triple = "aarch64-unknown-linux-gnu";
       }).host.triple;
     "a workspace for a target stays on it through extend" =
-      lib.elem "aarch64-unknown-linux-gnu"
-      ((workspace.toolchain.arm.extend {pipelining = false;}).build {package = "app";}).bins.app.rustcArgs;
+      lib.elem crossTriple
+      ((workspace.toolchain.cross.extend {pipelining = false;}).build {package = "app";}).bins.app.rustcArgs;
     "rustc's cfg leaves the custom dependency out" =
       !((load {}).crates {package = "app";}).transitive ? "custom-0.1.0";
     "a host cfg with an added name selects the custom dependency" = (custom.crates {package = "app";}).transitive ? "custom-0.1.0";
@@ -106,20 +108,20 @@ in {
     linker = marked "${(load {host.linker = linker;}).build {package = "app";}}/bin/app";
   };
 
-  # The same for a cross toolchain, around the aarch64 C compiler. Build
-  # scripts and proc-macros keep the build machine's linker.
+  # The same for a cross toolchain, around the other architecture's C compiler.
+  # Build scripts and proc-macros keep the build machine's linker.
   crossChecks = let
     app =
       (load {
-        targets.arm = {
+        targets.cross = {
           triple = cross.stdenv.hostPlatform.rust.rustcTarget;
           pkgs = cross;
           linker = marking cross.stdenv.cc;
         };
-      }).toolchain.arm.build
+      }).toolchain.cross.build
       {package = "app";};
   in {
     linker = marked "${app}/bin/app";
-    linker-runs = prints "${armRunner} ${app}/bin/app" "linked";
+    linker-runs = prints "${crossRunner} ${app}/bin/app" "linked";
   };
 }

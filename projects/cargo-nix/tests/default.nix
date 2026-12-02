@@ -5,9 +5,9 @@
 # A test.nix returns any of:
 #   facts         evaluation-time booleans, all of which must hold
 #   checks        derivations that build only when what they test holds
-#   crossFacts    facts about cross compilation, checked only on x86_64-linux
-#   crossChecks   checks about cross compilation, built only on x86_64-linux
-#                 and named `<case>-cross-<check>`
+#   crossFacts    facts about compiling for the other architecture, aarch64 on
+#                 x86_64 and x86_64 on aarch64
+#   crossChecks   checks about the same, named `<case>-cross-<check>`
 #   oracle        `resolve` arguments whose features must equal cargo's, each
 #                 `{ arguments; cross ? false; release ? false; rustflags ? []; }`
 #   selection     cargo command lines, such as "test --lib", whose targets
@@ -23,26 +23,35 @@
 }: let
   inherit (pkgs) lib;
 
-  cross = pkgs.pkgsCross.aarch64-multiplatform;
-  armRunner = cross.stdenv.hostPlatform.emulator pkgs;
+  onArm = pkgs.stdenv.hostPlatform.isAarch64;
+  cross =
+    if onArm
+    then pkgs.pkgsCross.gnu64
+    else pkgs.pkgsCross.aarch64-multiplatform;
+  # musl for the machine's own architecture, so the tests can run what it builds.
+  musl =
+    if onArm
+    then pkgs.pkgsCross.aarch64-multiplatform-musl
+    else pkgs.pkgsCross.musl64;
+  crossRunner = cross.stdenv.hostPlatform.emulator pkgs;
 
   # Every case builds natively, and for these targets through
   # `workspace.toolchain.<name>`.
   toolchain = {
     inherit pkgs;
     targets = {
-      arm = {
+      cross = {
         triple = cross.stdenv.hostPlatform.rust.rustcTarget;
         pkgs = cross;
-        runner = armRunner;
+        runner = crossRunner;
       };
-      armNoRunner = {
+      crossNoRunner = {
         triple = cross.stdenv.hostPlatform.rust.rustcTarget;
         pkgs = cross;
       };
       musl = {
-        triple = pkgs.pkgsCross.musl64.stdenv.hostPlatform.rust.rustcTarget;
-        pkgs = pkgs.pkgsCross.musl64;
+        triple = musl.stdenv.hostPlatform.rust.rustcTarget;
+        pkgs = musl;
       };
     };
   };
@@ -53,7 +62,12 @@
     cargoNix = ../cargo-nix/Cargo.nix;
     inherit toolchain;
   };
-  isCrossHost = pkgs.stdenv.hostPlatform.system == "x86_64-linux";
+  isCrossHost = pkgs.stdenv.hostPlatform.isLinux;
+  hostTriple = pkgs.stdenv.hostPlatform.rust.rustcTarget;
+  crossTriple = cross.stdenv.hostPlatform.rust.rustcTarget;
+  crossArch = cross.stdenv.hostPlatform.parsed.cpu.name;
+  # `load` has a `cross` of its own.
+  crossPkgs = cross;
 
   # Runs a command and compares what it prints.
   prints = command: expected:
@@ -83,7 +97,7 @@
       lib
       cargo-nix
       ;
-    crossPkgs = cross;
+    inherit crossPkgs;
   };
 
   # A check name from the words of a command line or a list of names.
@@ -116,7 +130,7 @@
             ++ lib.optional (arguments.tests or false) "tests"
             ++ lib.optional (arguments.allFeatures or false) "all-features"
             ++ lib.optional (arguments ? features) (lib.concatStringsSep "+" arguments.features)
-            ++ lib.optional cross "aarch64"
+            ++ lib.optional cross crossArch
             ++ lib.optional release "release"
             ++ lib.optionals (rustflags != []) (["rustflags"] ++ map (flag: lib.replaceStrings ["\"" "="] ["" "-"] flag) rustflags)
           ))
@@ -184,7 +198,11 @@
         cargo-nix
         rust-overlay
         toolchain
-        armRunner
+        crossRunner
+        onArm
+        hostTriple
+        crossTriple
+        crossPkgs
         prints
         fails
         source

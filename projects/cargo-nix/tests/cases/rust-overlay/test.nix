@@ -6,13 +6,16 @@
   source,
   rust-overlay,
   prints,
-  armRunner,
+  crossRunner,
+  crossPkgs,
+  hostTriple,
+  crossTriple,
   ...
 }: let
   overlaid = pkgs.lib.fix (final: import rust-overlay (pkgs // final) pkgs);
   rust = overlaid.rust-bin.stable.latest.default.override {
     targets = [
-      "aarch64-unknown-linux-gnu"
+      crossTriple
       "wasm32-unknown-unknown"
     ];
     # llvm-profdata and llvm-cov for coverage, from the bundle's own LLVM.
@@ -33,9 +36,9 @@
     inherit pkgs;
     rustc = rust;
     targets = {
-      arm = {
-        triple = "aarch64-unknown-linux-gnu";
-        pkgs = pkgs.pkgsCross.aarch64-multiplatform;
+      cross = {
+        triple = crossTriple;
+        pkgs = crossPkgs;
       };
       # No package set: the bundle links wasm with its own rust-lld.
       wasm.triple = "wasm32-unknown-unknown";
@@ -43,7 +46,7 @@
   };
 in {
   checks = {
-    runs = prints "${native.build {package = "app";}}/bin/app" "42 x86_64-unknown-linux-gnu";
+    runs = prints "${native.build {package = "app";}}/bin/app" "42 ${hostTriple}";
     tests = native.test {workspace = true;};
     # std's paths in the binary are /rustc/<commit>, as in official builds.
     no-toolchain-reference = pkgs.runCommand "no-toolchain-reference" {disallowedReferences = [rust];} ''
@@ -82,9 +85,9 @@ in {
     '';
   };
 
-  # The bundle's std for aarch64, and the same rustc for the build script and
-  # the proc-macro on this machine.
-  crossChecks.runs = prints "${armRunner} ${
-    native.toolchain.arm.build {package = "app";}
-  }/bin/app" "42 aarch64-unknown-linux-gnu";
+  # The bundle's std for the other architecture, and the same rustc for the
+  # build script and the proc-macro on this machine.
+  crossChecks.runs = prints "${crossRunner} ${
+    native.toolchain.cross.build {package = "app";}
+  }/bin/app" "42 ${crossTriple}";
 }

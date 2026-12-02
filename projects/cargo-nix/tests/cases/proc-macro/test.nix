@@ -59,7 +59,7 @@ in {
 
   # The proc-macro's tests are built for this machine, so they run without
   # the emulator.
-  crossChecks.tests = workspace.toolchain.arm.test {
+  crossChecks.tests = workspace.toolchain.cross.test {
     workspace = true;
   };
 

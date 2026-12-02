@@ -5,7 +5,9 @@
   lib,
   source,
   workspace,
-  armRunner,
+  crossRunner,
+  hostTriple,
+  crossTriple,
   prints,
   ...
 }: let
@@ -45,7 +47,7 @@ in {
       !(holdsMarker (split.build {package = "probe";}).bins.probe);
   };
 
-  checks.split-sources = prints "${split.build {package = "probe";}}/bin/probe" "env from-build-script built true loud true os linux target x86_64-unknown-linux-gnu";
+  checks.split-sources = prints "${split.build {package = "probe";}}/bin/probe" "env from-build-script built true loud true os linux target ${hostTriple}";
 
   # The generated file's path in the binary leaves out the script's output.
   checks.no-script-reference = let
@@ -59,12 +61,12 @@ in {
 
   checks.runs =
     prints "${workspace.build {package = "probe";}}/bin/probe"
-    "env from-build-script built true loud true os linux target x86_64-unknown-linux-gnu";
+    "env from-build-script built true loud true os linux target ${hostTriple}";
 
   # The script runs on this machine and is told about the target.
-  crossChecks.runs = prints "${armRunner} ${
-    workspace.toolchain.arm.build {
+  crossChecks.runs = prints "${crossRunner} ${
+    workspace.toolchain.cross.build {
       package = "probe";
     }
-  }/bin/probe" "env from-build-script built true loud true os linux target aarch64-unknown-linux-gnu";
+  }/bin/probe" "env from-build-script built true loud true os linux target ${crossTriple}";
 }
