@@ -56,6 +56,10 @@
           // {
             npins = pins;
             mkDprint = import ./.nix/dprint.nix;
+            flakes = import ./.nix/flakes.nix {
+              inherit lib pkgsFor;
+              inherit (pins) nixpkgs;
+            };
             inherit lib workspace systems eachSystem pkgsFor;
           })
       else {})
