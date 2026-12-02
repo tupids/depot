@@ -3,7 +3,7 @@
 {
   location = "infrastructure";
   workspace = {};
-  include = [./bootstrap];
+  include = [./billing ./bootstrap];
 
   outputs = {
     mkDprint,
