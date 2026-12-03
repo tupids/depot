@@ -15,7 +15,7 @@
     lanzaboote,
     cosmic-nightlight,
     determinate,
-    flake-compat,
+    flakes,
     ...
   }: let
     nixosSystem = args:
@@ -125,7 +125,7 @@
         modules =
           [
             # Determinate's module builds Determinate Nix from the inputs in its own flake.lock.
-            (import flake-compat {src = determinate;}).defaultNix.nixosModules.default
+            (flakes.compat determinate).nixosModules.default
             {
               services.envfs.enable = true;
               programs.nix-ld.enable = true;

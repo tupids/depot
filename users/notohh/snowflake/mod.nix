@@ -8,7 +8,6 @@
       pkgsFor,
       flakes,
       eachSystem,
-      flake-compat,
       home-manager,
       nix-index-database,
       zen-browser,
@@ -96,16 +95,37 @@
         awakened-poe-flake.packages = perSystem (
           pkgs: import workspace.awakened-poe-flake { inherit pkgs; }
         );
-        # These upstream default.nix files call flake-compat themselves, with their own flake.lock.
-        deploy-rs = import deploy-rs;
-        nix-gaming = import nix-gaming;
-        prismlauncher = import prismlauncher;
-        stylix = import stylix;
-        awww = import awww;
-        # Chaotic and Hyprland have no default.nix. Chaotic's modules read its own locked flakes, and
-        # Hyprland builds from a dozen hyprwm flakes in its flake.lock.
-        chaotic = (import flake-compat { src = chaotic; }).defaultNix;
-        hyprland = (import flake-compat { src = hyprland; }).defaultNix;
+        # deploy-rs and stylix need the other inputs in their flake.lock, so the lock is read and only
+        # its nixpkgs is replaced.
+        deploy-rs = flakes.compat deploy-rs;
+        stylix = flakes.compat stylix;
+        # awww, nix-gaming and PrismLauncher are built against the workspace's nixpkgs, and their own
+        # flake.lock is not read. Each lock would add another nixpkgs tree to every evaluation.
+        awww = flakes.call awww {
+          inherit (flakes) nixpkgs;
+          inherit rust-overlay;
+        };
+        nix-gaming = flakes.call nix-gaming {
+          inherit (flakes) nixpkgs;
+          inherit (inputs) flake-parts;
+          git-hooks = inputs.pre-commit-hooks;
+        };
+        prismlauncher = flakes.call prismlauncher {
+          inherit (flakes) nixpkgs;
+          # PrismLauncher's flake.lock is the only record of the revision its nbt submodule needs.
+          libnbtplusplus =
+            let
+              inherit ((lib.importJSON "${prismlauncher}/flake.lock").nodes.libnbtplusplus) locked;
+            in
+            fetchTarball {
+              url = "https://github.com/${locked.owner}/${locked.repo}/archive/${locked.rev}.tar.gz";
+              sha256 = locked.narHash;
+            };
+        };
+        # Chaotic's modules read its own locked flakes, and Hyprland builds from a dozen hyprwm flakes
+        # in its flake.lock.
+        chaotic = flakes.compat chaotic;
+        hyprland = flakes.compat hyprland;
       };
 
       shells = (eachSystem ({ workspaceShell, ... }: { shell = workspaceShell; })).shell;

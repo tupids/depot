@@ -58,7 +58,7 @@
             mkDprint = import ./.nix/dprint.nix;
             flakes = import ./.nix/flakes.nix {
               inherit lib pkgsFor;
-              inherit (pins) nixpkgs;
+              inherit (pins) nixpkgs flake-compat;
             };
             inherit lib workspace systems eachSystem pkgsFor;
           })

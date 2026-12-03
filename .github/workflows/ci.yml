@@ -42,8 +42,11 @@ jobs:
             extra-substituters = https://cache.tupids.dev
             extra-trusted-public-keys = tupids-cache:ictvPKcj2la3pJWzVugj2CgSArJN3bjyw083rKbA/L4=
             extra-system-features = kvm
+            stalled-download-timeout = 20
+            connect-timeout = 10
 
       - name: Build every check and build job
+        id: build
         env:
           SYSTEM: ${{ matrix.system }}
           NIX_CACHE_UPLOAD: ${{ vars.NIX_CACHE_UPLOAD }}
@@ -55,7 +58,33 @@ jobs:
           (umask 077 && printf '%s' "$NIX_CACHE_SIGNING_KEY" > "$key")
 
           nix shell --impure --expr '(import (import ./.nix/npins).nixpkgs {}).nix-fast-build' -c \
-            nix-fast-build --no-nom --no-link --skip-cached \
+            nix-fast-build --no-nom --skip-cached \
             --eval-workers 4 --eval-max-memory-size 4096 \
             --copy-to "$NIX_CACHE_UPLOAD&secret-key=$key" --push-build-closure \
             --flake '.#' --select "flake: { checks = flake.checks.$SYSTEM; buildJobs = flake.buildJobs.$SYSTEM; }"
+
+      # Evaluation fetches pinned sources and builds import-from-derivation outputs. Neither is in a
+      # job's build closure, so nix-fast-build never uploads them.
+      - name: Push sources and evaluation-time builds
+        if: ${{ !cancelled() && steps.build.conclusion != 'skipped' }}
+        env:
+          NIX_CACHE_UPLOAD: ${{ vars.NIX_CACHE_UPLOAD }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.NIX_CACHE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.NIX_CACHE_SECRET_ACCESS_KEY }}
+        run: |
+          key=$RUNNER_TEMP/cache.key
+          set -o pipefail
+
+          # Nix 2.35 leaves fetched sources in its tarball cache. Printing outPath forces each pin into
+          # the store so it can be uploaded.
+          pins=$(nix eval --impure --raw --expr 'toString (map (pin: pin.outPath) (builtins.attrValues (removeAttrs (import ./.nix/npins) ["__functor"])))')
+
+          built=$(nix path-info --all --json --json-format 1 \
+            | jq -r '
+                (if type == "array" then map({key: .path, value: .}) else to_entries end)[]
+                | select(.value.ultimate == true or (.key | endswith("-source")))
+                | .key
+                | if startswith("/") then . else "/nix/store/" + . end')
+
+          # shellcheck disable=SC2086
+          nix copy --to "$NIX_CACHE_UPLOAD&secret-key=$key" $pins $built
