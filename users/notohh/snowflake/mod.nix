@@ -152,5 +152,11 @@
     removeAttrs self [
       "outPath"
       "inputs"
-    ];
+    ]
+    // {
+      # Every host takes its x86_64-linux hostPlatform default from hosts/common/nix.nix.
+      buildJobs.x86_64-linux = lib.mapAttrs (
+        _: host: host.config.system.build.toplevel
+      ) self.nixosConfigurations;
+    };
 }
