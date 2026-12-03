@@ -22,7 +22,7 @@ let
     ];
   };
 
-  inherit (inputs.hm.lib) homeManagerConfiguration;
+  inherit (inputs.home-manager.lib) homeManagerConfiguration;
 
   pkgs = inputs.nixpkgs.legacyPackages.x86_64-linux;
 in

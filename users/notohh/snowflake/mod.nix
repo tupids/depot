@@ -41,6 +41,7 @@
         inherit self;
         inherit (flakes) nixpkgs;
         home-manager.nixosModules.home-manager = "${home-manager}/nixos";
+        home-manager.lib = import "${home-manager}/lib" { inherit lib; };
         nix-index-database.homeModules.nix-index = "${nix-index-database}/home-manager-module.nix";
         zen.packages = perSystem (pkgs: import zen-browser { inherit pkgs; });
         noctalia.homeModules.default = { pkgs, ... }: (import noctalia { inherit pkgs; }).homeModule;
