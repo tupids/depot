@@ -216,11 +216,26 @@
             (lib.filter (p: outputs.${p.name} ? formatter.${system}) exposed)}
         '';
       };
+
+    flakeSchemas = (import "${pins.flake-schemas}/flake.nix").outputs {self = flakeSchemas;};
   in
     lib.foldl' lib.recursiveUpdate {
       devShells = lib.mapAttrs (_: shell: {default = shell;}) shells;
       checks = perSystem (_: pkgs: {workspace = workspaceCheck pkgs;});
+      buildJobs = perSystem (_: _: {});
       formatter = perSystem formatter;
+      # Determinate Nix reads these for `nix flake show` and `nix flake check`. A flake's own
+      # `schemas` replace the defaults, so the defaults are kept and `buildJobs` is added. Build jobs
+      # are not flake checks, so `nix flake check` does not build them.
+      schemas =
+        flakeSchemas.exportedSchemas
+        // {
+          buildJobs = {
+            version = 1;
+            doc = "The `buildJobs` flake output holds derivations that CI builds.";
+            inventory = flakeSchemas.lib.derivationsInventory "build job" false;
+          };
+        };
     } (
       [deploymentOutputs]
       ++ map (p: modules.rename p.name (removeAttrs outputs.${p.name} ["deployments"])) exposed

@@ -60,6 +60,22 @@
       "url": "https://github.com/NixOS/flake-compat/archive/5edf11c44bc78a0d334f6334cdaf7d60d732daab.tar.gz",
       "hash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns="
     },
+    "flake-schemas": {
+      "type": "GitRelease",
+      "repository": {
+        "type": "GitHub",
+        "owner": "DeterminateSystems",
+        "repo": "flake-schemas"
+      },
+      "pre_releases": false,
+      "version_upper_bound": null,
+      "release_prefix": null,
+      "submodules": false,
+      "version": "v0.5.0",
+      "revision": "6cc9bd98891b1fc6bb2b8cb3277df8bc72799ca6",
+      "url": "https://api.github.com/repos/DeterminateSystems/flake-schemas/tarball/refs/tags/v0.5.0",
+      "hash": "sha256-HiRPtA0spK+Dkgbhz/1zW9glXxNVB+L4Rj2VYmdawb8="
+    },
     "home-manager": {
       "type": "Git",
       "repository": {

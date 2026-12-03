@@ -42,6 +42,14 @@
 
       formatter = dprint.fmt;
 
+      buildJobs =
+        {
+          inherit (build.packages) default generate;
+        }
+        // lib.optionalAttrs (system == "x86_64-linux") {
+          inherit (build.packages) docs;
+        };
+
       # nix/toolchain/targets.nix as nixpkgs' rustc prints it today, which update-targets copies.
       # Reading it runs rustc for every triple, so it is not a package.
       legacyPackages.targets = targetTable.file;

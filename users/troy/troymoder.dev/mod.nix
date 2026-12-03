@@ -10,7 +10,7 @@
     }: {
       # The monorepo's `nix fmt` runs this with no paths, where alejandra would read stdin.
       formatter = pkgs.writeShellScriptBin "alejandra" ''
-        exec ${pkgs.alejandra}/bin/alejandra --exclude node_modules "''${@:-.}"
+        exec ${pkgs.alejandra}/bin/alejandra -q --exclude node_modules "''${@:-.}"
       '';
 
       devShells.default = pkgs.mkShell {

@@ -195,12 +195,14 @@
     };
   in {
     inherit nixosConfigurations;
+
     packages.x86_64-linux.iso = nixosConfigurations.liveIso.config.system.build.isoImage;
+    buildJobs.x86_64-linux.framework = nixosConfigurations.framework.config.system.build.toplevel;
     # The monorepo's `nix fmt` runs this with no paths, where alejandra would read stdin.
     # cargo-nix writes the Cargo.nix files, so they stay as it writes them.
     formatter = lib.mapAttrs (_: pkgs:
       pkgs.writeShellScriptBin "alejandra" ''
-        exec ${pkgs.alejandra}/bin/alejandra --exclude ./home/modules/cabin/Cargo.nix --exclude ./system/modules/cabin-ec/Cargo.nix "''${@:-.}"
+        exec ${pkgs.alejandra}/bin/alejandra --exclude ./home/modules/cabin/Cargo.nix -q --exclude ./system/modules/cabin-ec/Cargo.nix "''${@:-.}"
       '')
     pkgsFor;
   };
