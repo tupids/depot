@@ -5,6 +5,7 @@
     "checks"
     "devShells"
     "apps"
+    "buildJobs"
   ];
 
   collectionOutputs = [

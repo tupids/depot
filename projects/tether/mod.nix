@@ -27,6 +27,7 @@
       // shell
       // {
         packages = context.tether.packages // shell.packages;
+        buildJobs = {inherit (context.tether.packages) default;};
         formatter = context.tether.dprint.fmt;
       });
 }
