@@ -14,7 +14,7 @@
     cosmic-desktop.enable = true;
     cabin.enable = true;
     desktop-apps.extraPackages = [
-      technorino.packages.${pkgs.stdenv.hostPlatform.system}.package
+      technorino.packages.default
     ];
   };
 

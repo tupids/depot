@@ -1,6 +1,6 @@
 {
   location = "users/troy/dotfiles";
-  workspace.imports = ["projects/cargo-nix"];
+  workspace.imports = ["projects/cargo-nix" "projects/technorino"];
 
   outputs = {
     npins,
@@ -144,6 +144,7 @@
               home-manager.useGlobalPkgs = true;
               home-manager.extraSpecialArgs = {
                 inherit variables;
+                technorino = import workspace.technorino {inherit npins pkgs;};
               };
               home-manager.sharedModules = [
                 "${nix-index-database}/home-manager-module.nix"
