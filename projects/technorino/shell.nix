@@ -2,7 +2,7 @@
   pkgs ? import <nixpkgs> { },
 }:
 let
-  project = import ./. { inherit pkgs; };
+  project = (import ./. { inherit pkgs; }).packages.default;
 in
 pkgs.mkShell {
 
