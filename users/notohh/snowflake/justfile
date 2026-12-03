@@ -1,22 +1,19 @@
 set shell := ["nu", "-c"]
 
+# The flake is at the top of the checkout, which is the monorepo or a josh view of this module.
+top := `git rev-parse --show-toplevel`
+
 default:
-  @just --list\
-
-up:
-  nix flake update
-
-upp input:
-  nix flake update {{input}}
+    @just --list
 
 sw:
-  nh os switch .
+    nh os switch {{ top }} --hostname $"notohh/snowflake/(sys host | get hostname)"
 
 bu:
-  nh os boot .
+    nh os boot {{ top }} --hostname $"notohh/snowflake/(sys host | get hostname)"
 
 repl:
-  nix repl -f flake:nixpkgs
+    nix repl -f flake:nixpkgs
 
 vuln:
-	nix run github:nix-community/vulnix -- --system --json | nix run nixpkgs#jq '.[] .name'
+    nix run github:nix-community/vulnix -- --system --json | nix run nixpkgs#jq '.[] .name'

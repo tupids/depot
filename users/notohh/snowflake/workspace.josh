@@ -1,0 +1,4 @@
+::flake.nix
+::flake.lock
+::.nix/
+.workspace/awakened-poe-flake = :/projects/awakened-poe-flake

@@ -24,7 +24,7 @@ appimageTools.wrapType2 {
   inherit pname version;
   src = fetchurl {
     url = "https://curseforge.overwolf.com/downloads/curseforge-${version}-linux.AppImage";
-    hash = "sha256-4DQZNlrJGY1gGAyqB74+vhhI9lCDPAEQrayhSX5G0Uc=";
+    hash = "sha256-OSG5vHmY654luaHC+0gKb0Bdjxnn012z+rGqX5MX40w=";
   };
 
   extraInstallCommands = ''
