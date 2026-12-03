@@ -2,6 +2,9 @@ name: CI
 
 on:
   push:
+    branches: [main]
+  pull_request:
+    branches: [main]
 
 # A newer commit on the same branch replaces a run still going.
 concurrency:
