@@ -1,7 +1,10 @@
 # Builds nix/toolchain/targets.nix from `rustc --print cfg` for every triple nixpkgs' rustc knows.
 # `update-targets [file]` writes it with nixpkgs' rustc even in the dev shell, whose rustc comes
 # from rust-overlay.
-{pkgs}: let
+{
+  pkgs,
+  dir,
+}: let
   inherit (pkgs) lib;
   inherit (import ./rustc-cfg.nix {inherit lib;}) parse;
 
@@ -59,14 +62,8 @@ in {
     name = "update-targets";
     runtimeInputs = [pkgs.git pkgs.nix];
     text = ''
-      # cargo-nix is at projects/cargo-nix in the monorepo and at the top of its own josh view.
       top=$(git rev-parse --show-toplevel)
-      root=$top
-      if [[ -d "$top/projects/cargo-nix" ]]; then
-        root="$top/projects/cargo-nix"
-      fi
-
-      output=''${1:-$root/nix/toolchain/targets.nix}
+      output=''${1:-$top/${lib.escapeShellArg dir}/nix/toolchain/targets.nix}
       cp "$(nix build --no-link --print-out-paths "$top#cargo-nix/targets")" "$output"
       chmod u+w "$output"
     '';

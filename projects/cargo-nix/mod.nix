@@ -13,6 +13,7 @@
     mkDprintHook,
     mkGitHooks,
     src,
+    dir,
     ...
   }: let
     builds = lib.genAttrs config.systems (system:
@@ -42,7 +43,7 @@
         inherit pkgs mkDprint rust;
         pins = inputs;
       };
-      targetTable = import ./nix/toolchain/target-table.nix {inherit pkgs;};
+      targetTable = import ./nix/toolchain/target-table.nix {inherit pkgs dir;};
     in {
       # `targets` is nix/toolchain/targets.nix as nixpkgs' rustc prints it today, which
       # update-targets copies. Building it runs rustc for every triple.
@@ -110,7 +111,7 @@
           pkgs.miniserve
           pkgs.nix-output-monitor
           targetTable.update-targets
-          (import ./nix/generate-all.nix {inherit pkgs;})
+          (import ./nix/generate-all.nix {inherit pkgs dir;})
         ];
       };
     };
