@@ -1,6 +1,9 @@
 # Regenerates every checked-in Cargo.nix with the generator built from this checkout.
 # `generate-all --check` only checks them.
-{pkgs}:
+{
+  pkgs,
+  dir,
+}:
 pkgs.writeShellApplication {
   name = "generate-all";
   runtimeInputs = [
@@ -10,11 +13,7 @@ pkgs.writeShellApplication {
     pkgs.nix
   ];
   text = ''
-    # cargo-nix is at projects/cargo-nix in the monorepo and at the top of its own josh view.
-    root=$(git rev-parse --show-toplevel)
-    if [[ -d "$root/projects/cargo-nix" ]]; then
-      root="$root/projects/cargo-nix"
-    fi
+    root=$(git rev-parse --show-toplevel)/${pkgs.lib.escapeShellArg dir}
 
     cargo build --quiet --manifest-path "$root/cargo-nix/Cargo.toml"
     find "$root/cargo-nix" "$root/tests/cases" -name Cargo.lock -not -path '*/target/*' -print0 |

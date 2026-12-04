@@ -100,6 +100,7 @@
           moduleLocation = file;
           specialArgs = {
             inherit flakes workspace;
+            inherit (m) dir;
             src = srcOf m;
             mkDprint = import ./dprint.nix;
             # The `mkGitHooks` hook that formats the staged files with a formatter from `mkDprint`.

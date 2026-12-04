@@ -12,7 +12,7 @@
   # Has to be the version of the wasm-bindgen crate in Cargo.lock.
   wasm-bindgen-cli = pkgs.wasm-bindgen-cli_0_2_130;
 
-  # A source at the repository root, as the builds below run from there.
+  # A source rooted at tether's folder, as the builds below run from there.
   source = files:
     fs.toSource {
       root = ../..;
@@ -37,7 +37,7 @@
     ./tests
   ];
 
-  # Shared by the nix build and dev. Run at the repository root.
+  # Shared by the nix build and dev. Run in tether's folder.
   generate = {
     module,
     generated,

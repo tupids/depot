@@ -7,6 +7,7 @@
   pkgs,
   workspaceShell,
   tether,
+  dir,
   ...
 }: let
   inherit (pkgs) lib;
@@ -90,8 +91,8 @@
   # outside it. On macOS the linker comes from Xcode, so stdenv.cc is only
   # added on Linux.
   environment = ''
-    cd "$(git rev-parse --show-toplevel)"
-    export GIT_ROOT="$PWD"
+    cd "$(git rev-parse --show-toplevel)"/${lib.escapeShellArg dir}
+    export TETHER_ROOT="$PWD"
 
     export PATH=${
       lib.makeBinPath (

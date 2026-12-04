@@ -1,7 +1,7 @@
 {pkgs}: let
   step = name: text: pkgs.writeShellApplication {inherit name text;};
 
-  out = name: "$GIT_ROOT/dist/${name}";
+  out = name: "$TETHER_ROOT/dist/${name}";
 
   # Folders that builds write into and that sit inside watched source
   # folders. They are excluded so that a build does not retrigger itself.
@@ -44,8 +44,8 @@
     command,
     from,
     to,
-    # The folders and files the build reads, relative to the repository
-    # root. It runs again when one changes.
+    # The folders and files the build reads, relative to tether's folder.
+    # It runs again when one changes.
     sources,
   }: {
     "${name}-build" = {

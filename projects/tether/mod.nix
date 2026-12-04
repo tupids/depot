@@ -11,6 +11,7 @@
     mkDprintHook,
     mkGitHooks,
     src,
+    dir,
     ...
   }: let
     build = pkgs:
@@ -47,7 +48,7 @@
       context =
         inputs
         // {
-          inherit pkgs system workspace workspaceShell buildFor modules;
+          inherit pkgs system workspace workspaceShell buildFor modules dir;
 
           tether =
             tetherBuild

@@ -42,6 +42,7 @@ The workspace adds these arguments to flake-parts' own:
 | `pkgs`                                   | `perSystem` | The nixpkgs package set every module shares                |
 | `workspaceShell`                         | `perSystem` | The tools shell, for a dev shell's `inputsFrom`            |
 | `src`                                    | top         | The module's own files                                     |
+| `dir`                                    | top         | The module's folder, from the top of the checkout          |
 | `mkDprint`, `mkDprintHook`, `mkGitHooks` | top         | Helpers for the formatter and the git hooks, shown below   |
 | `flakes`                                 | top         | Helpers for pins that are flakes, shown under `inputs`     |
 
@@ -51,6 +52,13 @@ work. `inputs.nixpkgs` is nixpkgs as a flake.
 `src` is the module's folder without other projects and without what a view adds. It is the same in
 the monorepo and in the module's view, so a check that reads it is not rebuilt when another project
 changes.
+
+`dir` is for a program that has to run in the module's folder, such as a dev script. It is `.` at
+the top of a checkout, so it differs between the monorepo and the module's view:
+
+```nix
+cd "$(git rev-parse --show-toplevel)/${dir}"
+```
 
 A module that needs its own package set, for an overlay or for unfree packages, sets it the
 flake-parts way:
