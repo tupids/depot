@@ -1,0 +1,7 @@
+# projects/dioxus-material-icons
+::flake.lock
+::flake.nix
+.workspace = :[
+    ::docs/
+    :/.workspace
+]

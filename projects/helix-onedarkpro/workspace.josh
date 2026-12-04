@@ -1,0 +1,7 @@
+# projects/helix-onedarkpro
+::flake.lock
+::flake.nix
+.workspace = :[
+    ::docs/
+    :/.workspace
+]
