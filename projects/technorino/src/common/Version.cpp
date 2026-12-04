@@ -11,11 +11,32 @@ namespace chatterino {
 
 using namespace Qt::Literals;
 
+namespace {
+
+// A packager can write "<commit> <date>" into this slot after the build, so that a new commit
+// does not recompile anything. `generate-stamped` in default.nix does it.
+#ifdef __ELF__
+[[gnu::section(".buildinfo")]]
+#endif
+const char BUILD_INFO[64] = CHATTERINO_GIT_HASH " " CHATTERINO_CMAKE_GEN_DATE;
+
+QString buildInfo(int field)
+{
+    // The compiler copies the text above into the code when it knows which array is read.
+    // A volatile pointer makes it read the slot when the program runs.
+    const char *volatile slot = BUILD_INFO;
+
+    return QString::fromLatin1(slot, qstrnlen(slot, sizeof(BUILD_INFO)))
+        .section(' ', field, field);
+}
+
+}  // namespace
+
 Version::Version()
     : version_(CHATTERINO_VERSION)
-    , commitHash_(QStringLiteral(CHATTERINO_GIT_HASH))
+    , commitHash_(buildInfo(0))
     , isModified_(CHATTERINO_GIT_MODIFIED == 1)
-    , dateOfBuild_(QStringLiteral(CHATTERINO_CMAKE_GEN_DATE))
+    , dateOfBuild_(buildInfo(1))
     , isNightly_(CHATTERINO_NIGHTLY_BUILD == 1)
 {
     this->fullVersion_ = "Technorino ";
