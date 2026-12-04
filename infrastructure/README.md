@@ -6,7 +6,7 @@ OpenTofu deployments in one AWS account (`eu-central-1`), each with its own encr
 | Deployment  | What                                                                                         |
 | ----------- | -------------------------------------------------------------------------------------------- |
 | `bootstrap` | The buckets, the `infrastructure` GitHub environment and the credentials the others run with |
-| `billing`   | A monthly AWS budget alert                                                                   |
+| `billing`   | A monthly AWS budget alert and a daily email about cost anomalies                            |
 | `runs-on`   | RunsOn runners for CI                                                                        |
 
 ## Deploying
