@@ -57,5 +57,5 @@ in {
   `pkgs`, `src`
   : Required.
   */
-  cargoMetadata = generator.cargoMetadata;
+  inherit (generator) cargoMetadata;
 }

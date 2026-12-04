@@ -48,7 +48,7 @@
   # What Cargo.toml says about the package, for a build of one package.
   # Arguments given in `meta` win.
   packageMeta = let
-    package = only.package;
+    inherit (only) package;
   in
     lib.optionalAttrs (package ? description) {inherit (package) description;}
     // lib.optionalAttrs (package ? homepage || package ? repository) {

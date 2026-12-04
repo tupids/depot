@@ -12,7 +12,7 @@
 in {
   facts = {
     "meta comes from Cargo.toml" = let
-      meta = (workspace.build {package = "app";}).meta;
+      inherit ((workspace.build {package = "app";})) meta;
     in
       meta.description
       == "Selects targets the way cargo does"

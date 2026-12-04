@@ -20,11 +20,12 @@ Making a workspace. Its commands and methods are in
 
   # A workspace from its modules. `extend` makes another with one more.
   fromModules = modules: let
-    config =
-      (lib.evalModules {
+    inherit
+      ((lib.evalModules {
         modules = [options] ++ modules;
-      })
-      .config;
+      }))
+      config
+      ;
     toolchain = declare config.toolchain;
     # A function such as generateCargoNix makes the file from `src`.
     file =

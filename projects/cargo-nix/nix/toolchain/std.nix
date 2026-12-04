@@ -32,7 +32,7 @@
       cfg = platform.printedCfg;
       env.RUSTC_BOOTSTRAP = "1";
       pkgs = platform.targetPkgs;
-      linker = platform.linker;
+      inherit (platform) linker;
       rustflags = [
         "-Zforce-unstable-if-unmarked"
         "--sysroot"

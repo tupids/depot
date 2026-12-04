@@ -4,7 +4,6 @@
   pkgs,
   cargo-nix,
   source,
-  workspace,
   prints,
   fails,
   platformsOf,

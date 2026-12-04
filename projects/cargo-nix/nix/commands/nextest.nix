@@ -139,7 +139,7 @@
         tools.cargo-nix-nextest
       ];
       # Cargo's `[env]` reaches the tests it runs too.
-      env = toolchain.env;
+      inherit (toolchain) env;
       spec = builtins.toJSON spec;
       passAsFile = ["spec"];
       passthru = lib.optionalAttrs (!junit) passthru;
