@@ -1,6 +1,6 @@
 # Credentials come from the AWS_* environment: the deploy role, which deploy jobs assume through
 # GitHub's OIDC token and deploy.sh as an admin.
-{...}: {
+_: {
   terraform.required_providers.aws = {
     source = "hashicorp/aws";
     version = "~> 6.45";

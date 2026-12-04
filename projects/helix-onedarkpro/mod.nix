@@ -1,4 +1,3 @@
 {
-  location = "projects/helix-onedarkpro";
-  workspace = {};
+  workspace.josh = true;
 }

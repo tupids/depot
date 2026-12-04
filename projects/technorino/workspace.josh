@@ -1,3 +1,7 @@
-::flake.nix
+# projects/technorino
 ::flake.lock
-::.nix/
+::flake.nix
+.workspace = :[
+    ::docs/
+    :/.workspace
+]

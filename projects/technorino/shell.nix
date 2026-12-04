@@ -1,9 +1,7 @@
 {
   pkgs ? import <nixpkgs> { },
+  project ? (import ./. { inherit pkgs; }).packages.default,
 }:
-let
-  project = (import ./. { inherit pkgs; }).packages.default;
-in
 pkgs.mkShell {
 
   inputsFrom = [ project ];

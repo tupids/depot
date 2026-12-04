@@ -4,6 +4,9 @@
   pkgs,
   cargo-nix,
   rust-overlay,
+  # tether's own files. Its folder also holds `.modules/` and `.workspace/` in a josh view, and
+  # their manifests are not tether's.
+  src,
   targets,
   android,
 }: let
@@ -60,7 +63,7 @@
   };
 
   cargo = cargo-nix.fromCargoLock {
-    src = ../..;
+    inherit src;
     cargoNix = ../../Cargo.nix;
     inherit toolchain crates;
   };

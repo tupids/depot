@@ -31,12 +31,12 @@ in {
   facts = {
     "a key only rustc's set has selects a dependency" = crates {} ? "atomic-0.1.0";
     "the table has the triples rustc knows" = cargo-nix.targets ? "aarch64-apple-darwin";
-    "a triple the table lacks is refused" = fails (
+    "a triple the table lacks is refused" =
+      fails
       (platformsOf {
         inherit pkgs;
         targets.nonsense.triple = "nonsense-unknown-nowhere";
-      }).targets.nonsense.cfg
-    );
+      }).targets.nonsense.cfg;
     "a cfg value describes a triple the table lacks" = lib.elem "custom_platform" configured.targets.custom.cfg.names;
     "a cfg value replaces the table's entry" = configured.host.cfg.values.target_vendor == ["replaced"];
     "a cfg value is not merged with another" =

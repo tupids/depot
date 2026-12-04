@@ -1,4 +1,3 @@
 {
-  location = "projects/dioxus-material-icons";
-  workspace = {};
+  workspace.josh = true;
 }

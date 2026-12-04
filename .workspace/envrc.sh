@@ -1,8 +1,9 @@
 # Shared by every module's .envrc, which loads it with `source` so it runs in the module's folder.
-# It lives in .nix/ because josh mirrors that folder into every view, where the monorepo root is absent.
+# It lives in .workspace/ because josh mirrors that folder into every view, where the monorepo root
+# is absent.
 top=$(git rev-parse --show-toplevel)
 # .mod.envrc and .local.envrc are watched even while absent, so creating one reloads the shell.
-watch_file "$top"/{flake.nix,flake.lock,.nix/envrc.sh,.nix/*.nix,.nix/npins/sources.json} mod.nix .mod.envrc .local.envrc
+watch_file "$top"/{flake.nix,flake.lock,.workspace/envrc.sh,.workspace/*.nix,.workspace/tupids.py,.workspace/npins/sources.json} mod.nix .mod.envrc .local.envrc
 
 # .mod.envrc is the module's own setup, such as extra watch_file calls. .local.envrc is an untracked
 # override, such as NIX_SHELL. Both run before `use flake` so that their watches count.

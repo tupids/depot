@@ -1,44 +1,47 @@
 {
-  location = "users/notohh/snowflake";
-  workspace.imports = [ "projects/awakened-poe-flake" ];
+  workspace.josh = true;
+  workspace.direnv = true;
 
-  outputs =
+  dependencies = [ "projects/awakened-poe-flake" ];
+
+  # The flake-shaped inputs that the files of this folder expect, built from the pins.
+  inputs =
     {
-      lib,
-      pkgsFor,
+      pins,
       flakes,
-      eachSystem,
-      home-manager,
-      nix-index-database,
-      zen-browser,
-      noctalia,
-      nvf,
-      mnw,
-      hyprland,
-      deploy-rs,
-      sops-nix,
-      nix-gaming,
-      nur,
-      yazi,
-      git-hooks,
-      nixos-hardware,
-      flake-parts,
-      prismlauncher,
-      nix-topology,
-      copyparty,
-      stylix,
-      awww,
-      chaotic,
-      rust-overlay,
       workspace,
+      lib,
       ...
     }:
     let
-      perSystem = f: lib.mapAttrs (_: f) pkgsFor;
+      inherit (pins)
+        home-manager
+        nix-index-database
+        zen-browser
+        noctalia
+        nvf
+        mnw
+        hyprland
+        deploy-rs
+        sops-nix
+        nix-gaming
+        nur
+        yazi
+        git-hooks
+        nixos-hardware
+        flake-parts
+        prismlauncher
+        nix-topology
+        copyparty
+        stylix
+        awww
+        chaotic
+        rust-overlay
+        ;
+
+      perSystem = f: lib.mapAttrs (_: f) flakes.nixpkgs.legacyPackages;
 
       inputs = {
-        inherit self;
-        inherit (flakes) nixpkgs;
         home-manager.nixosModules.home-manager = "${home-manager}/nixos";
         home-manager.lib = import "${home-manager}/lib" { inherit lib; };
         nix-index-database.homeModules.nix-index = "${nix-index-database}/home-manager-module.nix";
@@ -92,9 +95,7 @@
               copypartyFlake = flakes.sourceInfo copyparty;
             };
         };
-        awakened-poe-flake.packages = perSystem (
-          pkgs: import workspace.awakened-poe-flake { inherit pkgs; }
-        );
+        inherit (workspace) awakened-poe-flake;
         # deploy-rs and stylix need the other inputs in their flake.lock, so the lock is read and only
         # its nixpkgs is replaced.
         deploy-rs = flakes.compat deploy-rs;
@@ -127,57 +128,48 @@
         chaotic = flakes.compat chaotic;
         hyprland = flakes.compat hyprland;
       };
-
-      shells = (eachSystem ({ workspaceShell, ... }: { shell = workspaceShell; })).shell;
-
-      self =
-        inputs.flake-parts.lib.mkFlake { inherit inputs; } {
-          imports = [
-            ./hosts
-            ./overlays
-            ./modules
-            ./pkgs
-            ./home/profiles
-          ];
-          systems = [ "x86_64-linux" ];
-          perSystem =
-            {
-              pkgs,
-              system,
-              ...
-            }:
-            {
-              devShells.default = pkgs.mkShell {
-                name = "snowflake";
-                inputsFrom = [ shells.${system} ];
-                packages = with pkgs; [
-                  sops
-                  just
-                  ruff
-                  stylua
-                  nushell
-                  nh
-                ];
-              };
-              # The monorepo's `nix fmt` runs this with no paths, where nixfmt would read stdin.
-              formatter = pkgs.writeShellScriptBin "nixfmt" ''
-                exec ${lib.getExe pkgs.nixfmt-tree} "''${@:-.}"
-              '';
-            };
-        }
-        // {
-          outPath = ./.;
-          inherit inputs;
-        };
     in
-    removeAttrs self [
-      "outPath"
-      "inputs"
-    ]
-    // {
+    inputs;
+
+  module =
+    { lib, config, ... }:
+    {
+      imports = [
+        ./hosts
+        ./overlays
+        ./modules
+        ./pkgs
+        ./home/profiles
+      ];
+      systems = [ "x86_64-linux" ];
+      perSystem =
+        {
+          pkgs,
+          workspaceShell,
+          ...
+        }:
+        {
+          devShells.default = pkgs.mkShell {
+            name = "snowflake";
+            inputsFrom = [ workspaceShell ];
+            packages = with pkgs; [
+              sops
+              just
+              ruff
+              stylua
+              nushell
+              nh
+            ];
+          };
+          # The monorepo's `nix fmt` runs this with no paths, where nixfmt would read stdin.
+          formatter = pkgs.writeShellScriptBin "nixfmt" ''
+            exec ${lib.getExe pkgs.nixfmt-tree} "''${@:-.}"
+          '';
+        };
+
       # Every host takes its x86_64-linux hostPlatform default from hosts/common/nix.nix.
-      buildJobs.x86_64-linux = lib.mapAttrs (
+      flake.buildJobs.x86_64-linux = lib.mapAttrs (
         _: host: host.config.system.build.toplevel
-      ) self.nixosConfigurations;
+      ) config.flake.nixosConfigurations;
     };
 }

@@ -7,7 +7,7 @@
   lib,
   pkgs,
   stdenv,
-  cargoNixLib,
+  cargo-nix,
   rust,
   libcosmicAppHook,
   pkg-config,
@@ -52,7 +52,7 @@
     hash = "sha256-kf6uq3u1t4y+v6HL/UnXZg0bNs/UGLJPj95WzPxJmiY=";
   };
 
-  cargo = cargoNixLib.fromCargoLock {
+  cargo = cargo-nix.lib.fromCargoLock {
     src = ./.;
     cargoNix = ./Cargo.nix;
     toolchain = {

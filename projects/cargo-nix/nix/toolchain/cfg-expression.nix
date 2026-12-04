@@ -47,7 +47,7 @@
             else if head == "any"
             then cfg: lib.any (operand: operand cfg) operands
             else cfg: !(lib.head operands) cfg;
-          tokens = list.tokens;
+          inherit (list) tokens;
         }
       else if next == "="
       then let

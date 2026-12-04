@@ -8,7 +8,6 @@
 }:
 mkDprint {
   inherit pkgs;
-  src = ../../.;
   plugins = with pkgs.dprint-plugins; [
     dprint-plugin-biome
     dprint-plugin-markdown

@@ -26,7 +26,7 @@ in {
         pipelining = false;
       };
     in
-      lib.elem "tagged" ((tagged.crates {package = "app";}).transitive."dep-0.1.0".lib.rustcArgs);
+      lib.elem "tagged" (tagged.crates {package = "app";}).transitive."dep-0.1.0".lib.rustcArgs;
     "extend refuses an unknown option" = fails (workspace.extend {nope = true;}).config.profile;
   };
 

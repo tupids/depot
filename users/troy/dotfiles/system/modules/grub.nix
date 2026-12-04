@@ -1,5 +1,4 @@
 {
-  pkgs,
   config,
   lib,
   ...
@@ -24,7 +23,7 @@ in {
         mirroredBoots =
           map (path: {
             devices = ["nodev"];
-            path = path;
+            inherit path;
             efiSysMountPoint = path;
           })
           cfg.efiDirectories;

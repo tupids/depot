@@ -1,7 +1,7 @@
 # The R2 bucket every deployment keeps its state in, this one included. The passphrase the states
-# are encrypted with (.nix/tofu.nix) is in secrets/secrets.json, since a passphrase made here would
-# be locked inside the state it opens.
-{...}: {
+# are encrypted with (tofu/default.nix) is in secrets/secrets.json, since a passphrase made here
+# would be locked inside the state it opens.
+_: {
   terraform.required_providers.cloudflare = {
     source = "cloudflare/cloudflare";
     version = "~> 5.0";

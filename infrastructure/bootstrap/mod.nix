@@ -1,13 +1,10 @@
-# What the other deployments run with. It makes their credentials, so only an admin applies it
-# (`nix run .#infrastructure/bootstrap`) and .github/workflows/deploy.yml refuses it.
+# What the other deployments run with. It makes their credentials, and an admin applies it with
+# `nix run .#infrastructure/bootstrap`.
 {
-  location = "infrastructure/bootstrap";
-  include = [./secrets];
+  members = [./secrets];
 
-  outputs = {...}: {
-    deployments.default = {
-      modules = [./state.nix ./cache.nix ./environment.nix];
-      providers = p: [p.cloudflare_cloudflare p.hashicorp_aws p.integrations_github];
-    };
+  module = import ../tofu/deployment.nix "infrastructure/bootstrap" {
+    modules = [./state.nix ./cache.nix ./environment.nix];
+    providers = p: [p.cloudflare_cloudflare p.hashicorp_aws p.integrations_github];
   };
 }

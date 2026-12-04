@@ -3,11 +3,11 @@
     "nixpkgs": {
       "flake": false,
       "locked": {
-        "path": "./.nix/unset",
+        "path": "./.workspace/unset",
         "type": "path"
       },
       "original": {
-        "path": "./.nix/unset",
+        "path": "./.workspace/unset",
         "type": "path"
       },
       "parent": []

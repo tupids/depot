@@ -1,8 +1,4 @@
-{
-  pkgs,
-  technorino,
-  ...
-}: {
+{technorino, ...}: {
   imports = [
     ./profiles/base.nix
   ];

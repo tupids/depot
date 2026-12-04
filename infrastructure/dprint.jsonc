@@ -19,8 +19,8 @@
 	"excludes": [
 		// In a josh view these are the workspace's shared files and the linked modules, which their
 		// own formatters own.
+		".modules/",
 		".workspace/",
-		".nix/",
 		"flake.nix",
 		"flake.lock",
 		".terraform/",

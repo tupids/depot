@@ -20,7 +20,7 @@
 
       package = lib.mkOption {
         type = lib.types.package;
-        default = packages.default;
+        inherit (packages) default;
         defaultText = lib.literalMD "tetherd, built with this `pkgs`'s config";
         description = "The tetherd to run.";
       };

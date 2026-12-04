@@ -1,4 +1,8 @@
-::flake.nix
+# users/notohh/snowflake
 ::flake.lock
-::.nix/
-.workspace/awakened-poe-flake = :/projects/awakened-poe-flake
+::flake.nix
+.workspace = :[
+    ::docs/
+    :/.workspace
+]
+.modules/awakened-poe-flake = :/projects/awakened-poe-flake

@@ -71,7 +71,7 @@
   # starts from `default`, and from its region of `src`, so a new `src`
   # reaches every target.
   crateBase = crate: {config, ...}: let
-    settings = crate.settings;
+    inherit (crate) settings;
     regions = crate.regionsOf config.src;
     region = target: lib.mkIf (regions != null) regions."${target.kind}/${target.name}";
     fromDefault = target:

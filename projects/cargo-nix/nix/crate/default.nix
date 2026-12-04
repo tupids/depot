@@ -1,7 +1,7 @@
 # A crate: its library, the run of its build script, and `unit` for each of
 # its other targets.
 {lib}: let
-  inherit (lib) optionals optionalAttrs;
+  inherit (lib) optionalAttrs;
   profiles = import ./profile.nix {inherit lib;};
   closure = import ./closure.nix {inherit lib;};
   inherit

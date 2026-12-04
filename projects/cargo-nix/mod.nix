@@ -1,31 +1,34 @@
 {
-  location = "projects/cargo-nix";
-  workspace = {};
+  workspace.josh = true;
+  workspace.direnv = true;
 
-  outputs = {
-    rust-overlay,
-    mkDprint,
+  members = [./tests/omicron];
+
+  module = {
+    inputs,
     lib,
-    systems,
-    pkgsFor,
-    eachSystem,
+    config,
+    withSystem,
+    mkDprint,
+    mkDprintHook,
+    mkGitHooks,
+    src,
     ...
-  } @ pins: let
-    builds = lib.genAttrs systems (system:
+  }: let
+    builds = lib.genAttrs config.systems (system:
       import ./nix/build.nix {
-        pkgs = pkgsFor.${system};
-        inherit rust-overlay;
+        pkgs = withSystem system ({pkgs, ...}: pkgs);
+        inherit (inputs) rust-overlay;
       });
-  in
-    {
-      # The generator is built for each of the flake's systems, so a workspace on any of them runs
-      # one built for it.
-      lib = import ./nix/lib.nix {
-        inherit lib;
-        tools = lib.mapAttrs (_: build: build.tool.package.bins) builds;
-      };
-    }
-    // eachSystem ({
+  in {
+    # The generator is built for each of the flake's systems, so a workspace on any of them runs
+    # one built for it.
+    flake.lib = import ./nix/lib.nix {
+      inherit lib;
+      tools = lib.mapAttrs (_: build: build.tool.package.bins) builds;
+    };
+
+    perSystem = {
       system,
       pkgs,
       workspaceShell,
@@ -35,12 +38,39 @@
       inherit (build) rust tool;
       cargo-nix = build.lib;
 
-      dprint = import ./nix/dprint.nix {inherit pkgs mkDprint pins rust;};
+      dprint = import ./nix/dprint.nix {
+        inherit pkgs mkDprint rust;
+        pins = inputs;
+      };
       targetTable = import ./nix/toolchain/target-table.nix {inherit pkgs;};
     in {
-      inherit (build) packages;
+      # `targets` is nix/toolchain/targets.nix as nixpkgs' rustc prints it today, which
+      # update-targets copies. Building it runs rustc for every triple.
+      packages = build.packages // {targets = targetTable.file;};
 
-      formatter = dprint.fmt;
+      formatter = dprint;
+      gitHooks = mkGitHooks {
+        inherit pkgs src;
+        hooks = {
+          dprint = mkDprintHook dprint;
+          # statix.toml holds its settings.
+          statix.enable = true;
+          deadnix = {
+            enable = true;
+            # cargo-nix writes these files.
+            excludes = ["Cargo[^/]*\\.nix$"];
+            # The files of nix/lib.nix are all called with the same arguments, used or not.
+            settings.noLambdaPatternNames = true;
+          };
+          # nil reports unused bindings that deadnix misses, such as one whose name an
+          # `inherit (x) name;` repeats.
+          nil = {
+            enable = true;
+            settings.denyWarnings = true;
+            excludes = ["Cargo[^/]*\\.nix$"];
+          };
+        };
+      };
 
       buildJobs =
         {
@@ -50,34 +80,13 @@
           inherit (build.packages) docs;
         };
 
-      # nix/toolchain/targets.nix as nixpkgs' rustc prints it today, which update-targets copies.
-      # Reading it runs rustc for every triple, so it is not a package.
-      legacyPackages.targets = targetTable.file;
-
-      # Omicron is a large real workspace for testing at scale, described in
-      # tests/omicron/README.md. Building it compiles thousands of derivations, so it is not one of
-      # the checks.
-      legacyPackages.omicron = let
-        src = import ./tests/omicron/source.nix;
-        cargo = import ./tests/omicron/workspace.nix {inherit pkgs cargo-nix rust-overlay;};
-      in {
-        inherit cargo;
-        build = cargo.build {workspace = true;};
-        check = cargo.check {workspace = true;};
-        clippy = cargo.clippy {
-          workspace = true;
-          config = "${src}/clippy.toml";
-        };
-        is-current = cargo.cargoNixCheck;
-        deterministic = cargo.checkDeterministic {workspace = true;};
-      };
-
       checks =
-        import ./tests {inherit pkgs cargo-nix rust-overlay;}
+        import ./tests {
+          inherit pkgs cargo-nix;
+          inherit (inputs) rust-overlay;
+        }
         // {
           inherit (tool) clippy tests doc is-current;
-
-          dprint = dprint.check;
 
           # cargo-nix-diff compares nix/toolchain/targets.nix with what nixpkgs' rustc prints today
           # by meaning, so formatting does not count.
@@ -95,7 +104,7 @@
         inputsFrom = [workspaceShell];
         packages = [
           rust
-          dprint.fmt
+          dprint
           pkgs.just
           pkgs.jq
           pkgs.miniserve
@@ -104,5 +113,6 @@
           (import ./nix/generate-all.nix {inherit pkgs;})
         ];
       };
-    });
+    };
+  };
 }

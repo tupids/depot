@@ -2,8 +2,8 @@
 # build with cargo, wasm-bindgen, stylance and bun in the working tree, and nix builds none of it.
 {
   process-compose-flake,
-  npins,
   workspace,
+  system,
   pkgs,
   workspaceShell,
   tether,
@@ -36,10 +36,10 @@
   tools =
     [
       rust-workspace.rust
-      tether.cargo-nix.packages.generate
+      workspace.cargo-nix.packages.${system}.generate
       pkgs.cargo-nextest
       pkgs.cargo-llvm-cov
-      tether.dprint.fmt
+      tether.dprint
       pkgs.mergiraf
       pkgs.just
       pkgs.nixd

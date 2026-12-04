@@ -29,7 +29,7 @@
       {
         inherit executable;
         # Cargo's `[env]` reaches the tests it runs too.
-        env = toolchain.env;
+        inherit (toolchain) env;
         # A proc-macro's tests are built for this machine, as under cargo.
         runner = lib.optionalString (!crate.isProcMacro) (toString toolchain.runner);
         passthru = {
@@ -113,7 +113,7 @@ in
               then
                 coverageReport {
                   inherit toolchain resolution;
-                  name = result.name;
+                  inherit (result) name;
                   runs = allRuns;
                   units = map (run: run.executable) allRuns;
                   members = memberKeys;

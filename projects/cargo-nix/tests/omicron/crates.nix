@@ -100,7 +100,7 @@ in
     ingot-macros = {base, ...}: {
       src = pkgs.applyPatches {
         name = "ingot-macros-deterministic";
-        src = base.src;
+        inherit (base) src;
         patches = [./ingot-macros-deterministic.patch];
       };
     };
@@ -110,7 +110,7 @@ in
     dropshot_endpoint = {base, ...}: {
       src = pkgs.applyPatches {
         name = "dropshot-endpoint-sorted-tags";
-        src = base.src;
+        inherit (base) src;
         patches = [./dropshot-endpoint-sorted-tags.patch];
       };
     };
@@ -120,7 +120,7 @@ in
     oximeter-schema = {base, ...}: {
       src = pkgs.applyPatches {
         name = "oximeter-schema-reproducible";
-        src = base.src;
+        inherit (base) src;
         patches = [./oximeter-schema-reproducible.patch];
       };
     };

@@ -11,13 +11,7 @@ OpenTofu deployments in one AWS account (`eu-central-1`), each with its own encr
 
 ## Deploying
 
-`deploy.yml` plans and applies one deployment, with an admin's approval for each step:
-
-```sh
-gh workflow run deploy.yml -f deployment=infrastructure/runs-on
-```
-
-An admin can also apply from their checkout. Bootstrap is only ever applied this way:
+An admin applies a deployment from their checkout. There is no CI job for it at the moment:
 
 ```sh
 nix run .#infrastructure/deploy -- runs-on      # flags go to tofu apply

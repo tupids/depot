@@ -53,7 +53,7 @@ in {
         inherit pkgs;
         targets.arm = {
           triple = "aarch64-unknown-linux-gnu";
-          rustc = pkgs.rustc;
+          inherit (pkgs) rustc;
         };
       }).targets.arm.triple;
     "a target needs a triple" =
@@ -94,14 +94,14 @@ in {
   };
 
   checks = {
-    rustc = prints "${(load {rustc = pkgs.rustc;}).build {package = "app";}}/bin/app" "linked";
-    clippy = (load {clippy = pkgs.clippy;}).clippy {workspace = true;};
+    rustc = prints "${(load {inherit (pkgs) rustc;}).build {package = "app";}}/bin/app" "linked";
+    clippy = (load {inherit (pkgs) clippy;}).clippy {workspace = true;};
     # Given only nixpkgs' rustc, clippy-driver still comes from nixpkgs.
-    rustc-only-clippy = (load {rustc = pkgs.rustc;}).clippy {workspace = true;};
+    rustc-only-clippy = (load {inherit (pkgs) rustc;}).clippy {workspace = true;};
     rustc-and-clippy =
       (load {
-        rustc = pkgs.rustc;
-        clippy = pkgs.clippy;
+        inherit (pkgs) rustc;
+        inherit (pkgs) clippy;
       }).clippy
       {workspace = true;};
 

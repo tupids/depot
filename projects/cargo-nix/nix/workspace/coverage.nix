@@ -21,7 +21,7 @@
     "cfg(coverage,coverage_nightly)"
   ];
 in
-  final: previous:
+  _final: previous:
     lib.mapAttrs
     (
       _: crate:

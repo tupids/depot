@@ -1,6 +1,6 @@
 # The Nix binary cache at cache.tupids.dev, which flake.nix names as a substituter, and what
 # .github/workflows/ci.yml uploads to it with. Nothing trims it.
-{...}: let
+_: let
   settings = import ../settings.nix;
   account = settings.cloudflareAccountId;
   repository = "depot";

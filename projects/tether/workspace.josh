@@ -1,4 +1,8 @@
-::flake.nix
+# projects/tether
 ::flake.lock
-::.nix/
-.workspace/cargo-nix = :/projects/cargo-nix
+::flake.nix
+.workspace = :[
+    ::docs/
+    :/.workspace
+]
+.modules/cargo-nix = :/projects/cargo-nix
