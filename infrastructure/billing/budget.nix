@@ -1,4 +1,4 @@
-{...}: let
+_: let
   notification = type: threshold: {
     comparison_operator = "GREATER_THAN";
     notification_type = type;

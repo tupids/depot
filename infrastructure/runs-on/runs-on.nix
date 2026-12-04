@@ -1,6 +1,6 @@
 # RunsOn's flex module, from the npins pin runs-on-terraform, which mod.nix links to
 # .modules/runs-on.
-{...}: {
+_: {
   variable = {
     runs_on_email.type = "string";
     runs_on_license_key = {
