@@ -2,13 +2,14 @@
   pkgs,
   cargo-nix,
   rust-overlay,
+  src,
 }: let
   inherit (pkgs) lib;
 
   targets = import ./targets.nix {inherit pkgs;};
   android = import ./android.nix {inherit pkgs;};
   rust-workspace = import ./toolchain.nix {
-    inherit pkgs targets android;
+    inherit pkgs src targets android;
     inherit cargo-nix rust-overlay;
   };
 
@@ -42,7 +43,6 @@
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {inherit vcam;};
 in {
   inherit
-    cargo-nix
     rust-workspace
     targets
     android

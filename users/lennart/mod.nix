@@ -1,3 +1,0 @@
-{
-  location = "users/lennart";
-}

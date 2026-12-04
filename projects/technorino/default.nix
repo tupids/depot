@@ -1,7 +1,7 @@
-# Every argument falls back to the pins in ./.nix/npins, which this folder has when it is checked
-# out on its own.
+# Every argument falls back to the pins in ./.workspace/npins, which this folder has when it is
+# checked out on its own.
 {
-  npins ? import ./.nix/npins,
+  npins ? import ./.workspace/npins,
   system ? builtins.currentSystem,
   pkgs ? import npins.nixpkgs {inherit system;},
   gitHash ? "",
@@ -49,7 +49,7 @@
         "result"
         "*-source/"
         ".git"
-        ".nix/"
+        ".modules/"
         ".workspace/"
       ] ./.;
 

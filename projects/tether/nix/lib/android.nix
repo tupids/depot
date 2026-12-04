@@ -1,5 +1,5 @@
 # The SDK is unfree and has a licence to accept. nixpkgs builds it only for a
-# `pkgs` whose config does both, which default.nix's caller or nix/dev/pkgs.nix decides.
+# `pkgs` whose config does both, which default.nix's caller or mod.nix decides.
 {pkgs}: rec {
   compose = extra:
     (pkgs.androidenv.composeAndroidPackages (

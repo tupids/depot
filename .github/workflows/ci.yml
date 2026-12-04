@@ -57,7 +57,7 @@ jobs:
           key=$RUNNER_TEMP/cache.key
           (umask 077 && printf '%s' "$NIX_CACHE_SIGNING_KEY" > "$key")
 
-          nix shell --impure --expr '(import (import ./.nix/npins).nixpkgs {}).nix-fast-build' -c \
+          nix shell --impure --expr '(import (import ./.workspace/npins).nixpkgs {}).nix-fast-build' -c \
             nix-fast-build --no-nom --skip-cached \
             --eval-workers 4 --eval-max-memory-size 4096 \
             --copy-to "$NIX_CACHE_UPLOAD&secret-key=$key" --push-build-closure \
@@ -77,7 +77,7 @@ jobs:
 
           # Nix 2.35 leaves fetched sources in its tarball cache. Printing outPath forces each pin into
           # the store so it can be uploaded.
-          pins=$(nix eval --impure --raw --expr 'toString (map (pin: pin.outPath) (builtins.attrValues (removeAttrs (import ./.nix/npins) ["__functor"])))')
+          pins=$(nix eval --impure --raw --expr 'toString (map (pin: pin.outPath) (builtins.attrValues (removeAttrs (import ./.workspace/npins) ["__functor"])))')
 
           built=$(nix path-info --all --json --json-format 1 \
             | jq -r '

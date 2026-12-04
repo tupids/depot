@@ -36,11 +36,11 @@ update-targets:
 
 # Build omicron's `build`, `is-current` or `deterministic` (tests/omicron/README.md).
 omicron target="build":
-    nom build --no-link -L --keep-going .#cargo-nix/omicron.{{ target }}
+    nom build --no-link -L --keep-going .#cargo-nix/tests/omicron/{{ target }}
 
 # Time evaluating all of omicron, without building anything.
 omicron-eval:
-    time nix eval --raw .#cargo-nix/omicron.build.drvPath
+    time nix eval --raw .#cargo-nix/tests/omicron/build.drvPath
 
 # Time one builder on one project, such as `just bench ripgrep cargo-nix` (bench/README.md).
 bench *args:

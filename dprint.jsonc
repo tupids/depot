@@ -21,7 +21,7 @@
 		"projects/",
 		"users/",
 		// Written by npins and by nix.
-		".nix/npins/",
+		".workspace/npins/",
 		"flake.lock",
 		"**/node_modules",
 		".direnv/",

@@ -1,23 +1,29 @@
 {
-  location = "users/troy/dotfiles";
-  workspace.imports = ["projects/cargo-nix" "projects/technorino"];
+  workspace.josh = true;
 
-  outputs = {
-    npins,
+  dependencies = ["projects/cargo-nix" "projects/technorino"];
+
+  module = {
+    inputs,
     workspace,
-    lib,
-    pkgsFor,
-    nixpkgs,
-    x1e-nixos-config,
-    home-manager,
-    nixos-vscode-server,
-    nix-index-database,
-    lanzaboote,
-    cosmic-nightlight,
-    determinate,
     flakes,
+    withSystem,
+    mkGitHooks,
+    src,
     ...
   }: let
+    inherit
+      (inputs)
+      nixpkgs
+      x1e-nixos-config
+      home-manager
+      nixos-vscode-server
+      nix-index-database
+      lanzaboote
+      cosmic-nightlight
+      determinate
+      ;
+
     nixosSystem = args:
       import "${nixpkgs}/nixos/lib/eval-config.nix" (args
         // {
@@ -29,8 +35,8 @@
             ++ [
               {
                 nixpkgs.flake.source = nixpkgs.outPath;
-                system.nixos.revision = nixpkgs.revision;
-                system.nixos.versionSuffix = ".${builtins.substring 0 7 nixpkgs.revision}";
+                system.nixos.revision = nixpkgs.rev;
+                system.nixos.versionSuffix = ".${nixpkgs.shortRev}";
               }
             ];
         });
@@ -42,18 +48,15 @@
       system,
       extraModules ? [],
     }: let
-      # cargo-nix, lanzaboote and cosmic-nightlight build with nixpkgs as it comes, without the
-      # overlay below or unfree packages.
-      plain = pkgsFor.${system};
+      # lanzaboote and cosmic-nightlight build with nixpkgs as it comes, without the overlay below
+      # or unfree packages.
+      plain = withSystem system ({pkgs, ...}: pkgs);
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
         overlays = [
           (final: prev: {
-            cargoNixLib = import workspace.cargo-nix {
-              inherit npins;
-              pkgs = plain;
-            };
+            inherit (workspace) cargo-nix;
 
             # Keep a package but drop its .desktop files (CLI tools that ship launcher entries).
             noDesktopEntry = pkg:
@@ -103,7 +106,7 @@
               cargoHash = "sha256-qN8QcKs/tITeCPb+3MsIhLRtYHqkACw2A0L/yHN/tY8=";
             };
 
-            sbctl = prev.sbctl.overrideAttrs (old: {
+            sbctl = prev.sbctl.overrideAttrs (_old: {
               version = "0.19-unstable-2026-xx-xx";
               src = final.fetchFromGitHub {
                 owner = "troykomodo";
@@ -134,7 +137,7 @@
             "${nix-index-database}/nixos-module.nix"
             "${nixos-vscode-server}/modules/vscode-server"
             (import lanzaboote {
-              inherit (npins) rust-overlay;
+              inherit (inputs) rust-overlay;
               pkgs = plain;
             }).nixosModules.lanzaboote
             (import "${cosmic-nightlight}/nix/module.nix" {
@@ -144,7 +147,8 @@
               home-manager.useGlobalPkgs = true;
               home-manager.extraSpecialArgs = {
                 inherit variables;
-                technorino = import workspace.technorino {inherit npins pkgs;};
+                # The build CI caches, with nixpkgs as it comes.
+                technorino.packages = workspace.technorino.packages.${system};
               };
               home-manager.sharedModules = [
                 "${nix-index-database}/home-manager-module.nix"
@@ -195,16 +199,39 @@
       };
     };
   in {
-    inherit nixosConfigurations;
+    flake = {
+      inherit nixosConfigurations;
 
-    packages.x86_64-linux.iso = nixosConfigurations.liveIso.config.system.build.isoImage;
-    buildJobs.x86_64-linux.framework = nixosConfigurations.framework.config.system.build.toplevel;
+      packages.x86_64-linux.iso = nixosConfigurations.liveIso.config.system.build.isoImage;
+      buildJobs.x86_64-linux.framework = nixosConfigurations.framework.config.system.build.toplevel;
+    };
+
     # The monorepo's `nix fmt` runs this with no paths, where alejandra would read stdin.
     # cargo-nix writes the Cargo.nix files, so they stay as it writes them.
-    formatter = lib.mapAttrs (_: pkgs:
-      pkgs.writeShellScriptBin "alejandra" ''
+    perSystem = {pkgs, ...}: {
+      gitHooks = mkGitHooks {
+        inherit pkgs src;
+        hooks = {
+          # statix.toml holds its settings.
+          statix.enable = true;
+          deadnix = {
+            enable = true;
+            # cargo-nix writes these files.
+            excludes = ["Cargo\\.nix$"];
+          };
+          # nil reports unused bindings that deadnix misses, such as one whose name an
+          # `inherit (x) name;` repeats.
+          nil = {
+            enable = true;
+            settings.denyWarnings = true;
+            excludes = ["Cargo\\.nix$"];
+          };
+        };
+      };
+
+      formatter = pkgs.writeShellScriptBin "alejandra" ''
         exec ${pkgs.alejandra}/bin/alejandra --exclude ./home/modules/cabin/Cargo.nix -q --exclude ./system/modules/cabin-ec/Cargo.nix "''${@:-.}"
-      '')
-    pkgsFor;
+      '';
+    };
   };
 }

@@ -5,9 +5,9 @@
 {
   lib,
   pkgs,
-  cargoNixLib,
+  cargo-nix,
 }:
-(cargoNixLib.fromCargoLock {
+(cargo-nix.lib.fromCargoLock {
   src = ./.;
   cargoNix = ./Cargo.nix;
   toolchain.pkgs = pkgs;

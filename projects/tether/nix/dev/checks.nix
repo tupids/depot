@@ -3,8 +3,8 @@
   home-manager,
   pkgs,
   tether,
-  mkOutputs,
-  consumer,
+  buildFor,
+  modules,
   ...
 }: let
   inherit (pkgs) lib;
@@ -47,8 +47,6 @@ in {
           run.env."CARGO_TARGET_${pkgs.stdenv.hostPlatform.rust.cargoEnvVarTarget}_RUNNER" = "${vcamRunner}";
         })
       );
-
-      dprint = tether.dprint.check;
     }
     // lib.concatMapAttrs (_: component: component.checks or {}) tether.components
     // {
@@ -56,12 +54,10 @@ in {
       # the Android SDK's licence. nixpkgs is imported again because the flake's own `pkgs` already
       # carries `tetherBuild`.
       consumer-accepted =
-        (mkOutputs {
-          pkgs = import nixpkgs {
-            inherit (pkgs) config;
-            system = pkgs.stdenv.hostPlatform.system;
-          };
-        }).packages.default;
+        (buildFor (import nixpkgs {
+          inherit (pkgs) config;
+          system = pkgs.stdenv.hostPlatform.system;
+        })).packages.default;
     }
     # The test boots NixOS machines.
     // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
@@ -69,8 +65,8 @@ in {
         inherit pkgs;
         inherit home-manager;
         modules = {
-          nixos = consumer.nixosModules.default;
-          homeManager = consumer.homeModules.default;
+          nixos = modules.nixosModules.default;
+          homeManager = modules.homeModules.default;
         };
       };
     };

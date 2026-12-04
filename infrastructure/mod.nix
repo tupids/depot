@@ -1,32 +1,50 @@
-# Each sub-module is one independent OpenTofu deployment, deployed through
-# .github/workflows/deploy.yml and its approvals, except bootstrap, which an admin applies.
+# Each member is one independent OpenTofu deployment, which an admin applies from their checkout
+# (README.md).
 {
-  location = "infrastructure";
-  workspace = {};
-  include = [./billing ./bootstrap ./runs-on];
+  workspace.josh = true;
 
-  outputs = {
+  members = [./billing ./bootstrap ./runs-on];
+
+  module = {
+    inputs,
     mkDprint,
-    dprint-plugin-alejandra,
-    dprint-plugin-shfmt,
-    eachSystem,
+    mkDprintHook,
+    mkGitHooks,
+    src,
     ...
-  }:
-    eachSystem ({pkgs, ...}: let
-      dprint = mkDprint {
+  }: {
+    perSystem = {
+      config,
+      pkgs,
+      ...
+    }: {
+      formatter = mkDprint {
         inherit pkgs;
-        src = ./.;
         plugins = with pkgs.dprint-plugins; [
-          dprint-plugin-alejandra
-          dprint-plugin-shfmt
+          inputs.dprint-plugin-alejandra
+          inputs.dprint-plugin-shfmt
           dprint-plugin-markdown
           dprint-plugin-biome
           g-plane-pretty_yaml
         ];
       };
-    in {
-      formatter = dprint.fmt;
-      checks.dprint = dprint.check;
+
+      gitHooks = mkGitHooks {
+        inherit pkgs src;
+        hooks = {
+          dprint = mkDprintHook config.formatter;
+          statix.enable = true;
+          deadnix.enable = true;
+          # nil reports unused bindings that deadnix misses, such as one whose name an
+          # `inherit (x) name;` repeats.
+          nil = {
+            enable = true;
+            settings.denyWarnings = true;
+          };
+        };
+      };
+
       packages = import ./bootstrap {inherit pkgs;};
-    });
+    };
+  };
 }
