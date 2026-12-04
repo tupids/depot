@@ -38,9 +38,9 @@ checks. Run one check with `nix build .#checks.<system>.tether/<name>`.
 
 ## The Android SDK's licence
 
-The dev shell and the checks accept the Android SDK's licence. What consumers get from
-[default.nix](../default.nix), the packages, the modules and the overlay, builds from the `pkgs` of
-whoever uses it, so they accept it in their own nixpkgs config.
+The dev shell, the checks and the flake's packages accept the Android SDK's licence. What consumers
+get from [default.nix](../default.nix), and the modules and the overlay from the flake as well,
+builds with the nixpkgs config of whoever uses it, so they accept it there.
 
 ## Where the build lives
 
@@ -48,12 +48,12 @@ Each component has a `package.nix` next to its source, which holds its packages,
 processes. [nix/lib](../nix/lib) holds what they share, and
 [nix/lib/build.nix](../nix/lib/build.nix) wires the components together.
 
-[default.nix](../default.nix) is what consumers get: the packages, the NixOS and home-manager
-modules in [nix/modules](../nix/modules), and the overlay. [mod.nix](../mod.nix) is tether's module
-in the workspace. It gives the flake those, and the development side from [nix/dev](../nix/dev):
-[pkgs.nix](../nix/dev/pkgs.nix) builds every component with the licence accepted,
+[mod.nix](../mod.nix) is tether's module in the workspace. It gives the flake the packages, the
+NixOS and home-manager modules in [nix/modules](../nix/modules) and the overlay. It also sets the
+`pkgs` that has the licence accepted, and takes the development side from [nix/dev](../nix/dev):
 [checks.nix](../nix/dev/checks.nix) holds the checks, and [shell.nix](../nix/dev/shell.nix) the dev
-shell and its processes.
+shell and its processes. [default.nix](../default.nix) gives people without flakes the packages, the
+modules and the overlay from that same module, for their `pkgs`.
 
 ## After changing dependencies
 
