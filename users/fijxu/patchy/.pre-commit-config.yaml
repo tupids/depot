@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=https://www.schemastore.org/pre-commit-config.json
+repos:
+  - repo: local
+    hooks:
+      - id: crystal-format
+        name: Check Patchy Formatting (crystal tool format --check)
+        entry: crystal tool format --check
+        language: system
+        types: [crystal]
+      - id: ameba-lint
+        name: Run Ameba Linter (ameba)
+        entry: ameba
+        language: system
+        types: [crystal]
+      - id: crystal-spec
+        name: Run Tests (crystal spec)
+        entry: crystal spec --verbose
+        language: system
+        always_run: true
+        pass_filenames: false
+        verbose: true

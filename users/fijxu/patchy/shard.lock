@@ -1,0 +1,82 @@
+version: 2.0
+shards:
+  ameba:
+    git: https://github.com/crystal-ameba/ameba.git
+    version: 1.7.0
+
+  awscr-s3:
+    git: https://github.com/taylorfinnell/awscr-s3.git
+    version: 0.11.0
+
+  awscr-signer:
+    git: https://github.com/taylorfinnell/awscr-signer.git
+    version: 0.9.0
+
+  backtracer:
+    git: https://github.com/sija/backtracer.cr.git
+    version: 1.2.4
+
+  baked_file_handler:
+    git: https://github.com/ralsina/baked_file_handler.git
+    version: 0.1.5
+
+  baked_file_system:
+    git: https://github.com/schovi/baked_file_system.git
+    version: 0.14.1
+
+  base58:
+    git: https://github.com/crystal-china/base58.cr.git
+    version: 0.1.0+git.commit.0e2c44d16a8098b00d8bf0b74add8bb9ea2f1c5f
+
+  db:
+    git: https://github.com/crystal-lang/crystal-db.git
+    version: 0.15.0
+
+  exception_page:
+    git: https://github.com/crystal-loot/exception_page.git
+    version: 0.5.0
+
+  flib:
+    git: https://codeberg.org/fijxu/flib.git
+    version: 0.1.3+git.commit.b6478c66604cfda01743bef0dbe7ca6a534feefb
+
+  kemal:
+    git: https://github.com/kemalcr/kemal.git
+    version: 1.15.0
+
+  lru:
+    git: https://github.com/fijxu/crystal-lru.git
+    version: 1.0.5
+
+  markd:
+    git: https://github.com/icyleaf/markd.git
+    version: 0.6.0
+
+  radix:
+    git: https://github.com/luislavena/radix.git
+    version: 0.4.1
+
+  redis:
+    git: https://github.com/jgaskins/redis.git
+    version: 0.16.0
+
+  reply:
+    git: https://github.com/i3oris/reply.git
+    version: 0.4.0
+
+  sanitize:
+    git: https://github.com/straight-shoota/sanitize.git
+    version: 0.1.0+git.commit.75c141b619c77956e88f557149566cd28876398b
+
+  source-typer:
+    git: https://github.com/vici37/cr-source-typer.git
+    version: 0.3.5+git.commit.7861972279b26be6126fb0c7da5b844c05dcc386
+
+  spectator:
+    git: https://gitlab.com/arctic-fox/spectator.git
+    version: 0.12.4
+
+  sqlite3:
+    git: https://github.com/crystal-lang/crystal-sqlite3.git
+    version: 0.24.0
+
