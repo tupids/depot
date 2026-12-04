@@ -20,9 +20,10 @@ just fmt                     # format every file with dprint
 
 - `cargo-nix/`: The generator and the helpers, built from their own `Cargo.nix`. After changing its
   `Cargo.lock`, regenerate with `just generate`.
-- `default.nix`: What consumers get: the library's functions and the packages, for a `pkgs`.
-  `mod.nix` is cargo-nix's module in the workspace, which gives the flake those and the checks and
-  the dev shell.
+- `mod.nix`: cargo-nix's module in the workspace, which gives the flake the library, the packages,
+  the checks and the dev shell.
+- `default.nix`: What consumers without flakes get from that module: the library as `lib` and the
+  packages, for a `pkgs`.
 - `nix/build.nix`: The only build of `cargo-nix/`, with the toolchain in `rust-toolchain.toml`, and
   the library and packages made from it.
 - `nix/lib.nix`: The library: the public modules merged into one set, with the generator and the
