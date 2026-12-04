@@ -1,6 +1,9 @@
 # Selecting packages: one, several, or the whole workspace.
 {
   lib,
+  cargo-nix,
+  toolchain,
+  source,
   workspace,
   prints,
   fails,
@@ -26,6 +29,17 @@ in {
         "back"
         "front"
       ];
+
+    "a filtered workspace source builds a member as the plain path does" =
+      ((cargo-nix.fromCargoLock {
+        src = lib.fileset.toSource {
+          root = source;
+          fileset = source;
+        };
+        cargoNix = source + "/Cargo.nix";
+        inherit toolchain;
+      }).build {package = "back";}).drvPath
+      == (workspace.build {package = "back";}).drvPath;
 
     "exclude leaves a member out" =
       lib.attrNames

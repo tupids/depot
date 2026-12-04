@@ -6,7 +6,6 @@
   pkgs,
 }: let
   inherit (package) source;
-  name = "${package.name}-${package.version}";
 
   sources = import ./sources.nix {inherit lib;};
   rootPath = sources.pathOf root;
@@ -42,4 +41,10 @@ in
   then "${root}/${source.path}"
   else if lib.isPath root || sources.filesOf root == null
   then rustFiles
-  else lib.fileset.intersection (sources.filesOf root) (lib.fileset.fromSource rustFiles)
+  # A filtered workspace source. The package's directory stays the root of what is kept, so the
+  # package is built from the same source as with the plain path when the filter keeps its files.
+  else
+    lib.cleanSourceWith {
+      src = rustFiles;
+      inherit (root) filter;
+    }
