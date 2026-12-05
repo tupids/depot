@@ -182,7 +182,7 @@ Patchy utiliza el gestor de paquetes Nix como entorno principal de desarrollo
 para instalar todas las dependencias y paquetes de desarrollo, como
 `forgejo-runner` para probar los flujos de trabajo de Actions, `pre-commit` para
 instalar los hooks de pre-commit y otras herramientas que puedes encontrar en
-[flake.nix](./flake.nix)
+[mod.nix](./mod.nix)
 
 ### Preparar el entorno de desarrollo
 

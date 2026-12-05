@@ -183,7 +183,7 @@ account).
 Patchy uses Nix package manager as it's main development environment to install
 all the development dependencies and packages like `forgejo-runner` to test
 Actions workflows, `pre-commit` to install pre-commit hooks and other tools that
-you can find in [flake.nix](./flake.nix)
+you can find in [mod.nix](./mod.nix)
 
 ### Preparing your environment for development
 
