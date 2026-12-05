@@ -7,31 +7,32 @@
 }: let
   inherit (members) views tree;
 
-  # josh mounts a single file only at its own path, written `::<path>`. The docs line has to come
-  # before `::.workspace/`. On a push josh gives a file to the first line that covers its path, so
-  # in the other order an edit to the docs lands in `.workspace/docs/` of the monorepo.
-  josh = m:
-    lib.concatStrings (
-      ["::flake.nix\n" "::flake.lock\n" ".workspace/docs = :/docs\n" "::.workspace/\n"]
-      ++ map (d: ".modules/${d.name} = :/${d.location}\n") (lib.sort (a: b: a.name < b.name) (members.needs m))
-    );
+  # The view.toml that git view lays the module's view out by: a path in the view, and the path in
+  # the monorepo that is shown there. `location` is for .workspace/members.nix, and git view
+  # ignores it. The lines are in the form dprint's TOML plugin leaves alone, because a project's
+  # formatter covers this file.
+  viewToml = m: let
+    mappings =
+      {
+        "flake.nix" = "flake.nix";
+        "flake.lock" = "flake.lock";
+        ".workspace" = ".workspace";
+        ".workspace/docs" = "docs";
+      }
+      // lib.listToAttrs (map (d: lib.nameValuePair ".modules/${d.name}" d.location) (members.needs m));
+  in ''
+    # `tupids repair` writes this file from the mod.nix files.
+    location = ${builtins.toJSON m.location}
 
-  # On a push from a view josh rewrites workspace.josh as its leading comments and then the lines in
-  # its own form, which groups and reorders them. The file is generated in that form so that a push
-  # leaves it alone. `josh-filter -p` only runs inside a repository that has a commit. The comment
-  # is the project's location, which .workspace/members.nix reads in the view.
-  joshBuilt = pkgs: m:
-    pkgs.runCommand "workspace.josh" {nativeBuildInputs = [pkgs.git pkgs.josh];} ''
-      git init --quiet
-      git -c user.name=nix -c user.email=nix@localhost commit --quiet --allow-empty --message empty
-      echo ${lib.escapeShellArg "# ${m.location}"} > $out
-      josh-filter -p --file ${pkgs.writeText "workspace.josh.in" (josh m)} >> $out
-    '';
+    [mappings]
+    ${lib.concatStrings (lib.mapAttrsToList (key: value: "${builtins.toJSON key} = ${builtins.toJSON value}\n") mappings)}'';
+
+  viewBuilt = pkgs: m: pkgs.writeText "view.toml" (viewToml m);
 
   # The file is read in place. Interpolating the folder would copy it to the store.
-  joshFile = m: m.folder + "/workspace.josh";
+  viewFile = m: m.folder + "/view.toml";
   isView = m: lib.any (view: view.location == m.location) views;
-  strays = lib.filter (m: !(isView m) && builtins.pathExists (joshFile m)) tree;
+  strays = lib.filter (m: !(isView m) && builtins.pathExists (viewFile m)) tree;
 
   envrc = ''
     # this file is generated do not modify it.
@@ -55,11 +56,11 @@
 
   commands = pkgs: ''
     ${lib.concatMapStrings (m: ''
-        install -m644 ${joshBuilt pkgs m} "$top/${m.dir}/workspace.josh"
+        install -m644 ${viewBuilt pkgs m} "$top/${m.dir}/view.toml"
       '')
       views}
     ${lib.concatMapStrings (m: ''
-        rm "$top/${m.dir}/workspace.josh"
+        rm "$top/${m.dir}/view.toml"
       '')
       strays}
     ${lib.concatMapStrings (m: ''
@@ -82,18 +83,18 @@ in {
       ''}
       stale=""
       ${lib.concatMapStrings (m: ''
-          cmp --silent ${joshBuilt pkgs m} ${
-            if builtins.pathExists (joshFile m)
-            then joshFile m
+          cmp --silent ${viewBuilt pkgs m} ${
+            if builtins.pathExists (viewFile m)
+            then viewFile m
             else "/dev/null"
-          } || stale="''${stale:+$stale, }${m.dir}/workspace.josh"
+          } || stale="''${stale:+$stale, }${m.dir}/view.toml"
         '')
         views}
       if [ -n "$stale" ]; then
         echo "$stale are missing or differ from the dependencies in the mod.nix files." >&2
       fi
       ${lib.optionalString (strays != []) ''
-        echo "${lib.concatMapStringsSep ", " (m: "${m.dir}/workspace.josh") strays} are in modules without workspace.josh." >&2
+        echo "${lib.concatMapStringsSep ", " (m: "${m.dir}/view.toml") strays} are in modules without workspace.view." >&2
       ''}
       ${lib.optionalString (staleEnvrc != []) ''
         echo "${lib.concatMapStringsSep ", " (m: "${m.dir}/.envrc") staleEnvrc} are missing or differ from the one that loads .workspace/envrc.sh." >&2

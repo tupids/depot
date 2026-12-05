@@ -101,6 +101,26 @@ fn enabled_clone_shows_a_project_with_the_work_of_the_clone() {
 }
 
 #[test]
+fn branch_from_before_the_project_does_not_stop_a_switch() {
+    let t = Test::new();
+
+    t.src(&format!("clone -q {} {}", t.url, t.view.display()));
+    t.git("checkout -q -b old");
+    t.git("rm -q -r projects/b");
+    t.commit("without b");
+    t.git("checkout -q main");
+    t.git("view enable --yes");
+    t.git("view switch projects/b");
+
+    let old = t.git("rev-parse old");
+
+    t.git("view stop");
+
+    assert_eq!(t.git("rev-parse old"), old);
+    assert_eq!(t.read("projects/b/main.txt"), "b\n");
+}
+
+#[test]
 fn enabled_clone_pushes_through_the_view() {
     let t = enabled();
 

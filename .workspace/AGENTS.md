@@ -10,8 +10,8 @@ Look at the top of the checkout.
 
 - **The monorepo** has `projects/`, `users/` and `infrastructure/`. Its top-level `AGENTS.md` shows
   the layout, and the workspace's docs are in `docs/`.
-- **A view** is one project cloned with josh. The project's files are at the top, each project it
-  depends on is in `.modules/<name>/`, and the workspace's docs are in `.workspace/docs/`.
+- **A view** is one project cloned with git view. The project's files are at the top, each project
+  it depends on is in `.modules/<name>/`, and the workspace's docs are in `.workspace/docs/`.
 
 `README.md` in the docs lists the pages. Read the page for a part before you change it.
 
@@ -45,13 +45,12 @@ whether and how agents may work on it.
 
 - The tree may have uncommitted work that is not yours. Never revert or reformat a change you did
   not make.
-- Commit and push only when asked. In a view, use `josh pull` and `josh push` in place of the git
-  commands.
+- Commit and push only when asked.
 - Never run something that changes anything outside the checkout without being asked for exactly
   that. This covers a push, a release, and a deployment such as the `apply` and `destroy` apps of
   `infrastructure`.
-- `workspace.josh` and `.envrc` are generated. Do not edit them. Run `tupids repair` after you
-  change `workspace`, `dependencies` or `members` in a `mod.nix`.
+- `view.toml` and `.envrc` are generated. Do not edit them. Run `tupids repair` after you change
+  `workspace`, `dependencies` or `members` in a `mod.nix`.
 - The pins are written by npins. Change them with `tupids deps`, never by hand.
 - nix only sees files git knows about. Run `git add -N` on a new file before you build.
 - Format a project with its own formatter: `tupids run fmt` in its folder, or `nix fmt` for
@@ -80,15 +79,15 @@ This holds for the workspace's docs and for every project that has no rule of it
 ## Changing the workspace
 
 The flake and this folder are the workspace: the code that turns every project into one flake. Every
-project shares them, and josh copies them unchanged into every view. A change to them in a view
-becomes a change to the whole monorepo once pushed.
+project shares them, and every view has them unchanged. A change to them in a view becomes a change
+to the whole monorepo once pushed.
 
 Only change them when the task is about the workspace itself, never to make one project work. Every
 project is evaluated by this code, so a mistake here breaks all of them.
 
 - Check that other projects still build the same. Compare the `drvPath` of their packages and checks
   before and after, and expect no difference except where you meant one.
-- Check a change in a view as well as in the monorepo. `josh clone <path> :workspace=<folder>` on a
+- Check a change in a view as well as in the monorepo. `git view clone --view=<folder> <path>` on a
   scratch clone gives one.
 - No project's path is written in this code. Projects are found through the `members` of the
   `mod.nix` files and reach each other by name.

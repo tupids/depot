@@ -184,7 +184,7 @@
     fmtDescription = "Formats the files of this module";
     formattersOf = location: lib.filterAttrs (_: formatter: formatter != null) (flakeOf.${location}.formatter or {});
     # What a module's folder holds that is not the module's project: the other projects, which
-    # only the monorepo's root has below it, and at the top of a view what josh mirrors there.
+    # only the monorepo's root has below it, and at the top of a view what its view.toml maps in there.
     # A project keeps its own members, as its view does.
     outsideOf = m:
       map (child: child.path) (lib.optionals (m.location == "") m.children)
@@ -236,7 +236,6 @@
     toolsShell = pkgs:
       pkgs.mkShell {
         packages = [
-          pkgs.josh
           (import ./tupids.nix {
             inherit pkgs;
             # The apps are for completion, which is too slow if it has to ask nix.

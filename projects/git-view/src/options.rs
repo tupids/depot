@@ -5,13 +5,11 @@ use clap::{Arg, ArgAction, ArgMatches, Args, FromArgMatches};
 #[derive(Args)]
 #[group(multiple = false)]
 pub struct Cut {
-    /// Only fetch commits newer than this, for example '1 year ago'. In a fetch, an older date
-    /// fetches more
+    /// Only fetch commits newer than this, for example '1 year ago'
     #[arg(long, visible_alias = "shallow-since")]
     pub since: Option<String>,
 
-    /// Only fetch about this many commits of the branch. In a fetch, a larger number fetches
-    /// more
+    /// Only fetch about this many commits
     #[arg(long = "fetch-depth", visible_alias = "depth", value_name = "COMMITS")]
     pub depth: Option<usize>,
 }
@@ -39,17 +37,17 @@ type PassedOption = (
 const CLONE_OPTIONS: &[PassedOption] = &[
     ("config", Some('c'), Some("KEY=VALUE"), "Set a config value in the view"),
     ("reference", None, Some("REPO"), "Borrow objects from a clone on this machine"),
-    ("reference-if-able", None, Some("REPO"), "The same, and go on without it if it cannot be used"),
-    ("dissociate", None, None, "Copy the borrowed objects, so the view does not depend on that clone"),
+    ("reference-if-able", None, Some("REPO"), "The same, skipped if it cannot be used"),
+    ("dissociate", None, None, "Copy the borrowed objects into the view"),
     ("shared", Some('s'), None, "Share the objects of a monorepo on this machine"),
     ("local", Some('l'), None, "Link the objects of a monorepo on this machine"),
     ("no-hardlinks", None, None, "Copy the objects of a monorepo on this machine"),
     ("no-tags", None, None, "Do not fetch tags"),
-    ("upload-pack", Some('u'), Some("PATH"), "Path of git-upload-pack on the host of the monorepo"),
-    ("server-option", None, Some("OPTION"), "An option for the server of the monorepo"),
+    ("upload-pack", Some('u'), Some("PATH"), "Path of git-upload-pack on the host"),
+    ("server-option", None, Some("OPTION"), "An option for the server"),
     ("ipv4", Some('4'), None, "Use IPv4 addresses only"),
     ("ipv6", Some('6'), None, "Use IPv6 addresses only"),
-    ("progress", None, None, "Show progress when the output is not a terminal"),
+    ("progress", None, None, "Show progress without a terminal"),
     ("verbose", Some('v'), None, "Let git clone say more"),
 ];
 
@@ -60,10 +58,10 @@ const CLONE_OPTIONS: &[PassedOption] = &[
 // rest names remotes and refs, which a view sets up itself.
 #[rustfmt::skip]
 const FETCH_OPTIONS: &[PassedOption] = &[
-    ("tags", Some('t'), None, "Fetch every tag of the monorepo"),
+    ("tags", Some('t'), None, "Fetch every tag"),
     ("no-tags", Some('n'), None, "Do not fetch tags"),
-    ("prune", Some('p'), None, "Remove branches that the monorepo no longer has, which every fetch does"),
-    ("progress", None, None, "Show progress when the output is not a terminal"),
+    ("prune", Some('p'), None, "Remove branches that the monorepo no longer has"),
+    ("progress", None, None, "Show progress without a terminal"),
     ("verbose", Some('v'), None, "Let git fetch say more"),
 ];
 

@@ -12,7 +12,7 @@ pub struct Args {
     #[command(flatten)]
     cut: Cut,
 
-    /// Fetch all the history that the view left out
+    /// Fetch all the history
     #[arg(long, conflicts_with_all = ["since", "depth"])]
     unshallow: bool,
 

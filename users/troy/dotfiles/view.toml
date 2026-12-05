@@ -1,0 +1,10 @@
+# `tupids repair` writes this file from the mod.nix files.
+location = "users/troy/dotfiles"
+
+[mappings]
+".modules/cargo-nix" = "projects/cargo-nix"
+".modules/technorino" = "projects/technorino"
+".workspace" = ".workspace"
+".workspace/docs" = "docs"
+"flake.lock" = "flake.lock"
+"flake.nix" = "flake.nix"

@@ -75,8 +75,8 @@ For zsh or fish, run `tupids --install-completion` once.
 
 Two files in a module's folder are generated, and never edited by hand:
 
-- `workspace.josh` describes the module's [view](views.md) to josh. A module has one when its
-  `mod.nix` sets [`workspace.josh = true;`](mod-nix.md#workspace).
+- `view.toml` describes the module's [view](views.md) to git view. A module has one when its
+  `mod.nix` sets [`workspace.view = true;`](mod-nix.md#workspace).
 - `.envrc` makes [direnv](direnv.md) load the module's dev shell. A module has one when its
   `mod.nix` sets [`workspace.direnv = true;`](mod-nix.md#workspace).
 

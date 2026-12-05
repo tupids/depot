@@ -99,15 +99,15 @@ fn repo_name(source: &str) -> &str {
 
 #[derive(clap::Args)]
 pub struct Args {
-    /// Project folder inside the monorepo, the one holding view.toml
+    /// Project folder in the monorepo
     #[arg(long, value_name = "PATH")]
     view: String,
 
-    /// Branch to check out. Defaults to the monorepo's default branch
+    /// Branch to check out
     #[arg(short, long)]
     branch: Option<String>,
 
-    /// Fetch only the branch that is checked out. `git checkout` fetches another one
+    /// Fetch only the branch that is checked out
     #[arg(long)]
     single_branch: bool,
 
@@ -120,7 +120,7 @@ pub struct Args {
     /// Path or URL of the monorepo
     repo: String,
 
-    /// Folder to create the view in. Defaults to the name of the monorepo
+    /// Folder to create the view in
     dir: Option<PathBuf>,
 }
 

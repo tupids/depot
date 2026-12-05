@@ -324,14 +324,18 @@ fn check_new_mappings(repo: &Repo, before: ObjectId, after: ObjectId, path: &str
     repo.check_view_toml(after, &text)
 }
 
+/// Each commit with the monorepo commit it became.
+type Landed = Vec<(ObjectId, ObjectId)>;
+
 /// Turns the commits of `new` that the monorepo does not have into monorepo commits. Returns
-/// the monorepo commit for `new`, and each commit with what it became, parents first.
+/// the monorepo commit for `new`, and each commit with what it became, parents first. There is
+/// no monorepo commit for `new` if it is not built on a commit of the view. Its commits are
+/// then from before the project existed, or from history outside the monorepo.
 pub fn to_mono(
     repo: &mut Repo,
     new: ObjectId,
     path: Option<&str>,
-    name: &str,
-) -> Result<(ObjectId, Vec<(ObjectId, ObjectId)>)> {
+) -> Result<(Option<ObjectId>, Landed)> {
     let landed = read_map(&repo.dir)?;
     let carried = read_carried(repo)?;
     let mono_tips: Vec<ObjectId> = repo.refs(MONO)?.into_iter().map(|(_, id)| id).collect();
@@ -345,9 +349,16 @@ pub fn to_mono(
         let short = commit.to_hex_with_len(8);
         let stands_in = repo.find_ref(&format!("refs/replace/{commit}"))?.is_some();
 
+        // `git view switch` notes each commit it brings along with the commit itself. One from
+        // before the project existed has no stand-in, and only the note tells it from a commit
+        // made in the view.
+        let brought = carried
+            .get(&commit)
+            .is_some_and(|was| was.contains(&commit));
+
         // A commit goes to the monorepo as it is when it was made while the whole monorepo
-        // was shown, or when `git view switch` left it as a monorepo commit with a stand-in.
-        let Some(path) = path.filter(|_| !stands_in) else {
+        // was shown, or when `git view switch` left it as a monorepo commit.
+        let Some(path) = path.filter(|_| !stands_in && !brought) else {
             known.insert(commit, commit);
             pairs.push((commit, commit));
 
@@ -437,9 +448,9 @@ pub fn to_mono(
 
     // A branch can also be put on a commit the monorepo already has, as after `git reset`.
     let target = match known.get(&new) {
-        Some(target) => *target,
-        None if !pushed.contains(&new) => new,
-        None => bail!("{name} is not built on a commit of the view. Use: git pull --rebase"),
+        Some(target) => Some(*target),
+        None if !pushed.contains(&new) => Some(new),
+        None => None,
     };
 
     Ok((target, pairs))
@@ -457,7 +468,11 @@ pub fn pre_receive(dir: &str) -> Result<()> {
             bail!("{name}: only branch updates can be pushed through the view");
         }
 
-        let (target, pairs) = to_mono(&mut repo, new, path.as_deref(), &name)?;
+        let (target, pairs) = to_mono(&mut repo, new, path.as_deref())?;
+        let target = target.with_context(|| {
+            format!("{name} is not built on a commit of the view. Use: git pull --rebase")
+        })?;
+
         let mut command = repo.command();
 
         command.args(["push", "-q"]);

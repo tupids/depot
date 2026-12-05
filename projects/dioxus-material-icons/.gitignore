@@ -5,3 +5,4 @@
 ### Rust
 target/
 Cargo.lock
+.direnv

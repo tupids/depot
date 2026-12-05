@@ -8,8 +8,8 @@ with the details, and this page links to them.
 
 Nix with flakes turned on. Everything else comes from the dev shells.
 
-Clone the whole repository with git, or one project with josh. The [README](README.md#cloning) has
-both commands.
+Clone the whole repository with git, or one project with git view. The [README](README.md#cloning)
+has both commands.
 
 ## How the repository works
 
@@ -30,7 +30,7 @@ both commands.
 ## Everyday commands
 
 ```sh
-nix develop                                       # the tools shell, with josh and tupids
+nix develop                                       # the tools shell, with tupids
 nix develop .#tether                              # a project's dev shell
 nix fmt                                           # format everything, each project by its own rules
 nix build .#checks.x86_64-linux.tether/clippy     # build one check
@@ -38,13 +38,13 @@ nix build .#checks.x86_64-linux.tether/clippy     # build one check
 
 `tupids` is the workspace's command, and every dev shell has it:
 
-| Command         | What it does                                              |
-| --------------- | --------------------------------------------------------- |
-| `tupids run`    | Runs an app of a project, such as `tupids run fmt`        |
-| `tupids deps`   | Changes the pins                                          |
-| `tupids repair` | Writes the generated files, `workspace.josh` and `.envrc` |
-| `tupids hooks`  | Picks the projects whose git hooks run before a commit    |
-| `tupids help`   | Shows the help of a command                               |
+| Command         | What it does                                           |
+| --------------- | ------------------------------------------------------ |
+| `tupids run`    | Runs an app of a project, such as `tupids run fmt`     |
+| `tupids deps`   | Changes the pins                                       |
+| `tupids repair` | Writes the generated files, `view.toml` and `.envrc`   |
+| `tupids hooks`  | Picks the projects whose git hooks run before a commit |
+| `tupids help`   | Shows the help of a command                            |
 
 [Projects](docs/projects.md#tupids) has every form of these.
 
@@ -76,6 +76,6 @@ existing repository with `git subtree add`.
 
 ## Working in a view
 
-A [view](docs/views.md) is one project cloned with josh. It has the same `flake.nix` and
-`.workspace/`, so the commands above work there. Use `josh pull` and `josh push` in place of the git
-commands. This page is not part of a view. The docs are, at `.workspace/docs/`.
+A [view](docs/views.md) is one project cloned with git view. It has the same `flake.nix` and
+`.workspace/`, so the commands above work there, and so do plain `git pull` and `git push`. This
+page is not part of a view. The docs are, at `.workspace/docs/`.

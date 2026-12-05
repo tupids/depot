@@ -1,5 +1,5 @@
 {
-  workspace.josh = true;
+  workspace.view = true;
   workspace.direnv = true;
 
   dependencies = ["projects/cargo-nix"];
@@ -23,7 +23,13 @@
       cargo = workspace.cargo-nix.lib.fromCargoLock {
         inherit src;
         cargoNix = ./Cargo.nix;
-        toolchain.pkgs = pkgs;
+        toolchain = {
+          inherit pkgs;
+          targets.static = {
+            triple = pkgs.pkgsStatic.stdenv.hostPlatform.rust.rustcTarget;
+            pkgs = pkgs.pkgsStatic;
+          };
+        };
       };
 
       # The tests run git, and ssh-keygen for the signing test. sshd is left out because the
@@ -33,8 +39,13 @@
         ln -s ${pkgs.openssh}/bin/ssh-keygen $out/bin/
       '';
     in {
-      packages.default = cargo.build {package = "git-view";};
-      buildJobs = {inherit (config.packages) default;};
+      packages = {
+        default = cargo.build {package = "git-view";};
+        # Runs on any Linux of this architecture, with or without nix. The release is this build.
+        static = cargo.toolchain.static.build {package = "git-view";};
+      };
+
+      buildJobs = {inherit (config.packages) default static;};
 
       formatter = mkDprint {
         inherit pkgs;
@@ -80,6 +91,10 @@
         };
         cargo-nix = cargo.cargoNixCheck;
         tests = cargo.test {
+          workspace = true;
+          run.nativeBuildInputs = [pkgs.git ssh-keygen];
+        };
+        tests-static = cargo.toolchain.static.test {
           workspace = true;
           run.nativeBuildInputs = [pkgs.git ssh-keygen];
         };

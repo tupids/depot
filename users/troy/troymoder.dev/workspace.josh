@@ -1,7 +1,0 @@
-# users/troy/troymoder.dev
-::flake.lock
-::flake.nix
-.workspace = :[
-    ::docs/
-    :/.workspace
-]

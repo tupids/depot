@@ -70,7 +70,10 @@ pub fn switch(path: Option<String>, edited: Option<Vec<u8>>) -> Result<()> {
     // commit that a push would make of it, which every layout can show.
     // shortcut: only branches are handled. A commit on a detached HEAD keeps its old layout.
     for (name, tip) in repo.refs("refs/heads/")? {
-        let (mono, _) = to_mono(&mut repo, tip, old.as_deref(), &name)?;
+        let (mono, _) = to_mono(&mut repo, tip, old.as_deref())?;
+
+        // A branch that is not built on a commit of the view stays where it is.
+        let mono = mono.unwrap_or(tip);
 
         if tip == head {
             head_mono = mono;

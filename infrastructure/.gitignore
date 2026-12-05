@@ -5,3 +5,4 @@ state.tfbackend
 *.tfstate
 *.tfstate.*
 **/*.env
+.direnv/

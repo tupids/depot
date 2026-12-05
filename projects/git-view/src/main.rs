@@ -17,21 +17,16 @@ use clap::{Parser, Subcommand};
 use crate::commands::{checkout, clone, man, setup, switch};
 use crate::repo::{Repo, view_dir};
 
-/// Views of one project of a monorepo.
+// The released binary links musl statically, and musl's own allocator is slow.
+#[cfg(target_env = "musl")]
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
+/// Shows one project of a monorepo as a repository of its own.
 ///
-/// A view shows the project in the layout its view.toml describes, on the monorepo's own commits.
-/// Every monorepo commit gets a local stand-in: the same commit with the files where the view shows
-/// them. Git shows the stand-in wherever it reads the commit (`git replace`). So `git log` has the
-/// real monorepo hashes, there is no extra commit in the history, and amend, rebase, reset and merge
-/// work as in any repo.
-///
-/// Plain `git pull` and `git push` work in a view. A push turns your commits into monorepo commits
-/// and moves the branch onto them. After changing pushed commits, publish with
-/// `git push --force-with-lease`.
-///
-/// Put this program on your PATH under the name git-view.
+/// Plain `git pull` and `git push` work in a view, and every commit keeps its monorepo hash.
 #[derive(Parser)]
-#[command(name = "git view", bin_name = "git view", about)]
+#[command(name = "git view", bin_name = "git view")]
 pub struct Cli {
     #[command(subcommand)]
     command: Action,
@@ -39,65 +34,59 @@ pub struct Cli {
 
 #[derive(Subcommand)]
 enum Action {
-    /// Make a view of one project of a monorepo. Every branch is fetched with its whole
-    /// history, and only the files of the view are downloaded
+    /// Make a view of one project of a monorepo
     Clone(clone::Args),
 
-    /// Show another project of the monorepo here. Commits, changes and untracked files come
-    /// along. A switch that fails leaves everything as it was
+    /// Show another project of the monorepo here
     Switch {
-        /// Project folder inside the monorepo, the one holding view.toml
+        /// Project folder in the monorepo
         path: String,
     },
 
-    /// Show the whole monorepo here, with every file at its place in the monorepo
+    /// Show the whole monorepo here
     Stop,
 
-    /// Show the project of this view and where each of its folders comes from
+    /// Print the project of this view and its mappings
     Show,
 
-    /// Make the files match view.toml again, after editing it
+    /// Lay the view out by an edited view.toml
     Refresh,
 
-    /// Fetch from the monorepo, as `git fetch` does, with the options that it cannot pass on.
-    /// Use it to fetch older history into a view made with --fetch-depth or --since
+    /// Fetch older history or tags from the monorepo
     Fetch(commands::fetch::Args),
 
-    /// Write this view's hooks and settings again, after moving this program
+    /// Write the hooks and settings again, after moving the view or this program
     Install,
 
-    /// Make a view of the plain `git clone` of a monorepo that you are in. It shows the whole
-    /// monorepo until `git view switch`. The remote origin becomes remote-origin, and hooks
-    /// and settings are added
+    /// Turn a plain clone of the monorepo into a view
     Enable {
-        /// Do not ask before changing the clone
+        /// Do not ask first
         #[arg(short, long)]
         yes: bool,
     },
 
-    /// Make a plain `git clone` of this view again. It shows the whole monorepo, origin is
-    /// the monorepo again, and the hooks and settings of the view are removed
+    /// Turn this view back into a plain clone
     Disable {
-        /// Do not ask before changing the clone
+        /// Do not ask first
         #[arg(short, long)]
         yes: bool,
     },
 
-    /// Print the manual page. Git answers `git view --help` with `man git-view`
+    /// Print the manual page
     #[command(hide = true)]
     Man,
 
-    /// The commands that git and the hooks of a view run. Each gets the git directory of the view
+    /// Commands that git and the hooks of a view run
     #[command(subcommand, hide = true)]
     GitHook(Hook),
 }
 
 #[derive(Subcommand)]
 enum Hook {
-    /// Answers `git fetch origin`: fetches the monorepo, then serves its commits
+    /// Answers `git fetch origin`
     UploadPack { dir: String },
 
-    /// Answers `git push origin`, with the two hooks below in charge
+    /// Answers `git push origin`
     ReceivePack { dir: String },
 
     /// Turns the pushed commits into monorepo commits and pushes those
@@ -106,13 +95,13 @@ enum Hook {
     /// Prepares the pushed commits for the view
     PostReceive { dir: String },
 
-    /// The reference-transaction hook: moves the branch onto the commits a push made
+    /// Moves the branch onto the commits a push made
     Settle { dir: String },
 
-    /// The post-checkout hook, with the commit that is now checked out
+    /// The post-checkout hook
     PostCheckout { dir: String, new: String },
 
-    /// The post-merge and post-rewrite hooks: lays the view out by a view.toml they brought
+    /// The post-merge and post-rewrite hooks
     Follow { dir: String },
 }
 

@@ -464,6 +464,49 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "cc-1.13.0" = {
+      name = "cc";
+      version = "1.13.0";
+      source = { sha256 = "53b4e5299ae8fd0d9e848f3efafd5b4feed729b8c731df9d62375cb1efdc3f4e"; type = "crates-io"; };
+      edition = "2021";
+      description = "A build-time dependency for Cargo build scripts to assist in invoking the native\nC compiler to compile native C code into a static archive to be linked into Rust\ncode.\n";
+      homepage = "https://github.com/rust-lang/cc-rs";
+      repository = "https://github.com/rust-lang/cc-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cc";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { compile-commands = [ ]; jobserver = [ ]; parallel = [ "dep:jobserver" "dep:libc" ]; };
+      dependencies = [
+        {
+          name = "find-msvc-tools";
+          package = "find-msvc-tools-0.1.17";
+        }
+        {
+          name = "jobserver";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "shlex";
+          package = "shlex-2.0.1";
+        }
+        {
+          name = "libc";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+      ];
+    };
     "cfg-if-1.0.5" = {
       name = "cfg-if";
       version = "1.0.5";
@@ -1241,6 +1284,29 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "find-msvc-tools-0.1.17" = {
+      name = "find-msvc-tools";
+      version = "0.1.17";
+      source = { sha256 = "f35b0b9b788e7109a8eb0607f5c8a13495edee3ef8e246f60f0664a7cd25b277"; type = "crates-io"; };
+      edition = "2021";
+      description = "Find windows-specific tools, read MSVC versions from the registry and from COM interfaces";
+      repository = "https://github.com/rust-lang/cc-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "find_msvc_tools";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "fnv-1.0.7" = {
       name = "fnv";
       version = "1.0.7";
@@ -1463,6 +1529,12 @@ cargo-nix.mkWorkspace {
           name = "tempfile";
           package = "tempfile-3.27.0";
           kind = "dev";
+        }
+        {
+          name = "mimalloc";
+          package = "mimalloc-0.1.52";
+          uses_default_features = false;
+          target = cfg: builtins.elem "musl" (cfg.values."target_env" or [ ]);
         }
       ];
       lints = [ ];
@@ -5203,6 +5275,45 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "libmimalloc-sys-0.1.49" = {
+      name = "libmimalloc-sys";
+      version = "0.1.49";
+      source = { sha256 = "6a45a52f43e1c16f667ccfe4dd8c85b7f7c204fd5e3bf46c5b0db9a5c3c0b8e9"; type = "crates-io"; };
+      edition = "2018";
+      links = "mimalloc";
+      authors = "Octavian Oncescu <octavonce@gmail.com>";
+      description = "Sys crate wrapping the mimalloc allocator";
+      repository = "https://github.com/purpleprotocol/mimalloc_rust/tree/master/libmimalloc-sys";
+      license = "MIT";
+      targets = [
+        {
+          name = "libmimalloc_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { arena = [ ]; cty = [ "dep:cty" ]; debug = [ ]; debug_in_debug = [ ]; extended = [ "cty" ]; local_dynamic_tls = [ ]; no_thp = [ ]; override = [ ]; secure = [ ]; v2 = [ ]; win_direct_tls = [ ]; };
+      dependencies = [
+        {
+          name = "cty";
+          optional = true;
+        }
+        {
+          name = "cc";
+          package = "cc-1.13.0";
+          kind = "build";
+        }
+      ];
+    };
     "linux-raw-sys-0.12.1" = {
       name = "linux-raw-sys";
       version = "0.12.1";
@@ -5415,6 +5526,34 @@ cargo-nix.mkWorkspace {
           name = "libc";
           package = "libc-0.2.191";
           target = cfg: builtins.elem "unix" cfg.names;
+        }
+      ];
+    };
+    "mimalloc-0.1.52" = {
+      name = "mimalloc";
+      version = "0.1.52";
+      source = { sha256 = "2d4139bb28d14ad1facf21d5eb8825051b326e172d216b39f6d31df53cc97862"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Octavian Oncescu <octavonce@gmail.com>:Vincent Rouillé <vincent@speedy37.fr>:Thom Chiovoloni <chiovolonit@gmail.com>";
+      description = "Performance and security oriented drop-in allocator";
+      repository = "https://github.com/purpleprotocol/mimalloc_rust";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "mimalloc";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { debug = [ "libmimalloc-sys/debug" ]; debug_in_debug = [ "libmimalloc-sys/debug_in_debug" ]; default = [ ]; extended = [ "libmimalloc-sys/extended" ]; local_dynamic_tls = [ "libmimalloc-sys/local_dynamic_tls" ]; no_thp = [ "libmimalloc-sys/no_thp" ]; override = [ "libmimalloc-sys/override" ]; secure = [ "libmimalloc-sys/secure" ]; v2 = [ "libmimalloc-sys/v2" ]; win_direct_tls = [ "libmimalloc-sys/win_direct_tls" ]; };
+      dependencies = [
+        {
+          name = "libmimalloc-sys";
+          package = "libmimalloc-sys-0.1.49";
+          uses_default_features = false;
         }
       ];
     };
@@ -6458,6 +6597,30 @@ cargo-nix.mkWorkspace {
           crate_types = [ "lib" ];
           src_path = "src/lib.rs";
           edition = "2024";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
+    "shlex-2.0.1" = {
+      name = "shlex";
+      version = "2.0.1";
+      source = { sha256 = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"; type = "crates-io"; };
+      edition = "2018";
+      authors = "comex <comexk@gmail.com>:Fenhl <fenhl@fenhl.net>:Adrian Taylor <adetaylor@chromium.org>:Alex Touchet <alextouchet@outlook.com>:Daniel Parks <dp+git@oxidized.org>:Garrett Berg <googberg@gmail.com>";
+      description = "Split a string into shell words, like Python's shlex.";
+      repository = "https://github.com/comex/rust-shlex";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.46.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "shlex";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
         }
       ];
       features = { default = [ "std" ]; std = [ ]; };
