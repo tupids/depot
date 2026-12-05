@@ -1,8 +1,0 @@
-# `tupids repair` writes this file from the mod.nix files.
-location = "users/troy/troymoder.dev"
-
-[mappings]
-".workspace" = ".workspace"
-".workspace/docs" = "docs"
-"flake.lock" = "flake.lock"
-"flake.nix" = "flake.nix"

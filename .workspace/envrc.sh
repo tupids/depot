@@ -1,5 +1,5 @@
 # Shared by every module's .envrc, which loads it with `source` so it runs in the module's folder.
-# It lives in .workspace/ because every view has that folder, where the monorepo root
+# It lives in .workspace/ because every workspace has that folder, where the monorepo root
 # is absent.
 top=$(git rev-parse --show-toplevel)
 # .mod.envrc and .local.envrc are watched even while absent, so creating one reloads the shell.
@@ -11,7 +11,7 @@ source_env_if_exists .mod.envrc
 source_env_if_exists .local.envrc
 
 # The dev shell is named after the module's location minus projects/ or users/. At the top of a
-# checkout (the monorepo root, or a view's own module) it is the default shell.
+# checkout (the monorepo root, or a workspace's own module) it is the default shell.
 name=$(git rev-parse --show-prefix)
 name=${name%/}
 name=${name#projects/}

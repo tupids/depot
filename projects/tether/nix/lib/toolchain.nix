@@ -4,7 +4,7 @@
   pkgs,
   cargo-nix,
   rust-overlay,
-  # tether's own files. Its folder also holds `.modules/` and `.workspace/` in a view, and
+  # tether's own files. Its folder also holds `.modules/` and `.workspace/` in a workspace, and
   # their manifests are not tether's.
   src,
   targets,

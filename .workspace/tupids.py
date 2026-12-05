@@ -116,7 +116,7 @@ def available(top: Path) -> list[tuple[dict, str]]:
             for module in MODULES
             if not module["name"] or name.startswith(module["name"] + "/")
         ]
-        # A view also has its project's apps without the project's name, which no module owns.
+        # A workspace also has its project's apps without the project's name, which no module owns.
         if owners:
             module = max(owners, key=lambda module: len(module["name"]))
             found.append((module, name.removeprefix(module["name"]).removeprefix("/")))
@@ -280,7 +280,7 @@ def deps(
 ) -> None:
     """Change the pins in .workspace/npins with npins: add, update, remove, show."""
     # npins looks in ./npins by default. The pins are in .workspace/npins at the top of the
-    # checkout, in the monorepo and in a view.
+    # checkout, in the monorepo and in a workspace.
     os.execvpe(
         "npins",
         ["npins", *(arguments or [])],
@@ -290,7 +290,7 @@ def deps(
 
 @cli.command()
 def repair() -> None:
-    """Write the generated view.toml and .envrc files."""
+    """Write the generated .workspace.toml and .envrc files."""
     # The script is built from the checkout as it is now. The one a dev shell could carry is from
     # when the shell was built, which is before the change to a mod.nix that the repair is for.
     top = checkout()

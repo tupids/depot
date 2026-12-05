@@ -7,8 +7,8 @@
   module,
   # The module's folder from the top of the checkout.
   dir,
-  # True in a view.
-  inView,
+  # True in a workspace.
+  inWorkspace,
 }: {pkgs, ...} @ settings: let
   inherit (pkgs) lib;
 
@@ -22,9 +22,9 @@
         // {
           # Only the check reads `src`, and there is none without it.
           src = settings.src or (throw "mkGitHooks: this needs `src`");
-          # statix looks through the whole folder it runs in, whatever files it is given. In a view
-          # that folder also holds what its view.toml maps in, which is not the project's.
-          imports = settings.imports or [] ++ lib.optional inView {hooks.statix.settings.ignore = [".workspace" ".modules"];};
+          # statix looks through the whole folder it runs in, whatever files it is given. In a workspace
+          # that folder also holds what its .workspace.toml maps in, which is not the project's.
+          imports = settings.imports or [] ++ lib.optional inWorkspace {hooks.statix.settings.ignore = [".workspace" ".modules"];};
         }))
     config
     ;

@@ -1,8 +1,6 @@
 {
-  workspace.view = true;
-  workspace.direnv = true;
-
-  dependencies = ["projects/cargo-nix"];
+  workspace.depends = ["projects/cargo-nix"];
+  direnv = true;
 
   module = {
     inputs,

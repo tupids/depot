@@ -1,6 +1,6 @@
 # The workspace's evaluator. flake.nix uses `flake`, and a project's default.nix uses `standalone`.
 # Every mod.nix is one flake-parts evaluation of its own. A module's outputs are its own and each
-# member's under the member's folder, which gives the root flake, a view's flake and what another
+# member's under the member's folder, which gives the root flake, a workspace's flake and what another
 # module sees as `workspace.<name>`.
 {
   top,
@@ -115,7 +115,7 @@
               gitHooks = pins.git-hooks;
               module = hooksIdOf m;
               inherit (m) dir;
-              inView = members.top.location != "";
+              inWorkspace = members.top.location != "";
             };
           };
         } {
@@ -127,7 +127,7 @@
             };
         };
 
-      imported = lib.concatMap (field: evaluated.options.${field}.files) ["workspace" "dependencies" "members" "inputs" "module"];
+      imported = lib.concatMap (field: evaluated.options.${field}.files) ["workspace" "direnv" "members" "inputs" "module"];
     in
       lib.throwIf (imported != []) "${file} loads ${toString (lib.unique imported)} with flake-parts' `imports`, which would merge that mod.nix into this one. List its folder in `members` instead."
       evaluated.config.flake)
@@ -184,8 +184,8 @@
     fmtDescription = "Formats the files of this module";
     formattersOf = location: lib.filterAttrs (_: formatter: formatter != null) (flakeOf.${location}.formatter or {});
     # What a module's folder holds that is not the module's project: the other projects, which
-    # only the monorepo's root has below it, and at the top of a view what its view.toml maps in there.
-    # A project keeps its own members, as its view does.
+    # only the monorepo's root has below it, and at the top of a workspace what its .workspace.toml maps in there.
+    # A project keeps its own members, as its workspace does.
     outsideOf = m:
       map (child: child.path) (lib.optionals (m.location == "") m.children)
       ++ lib.optionals (m.location == members.top.location && m.location != "") [".workspace" ".modules" "flake.nix" "flake.lock"];
@@ -311,7 +311,7 @@
         }
         (rename "" topOutputs)
       ]
-      # A view is also its project's own flake, so the project's outputs are there under its name
+      # A workspace is also its project's own flake, so the project's outputs are there under its name
       # as in the monorepo, and unprefixed as well.
       ++ lib.optional (members.top.location != "") (rename members.top.name topOutputs)
     );
@@ -322,7 +322,7 @@
     flake =
       merged
       // {
-        # The tools shell is the default one for a view of a project without a dev shell.
+        # The tools shell is the default one for a workspace of a project without a dev shell.
         devShells = lib.genAttrs systems (system: {default = shells.${system};} // merged.devShells.${system} or {});
         formatter = lib.genAttrs systems formatter;
         # What the `tupids` command builds when it runs. A copy kept in the dev shell would be as
@@ -344,7 +344,7 @@
               doc = "The `buildJobs` flake output holds derivations that CI builds.";
               inventory = flakeSchemas.lib.derivationsInventory "build job" false;
             };
-            # In the monorepo each entry is a module's library. In a view the top module's library
+            # In the monorepo each entry is a module's library. In a workspace the top module's library
             # is there unprefixed too, so its functions are entries as well.
             lib = {
               version = 1;

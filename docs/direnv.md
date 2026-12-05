@@ -5,25 +5,25 @@ are on your `PATH` without running `nix develop`. It is optional. Without it:
 
 ```sh
 nix develop .#tether    # in the monorepo
-nix develop             # in tether's view
+nix develop             # in tether's workspace
 ```
 
 With it, allow the folder once:
 
 ```sh
-cd projects/tether    # in a view, the top of the checkout
+cd projects/tether    # in a workspace, the top of the checkout
 direnv allow
 ```
 
 ## Which shell loads
 
-A module whose `mod.nix` sets [`workspace.direnv = true;`](mod-nix.md#workspace) loads its own
-default dev shell. Its `.envrc` is [generated](projects.md#generated-files), so do not edit it.
+A module whose `mod.nix` sets [`direnv = true;`](mod-nix.md#direnv) loads its own default dev shell.
+Its `.envrc` is [generated](projects.md#generated-files), so do not edit it.
 
 In a folder without one, direnv uses the nearest one above. At the top of the monorepo that is the
-tools shell, with `tupids`. At the top of a view it is the project's shell.
+tools shell, with `tupids`. At the top of a workspace it is the project's shell.
 
-The shell reloads when the flake, the workspace or the module's `mod.nix` changes.
+The shell reloads when the flake, `.workspace/` or the module's `mod.nix` changes.
 
 ## `.mod.envrc`
 

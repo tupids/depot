@@ -1,7 +1,7 @@
 # Names
 
 A flake has one flat list of packages, one of checks, one of dev shells, and so on. Every module
-writes into those lists, so the workspace puts the module's name in front of what it defines. A
+writes into those lists, so the depot puts the module's name in front of what it defines. A
 `mod.nix` writes plain names such as `default` and `docs`, and never the prefix.
 
 ## The module's name
@@ -35,16 +35,16 @@ For an output `<x>` of a module `<name>`:
 The rule covers the outputs a flake is known to have: packages, checks, dev shells, apps, build
 jobs, modules, overlays, templates and configurations. `lib` goes under the module's name whole. Any
 other output does not reach the flake, and only a module that depends on this one can read it
-([`mod.nix`](mod-nix.md#dependencies)).
+([`mod.nix`](mod-nix.md#workspace)).
 
 The names in deploy-rs's `deploy.nodes` get the prefix too. A name that two modules define is an
 error.
 
-## In a view
+## In a workspace
 
-A view has its project's outputs twice: under the project's name, as in the monorepo, and with no
-prefix. So `nix build .#cargo-nix/docs` works in both places, and `nix build .#docs` works in the
-view.
+A workspace has its project's outputs twice: under the project's name, as in the monorepo, and with
+no prefix. So `nix build .#cargo-nix/docs` works in both places, and `nix build .#docs` works in the
+workspace.
 
 ## On the command line
 

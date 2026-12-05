@@ -1,6 +1,6 @@
 {
-  workspace.view = true;
-  workspace.direnv = true;
+  workspace = {};
+  direnv = true;
 
   module = {
     mkGitHooks,

@@ -1,19 +1,19 @@
 {
-  workspace.direnv = true;
+  workspace = {};
+  direnv = true;
 
   members = let
     folders = dir: let
       entries = builtins.readDir dir;
     in
       map (name: dir + "/${name}") (builtins.filter (name: entries.${name} == "directory") (builtins.attrNames entries));
-    projects = folders ./projects;
-    lacking = builtins.filter (dir: !builtins.pathExists (dir + "/mod.nix")) projects;
+    # A person's folder under users/ is a module that lists their projects itself.
+    listed = folders ./projects ++ folders ./users;
+    lacking = builtins.filter (dir: !builtins.pathExists (dir + "/mod.nix")) listed;
   in
-    assert lacking == [] || throw "these projects have no mod.nix: ${toString (map baseNameOf lacking)}";
-      [./infrastructure]
-      ++ projects
-      # A member's folder holds their projects, and one without a mod.nix is not part of the flake.
-      ++ builtins.filter (dir: builtins.pathExists (dir + "/mod.nix")) (builtins.concatMap folders (folders ./users));
+    assert lacking == [] || throw "these folders have no mod.nix: ${toString lacking}";
+    # A workspace of the root has none of its members, so a folder that is absent is skipped.
+      builtins.filter builtins.pathExists [./infrastructure] ++ listed;
 
   module = {
     inputs,

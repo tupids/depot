@@ -1,7 +1,5 @@
 {
-  workspace.view = true;
-
-  dependencies = ["projects/cargo-nix" "projects/technorino"];
+  workspace.depends = ["projects/cargo-nix" "projects/technorino"];
 
   module = {
     inputs,

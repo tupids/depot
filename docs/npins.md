@@ -39,13 +39,13 @@ tupids deps remove rust-overlay
 
 The pins are never edited by hand.
 
-A view has all of the pins, including the ones only other projects use. A pin changed in a view is
-changed for every project once pushed, and the other projects' checks run on it in CI.
+A workspace has all of the pins, including the ones only other projects use. A pin changed in a
+workspace is changed for every project once pushed, and the other projects' checks run on it in CI.
 
 ## Using your own nixpkgs
 
-The flake's only input is `nixpkgs`, and it is there for consumers. Someone who uses a view as a
-flake input points it at their own nixpkgs, and everything builds with theirs:
+The flake's only input is `nixpkgs`, and it is there for consumers. Someone who uses a workspace as
+a flake input points it at their own nixpkgs, and everything builds with theirs:
 
 ```nix
 inputs.tether.inputs.nixpkgs.follows = "nixpkgs";

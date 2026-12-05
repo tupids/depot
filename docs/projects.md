@@ -5,15 +5,15 @@ and the project decides all of it: the language, the build, the formatter, the d
 style, whether and how AI agents may work on it. Nothing outside the folder sets rules for what is
 inside. The same goes for a member's folder in `users/` and for `infrastructure/`.
 
-What a project gives the workspace is one file, its [`mod.nix`](mod-nix.md). In return it gets the
-pins, the shared nixpkgs, CI and the cache.
+What a project gives the depot is one file, its [`mod.nix`](mod-nix.md). In return it gets the pins,
+the shared nixpkgs, CI and the cache.
 
-A project never reaches into another one's folder. It names the other project in `dependencies` and
-uses it by name.
+A project never reaches into another one's folder. It names the other project in `workspace.depends`
+and uses it by name.
 
 ## `tupids`
 
-`tupids` is the workspace's command. It is in every dev shell.
+`tupids` is the depot's command. It is in every dev shell.
 
 | Command                             | What it does                                          |
 | ----------------------------------- | ----------------------------------------------------- |
@@ -43,12 +43,12 @@ tupids run --show '*:*'             # every app there is
 tupids run fmt -- --help            # what follows `--` goes to the app
 ```
 
-`tupids r` is short for `tupids run`. In a view the modules are the project and its members.
+`tupids r` is short for `tupids run`. In a workspace the modules are the project and its members.
 
 ### Git hooks
 
-A module's [`gitHooks`](mod-nix.md#outputs-the-workspace-adds) are off until you turn them on, and
-the choice is for your checkout only.
+A module's [`gitHooks`](mod-nix.md#outputs-the-depot-adds) are off until you turn them on, and the
+choice is for your checkout only.
 
 ```sh
 tupids hooks                      # pick from a list: space flips, a flips all, u undoes, q leaves
@@ -75,16 +75,20 @@ For zsh or fish, run `tupids --install-completion` once.
 
 Two files in a module's folder are generated, and never edited by hand:
 
-- `view.toml` describes the module's [view](views.md) to git view. A module has one when its
-  `mod.nix` sets [`workspace.view = true;`](mod-nix.md#workspace).
+- `.workspace.toml` describes the module's [workspace](workspaces.md) to git ws. A module has one
+  when its `mod.nix` has [`workspace`](mod-nix.md#workspace).
 - `.envrc` makes [direnv](direnv.md) load the module's dev shell. A module has one when its
-  `mod.nix` sets [`workspace.direnv = true;`](mod-nix.md#workspace).
+  `mod.nix` sets [`direnv = true;`](mod-nix.md#direnv).
 
-After changing `workspace`, `dependencies` or `members` in a `mod.nix`, write them again:
+After changing `workspace`, `direnv` or `members` in a `mod.nix`, write them again:
 
 ```sh
 tupids repair
 ```
+
+It also writes what every checkout ignores, such as `result` and `.direnv`, as a marked block in the
+`.gitignore` of the monorepo's root and of each module with a workspace. The rest of that file is
+yours.
 
 The `workspace` check fails while one of them is missing or stale, and CI builds it:
 
@@ -94,7 +98,7 @@ nix build .#checks.x86_64-linux.workspace
 
 ## Adding a project
 
-This is done in the monorepo. A view holds one project and cannot add another.
+This is done in the monorepo. A workspace holds one project and cannot add another.
 
 1. Make the project's folder: `projects/<name>/`, or `users/<login>/<name>/` for a project of your
    own.
@@ -103,8 +107,9 @@ This is done in the monorepo. A view holds one project and cannot add another.
 4. Run `tupids repair`.
 5. Add the project's owner to `CODEOWNERS`.
 
-Every folder in `projects/` has to have a `mod.nix`. A folder in a member's folder without one is
-simply not part of the flake.
+Every folder in `projects/` and in `users/` has to have a `mod.nix`. The one of `users/<login>/`
+lists that person's projects, and a folder in there without a `mod.nix` is simply not part of the
+flake.
 
 ### Bringing in an existing repository
 
