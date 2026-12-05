@@ -1,0 +1,8 @@
+# projects/git-view
+::flake.lock
+::flake.nix
+.workspace = :[
+    ::docs/
+    :/.workspace
+]
+.modules/cargo-nix = :/projects/cargo-nix

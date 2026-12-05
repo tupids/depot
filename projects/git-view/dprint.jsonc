@@ -1,0 +1,41 @@
+{
+	// The plugins are pinned in nix and passed by the formatter in mod.nix, so this file only holds
+	// their settings.
+	"lineWidth": 100,
+	"useTabs": true,
+	"alejandra": {
+		"useTabs": false,
+		"indentWidth": 2,
+	},
+	"exec": {
+		"cwd": "${configDir}",
+		"commands": [
+			{
+				"command": "rustfmt --edition 2024",
+				"exts": ["rs"],
+			},
+		],
+	},
+	"markdown": {
+		"textWrap": "always",
+	},
+	"toml": {
+		"useTabs": false,
+		"indentWidth": 4,
+		// Keeps the order the manifest is written in.
+		"cargo.applyConventions": false,
+	},
+	"excludes": [
+		// In a josh view these are the workspace's shared files and the linked
+		// projects, which their own formatters own.
+		".modules/",
+		".workspace/",
+		"flake.nix",
+		"flake.lock",
+		// cargo-nix writes this file.
+		"Cargo.nix",
+		".direnv/",
+		"result",
+		"target/",
+	],
+}
