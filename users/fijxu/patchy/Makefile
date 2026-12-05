@@ -1,4 +1,4 @@
-.PHONY: build build-static run fmt typer clean check-shards test
+.PHONY: build build-static run fmt lint typer clean check-shards test container
 
 PROGRAM_NAME=patchy
 
@@ -23,8 +23,12 @@ run: check-shards
 check-shards:
 	shards check
 
+# dprint-fmt and ameba come from the Nix dev shell.
 fmt:
-	crystal tool format ./src ./spec
+	dprint-fmt
+
+lint:
+	ameba
 
 test:
 	crystal spec --error-trace
@@ -32,8 +36,9 @@ test:
 typer:
 	./bin/typer --progress --stats ./src/$(PROGRAM_NAME).cr src
 
-lint-workflow:
-	forgejo-runner exec --job lint --image ghcr.io/catthehacker/ubuntu:act-24.04
+container:
+	nix build --out-link container-image '.#"fijxu/patchy/container"'
+	docker load < container-image
 
 clean:
 	rm -rf data

@@ -179,10 +179,12 @@ Si Patchy aún no está disponible en tu idioma, no dudes en traducirlo: <https:
 ## Desarrollo
 
 Patchy utiliza el gestor de paquetes Nix como entorno principal de desarrollo
-para instalar todas las dependencias y paquetes de desarrollo, como
-`forgejo-runner` para probar los flujos de trabajo de Actions, `pre-commit` para
-instalar los hooks de pre-commit y otras herramientas que puedes encontrar en
-[mod.nix](./mod.nix)
+para instalar todas las dependencias y herramientas de desarrollo que puedes
+encontrar en [mod.nix](./mod.nix)
+
+`make fmt` formatea el código y `make lint` ejecuta el linter. Ambos también se
+ejecutan como hooks de git antes de un commit, una vez que los activas con
+`tupids hooks`.
 
 ### Preparar el entorno de desarrollo
 

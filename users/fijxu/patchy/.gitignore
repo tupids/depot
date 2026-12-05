@@ -19,6 +19,9 @@ public/-/assets/js-m
 # direnv for nix flakes
 .direnv
 
+# The image `make container` builds
+container-image
+
 # graphify
 graphify-out
 

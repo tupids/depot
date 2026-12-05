@@ -181,9 +181,11 @@ account).
 ## Development
 
 Patchy uses Nix package manager as it's main development environment to install
-all the development dependencies and packages like `forgejo-runner` to test
-Actions workflows, `pre-commit` to install pre-commit hooks and other tools that
-you can find in [mod.nix](./mod.nix)
+all the development dependencies and tools that you can find in
+[mod.nix](./mod.nix)
+
+`make fmt` formats the code and `make lint` runs the linter. Both also run as
+git hooks before a commit, once you turn them on with `tupids hooks`.
 
 ### Preparing your environment for development
 
