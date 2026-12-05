@@ -32,21 +32,17 @@ With git you get everything:
 git clone git@github.com:tupids/depot.git
 ```
 
-With [josh](https://josh-project.dev/docs/) you get one project as a repository of its own, called a
-view. It has the project's files at the top, the full history of those files, and what the project
-needs to build: the flake, the pins and the projects it depends on.
+With [git view](projects/git-view/README.md) you get one project as a repository of its own, called
+a view. It has the project's files at the top, the monorepo's history, and what the project needs to
+build: the flake, the pins and the projects it depends on.
 
 ```sh
-nix shell nixpkgs#josh
-josh clone ssh://git@github.com/tupids/depot.git :workspace=projects/tether tether
+nix profile install github:tupids/depot#git-view    # once, for the `git view` command
+git view clone --view=projects/tether git@github.com:tupids/depot.git tether
 ```
 
-josh wants the remote as a full URL. It reads the short `git@github.com:tupids/depot.git` form as a
-local path and fails, until [josh#1984](https://github.com/josh-project/josh/pull/1984) is merged.
-
-Inside a view, use `josh pull` and `josh push` in place of the git commands. A push goes back to
-this repository, with the files put back under `projects/tether`. [docs/views.md](docs/views.md) has
-more on views.
+Inside a view, plain `git pull` and `git push` work. A push goes back to this repository, with the
+files put back under `projects/tether`. [docs/views.md](docs/views.md) has more on views.
 
 ## Contributing
 

@@ -290,7 +290,7 @@ def deps(
 
 @cli.command()
 def repair() -> None:
-    """Write the generated workspace.josh and .envrc files."""
+    """Write the generated view.toml and .envrc files."""
     # The script is built from the checkout as it is now. The one a dev shell could carry is from
     # when the shell was built, which is before the change to a mod.nix that the repair is for.
     top = checkout()

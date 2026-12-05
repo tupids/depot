@@ -35,7 +35,7 @@ view.
 
 | Output                             | What it is                                                          |
 | ---------------------------------- | ------------------------------------------------------------------- |
-| `nix develop`                      | The tools shell, with `josh` and [`tupids`](projects.md#tupids)     |
+| `nix develop`                      | The tools shell, with [`tupids`](projects.md#tupids)                |
 | `nix fmt`                          | Formats every project, each with its own formatter                  |
 | `apps.<system>.<name>/fmt`         | One project's formatter                                             |
 | `checks.<system>.workspace`        | Fails when a [generated file](projects.md#generated-files) is stale |

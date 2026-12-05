@@ -1,5 +1,5 @@
 {
-  workspace.josh = true;
+  workspace.view = true;
 
   dependencies = ["projects/cargo-nix" "projects/technorino"];
 

@@ -12,6 +12,6 @@ where they are in `.workspace/docs/`. The pages say where the two differ.
 | [`mod.nix`](mod-nix.md) | Say what a project builds and what it depends on          |
 | [The flake](flake.md)   | Build, run and check things from the command line         |
 | [Names](naming.md)      | Find the name an output has in the flake                  |
-| [Views](views.md)       | Clone one project with josh and work in it                |
+| [Views](views.md)       | Clone one project on its own and work in it               |
 | [direnv](direnv.md)     | Have a project's dev shell load when you enter its folder |
 | [npins](npins.md)       | Add, update and use pinned dependencies                   |

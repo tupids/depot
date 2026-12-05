@@ -130,3 +130,4 @@ aqtinstall.log
 # nix files
 result
 *-source/
+.direnv

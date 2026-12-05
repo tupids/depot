@@ -7,7 +7,7 @@ The file is an attribute set with up to five fields, all optional. `{}` is a val
 
 ```nix
 {
-  workspace.josh = true;
+  workspace.view = true;
   workspace.direnv = true;
 
   dependencies = ["projects/cargo-nix"];
@@ -126,14 +126,14 @@ The other outputs:
 Two switches, both off unless set. `tupids repair` writes the files they ask for
 ([generated files](projects.md#generated-files)).
 
-- `workspace.josh = true;` gives the module a [view](views.md), so it can be cloned on its own. The
+- `workspace.view = true;` gives the module a [view](views.md), so it can be cloned on its own. The
   root `mod.nix` cannot set it.
 - `workspace.direnv = true;` makes [direnv](direnv.md) load the module's default dev shell.
 
 ## `dependencies`
 
 The other projects this module uses, by their location. A module with `dependencies` has to set
-`workspace.josh = true;`.
+`workspace.view = true;`.
 
 ```nix
 dependencies = ["projects/cargo-nix"];

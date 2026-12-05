@@ -1,0 +1,9 @@
+# `tupids repair` writes this file from the mod.nix files.
+location = "users/notohh/snowflake"
+
+[mappings]
+".modules/awakened-poe-flake" = "projects/awakened-poe-flake"
+".workspace" = ".workspace"
+".workspace/docs" = "docs"
+"flake.lock" = "flake.lock"
+"flake.nix" = "flake.nix"

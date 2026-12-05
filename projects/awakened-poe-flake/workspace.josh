@@ -1,7 +1,0 @@
-# projects/awakened-poe-flake
-::flake.lock
-::flake.nix
-.workspace = :[
-    ::docs/
-    :/.workspace
-]

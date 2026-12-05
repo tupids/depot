@@ -1,5 +1,5 @@
 {
-  workspace.josh = true;
+  workspace.view = true;
   workspace.direnv = true;
 
   dependencies = ["projects/cargo-nix"];

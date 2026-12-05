@@ -1,7 +1,0 @@
-# users/fijxu/patchy
-::flake.lock
-::flake.nix
-.workspace = :[
-    ::docs/
-    :/.workspace
-]

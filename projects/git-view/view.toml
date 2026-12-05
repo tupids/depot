@@ -1,0 +1,9 @@
+# `tupids repair` writes this file from the mod.nix files.
+location = "projects/git-view"
+
+[mappings]
+".modules/cargo-nix" = "projects/cargo-nix"
+".workspace" = ".workspace"
+".workspace/docs" = "docs"
+"flake.lock" = "flake.lock"
+"flake.nix" = "flake.nix"

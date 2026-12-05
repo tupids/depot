@@ -1,5 +1,5 @@
 # Shared by every module's .envrc, which loads it with `source` so it runs in the module's folder.
-# It lives in .workspace/ because josh mirrors that folder into every view, where the monorepo root
+# It lives in .workspace/ because every view has that folder, where the monorepo root
 # is absent.
 top=$(git rev-parse --show-toplevel)
 # .mod.envrc and .local.envrc are watched even while absent, so creating one reloads the shell.

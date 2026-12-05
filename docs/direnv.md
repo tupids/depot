@@ -21,7 +21,7 @@ A module whose `mod.nix` sets [`workspace.direnv = true;`](mod-nix.md#workspace)
 default dev shell. Its `.envrc` is [generated](projects.md#generated-files), so do not edit it.
 
 In a folder without one, direnv uses the nearest one above. At the top of the monorepo that is the
-tools shell, with `josh` and `tupids`. At the top of a view it is the project's shell.
+tools shell, with `tupids`. At the top of a view it is the project's shell.
 
 The shell reloads when the flake, the workspace or the module's `mod.nix` changes.
 
