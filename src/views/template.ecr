@@ -1,0 +1,24 @@
+<%
+  user_settings = Headers.user_settings
+%>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/-/assets/css/default.css?v=<%= ASSET_COMMIT %>">
+  <link rel="icon" type="image/x-icon" href="/-/assets/favicon.ico?v=<%= ASSET_COMMIT %>" />
+  <link rel="icon" type="image/png" href="/-/assets/favicon.png?v=<%= ASSET_COMMIT %>" />
+  <% if CONFIG.server.no_robots %>
+    <meta name="robots" content="none" />
+  <% end %>
+  <%= yield_content "head" %>
+</head>
+
+<body>
+  <%= content %>
+</body>
+
+</html>

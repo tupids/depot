@@ -1,0 +1,169 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "schedule:weekly"
+  ],
+  "timezone": "America/Santiago",
+  "prConcurrentLimit": 5,
+  "labels": [
+    "dependencies"
+  ],
+  "nix": {
+    "enabled": true
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Crystal shards pinned in shard.lock on GitHub",
+      "managerFilePatterns": [
+        "/^shard\\.lock$/"
+      ],
+      "matchStrings": [
+        "\\n  (?<shardName>[a-z0-9_-]+):\\n    git: https://github\\.com/(?<depOwner>[^/\\s]+)/(?<depRepo>[^/\\s]+)\\.git\\n    version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "{{depOwner}}/{{depRepo}}",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Crystal shards pinned in shard.lock on GitLab",
+      "managerFilePatterns": [
+        "/^shard\\.lock$/"
+      ],
+      "matchStrings": [
+        "\\n  (?<shardName>[a-z0-9_-]+):\\n    git: https://gitlab\\.com/(?<depOwner>[^/\\s]+)/(?<depRepo>[^/\\s]+)\\.git\\n    version: (?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "depNameTemplate": "{{depOwner}}/{{depRepo}}",
+      "datasourceTemplate": "gitlab-tags",
+      "versioningTemplate": "semver",
+      "extractVersionTemplate": "^v?(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Crystal version matrix in the lint-format-build workflow",
+      "managerFilePatterns": [
+        "/^\\.forgejo/workflows/lint-format-build\\.yml$/"
+      ],
+      "matchStrings": [
+        "\\n          - (?<currentValue>(?<rowMinor>1\\.\\d+)\\.\\d+)"
+      ],
+      "depNameTemplate": "crystal-{{rowMinor}}",
+      "packageNameTemplate": "crystal-lang/crystal",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "shard.lock is a resolver-owned lockfile: only bump shards declared in shard.yml",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        "shard.lock"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Direct dependencies from shard.yml",
+      "matchManagers": [
+        "custom.regex"
+      ],
+      "matchFileNames": [
+        "shard.lock"
+      ],
+      "matchPackageNames": [
+        "crystal-ameba/ameba",
+        "taylorfinnell/awscr-s3",
+        "ralsina/baked_file_handler",
+        "schovi/baked_file_system",
+        "kemalcr/kemal",
+        "fijxu/crystal-lru",
+        "jgaskins/redis",
+        "crystal-lang/crystal-sqlite3",
+        "arctic-fox/spectator"
+      ],
+      "enabled": true,
+      "groupName": "shards"
+    },
+    {
+      "description": "spectator is constrained by shard.yml to ~> 0.12.0",
+      "matchPackageNames": [
+        "arctic-fox/spectator"
+      ],
+      "allowedVersions": "< 0.13.0"
+    },
+    {
+      "description": "Each matrix row tracks its own Crystal minor line",
+      "matchDepNames": [
+        "crystal-1.18"
+      ],
+      "allowedVersions": ">= 1.18.0 < 1.19.0"
+    },
+    {
+      "matchDepNames": [
+        "crystal-1.19"
+      ],
+      "allowedVersions": ">= 1.19.0 < 1.20.0"
+    },
+    {
+      "matchDepNames": [
+        "crystal-1.20"
+      ],
+      "allowedVersions": ">= 1.20.0 < 1.21.0"
+    },
+    {
+      "matchDepNames": [
+        "crystal-1.21"
+      ],
+      "allowedVersions": ">= 1.21.0 < 1.22.0"
+    },
+    {
+      "matchDepNames": [
+        "crystal-1.22"
+      ],
+      "allowedVersions": ">= 1.22.0 < 1.23.0"
+    },
+    {
+      "description": "Keep the compiler, CI matrix and builder image in one PR",
+      "matchPackageNames": [
+        "crystal-lang/crystal",
+        "crystal-1.18",
+        "crystal-1.19",
+        "crystal-1.20",
+        "crystal-1.21",
+        "crystal-1.22",
+        "crystallang/crystal"
+      ],
+      "groupName": "crystal toolchain"
+    },
+    {
+      "description": "Forgejo runners do not ship GitHub runner images; ubuntu-26.04 does not exist there",
+      "matchDatasources": [
+        "github-runners"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "The runtime base image is built in-house with a composite tag, only accept its own scheme",
+      "matchPackageNames": [
+        "git.nadeko.net/fijxu/alpine-stripped-ffmpeg"
+      ],
+      "allowedVersions": "/^\\d+\\.\\d+-ffmpeg-\\d+(\\.\\d+)*$/"
+    },
+    {
+      "description": "Patchy's own published image tracks latest",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "quay.io/fijxu/patchy",
+        "git.nadeko.net/fijxu/patchy"
+      ],
+      "enabled": false
+    }
+  ]
+}
