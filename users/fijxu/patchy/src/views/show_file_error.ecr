@@ -1,0 +1,13 @@
+<% content_for "head" do %>
+<title> <%= host %> - <%= I18n.translate(locale, "error_at_file_retrieval") %></title>
+<% end %>
+
+<div class="media-container">
+  <div class="navbar">
+    <a href='/'><%= I18n.translate(locale, "go_back") %></a>
+  </div>
+  <hr>
+  <div class="media">
+    <p><%= I18n.translate(locale, "error_at_file_retrieval") %></p>
+  </div>
+</div>

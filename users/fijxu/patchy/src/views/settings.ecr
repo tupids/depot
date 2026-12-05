@@ -1,0 +1,62 @@
+<%
+  title = I18n.translate(locale, "index_settings")
+%>
+
+<% content_for "head" do %>
+<title> <%= host %> - <%= title %></title>
+<% end %>
+
+<div class="container">
+  <a href='/'><%= I18n.translate(locale, "go_back") %></a>
+  <hr>
+  <h2><%= title %></h2>
+  <form class="" action="/-/settings/update_settings" method="post">
+      <fieldset>
+          <div class="user-settings-fields">
+              <div class="">
+                <label for="filename_length" class="label"><%= I18n.translate(locale, "user_settings_filename_length") %></label>
+                <input name="filename_length" id="filename_length" type="number" min="<%= CONFIG.uploads.min_filename_length %>" max="<%= CONFIG.uploads.max_filename_length %>" value="<%= user_settings.filename_length %>">
+                <div class="user-settings-description-box">
+                    <div class="user-settings-description-elements">
+                        <span class="">
+                            <%= I18n.translate(locale, "user_settings_filename_length_min") %>: <%= CONFIG.uploads.min_filename_length %>
+                        </span>
+                        <span class="">
+                            <%= I18n.translate(locale, "user_settings_filename_length_max") %>: <%= CONFIG.uploads.max_filename_length %>
+                        </span>
+                    </div>
+                </div>
+              </div>
+              <div class="">
+                <label for="show_file_directly" class="label"><%= I18n.translate(locale, "user_settings_show_file_directly") %></label>
+                <input name="show_file_directly" id="show_file_directly" type="checkbox" <%= user_settings.show_file_directly ? "checked" : "" %>>
+                <div class="user-settings-description-box">
+                    <div class="user-settings-description-elements">
+                        <span class="">
+                            <%= I18n.translate(locale, "user_settings_show_file_directly_description") %>
+                        </span>
+                    </div>
+                </div>
+              </div>
+              <div class="">
+                <label for="show_upload_speed" class="label"><%= I18n.translate(locale, "user_settings_show_upload_speed") %></label>
+                <input name="show_upload_speed" id="show_upload_speed" type="checkbox" <%= user_settings.show_upload_speed ? "checked" : "" %>>
+              </div>
+              <div class="">
+                <label for="speed_unit" class="label"><%= I18n.translate(locale, "user_settings_speed_unit") %></label>
+                <select name="speed_unit" id="speed_unit">
+                  <option value="Mbit" <%= user_settings.speed_unit == Config::SpeedUnit::Mbit ? "selected" : "" %>><%= I18n.translate(locale, "user_settings_speed_unit_mbits") %></option>
+                  <option value="MB" <%= user_settings.speed_unit == Config::SpeedUnit::MB ? "selected" : "" %>><%= I18n.translate(locale, "user_settings_speed_unit_mbs") %></option>
+                  <option value="MiB" <%= user_settings.speed_unit == Config::SpeedUnit::MiB ? "selected" : "" %>><%= I18n.translate(locale, "user_settings_speed_unit_mibs") %></option>
+                </select>
+              </div>
+          </div>
+
+          <br>
+
+          <div class="">
+              <button type="submit" class="select-box"><%= I18n.translate(locale, "user_settings_save_settings") %></button>
+          </div>
+      </fieldset>
+  </form>
+</div>

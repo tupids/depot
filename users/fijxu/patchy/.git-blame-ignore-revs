@@ -1,0 +1,26 @@
+# This file consists of a list of commits that should be ignored for
+# `git blame` purposes. This is useful for ignoring commits that only
+# changed whitespace / indentation / formatting, but did not change
+# the underlying syntax tree.
+#
+# Codeberg or any forge will pick this up automatically for blame views:
+#  https://forgejo.org/docs/latest/user/repository/blame/#ignore-commits-in-the-blame-view
+# To use this file locally, run:
+#   git blame --ignore-revs-file .git-blame-ignore-revs
+# To always use this file by default, run:
+#   git config --local blame.ignoreRevsFile .git-blame-ignore-revs
+# To disable this functionality, run:
+#   git config --local blame.ignoreRevsFile ""
+# Comments are optional, but may provide helpful context.
+
+# chore: format Dockerfile
+fb65dfa14d7718b8f91530f41208e7a61bfe33d0
+
+# chore: update CSS files formatting to 2 spaces
+185f3c8c14a15962e7f6ba61a627a21fb2c0f70b
+
+# chore: update Markdown files formatting
+62ee0c6223f85aa8c2fcf987294f91e0294817e3
+
+# chore: update JSON files formatting
+b6ecade40a4ffc162149488ee7c2e98bdceb09f3

@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/crystal-lang/shards/master/docs/shard.yml.schema.json
+name: patchy
+version: 1.0.0
+
+authors:
+  - Fijxu <fijxu@nadeko.net>
+
+targets:
+  patchy:
+    main: src/patchy.cr
+  ameba:
+    main: lib/ameba/bin/ameba.cr
+
+dependencies:
+  awscr-s3:
+    github: taylorfinnell/awscr-s3
+  kemal:
+    github: kemalcr/kemal
+  sqlite3:
+    github: crystal-lang/crystal-sqlite3
+  baked_file_handler:
+    github: ralsina/baked_file_handler
+  baked_file_system:
+    github: schovi/baked_file_system
+  redis:
+    github: jgaskins/redis
+  flib:
+    git: git://codeberg.org/Fijxu/flib.git
+  lru:
+    github: fijxu/crystal-lru
+  base58:
+    github: crystal-china/base58.cr
+
+development_dependencies:
+  ameba:
+    github: crystal-ameba/ameba
+  spectator:
+    gitlab: arctic-fox/spectator
+    version: ~> 0.12.0
+  source-typer:
+    github: Vici37/cr-source-typer
+
+crystal: ">= 1.18.2"
+
+license: AGPL-3.0-only
+
+libraries:
+  # For MIME Types and Encodings
+  # Requires `file` package, available on most OSes
+  libmagic: "*"

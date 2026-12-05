@@ -1,0 +1,92 @@
+<%
+  original_filename_ = HTML.escape(fileinfo.original_filename)
+  filename_ = HTML.escape(fileinfo.filename)
+  filesize = fileinfo.size.try &.humanize_bytes
+  extension_ = HTML.escape(fileinfo.extension)
+  thumbnail = fileinfo.thumbnail
+  full_filename = HTML.escape(fileinfo.filename + fileinfo.extension)
+%>
+
+<% content_for "head" do %>
+<title><%= original_filename_ %></title>
+<meta property="og:title" content="<%= original_filename_ %>">
+<meta property="og:url" content="<%= scheme %>://<%= host %>/<%= filename_ %>">
+<% if thumbnail %>
+<meta property="og:image" content="<%= scheme %>://<%= host %>/-/thumbnail/<%= thumbnail %>">
+<%
+  elsif CONFIG.thumbnail_generation.enabled && CONFIG.thumbnail_generation.fallback_thumbnail.enabled
+  nothumbnail = CONFIG.thumbnail_generation.fallback_thumbnail.thumbnail_file
+%>
+<meta property="og:image" content="<%= scheme %>://<%= host %>/-/assets/img/<%= nothumbnail %>">
+<% end %>
+<% if filetype == Filetype::Image %>
+<meta property="og:image:secure_url" content="<%= scheme %>://<%= host %>/-/file/<%= full_filename %>">
+<meta property="og:image:type" content="<%= mime_type %>">
+<% elsif filetype == Filetype::Video %>
+<meta property="og:video" content="<%= scheme %>://<%= host %>/-/file/<%= full_filename %>">
+<meta property="og:video:secure_url" content="<%= scheme %>://<%= host %>/-/file/<%= full_filename %>">
+<meta property="og:video:type" content="<%= mime_type %>">
+<meta property="og:type" content="video.other">
+<% elsif filetype == Filetype::Audio %>
+<meta property="og:audio" content="<%= scheme %>://<%= host %>/-/file/<%= full_filename %>">
+<meta property="og:audio:secure_url" content="<%= scheme %>://<%= host %>/-/file/<%= full_filename %>">
+<meta property="og:audio:type" content="<%= mime_type %>">
+<% end %>
+
+<% end %>
+
+<div class="media-container">
+  <div class="navbar">
+    <a href='/'><%= I18n.translate(locale, "go_back") %></a>
+    <a href='/-/file/<%= filename_ %>' download=''><%= I18n.translate(locale, "download_file") %> (<%= original_filename_ %>) <%= (CONFIG.views.show_file.navbar.show_file_size && filesize) ? "(#{filesize})" : nil %></a>
+    <%
+      # Disable view button for .html
+      if fileinfo.extension != ".html"
+    %>
+    <a href='/-/file/<%= filename_ %><%= extension_ %>'><%= I18n.translate(locale, "view_file") %></a>
+    <% end %>
+    <span class="end-of-flex"></span>
+    <a href='/-/reportabuse?file=<%= filename_ %>'><%= I18n.translate(locale, "report_abuse") %></a>
+  </div>
+  <% if fileinfo.extension == ".mkv" %>
+    <div class="infobox">
+        <a><%= I18n.translate(locale, "info_mkv_may_not_play") %></a>
+    </div>
+  <% elsif fileinfo.extension == ".mov" %>
+    <div class="infobox">
+        <a><%= I18n.translate(locale, "info_mov_may_not_play") %></a>
+    </div>
+  <% elsif fileinfo.extension == ".ogv" %>
+    <div class="infobox">
+        <a><%= I18n.translate(locale, "info_ogv_may_not_play") %></a>
+    </div>
+  <% elsif fileinfo.extension == ".avi" %>
+    <div class="infobox">
+        <a><%= I18n.translate(locale, "info_avi_may_not_play") %></a>
+    </div>
+  <% end %>
+  <hr>
+  <div class="media">
+    <% if filetype == Filetype::Image %>
+      <img class="content" src="/-/file/<%= filename_ %>" alt="<%= original_filename_ %>">
+    <% elsif filetype == Filetype::Video %>
+      <video class="content" controls <%= CONFIG.views.show_file.autoplay_video ? "autoplay" : "" %>>
+        <source src="/-/file/<%= filename_ %>" type="<%= mime_type %>">
+        Your browser does not support the video tag.
+      </video>
+    <% elsif filetype == Filetype::Audio %>
+      <% if thumbnail %>
+        <img class="media-audio-img" src="/-/thumbnail/<%= thumbnail %>">
+      <% end %>
+      <audio class="content" controls <%= CONFIG.views.show_file.autoplay_audio ? "autoplay" : "" %>>
+        <source src="/-/file/<%= filename_ %>" type="<%= mime_type %>">
+        Your browser does not support the audio tag.
+      </audio>
+    <% else %>
+      <div class="file-no-display">
+        <p><%= I18n.translate(locale, "file_cannot_be_displayed") %></p>
+        <a href='/-/file/<%= filename_ %>' download=''><%= I18n.translate(locale, "download_file") %> (<%= original_filename_ %>)</a>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,83 @@
+<% content_for "head" do %>
+<title> <%= host %> - <%= I18n.translate(locale, "main_title") %></title>
+<script type="module" src="/-/assets/<%= JS_PATH %>/script.js?v=<%= ASSET_COMMIT %>"></script>
+<%= I18n.translate_js(locale, "js_upload_text") %>
+<%= I18n.translate_js(locale, "js_upload_client_error") %>
+<%= I18n.translate_js(locale, "js_upload_server_error") %>
+<%= I18n.translate_js(locale, "js_upload_unknown_error") %>
+<%= I18n.translate_js(locale, "js_generic_link_copied_to_clipboard") %>
+<%= I18n.translate_js(locale, "js_btn_delete") %>
+<%= I18n.translate_js(locale, "js_btn_copy") %>
+<%= I18n.translate_js(locale, "js_generic_delete_key_does_not_exist") %>
+<%= I18n.translate_js(locale, "js_history_delete_success") %>
+<%= I18n.translate_js(locale, "js_history_delete_deleting_file") %>
+<%= I18n.translate_js(locale, "js_history_delete_error") %>
+<%= I18n.translate_js(locale, "js_status_uploading") %>
+<%= I18n.translate_js(locale, "js_btn_cancel_upload") %>
+<%= I18n.translate_js(locale, "js_status_cancelled") %>
+<%= I18n.translate_js(locale, "js_speed") %>
+<%= I18n.translate_js(locale, "js_speed_unit", Headers.user_settings.speed_unit.to_s) %>
+<% end %>
+
+<div class="container">
+  <% if CONFIG.views.index.navbar.enabled %>
+    <div class="navbar">
+      <% if CONFIG.views.index.navbar.show_uploader_configs %>
+      <a href='/-/info/configs'><%= I18n.translate(locale, "uploader_configs") %></a>
+      <% end %>
+      <% if CONFIG.views.index.navbar.show_upload_history %>
+      <a href='/-/info/history'><%= I18n.translate(locale, "upload_history") %></a>
+      <% end %>
+      <% if CONFIG.views.index.navbar.show_settings %>
+      <a href='/-/settings'><%= I18n.translate(locale, "index_settings") %></a>
+      <% end %>
+      <span class="end-of-flex"></span>
+      <% if CONFIG.views.index.navbar.show_admin %>
+      <a href='/-/admin'><%= I18n.translate(locale, "admin_panel") %></a>
+      <% end %>
+      <% if CONFIG.views.index.navbar.show_login %>
+      <a href='/-/login'><%= I18n.translate(locale, "Login") %></a>
+      <% end %>
+    </div>
+    <hr>
+  <% end %>
+  <% if CONFIG.views.index.show_title %>
+    <h1><%= host %></h1>
+  <% end %>
+  <% if !(site_info = CONFIG.views.index.site_info).empty? %>
+    <p class="site-info"><%= site_info %></p>
+  <% end %>
+  <div class="drop-area" id="drop-area">
+    <form action="/-/upload?nojs=1" method="post" enctype="multipart/form-data" id="nojs-form">
+      <input name="file" type="file" id="file"/>
+      <input type="submit" value="Upload" id="upload-box">
+    </form>
+  </div>
+  <script>
+    /* @license magnet:?xt=urn:btih:0b31508aeb0634b347b8270c7bee4d411b5d4109&dn=agpl-3.0.txt AGPL-3.0 */
+    document.getElementById("nojs-form").style.display = "none";
+    /* @license-end */
+  </script>
+  <div id="upload-status-container" class="upload-status-container"></div>
+  <div class="footer">
+    <% if CONFIG.views.index.show_file_count %>
+      <a><%= I18n.translate(locale, "files_hosted") %>: <%= files_hosted %></a>
+    <% end %>
+    <div class="alternative-domains">
+      <% if !CONFIG.alternative_domains.empty? %>
+        <a><%= I18n.translate(locale, "alternative_domains") %>: </a>
+        <% CONFIG.alternative_domains.each do | domain | %>
+          <a href="https://<%= domain %>"><%= domain %></a>
+        <% end %>
+      <% end %>
+    </div>
+    <% if CONFIG.views.index.show_version %>
+      <a href='https://codeberg.org/Fijxu/patchy'>
+        patchy (<%= CURRENT_COMMIT %> - <%= CURRENT_VERSION %> @ <%= CURRENT_BRANCH %>)
+      </a>
+    <% end %>
+    <% if !CONFIG.abuse_email.empty? %>
+      <a href='mailto:<%= CONFIG.abuse_email %>'><%= I18n.translate(locale, "abuse_email") %></a>
+    <% end %>
+  </div>
+</div>

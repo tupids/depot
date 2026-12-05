@@ -1,0 +1,40 @@
+{
+  "exec": {
+    "cwd": "${configDir}",
+    "commands": [
+      {
+        "command": "crystal tool format -",
+        "exts": ["cr"]
+      },
+      {
+        "command": "biome format --stdin-file-path={{file_path}}",
+        "exts": ["js", "css", "json"],
+        "cacheKeyFiles": ["biome.json", ".editorconfig"]
+      },
+      {
+        "command": "prettier --stdin-filepath {{file_path}}",
+        "exts": ["md", "yml", "yaml"],
+        "cacheKeyFiles": [".prettierrc.json", ".editorconfig"]
+      },
+      {
+        "command": "nixfmt -",
+        "exts": ["nix"]
+      }
+    ]
+  },
+  "excludes": [
+    ".modules/",
+    ".workspace/",
+    "flake.nix",
+    "flake.lock",
+    ".direnv/",
+    ".shards/",
+    "lib/",
+    "bin/",
+    "data/",
+    "spec/.tmp/",
+    "public/-/assets/js-m/",
+    "biome.json",
+    "renovate.json"
+  ]
+}
