@@ -1,5 +1,0 @@
-[workspace]
-resolver = "2"
-members = ["crates/app", "crates/dep"]
-# A second source for dep, which no manifest names.
-exclude = ["alternative"]

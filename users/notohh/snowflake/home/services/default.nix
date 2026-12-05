@@ -1,3 +1,0 @@
-{
-  imports = [ ./gpg.nix ];
-}

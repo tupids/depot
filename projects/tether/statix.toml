@@ -1,5 +1,0 @@
-# NixOS options and test cases are written one line per setting here, which this lint would have
-# grouped under each shared first name.
-disabled = ["repeated_keys"]
-# cargo-nix writes these files.
-ignore = ["**/Cargo*.nix"]

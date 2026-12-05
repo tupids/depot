@@ -1,3 +1,0 @@
-pub fn ready() -> bool {
-    return true;
-}

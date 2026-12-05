@@ -1,3 +1,0 @@
-# A path relative to this file, which a build cannot see.
-[env]
-DATA = { value = "data", relative = true }

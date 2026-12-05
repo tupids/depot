@@ -1,7 +1,0 @@
-# A source replacement, which would change what cargo builds and which
-# cargo-nix does not read.
-[source.crates-io]
-replace-with = "vendored"
-
-[source.vendored]
-directory = "vendor"

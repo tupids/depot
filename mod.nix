@@ -1,68 +1,108 @@
 {
-  workspace = {};
+  workspace = { };
   direnv = true;
 
-  members = let
-    folders = dir: let
-      entries = builtins.readDir dir;
-    in
-      map (name: dir + "/${name}") (builtins.filter (name: entries.${name} == "directory") (builtins.attrNames entries));
-    # A person's folder under users/ is a module that lists their projects itself.
-    listed = folders ./projects ++ folders ./users;
-    lacking = builtins.filter (dir: !builtins.pathExists (dir + "/mod.nix")) listed;
-  in
-    assert lacking == [] || throw "these folders have no mod.nix: ${toString lacking}";
-    # A workspace of the root has none of its members, so a folder that is absent is skipped.
-      builtins.filter builtins.pathExists [./infrastructure] ++ listed;
-
-  module = {
-    inputs,
-    mkDprint,
-    mkDprintHook,
-    mkGitHooks,
-    src,
-    ...
-  }: {
-    perSystem = {
-      config,
-      pkgs,
-      workspaceShell,
+  module =
+    {
+      inputs,
+      mkDprint,
+      mkDprintHook,
+      mkGitHooks,
+      self,
+      src,
       ...
-    }: {
-      devShells.default = workspaceShell;
+    }:
+    {
+      perSystem =
+        {
+          config,
+          lib,
+          pkgs,
+          workspaceShell,
+          ...
+        }:
+        {
+          packages.default = pkgs.callPackage ./dist/nix { };
+          packages.container = pkgs.callPackage ./dist/docker { patchy = config.packages.default; };
 
-      formatter = mkDprint {
-        inherit pkgs;
-        plugins = with pkgs.dprint-plugins; [
-          dprint-plugin-json
-          dprint-plugin-markdown
-          dprint-plugin-toml
-          g-plane-pretty_yaml
-          inputs.dprint-plugin-alejandra
-        ];
-      };
-
-      gitHooks = mkGitHooks {
-        inherit pkgs src;
-        # npins writes its folder.
-        excludes = ["^\\.workspace/npins/"];
-        hooks = {
-          dprint = mkDprintHook config.formatter;
-          deadnix.enable = true;
-          # nil reports unused bindings that deadnix misses, such as one whose name an
-          # `inherit (x) name;` repeats.
-          nil = {
-            enable = true;
-            settings.denyWarnings = true;
+          buildJobs = {
+            inherit (config.packages) default container;
           };
-          statix = {
-            enable = true;
-            # statix looks through the whole folder it runs in, which at a commit is the top of
-            # the checkout with every project in it.
-            settings.ignore = ["infrastructure" "projects" "users" ".workspace/npins"];
+
+          # The specs compile patchy themselves, so of the package's build only preBuild runs,
+          # for the commit that src/patchy.cr reads.
+          checks.spec = config.packages.default.overrideAttrs {
+            name = "patchy-spec";
+            inherit src;
+            buildPhase = "runHook preBuild";
+            doCheck = true;
+            installPhase = "touch $out";
+          };
+
+          # dprint.json runs each of these on the files it formats.
+          formatter = mkDprint {
+            inherit pkgs;
+            plugins = [
+              {
+                name = "dprint-plugin-exec";
+                version = "0.9.0";
+                zip = inputs."dprint-plugin-exec-${pkgs.stdenv.hostPlatform.system}";
+              }
+            ];
+            path = with pkgs; [
+              crystal_1_21
+              biome
+              prettier
+              nixfmt
+            ];
+          };
+
+          gitHooks = mkGitHooks {
+            inherit pkgs src;
+            hooks = {
+              dprint = mkDprintHook config.formatter;
+              ameba = {
+                enable = true;
+                name = "ameba";
+                entry = lib.getExe pkgs.ameba;
+                files = "\\.(cr|ecr)$";
+                # ameba takes its files and exclusions from .ameba.yml.
+                pass_filenames = false;
+              };
+            };
+          };
+
+          devShells.default = pkgs.mkShell {
+            inputsFrom = [ workspaceShell ];
+            packages = with pkgs; [
+              crystal_1_21
+              libllvm
+              libffi
+              pkg-config
+              # for the database
+              sqlite
+              crystal2nix
+              nix-prefetch-git
+              nix
+              nixfmt
+              nixd
+              # for development purposes
+              # nodejs to run prettier or any other program
+              # made in JS and Node
+              nodejs
+              markdownlint-cli2
+              prettier
+              biome
+              ameba
+              # `dprint-fmt`, which `make fmt` runs
+              config.formatter
+              # for libmagic!
+              file
+              esbuild
+            ];
           };
         };
-      };
+
+      flake.nixosModules.default = import ./dist/nix/module.nix self;
     };
-  };
 }

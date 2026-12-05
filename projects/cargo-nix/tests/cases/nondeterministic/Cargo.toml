@@ -1,3 +1,0 @@
-[workspace]
-members = ["app", "clock"]
-resolver = "2"

@@ -1,3 +1,0 @@
-# Terraform resources are written one per setting here, which this lint would have grouped under
-# `resource` and `data`.
-disabled = ["repeated_keys"]

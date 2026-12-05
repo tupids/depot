@@ -1,3 +1,0 @@
-# A table on a key that only rustc's own cfg set has.
-[target.'cfg(target_has_atomic = "64")']
-rustflags = ["--cfg", "atomic_flags"]

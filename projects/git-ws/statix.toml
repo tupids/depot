@@ -1,2 +1,0 @@
-# cargo-nix writes this file.
-ignore = ["Cargo.nix"]

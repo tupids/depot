@@ -1,6 +1,0 @@
-[workspace]
-resolver = "2"
-members = ["crates/app"]
-
-[workspace.lints.clippy]
-needless_return = "allow"

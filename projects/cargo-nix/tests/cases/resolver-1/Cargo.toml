@@ -1,5 +1,0 @@
-# Feature resolver 1, which unifies a package's features across build
-# scripts, dev-dependencies and platforms.
-[workspace]
-resolver = "1"
-members = ["crates/app", "crates/shared"]

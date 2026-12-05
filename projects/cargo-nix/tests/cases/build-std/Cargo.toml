@@ -1,8 +1,0 @@
-[workspace]
-resolver = "2"
-members = ["crates/hello", "crates/firmware"]
-
-# std is rebuilt with the profile in use, so it unwinds nowhere.
-[profile.abort]
-inherits = "release"
-panic = "abort"
