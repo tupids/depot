@@ -221,6 +221,7 @@ async fn query(app: &App, topic: &ArchivedTopic) -> Option<Value> {
                 .ok()?,
         ),
         Topic::Places => Value::Places(app.locations.places()),
+        Topic::Signing => Value::Signing(app.signing.state()),
         Topic::Events(_) => {
             let ArchivedTopic::Events(query) = topic else {
                 return None;

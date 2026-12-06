@@ -47,6 +47,7 @@ pub(crate) struct App {
     pub(crate) browsers: Mutex<HashMap<Peer, Held>>,
     pub(crate) reported: Notify,
     pub(crate) looking: tokio::sync::Mutex<()>,
+    pub(crate) signing: Arc<crate::signing::Signing>,
 }
 
 pub(crate) struct Held {
@@ -107,6 +108,11 @@ impl App {
             nonces: Mutex::default(),
             remotes: media::Remotes::default(),
             streams: media::Streams::default(),
+            signing: crate::signing::Signing::new(
+                data.join("apple"),
+                settings.anisette_server,
+                topics.clone(),
+            ),
             topics,
             browsers: Mutex::default(),
             reported: Notify::new(),

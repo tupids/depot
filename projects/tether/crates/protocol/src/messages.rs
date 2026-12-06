@@ -2,7 +2,7 @@ use rkyv::{Archive, Deserialize, Serialize};
 
 use crate::{
     Access, App, Described, Device, DeviceId, DeviceState, EmulatorSettings, EventPage, EventQuery,
-    Feeder, Framing, InstanceId, Lens, Place, Platform, RemoteFeed, Way,
+    Feeder, Framing, InstanceId, Lens, Place, Platform, RemoteFeed, Signing, Way,
 };
 
 #[derive(Clone, Debug, PartialEq, Archive, Serialize, Deserialize)]
@@ -77,6 +77,7 @@ pub enum Topic {
     Events(EventQuery),
     /// By its AVD name.
     Emulator(String),
+    Signing,
 }
 
 #[derive(Clone, Debug, PartialEq, Archive, Serialize, Deserialize)]
@@ -93,6 +94,7 @@ pub enum Value {
         name: String,
         settings: Option<EmulatorSettings>,
     },
+    Signing(Signing),
 }
 
 /// A phone the page holds, or one it was granted before and could claim.
@@ -238,6 +240,27 @@ pub enum Request {
     StopRemote {
         emulator: String,
     },
+    /// Starts signing in to Apple, and replies once it has started. The
+    /// [`Topic::Signing`] value follows it, and asks for a code when Apple
+    /// does. The password is used for this sign-in and not kept.
+    SignIn {
+        email: String,
+        password: String,
+    },
+    /// The code Apple sent, while [`Signing::Code`].
+    SigningCode {
+        code: String,
+    },
+    /// Asks Apple for a new code, by text to one of [`Signing::Code`]'s
+    /// phones, or to the account's devices without one.
+    ResendCode {
+        phone: Option<u32>,
+    },
+    PickTeam {
+        team: String,
+    },
+    /// Forgets the session, and stops a sign-in that has not finished.
+    SignOut,
 }
 
 /// Sent as the page's first message on a media channel. Every message on the

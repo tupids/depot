@@ -16,6 +16,7 @@ use crate::ui::pane::Pane;
 use crate::ui::renamable::Renaming;
 use crate::ui::tabs::Tabs;
 
+mod apple;
 mod clients;
 mod instances;
 mod row;

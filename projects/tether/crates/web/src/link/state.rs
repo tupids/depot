@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use leptos::prelude::*;
 use protocol::{
     Access, App, At, ClientId, Condition, Device, DeviceId, EmulatorSettings, InstanceId, Means,
-    Place, Run, Way,
+    Place, Run, Signing, Way,
 };
 use reactive_stores::Store;
 
@@ -23,6 +23,8 @@ pub(crate) struct Server {
     pub access: Option<Access>,
     #[store(key: String = |(avd, _)| avd.clone())]
     pub settings: HashMap<String, EmulatorSettings>,
+    /// None until tetherd has sent it after the page asks.
+    pub signing: Option<Signing>,
 }
 
 impl Link {

@@ -36,6 +36,14 @@ nusb = "0.1"
 p256 = { version = "0.13", features = ["ecdsa", "pkcs8"] }
 prost = "0.14"
 protocol.workspace = true
+# Signs in to Apple to sign iPhone apps (signing.rs). The keyring is left out
+# because tetherd keeps its own files.
+isideload = { version = "0.6.0", default-features = false, features = ["fs-storage", "install", "tokio-mt"] }
+plist = "1"
+rootcause = "0.13"
+# isideload's HTTP and websocket clients need a process-wide crypto provider,
+# which main.rs installs. ring is the one idevice already uses.
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
 rustix = { version = "1.1.6", features = ["net", "fs", "time", "process", "std"] }
 sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-sqlite", "runtime-tokio"] }
 serde.workspace = true
