@@ -1,21 +1,23 @@
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use leptos::prelude::*;
 use serde::Serialize;
 
+use super::Library;
 use super::tile::{is_picture, is_video};
 use super::{Address, Item};
 use crate::app::Picked;
 use crate::cache;
-use crate::device::{Device, Helper};
+use crate::device::Device;
 use crate::ui::loadable::Loadable;
 
-/// Pictures up to this many bytes are fetched whole when the helper made no
+/// Pictures up to this many bytes are fetched whole when the device gave no
 /// thumbnail.
 const WHOLE: u64 = 1024 * 1024;
 
-/// A batch shows only when all of it is done, and the helper makes a few a
-/// second, so a small batch gets the first tiles on screen sooner.
+/// A batch shows only when all of it is done, and Android's helper makes a
+/// few a second, so a small batch gets the first tiles on screen sooner.
 const BATCH: usize = 12;
 
 /// A changed file has a different size or time, so its old thumbnail misses
@@ -58,7 +60,7 @@ pub(super) struct Thumbnails {
 
 impl Thumbnails {
     pub(super) fn start(
-        helper: StoredValue<Helper, LocalStorage>,
+        helper: StoredValue<Rc<dyn Library>, LocalStorage>,
         page: Signal<Loadable<Vec<Item>>>,
     ) -> Self {
         let device = expect_context::<Picked>().device;
@@ -99,7 +101,7 @@ impl Thumbnails {
                         return;
                     };
 
-                    let read = fetched(&*device, &helper, batch).await;
+                    let read = fetched(&*device, &*helper, batch).await;
 
                     if asked.try_get_value() != Some(round)
                         || made.try_update(|made| made.extend(read)).is_none()
@@ -122,7 +124,7 @@ impl Thumbnails {
     }
 }
 
-async fn fetched(device: &dyn Device, helper: &Helper, batch: &[Item]) -> Vec<(Of, Made)> {
+async fn fetched(device: &dyn Device, helper: &dyn Library, batch: &[Item]) -> Vec<(Of, Made)> {
     let shown =
         |file: Vec<u8>| Address::of(&file).ok_or_else(|| "thumbnail failed: not shown".to_owned());
     let mut read = Vec::new();

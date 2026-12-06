@@ -1,5 +1,6 @@
 use unicode_width::UnicodeWidthChar;
 
+use super::device::BREAK;
 use super::line::{Level, Line};
 use super::log::Log;
 use crate::ui::xterm;
@@ -121,6 +122,7 @@ fn letters(text: &str) -> impl Iterator<Item = (char, usize)> + '_ {
     text.chars().flat_map(|letter| {
         let (letter, times) = match letter {
             '\t' => (' ', TAB),
+            BREAK => ('↵', 1),
             letter if letter.is_control() => (' ', 1),
             letter => (letter, 1),
         };

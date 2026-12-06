@@ -49,7 +49,7 @@ fn Shown(wrap: KeptHere<bool>) -> impl IntoView {
     let chosen = RwSignal::new(None::<Whose>);
     let whose = Memo::new(move |_| Whose::shown(chosen.get(), sources.get()));
     let wrapped = Signal::derive(move || wrap.get());
-    let sift = Sift::new(use_front());
+    let sift = Sift::new(use_front(), sources);
     let panes = Panes::new(whose, sift, wrapped);
     let reading = Reading::new(panes, sift);
     let device_log = use_device_log(panes, sift, reading);
@@ -212,23 +212,27 @@ fn Shown(wrap: KeptHere<bool>) -> impl IntoView {
                     <Show when=move || finding.with(Finding::is_open)>
                         <FindBar panes reading sought on_close=end_find />
                     </Show>
+                    <Show when=is_paused>
+                        <Button class=style::latest on:click=move |_| reading.resume()>
+                            {move || match reading.paused.get() {
+                                None | Some(0) => "Resume".to_owned(),
+                                Some(1) => "Resume · 1 new line".to_owned(),
+                                Some(held) => format!("Resume · {held} new lines"),
+                            }}
+                        </Button>
+                    </Show>
                 </div>
-                {move || {
-                    panes
-                        .picked
-                        .get()
-                        .map(|line| view! { <LineDetail line names=sift.names on_close=unpick /> })
-                }}
+                // Keyed, so each pick builds its own detail. A detail rebuilt
+                // in place for another line kept handlers that ran its first
+                // owner's callbacks after they were disposed.
+                <For
+                    each=move || panes.picked.get()
+                    key=|line| (line.number, line.whose == Whose::Device)
+                    let:line
+                >
+                    <LineDetail line names=sift.names on_close=unpick />
+                </For>
             </div>
-            <Show when=is_paused>
-                <Button class=style::latest on:click=move |_| reading.resume()>
-                    {move || match reading.paused.get() {
-                        None | Some(0) => "Resume".to_owned(),
-                        Some(1) => "Resume · 1 new line".to_owned(),
-                        Some(held) => format!("Resume · {held} new lines"),
-                    }}
-                </Button>
-            </Show>
         </Pane>
     }
 }

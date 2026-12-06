@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, ensure};
 use protocol::{
-    At, ClientId, Device, DeviceId, Means, Route, ToClient, Topic, UsbPhone, Way, mention,
+    At, ClientId, Device, DeviceId, Means, Platform, Route, ToClient, Topic, UsbPhone, Way, mention,
 };
 use tokio::sync::Notify;
 
@@ -188,7 +188,10 @@ impl App {
                     name: phone.name.clone(),
                     described: phone.described.clone(),
                     ..Sighting::route(
-                        DeviceId::Android(phone.id.clone()),
+                        match phone.platform {
+                            Platform::Ios => DeviceId::Iphone(phone.id.clone()),
+                            Platform::Android => DeviceId::Android(phone.id.clone()),
+                        },
                         Route {
                             way: Way {
                                 means: Means::Usb,

@@ -64,18 +64,14 @@ pub(crate) struct About {
     pub icon: Result<String>,
 }
 
-pub(crate) async fn package_name(aapt2: &Path, apk: &Path) -> Result<String> {
-    let badging = output(Command::new(aapt2).args(["dump", "badging"]).arg(apk)).await?;
+/// The package name and the version name, as `aapt2 dump badging` gives them.
+pub(crate) async fn named(aapt2: &Path, apk: &Path) -> Result<(Option<String>, Option<String>)> {
+    let said = output(Command::new(aapt2).args(["dump", "badging"]).arg(apk)).await?;
 
-    Ok(badging::named(&badging)
-        .context("APK has no package name")?
-        .to_owned())
-}
-
-pub(crate) async fn version(aapt2: &Path, apk: &Path) -> Result<Option<String>> {
-    let badging = output(Command::new(aapt2).args(["dump", "badging"]).arg(apk)).await?;
-
-    Ok(badging::version(&badging).map(str::to_owned))
+    Ok((
+        badging::named(&said).map(str::to_owned),
+        badging::version(&said).map(str::to_owned),
+    ))
 }
 
 pub(crate) async fn read(aapt2: &Path, apk: &Path) -> Result<About> {

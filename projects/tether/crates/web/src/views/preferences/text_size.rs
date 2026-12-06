@@ -30,7 +30,7 @@ fn nearest(size: u16) -> usize {
 #[allow(unreachable_pub)]
 #[component]
 pub(super) fn TextSize(size: Signal<u16>, again: Trigger) -> impl IntoView {
-    let (busy, set) = use_tweak(again);
+    let (busy, set, refused) = use_tweak(again);
     let step = Memo::new(move |_| nearest(size.get()));
 
     view! {
@@ -42,7 +42,10 @@ pub(super) fn TextSize(size: Signal<u16>, again: Trigger) -> impl IntoView {
                 max=(SIZES.len() - 1).to_string()
                 step="1"
                 aria-label="Text size"
-                prop:value=move || step.get().to_string()
+                prop:value=move || {
+                    refused.track();
+                    step.get().to_string()
+                }
                 style:--at=move || format!("{}%", step.get() * 100 / (SIZES.len() - 1))
                 disabled=busy
                 on:change=move |event| {

@@ -46,9 +46,18 @@ pub(crate) fn Files() -> impl IntoView {
     // The apps' folders are named after the registered apps.
     link.follow(|| Some(protocol::Topic::Apps));
 
-    let path = router.held(|page| match page {
+    let held = router.held(|page| match page {
         Page::Files { folder } => Some(folder),
         _ => None,
+    });
+    let path = Memo::new(move |_| {
+        let held = held.get();
+
+        if held.is_empty() {
+            device.get().home().to_owned()
+        } else {
+            held
+        }
     });
     let changed = Trigger::new();
     let editing = RwSignal::new(None::<(String, String)>);

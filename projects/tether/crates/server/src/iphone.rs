@@ -357,14 +357,40 @@ impl Shared {
             }
         };
 
-        match ios::ddi::mount(&phone, &self.folder.join("ddi")).await {
-            Ok(ios::ddi::Mounted::Now) => tracing::info!("{udid}: developer disk image installed"),
-            Ok(ios::ddi::Mounted::Already) => {
-                tracing::debug!("{udid}: developer disk image already installed");
-            }
-            Err(error) => tracing::info!("{udid}: {error:#}"),
+        mounted(udid, ios::ddi::mount(&phone, &self.folder.join("ddi")).await);
+    }
+}
+
+fn mounted(udid: &str, result: Result<ios::ddi::Mounted>) {
+    match result {
+        Ok(ios::ddi::Mounted::Now) => tracing::info!("{udid}: developer disk image installed"),
+        Ok(ios::ddi::Mounted::Already) => {
+            tracing::debug!("{udid}: developer disk image already installed");
+        }
+        Err(error) => tracing::info!("{udid}: {error:#}"),
+    }
+}
+
+impl Iphones {
+    /// For a phone a page holds over WebUSB, through its CoreDeviceProxy
+    /// service, which the page carries. On a thread of its own, as in
+    /// `Shared::mount`, since the cryptexd client's future is not Send.
+    pub(crate) async fn mount_over(&self, udid: &str, tunnel: Box<dyn ios::idevice::ReadWrite>) {
+        let folder = self.0.folder.join("ddi");
+        let runtime = tokio::runtime::Handle::current();
+        let installed = tokio::task::spawn_blocking(move || {
+            runtime.block_on(ios::ddi::install(tunnel, &folder))
+        })
+        .await;
+
+        match installed {
+            Ok(result) => mounted(udid, result),
+            Err(error) => tracing::debug!("{udid}: {error}"),
         }
     }
+}
+
+impl Shared {
 
     /// A phone that cannot be put in QuickTime mode is reached as it is, and
     /// its capture is started by the first page that shows its screen.

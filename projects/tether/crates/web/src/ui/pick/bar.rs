@@ -34,7 +34,8 @@ pub(crate) fn PickedBar(
     /// The label of the button that picks all of them.
     all: &'static str,
     #[prop(into)] on_download: Callback<()>,
-    #[prop(into)] on_delete: Callback<()>,
+    /// None where the picked ones cannot be deleted.
+    on_delete: Option<Callback<()>>,
 ) -> impl IntoView {
     let everything_picked = move || {
         shown.with(|shown| picked.with(|picked| shown.iter().all(|path| picked.contains(path))))
@@ -70,16 +71,21 @@ pub(crate) fn PickedBar(
                     <Icon paths=icons::DOWNLOAD />
                     <span class=style::long>"Download"</span>
                 </Button>
-                <Button
-                    tone=Tone::Red
-                    class=style::signed
-                    attr:title="Delete the picked ones from the device"
-                    attr:aria-label="Delete the picked ones from the device"
-                    on:click=move |_| on_delete.run(())
-                >
-                    <Icon paths=icons::BIN />
-                    <span class=style::long>"Delete"</span>
-                </Button>
+                {on_delete
+                    .map(|on_delete| {
+                        view! {
+                            <Button
+                                tone=Tone::Red
+                                class=style::signed
+                                attr:title="Delete the picked ones from the device"
+                                attr:aria-label="Delete the picked ones from the device"
+                                on:click=move |_| on_delete.run(())
+                            >
+                                <Icon paths=icons::BIN />
+                                <span class=style::long>"Delete"</span>
+                            </Button>
+                        }
+                    })}
                 <IconButton
                     paths=icons::CLOSE
                     label="Unpick all"

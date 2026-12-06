@@ -6,12 +6,19 @@
 //! qvh's (github.com/danielpaulus/quicktime_video_hack, MIT).
 
 mod black;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod capture;
+mod frames;
 mod session;
 mod sps;
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 mod usb;
 mod video;
 mod wire;
 
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use capture::{Capture, Media, STARTING, WARM, cycle, ready, release};
+pub use frames::Frames;
+pub use session::{Inward, Outward, Sample, Session};
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub use usb::Phone;

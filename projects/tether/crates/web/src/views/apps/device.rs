@@ -1,13 +1,26 @@
+use std::rc::Rc;
+
 use android::apps::Package;
+pub(crate) use android::helper::Found;
 use async_trait::async_trait;
 
-use crate::device::{Helper, unsupported};
+use crate::device::unsupported;
 
 bitflags::bitflags! {
     #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
     pub(crate) struct Features: u8 {
         const MANAGES = 1 << 0;
+        const CLEARS = 1 << 1;
+        /// Its apps' files can be taken off it, as `Apps::pull` does.
+        const PULLS = 1 << 2;
     }
+}
+
+/// Reads apps' names, versions and icons. The Apps view keeps one while it
+/// is open, since starting one can be slow.
+#[async_trait(?Send)]
+pub(crate) trait Labeler {
+    async fn apps(&self, ids: &[&str]) -> Result<Vec<Found>, String>;
 }
 
 #[async_trait(?Send)]
@@ -20,8 +33,7 @@ pub(crate) trait Apps {
         Err(unsupported("apps"))
     }
 
-    /// The helper runs until the last handle on it goes.
-    async fn labels(&self) -> Result<Helper, String> {
+    async fn labels(&self) -> Result<Rc<dyn Labeler>, String> {
         Err(unsupported("app icons"))
     }
 

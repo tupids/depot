@@ -16,13 +16,13 @@ use crate::ui::segmented::Segmented;
 mod device;
 pub(crate) mod icon;
 pub(crate) mod installed;
-mod labels;
+pub(crate) mod labels;
 mod list;
 mod missing;
 mod row;
 pub(crate) mod status;
 
-pub(crate) use device::{Apps, Features};
+pub(crate) use device::{Apps, Features, Found, Labeler};
 pub(crate) use installed::Installed;
 use labels::Labels;
 use list::OnDevice;
@@ -76,6 +76,7 @@ pub(crate) fn Apps() -> impl IntoView {
     let sought = RwSignal::new(String::new());
     let shown = RwSignal::new(Shown::All);
     let system_shown = RwSignal::new(false);
+    let running_only = RwSignal::new(false);
     let menu = use_menu::<Entry>();
     // The listed apps that only the device can name. The registry's own
     // have their names and icons from tetherd.
@@ -126,14 +127,23 @@ pub(crate) fn Apps() -> impl IntoView {
                         chosen=shown
                         on_choose=move |choice| shown.set(choice)
                     />
-                    <label class=ui::style::switched>
-                        <input type="checkbox" class=ui::style::switch bind:checked=system_shown />
-                        <span>"System apps"</span>
-                    </label>
+                    <div class=style::switches>
+                        <label class=ui::style::switched>
+                            <input type="checkbox" class=ui::style::switch bind:checked=system_shown />
+                            <span>"System apps"</span>
+                        </label>
+                        <label class=ui::style::switched>
+                            <input type="checkbox" class=ui::style::switch bind:checked=running_only />
+                            <span>"Running only"</span>
+                        </label>
+                    </div>
                 </div>
                 <Status of=answered let:_answered>
-                    <OnDevice sought shown system_shown installed labels menu />
-                    <NotInstalled sought shown installed />
+                    <OnDevice sought shown system_shown running_only installed labels menu />
+                    // An app that is not installed is not running either.
+                    <Show when=move || !running_only.get()>
+                        <NotInstalled sought shown installed />
+                    </Show>
                 </Status>
             </div>
             {menu.view(false, move |entry| Some((entry.name(), items(installed, entry))))}

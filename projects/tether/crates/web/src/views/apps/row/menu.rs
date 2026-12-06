@@ -1,8 +1,9 @@
 use leptos::prelude::*;
 
 use super::super::installed::Installed;
+use super::super::{Apps, Features};
 use super::Entry;
-use crate::app::{Global, Page};
+use crate::app::{Global, Page, Picked};
 use crate::ui::menu::Item;
 
 pub(in super::super) fn items(installed: Installed, entry: &Entry) -> Vec<Item> {
@@ -10,6 +11,7 @@ pub(in super::super) fn items(installed: Installed, entry: &Entry) -> Vec<Item> 
     let id = entry.package.id.clone();
     let name = entry.name();
     let registered = entry.app.is_some();
+    let features = Apps::features(&*expect_context::<Picked>().device.get_untracked());
     let details = Callback::new(move |()| link.unimplemented("app details"));
     let registry = {
         let id = id.clone();
@@ -51,33 +53,39 @@ pub(in super::super) fn items(installed: Installed, entry: &Entry) -> Vec<Item> 
             async move { installed.uninstall(id, &name) },
         );
     });
-    let mut items = vec![
-        Item::Action("Details", details),
-        Item::Action(
-            if registered {
-                "Open in Registry"
-            } else {
-                "Add to registry"
-            },
-            registry,
-        ),
-        Item::Rule,
-        Item::Keyed {
+    let mut items = vec![Item::Action("Details", details)];
+
+    // Adding an app to the registry takes its file off the device.
+    if registered {
+        items.push(Item::Action("Open in Registry", registry));
+    } else if features.contains(Features::PULLS) {
+        items.push(Item::Action("Add to registry", registry));
+    }
+
+    let mut taking = Vec::new();
+
+    if features.contains(Features::CLEARS) {
+        taking.push(Item::Keyed {
             text: "Clear data",
             keys: None,
             red: true,
             on: clear,
-        },
-    ];
+        });
+    }
 
     // A system app came with the device and stays on it.
     if !entry.package.system {
-        items.push(Item::Keyed {
+        taking.push(Item::Keyed {
             text: "Uninstall",
             keys: None,
             red: true,
             on: uninstall,
         });
+    }
+
+    if !taking.is_empty() {
+        items.push(Item::Rule);
+        items.extend(taking);
     }
 
     items

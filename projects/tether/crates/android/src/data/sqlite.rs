@@ -7,7 +7,7 @@ use rusqlite::{Connection, MAIN_DB};
 
 const ROWS: usize = 1000;
 
-pub(super) fn ask(file: Vec<u8>, sql: &str) -> Result<Vec<Vec<String>>> {
+pub fn ask(file: Vec<u8>, sql: &str) -> Result<Vec<Vec<String>>> {
     let mut connection = Connection::open_in_memory()?;
 
     // An empty file is a valid empty database.
@@ -62,7 +62,7 @@ fn cell(value: ValueRef) -> String {
 /// Applies the committed pages of a write-ahead log to a database, as a
 /// checkpoint would, and marks it as using a rollback journal, because an
 /// in-memory copy cannot have a write-ahead log.
-pub(super) fn with_wal(mut file: Vec<u8>, wal: &[u8]) -> Vec<u8> {
+pub fn with_wal(mut file: Vec<u8>, wal: &[u8]) -> Vec<u8> {
     if let Some(committed) = committed(wal) {
         file.resize(committed.pages * committed.size, 0);
 

@@ -31,21 +31,29 @@ stylance::import_style!(
 const ASKED: Duration = Duration::from_secs(5);
 
 /// Each control has its own action, so a change on one control is not dropped
-/// while another's is under way.
-fn use_tweak(again: Trigger) -> (Signal<bool>, Callback<Tweak>) {
+/// while another's is under way. The trigger fires when the device refused a
+/// change. The value polled back is then the same as before, so a control
+/// tracks it to put itself back.
+fn use_tweak(again: Trigger) -> (Signal<bool>, Callback<Tweak>, Trigger) {
     let device = expect_context::<Picked>().device;
-
-    use_action(Some("tweaks"), move |tweak: Tweak| {
+    let refused = Trigger::new();
+    let (busy, set) = use_action(Some("tweaks"), move |tweak: Tweak| {
         let device = device.get_untracked();
 
         async move {
             let said = device.tweak(&tweak).await;
 
+            if said.is_err() {
+                refused.notify();
+            }
+
             again.notify();
 
             said
         }
-    })
+    });
+
+    (busy, set, refused)
 }
 
 #[allow(unreachable_pub)]

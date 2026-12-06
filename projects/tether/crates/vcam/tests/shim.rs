@@ -13,7 +13,7 @@ use std::process::Command;
 use std::thread;
 
 use rustix::net::{AddressFamily, RecvFlags, SendFlags, SocketAddrUnix, SocketFlags, SocketType};
-use vcam_wire::{Device, Format, FourCc, Range, ToShim, ToTetherd};
+use vcam_wire::{Device, Format, FourCc, Frame, Range, ToShim, ToTetherd};
 
 const CHILD: &str = "VCAM_TEST_CHILD";
 
@@ -32,6 +32,10 @@ const VIDIOC_ENUM_FMT: u32 = 0xc040_5602;
 const VIDIOC_G_FMT: u32 = 0xc0d0_5604;
 const VIDIOC_S_FMT: u32 = 0xc0d0_5605;
 const VIDIOC_REQBUFS: u32 = 0xc014_5608;
+const VIDIOC_QBUF: u32 = 0xc058_560f;
+const VIDIOC_DQBUF: u32 = 0xc058_5611;
+const VIDIOC_STREAMON: u32 = 0x4004_5612;
+const VIDIOC_STREAMOFF: u32 = 0x4004_5613;
 const VIDIOC_G_PARM: u32 = 0xc0cc_5615;
 const VIDIOC_ENUMINPUT: u32 = 0xc050_561a;
 const VIDIOC_G_INPUT: u32 = 0x8004_5626;
@@ -42,6 +46,9 @@ const V4L2_CAP_VIDEO_CAPTURE: u32 = 1;
 const V4L2_BUF_TYPE_VIDEO_CAPTURE: u32 = 1;
 const V4L2_MEMORY_MMAP: u32 = 1;
 const V4L2_FRMSIZE_TYPE_DISCRETE: u32 = 1;
+
+/// A YUV 4:2:0 frame of `FORMAT`.
+const FRAME_BYTES: u32 = FORMAT.width * FORMAT.height * 3 / 2;
 
 #[test]
 fn the_shim_answers_as_a_webcam() {
@@ -143,6 +150,42 @@ fn in_the_shim() {
     asked(fd, VIDIOC_REQBUFS, &mut buffers);
     assert!(word(&buffers, 0) >= 1, "no buffers were made");
 
+    // A queued slot is released to tetherd, whose frame comes back in it.
+    let mut buffer = Arg([0; 88]);
+
+    put(&mut buffer, 4, V4L2_BUF_TYPE_VIDEO_CAPTURE);
+    put(&mut buffer, 60, V4L2_MEMORY_MMAP);
+    asked(fd, VIDIOC_QBUF, &mut buffer);
+
+    let mut kind = Arg([0; 4]);
+
+    put(&mut kind, 0, V4L2_BUF_TYPE_VIDEO_CAPTURE);
+    asked(fd, VIDIOC_STREAMON, &mut kind);
+
+    let mut filled = Arg([0; 88]);
+
+    put(&mut filled, 4, V4L2_BUF_TYPE_VIDEO_CAPTURE);
+    put(&mut filled, 60, V4L2_MEMORY_MMAP);
+
+    let waited = std::time::Instant::now();
+
+    // The fd is non-blocking, so the frame is waited for here.
+    while unsafe { libc::ioctl(fd, VIDIOC_DQBUF as libc::Ioctl, filled.0.as_mut_ptr()) } != 0 {
+        assert_eq!(
+            io::Error::last_os_error().raw_os_error(),
+            Some(libc::EAGAIN),
+            "dequeueing failed"
+        );
+        assert!(
+            waited.elapsed() < std::time::Duration::from_secs(5),
+            "no frame came"
+        );
+        thread::sleep(std::time::Duration::from_millis(10));
+    }
+
+    assert_eq!([word(&filled, 0), word(&filled, 8)], [0, FRAME_BYTES]);
+
+    asked(fd, VIDIOC_STREAMOFF, &mut kind);
     assert_eq!(unsafe { libc::close(fd) }, 0);
 }
 
@@ -244,6 +287,14 @@ fn play_tetherd(listener: OwnedFd) {
                         }],
                     },
                     Some(ToTetherd::Hello { .. }) => ToShim::HelloOk { session: 1 },
+                    Some(ToTetherd::Release { slot, generation }) => ToShim::Frame(Frame {
+                        slot,
+                        generation,
+                        sequence: 0,
+                        micros: 1,
+                        size: u64::from(FRAME_BYTES),
+                        filler: None,
+                    }),
                     _ => continue,
                 };
 

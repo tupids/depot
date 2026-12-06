@@ -22,7 +22,7 @@ mod sift;
 mod tick;
 mod view;
 
-pub(crate) use device::{Lines, Logs, Sources};
+pub(crate) use device::{BREAK, Lines, Logs, Sources};
 pub(crate) use view::Logs;
 
 stylance::import_style!(

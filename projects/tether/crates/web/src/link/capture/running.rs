@@ -291,6 +291,19 @@ pub(super) fn run(
             return;
         };
 
+        // The worker's channel closed with the connection, and a new one is
+        // not handed over, so the worker would drop every frame unseen.
+        if link.peer().is_none() {
+            link.did(
+                "camera",
+                feed.device().as_ref(),
+                Err("camera failed: connection to the server lost".to_owned()),
+            );
+            feed.stop();
+
+            return;
+        }
+
         if js_sys::Date::now() - sent.get() > 2000.0
             && feed.sending.try_with_untracked(Option::is_some) == Some(true)
         {

@@ -13,7 +13,7 @@ pub(super) fn TweakSwitch(
     tweak: fn(bool) -> Tweak,
     again: Trigger,
 ) -> impl IntoView {
-    let (busy, set) = use_tweak(again);
+    let (busy, set, refused) = use_tweak(again);
 
     view! {
         <label class=style::tweak>
@@ -24,7 +24,10 @@ pub(super) fn TweakSwitch(
             <input
                 type="checkbox"
                 class=ui::style::switch
-                prop:checked=on
+                prop:checked=move || {
+                    refused.track();
+                    on.get()
+                }
                 disabled=busy
                 on:change=move |event| set.run(tweak(event_target_checked(&event)))
             />

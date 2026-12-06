@@ -50,7 +50,7 @@ fn scaling_list(reader: &mut Reader<'_>, size: usize) -> io::Result<()> {
 }
 
 fn hrd(reader: &mut Reader<'_>) -> io::Result<()> {
-    let count = reader.read_exp_golomb()? + 1;
+    let count = reader.read_exp_golomb()?.saturating_add(1);
 
     skip_bits(reader, 8)?;
 

@@ -82,6 +82,12 @@ pub(super) fn QueryPane(
         )
     });
     let on_table = Callback::new(move |name: String| {
+        // `ask` drops a run while one is going, which would leave the last
+        // table's rows under this table's name.
+        if asking.get_untracked() {
+            return;
+        }
+
         let (app, store) = of.get_value();
 
         sql.set(first_rows(&name));
@@ -116,7 +122,7 @@ pub(super) fn QueryPane(
             (false, Some(keys)) => Some(format!("{keys} keys.")),
         }
     };
-    let path = format!("shared_prefs/{}", store.name);
+    let path = store.name.clone();
 
     view! {
         <StoreList app stores open=store listing sought tables on_table />

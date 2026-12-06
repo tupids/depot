@@ -4,7 +4,7 @@ use stylance::classes;
 use super::installed::Installed;
 use super::labels::Labels;
 use super::row::{AppRow, Entry};
-use super::{Shown, style};
+use super::{Shown, called, style};
 use crate::app::{Global, Picked};
 use crate::link::ServerStoreFields;
 use crate::ui::menu::MenuOf;
@@ -20,6 +20,7 @@ pub(super) fn OnDevice(
     #[prop(into)] sought: Signal<String>,
     #[prop(into)] shown: Signal<Shown>,
     #[prop(into)] system_shown: Signal<bool>,
+    #[prop(into)] running_only: Signal<bool>,
     installed: Installed,
     labels: Labels,
     menu: MenuOf<Entry>,
@@ -34,12 +35,15 @@ pub(super) fn OnDevice(
         let sought = sought.get();
         let shown = shown.get();
         let system_shown = system_shown.get();
+        let running_only = running_only.get();
         let mut entries: Vec<Entry> = packages
             .into_iter()
             .flatten()
             .filter(|package| system_shown || !package.system)
+            .filter(|package| !running_only || package.running)
             .map(|package| Entry {
                 app: apps.iter().find(|app| app.id == package.id).cloned(),
+                label: labels.name(&package),
                 package,
             })
             .filter(|entry| match shown {
@@ -47,20 +51,16 @@ pub(super) fn OnDevice(
                 Shown::Registry => entry.app.is_some(),
                 Shown::Others => entry.app.is_none(),
             })
-            .filter(|entry| {
-                let label = labels.name(&entry.package);
-                let name = entry.name();
-                let mut texts = vec![name.as_str(), entry.package.id.as_str()];
-
-                texts.extend(label.as_deref());
-
-                matches(&sought, &texts)
-            })
+            .filter(|entry| matches(&sought, &[&entry.name(), &entry.package.id]))
             .collect();
 
         // The others stay in the order of their ids as their names arrive,
         // so rows do not jump about while they are read.
-        entries.sort_by_cached_key(|entry| (entry.app.is_none(), entry.name().to_lowercase()));
+        entries.sort_by_cached_key(|entry| {
+            let named = entry.app.as_ref().map_or(entry.package.id.clone(), called);
+
+            (entry.app.is_none(), named.to_lowercase())
+        });
 
         entries
     });

@@ -127,7 +127,7 @@ pub(super) fn FileList(
                 shown
                 all="Pick all"
                 on_download=move |()| on_save.run(picked.get_untracked())
-                on_delete=delete_picked
+                on_delete=Some(Callback::new(delete_picked))
             />
         </div>
     }
