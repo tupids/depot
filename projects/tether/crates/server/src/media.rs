@@ -243,6 +243,9 @@ async fn serve(
 
             ios::serve(&app, &out, &device.serial(), &operation, from).await;
         }
+        ArchivedMedia::Mount { device } => {
+            ios::mount(&app, &out, &own::<DeviceId>(device).serial(), from).await;
+        }
         ArchivedMedia::Screen {
             device,
             video,

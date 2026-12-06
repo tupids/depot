@@ -37,6 +37,22 @@ pub(super) async fn serve(
     }
 }
 
+/// The tunnel is carried until the mount lets go of its end.
+pub(super) async fn mount(
+    app: &Arc<App>,
+    out: &Out,
+    device: &str,
+    from: mpsc::UnboundedReceiver<Vec<u8>>,
+) {
+    let (tunnel, carried) = tokio::io::duplex(CHUNK);
+
+    tokio::join!(
+        app.iphones.mount_over(device, Box::new(tunnel)),
+        carry(out, Box::new(carried), from),
+    );
+    out.close();
+}
+
 async fn carry(
     out: &Out,
     stream: Box<dyn ios::idevice::ReadWrite>,
