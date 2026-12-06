@@ -31,6 +31,10 @@ const TIME_CLOCK: u64 = 0x10000;
 /// of it.
 const RATE: f64 = 48_000.0;
 
+/// The largest message taken from the phone. A key frame in the fixtures is
+/// about 90 KB, and a length past this means the stream lost its place.
+const MOST: usize = 16 * 1024 * 1024;
+
 #[derive(Debug, PartialEq)]
 pub(crate) enum Sample {
     /// As WebCodecs names it.
@@ -161,7 +165,7 @@ impl<I: Inward, O: Outward> Session<I, O> {
             if let Some(length) = self.received.get(..4) {
                 let length = u32::from_le_bytes(length.try_into()?) as usize;
 
-                if length < 4 {
+                if !(4..=MOST).contains(&length) {
                     bail!("quicktime failed: a message of {length} bytes");
                 }
 

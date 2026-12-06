@@ -285,8 +285,8 @@ in {
 
         ${generate {
           module = "${wasm.output}/web.wasm";
-          generated = "$GIT_ROOT/target/tmp/web/generated";
-          work = "$GIT_ROOT/target/tmp/web/styles";
+          generated = "$TETHER_ROOT/target/tmp/web/generated";
+          work = "$TETHER_ROOT/target/tmp/web/styles";
         }}
       '';
       from = "target/tmp/web/generated";

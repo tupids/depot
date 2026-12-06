@@ -1,5 +1,4 @@
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result};
 use tokio::io::{AsyncBufReadExt, AsyncRead, BufReader};
@@ -26,10 +25,7 @@ impl Emulators {
 }
 
 pub(super) fn keep(log: &Mutex<String>, line: &str) {
-    let now = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|since| since.as_millis())
-        .unwrap_or_default();
+    let now = crate::known::now();
     let mut log = log.lock().unwrap();
 
     // `Request::EmulatorLog` documents the form of a line.

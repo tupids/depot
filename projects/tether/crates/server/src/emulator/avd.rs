@@ -48,6 +48,8 @@ impl Emulators {
     }
 
     pub(crate) async fn configure(&self, name: &str, settings: EmulatorSettings) -> Result<()> {
+        // A start holds this until the emulator counts as running.
+        let _busy = self.busy.lock().await;
         let (_, running) = self.find(name)?;
         // A running emulator was started with the old settings.
         ensure!(

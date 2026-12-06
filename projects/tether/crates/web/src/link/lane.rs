@@ -3,6 +3,7 @@
 //! what the channel is for. Dropping a lane closes it, which ends the job.
 
 use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::rc::Rc;
 
 use futures_channel::mpsc;
@@ -12,12 +13,13 @@ use web_sys::{RtcDataChannel, RtcDataChannelState, RtcDataChannelType};
 
 use super::Link;
 use super::heard::{Heard, bytes, ends};
+use super::relay::{HIGH, LOW};
 
 pub(crate) struct Lane {
     channel: RtcDataChannel,
-    /// The parts sent before the channel opened, which go out once it opens.
-    /// None after that.
-    early: Rc<RefCell<Option<Vec<Vec<u8>>>>>,
+    /// The parts waiting for room on the channel, which go out as it opens and
+    /// drains.
+    queued: Rc<RefCell<VecDeque<Vec<u8>>>>,
     came: RefCell<mpsc::UnboundedReceiver<Vec<u8>>>,
     _heard: Heard,
 }
@@ -29,19 +31,21 @@ impl Link {
 
         channel.set_binary_type(RtcDataChannelType::Arraybuffer);
 
-        let early: Rc<RefCell<Option<Vec<Vec<u8>>>>> = Rc::new(RefCell::new(Some(Vec::new())));
+        let queued: Rc<RefCell<VecDeque<Vec<u8>>>> = Rc::default();
         let (to, came) = mpsc::unbounded();
         let to = Rc::new(RefCell::new(Some(to)));
         let gather = RefCell::new(Gather::default());
         let mut heard = Heard::new(&channel);
         let opened = channel.clone();
-        let waiting = early.clone();
+        let waiting = queued.clone();
 
-        heard.on("open", move |_| {
-            for part in waiting.take().into_iter().flatten() {
-                let _ = opened.send_with_u8_array(&part);
-            }
-        });
+        channel.set_buffered_amount_low_threshold(LOW);
+        heard.on("open", move |_| pump(&opened, &waiting));
+
+        let drained = channel.clone();
+        let waiting = queued.clone();
+
+        heard.on("bufferedamountlow", move |_| pump(&drained, &waiting));
 
         let gone = to.clone();
         let ending = channel.clone();
@@ -71,7 +75,7 @@ impl Link {
 
         let lane = Lane {
             channel,
-            early,
+            queued,
             came: RefCell::new(came),
             _heard: heard,
         };
@@ -85,21 +89,17 @@ impl Link {
 impl Lane {
     /// Returns false once the channel has closed.
     pub(crate) fn send(&self, message: &[u8]) -> bool {
-        let parts: Vec<Vec<u8>> = protocol::parts(message).collect();
-
-        if let Some(early) = &mut *self.early.borrow_mut() {
-            early.extend(parts);
-
-            return true;
-        }
-
-        if self.channel.ready_state() != RtcDataChannelState::Open {
+        if matches!(
+            self.channel.ready_state(),
+            RtcDataChannelState::Closing | RtcDataChannelState::Closed
+        ) {
             return false;
         }
 
-        parts
-            .iter()
-            .all(|part| self.channel.send_with_u8_array(part).is_ok())
+        self.queued.borrow_mut().extend(protocol::parts(message));
+        pump(&self.channel, &self.queued);
+
+        true
     }
 
     /// Waiting for a message does not hold up sending on the lane meanwhile.
@@ -111,6 +111,23 @@ impl Lane {
     /// keep the channel open.
     pub(crate) fn heard(&self) -> mpsc::UnboundedReceiver<Vec<u8>> {
         std::mem::replace(&mut *self.came.borrow_mut(), mpsc::unbounded().1)
+    }
+}
+
+/// Sends the queued parts while the channel has room. Chromium refuses a send
+/// once about 16 MB is buffered, and a part it refuses is lost, which leaves
+/// tetherd waiting for the rest of a large message such as an app's package.
+fn pump(channel: &RtcDataChannel, queued: &RefCell<VecDeque<Vec<u8>>>) {
+    if channel.ready_state() != RtcDataChannelState::Open {
+        return;
+    }
+
+    let mut queued = queued.borrow_mut();
+
+    while channel.buffered_amount() <= HIGH
+        && let Some(part) = queued.pop_front()
+    {
+        let _ = channel.send_with_u8_array(&part);
     }
 }
 

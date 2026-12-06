@@ -3,6 +3,7 @@
 //! subclass 0x2a) beside usbmux. The same request with another index hides
 //! it again.
 
+use std::task::{Context as Polling, Poll, Waker};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -125,7 +126,7 @@ impl Phone {
 
         Ok(Claimed {
             inward: Reads(reads),
-            outward: Writes(interface, place.outward),
+            outward: Writes(interface.bulk_out_queue(place.outward)),
         })
     }
 
@@ -247,14 +248,27 @@ impl Inward for Reads {
     }
 }
 
-pub(crate) struct Writes(nusb::Interface, u8);
+pub(crate) struct Writes(Queue<Vec<u8>>);
 
 impl Outward for Writes {
+    // The capture is read in a `select!` (tetherd's iphone/screen.rs), and nusb
+    // cancels a transfer whose future is dropped. A lost NEED stops the phone's
+    // frames for good, so a write is submitted without waiting, and the
+    // transfers that have finished are collected here.
     async fn write(&mut self, data: Vec<u8>) -> Result<()> {
-        self.0
-            .bulk_out(self.1, data)
-            .await
-            .status
-            .map_err(|error| anyhow!("usb failed: {error}"))
+        self.0.submit(data);
+
+        let mut polling = Polling::from_waker(Waker::noop());
+
+        while self.0.pending() > 0 {
+            let Poll::Ready(sent) = self.0.poll_next(&mut polling) else {
+                break;
+            };
+
+            sent.status
+                .map_err(|error| anyhow!("usb failed: {error}"))?;
+        }
+
+        Ok(())
     }
 }

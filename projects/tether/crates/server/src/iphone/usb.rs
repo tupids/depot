@@ -19,6 +19,9 @@ pub(super) fn on_cables() -> Vec<String> {
     found
         .filter(|device| device.vendor_id() == APPLE && PHONES.contains(&device.product_id()))
         .filter_map(|device| device.serial_number().map(str::to_owned))
+        // The serial names the pairing record's file (iphone.rs `record_path`),
+        // and a USB gadget can report any string, `/` and `..` included.
+        .filter(|serial| crate::name::valid_name(serial))
         .collect()
 }
 

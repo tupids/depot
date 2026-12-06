@@ -191,8 +191,10 @@ async fn feed(
             };
         }
 
-        if let Some(decoder) = &mut decoder {
-            decoder.give(&frame.data).await;
+        if let Some(running) = &mut decoder
+            && !running.give(&frame.data).await
+        {
+            decoder = None;
         }
     }
 }

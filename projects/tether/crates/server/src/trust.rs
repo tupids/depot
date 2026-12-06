@@ -10,7 +10,6 @@ mod keys;
 
 use std::path::Path;
 use std::sync::{Arc, Mutex};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use anyhow::{Context, Result, ensure};
 use p256::pkcs8::EncodePublicKey;
@@ -19,6 +18,7 @@ use protocol::{Access, Client, Gate, Instance, InstanceId, Topic, Value};
 pub(crate) use self::keys::{check, random};
 use self::keys::{fingerprint, own_key};
 use crate::db::Db;
+use crate::known::now;
 use crate::topics::Topics;
 
 /// The characters of a setup code, leaving out those easily mistaken for
@@ -368,12 +368,6 @@ pub(crate) fn host_name() -> String {
         .map(|name| name.trim().to_owned())
         .filter(|name| !name.is_empty())
         .unwrap_or_else(|| "tetherd".to_owned())
-}
-
-fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |since| since.as_millis() as u64)
 }
 
 #[cfg(test)]
