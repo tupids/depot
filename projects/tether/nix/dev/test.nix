@@ -103,7 +103,7 @@ in
 
           settings = "$(systemctl show -P ExecStart tetherd | grep -o '/nix/store/[^ ]*tetherd.toml' | head -1)"
           for name in ["web", "android_helper", "vcam"]:
-              nixos.succeed(f"test -e $(grep '^{name} = ' {settings} | cut -d'\"' -f2)")
+              nixos.succeed(f"test -e \"$(grep '^{name} = ' {settings} | cut -d'\"' -f2)\"")
 
       with subtest("the NixOS module with emulators and a display"):
           system_service(gpu)

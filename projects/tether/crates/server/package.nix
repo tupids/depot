@@ -78,6 +78,7 @@ in {
       # is passed by full path because the emulators load it through LD_PRELOAD.
       server = {
         command = step "server" ''
+          mkdir -p .cache
           touch .cache/config.toml
           exec systemfd --no-pid --socket "http::127.0.0.1:${ports.server}" -- \
             watchexec --restart --no-vcs-ignore --debounce 500ms --watch "${binary}" \

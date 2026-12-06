@@ -92,12 +92,21 @@ fn shape(sps: &[u8]) -> Option<Shape> {
         _ => Order::None,
     };
 
+    let width = usize::try_from(sps.pic_width_in_mbs_minus1.checked_add(1)?).ok()?;
+    let height = usize::try_from(sps.pic_height_in_map_units_minus1.checked_add(1)?).ok()?;
+
+    // The picture is built one macroblock at a time, and the phone's SPS can
+    // claim any size. H.264's largest level (6.2) allows 139264 macroblocks.
+    if width.checked_mul(height)? > 139_264 {
+        return None;
+    }
+
     Some(Shape {
         sps_id: u64::from(sps.seq_parameter_set_id),
         frame_num_bits: sps.log2_max_frame_num_minus4 + 4,
         order,
-        width: usize::try_from(sps.pic_width_in_mbs_minus1 + 1).ok()?,
-        height: usize::try_from(sps.pic_height_in_map_units_minus1 + 1).ok()?,
+        width,
+        height,
     })
 }
 

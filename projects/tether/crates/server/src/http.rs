@@ -19,6 +19,7 @@ use crate::rtc::{self, Hub};
 use crate::trust::{self, Standing};
 
 const NONCE_LIFE: Duration = Duration::from_secs(60);
+const FIRST_BYTES: Duration = Duration::from_secs(10);
 
 /// The page is served from `web` unless another server hands it out
 /// (`origins`), as rspack's dev server does in the dev stack. A request for the
@@ -65,7 +66,12 @@ pub(crate) async fn serve(listener: TcpListener, router: Router, hub: Hub) -> Re
         let _ = stream.set_nodelay(true);
 
         tokio::spawn(async move {
-            if !rtc::is_http(&stream).await.unwrap_or(false) {
+            // A connection that never sends its first bytes is dropped.
+            let Ok(http) = tokio::time::timeout(FIRST_BYTES, rtc::is_http(&stream)).await else {
+                return;
+            };
+
+            if !http.unwrap_or(false) {
                 hub.tcp(stream, from).await;
                 return;
             }

@@ -128,11 +128,11 @@ impl Apps {
         // A build stays registered without its version when aapt2 is
         // missing or cannot read it.
         let version = match &self.aapt2 {
-            Some(aapt2) => crate::icon::version(aapt2, &handing)
+            Some(aapt2) => crate::icon::named(aapt2, &handing)
                 .await
                 .inspect_err(|error| tracing::warn!("{id}: {error:#}"))
                 .ok()
-                .flatten(),
+                .and_then(|(_, version)| version),
             None => None,
         };
 
@@ -148,10 +148,7 @@ impl Apps {
                     abis,
                     build,
                     version,
-                    handed_over: SystemTime::now()
-                        .duration_since(UNIX_EPOCH)
-                        .map(|since| since.as_millis() as u64)
-                        .unwrap_or_default(),
+                    handed_over: crate::known::now(),
                     size: apk.len() as u64,
                     hash: format!("{:x}", Sha256::digest(apk)),
                 };
@@ -237,9 +234,9 @@ impl Apps {
 
         // aapt2 reads from a file.
         let incoming = self.stage("incoming", apk).await?;
-        let id = crate::icon::package_name(aapt2, &incoming).await;
+        let named = crate::icon::named(aapt2, &incoming).await;
         let _ = tokio::fs::remove_file(&incoming).await;
-        let id = id?;
+        let id = named?.0.context("APK has no package name")?;
 
         ensure!(crate::name::valid_name(&id), "invalid package name: {id}");
 

@@ -123,6 +123,10 @@ pub(crate) async fn is_http(stream: &TcpStream) -> std::io::Result<bool> {
         if seen == first.len() {
             return Ok(true);
         }
+
+        // A peek returns at once while any byte waits, so without a pause a
+        // connection that sent one byte and stopped would spin a core.
+        tokio::time::sleep(Duration::from_millis(10)).await;
     }
 }
 

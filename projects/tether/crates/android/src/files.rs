@@ -67,7 +67,8 @@ pub(crate) fn file_name(name: &str) -> Result<&str> {
     Ok(name)
 }
 
-fn entry(line: &str) -> Option<Entry> {
+/// The entry, and true if it is a link.
+fn entry(line: &str) -> Option<(Entry, bool)> {
     let mut rest = line;
     let mut fields = [""; 7];
 
@@ -79,19 +80,23 @@ fn entry(line: &str) -> Option<Entry> {
     let [mode, _, _, _, size, date, time] = fields;
     let name = rest.strip_prefix(' ')?;
 
-    let (folder, name) = match mode.chars().next()? {
-        'd' => (true, name),
-        // A link is listed as `name -> target`.
-        'l' => (true, name.split(" -> ").next()?),
-        _ => (false, name),
+    let (folder, link, name) = match mode.chars().next()? {
+        'd' => (true, false, name),
+        // A link is listed as `name -> target`, with no word of what the
+        // target is. `list` asks which links lead to folders.
+        'l' => (false, true, name.split(" -> ").next()?),
+        _ => (false, false, name),
     };
 
-    Some(Entry {
-        folder,
-        size: size.parse().ok()?,
-        changed: format!("{date} {time}"),
-        name: name.to_owned(),
-    })
+    Some((
+        Entry {
+            folder,
+            size: size.parse().ok()?,
+            changed: format!("{date} {time}"),
+            name: name.to_owned(),
+        },
+        link,
+    ))
 }
 
 pub async fn list<S>(device: &Device<S>, rooted: bool, path: &str) -> Result<Vec<Entry>>
@@ -102,14 +107,39 @@ where
     checked(path)?;
 
     // A trailing slash makes `ls` follow a link to a folder.
-    let folder = format!("{}/", path.trim_end_matches('/'));
-    let script = reaching(rooted, path, format!("ls -lA {}", quoted(&folder)?))?;
-    let listed = device.script(&script).await?;
-    let mut entries: Vec<Entry> = listed.lines().filter_map(entry).collect();
+    let folder = quoted(&format!("{}/", path.trim_end_matches('/')))?;
+    let script = reaching(rooted, path, format!("ls -lA {folder}"))?;
+    let mut entries: Vec<(Entry, bool)> = device
+        .script(&script)
+        .await?
+        .lines()
+        .filter_map(entry)
+        .collect();
+
+    if entries.iter().any(|(_, link)| *link) {
+        let script = format!(
+            "cd {folder} && for name in * .*; do \
+             [ -L \"$name\" ] && [ -d \"$name\" ] && echo \"$name\"; done; true"
+        );
+        let linked = device.script(&reaching(rooted, path, script)?).await?;
+
+        mark_linked(&mut entries, &linked);
+    }
+
+    let mut entries: Vec<Entry> = entries.into_iter().map(|(entry, _)| entry).collect();
 
     entries.sort_by_key(|entry| (!entry.folder, entry.name.to_lowercase()));
 
     Ok(entries)
+}
+
+/// `linked` names the links that lead to folders, a line each.
+fn mark_linked(entries: &mut [(Entry, bool)], linked: &str) {
+    let linked: Vec<&str> = linked.lines().collect();
+
+    for (entry, link) in entries {
+        entry.folder |= *link && linked.contains(&entry.name.as_str());
+    }
 }
 
 const FOUND: usize = 200;
@@ -128,7 +158,13 @@ where
     checked(path)?;
     ensure!(!sought.contains(['\0', '\n']), "invalid name");
 
-    let named = quoted(&format!("*{sought}*"))?;
+    // `-iname` reads its pattern as a glob, and the text is meant literally.
+    let literal: String = sought
+        .chars()
+        .flat_map(|c| ["\\*?[".contains(c).then_some('\\'), Some(c)])
+        .flatten()
+        .collect();
+    let named = quoted(&format!("*{literal}*"))?;
     let script = format!(
         "cd {} && {{ find . -mindepth 1 -type d -iname {named} | sed 's/^/d /'; \
          find . -mindepth 1 ! -type d -iname {named} | sed 's/^/f /'; }} 2>/dev/null | head -n {FOUND}",
@@ -202,7 +238,15 @@ where
 {
     checked(path)?;
 
-    let script = reaching(rooted, path, format!("cat > {}", quoted(path)?))?;
+    // The upload lands beside the file first, so a connection that drops
+    // halfway leaves the file as it was. It is then copied over in place, which
+    // keeps the file's owner and mode, as `mv` from `su` would not.
+    let part = quoted(&format!("{path}.tether-part"))?;
+    let script = format!(
+        "cat > {part} && cat {part} > {path}; status=$?; rm -f {part}; exit $status",
+        path = quoted(path)?,
+    );
+    let script = reaching(rooted, path, script)?;
 
     device.shell(&script, Some(file)).await?;
 
@@ -278,8 +322,13 @@ mod tests {
             drwxrws--- 2 u0_a201  media_rw 4096 2026-11-20 08:13 Alarms\n\
             -rw-rw---- 1 u0_a201  media_rw  300000 2026-11-20 08:20 r and.bin\n\
             lrwxrwxrwx 1 root     root         21 2026-11-20 08:13 sdcard -> /storage/self/primary\n\
+            lrwxrwxrwx 1 root     shell         6 2026-11-20 08:13 ls -> toybox\n\
             crw-rw-rw- 1 root     root     1,   3 2026-11-20 08:13 null\n";
-        let entries: Vec<Entry> = listed.lines().filter_map(entry).collect();
+        let mut entries: Vec<(Entry, bool)> = listed.lines().filter_map(entry).collect();
+
+        mark_linked(&mut entries, "sdcard\nAlarms\n");
+
+        let entries: Vec<Entry> = entries.into_iter().map(|(entry, _)| entry).collect();
         let at = |folder: bool, size: u64, changed: &str, name: &str| Entry {
             folder,
             size,
@@ -293,6 +342,7 @@ mod tests {
                 at(true, 4096, "2026-11-20 08:13", "Alarms"),
                 at(false, 300_000, "2026-11-20 08:20", "r and.bin"),
                 at(true, 21, "2026-11-20 08:13", "sdcard"),
+                at(false, 6, "2026-11-20 08:13", "ls"),
             ]
         );
     }

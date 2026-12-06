@@ -1,5 +1,5 @@
 use std::sync::{Arc, Weak};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::Duration;
 
 use anyhow::{Context, Result, ensure};
 use protocol::{Feeder, Lens};
@@ -112,14 +112,10 @@ impl Emulators {
 }
 
 fn feeder(print: &str, name: &str) -> Feeder {
-    let since = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |since| since.as_millis() as u64);
-
     Feeder {
         print: print.to_owned(),
         name: name.to_owned(),
-        since,
+        since: crate::known::now(),
     }
 }
 

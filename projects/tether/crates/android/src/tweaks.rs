@@ -12,9 +12,6 @@ pub struct Tweaks {
     pub text_size: u16,
     pub bold: bool,
     pub high_contrast: bool,
-    pub inverted: bool,
-    pub colors: Colors,
-    pub still: bool,
     pub tidy_bar: bool,
     /// A language tag like `en-US`.
     pub locale: Option<String>,
@@ -23,25 +20,12 @@ pub struct Tweaks {
     pub rooted: bool,
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub enum Colors {
-    #[default]
-    Usual,
-    Protanomaly,
-    Deuteranomaly,
-    Tritanomaly,
-    Grey,
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum Tweak {
     Dark(bool),
     TextSize(u16),
     Bold(bool),
     HighContrast(bool),
-    Inverted(bool),
-    Colors(Colors),
-    Still(bool),
     TidyBar(bool),
     /// Android's framework restarts to apply it.
     Locale(String),
@@ -51,9 +35,7 @@ pub enum Tweak {
 /// never changed prints `null`.
 const READ: &str = "echo night=$(cmd uimode night); \
     for key in 'system font_scale' 'secure font_weight_adjustment' \
-        'secure high_text_contrast_enabled' 'secure accessibility_display_inversion_enabled' \
-        'secure accessibility_display_daltonizer_enabled' 'secure accessibility_display_daltonizer' \
-        'global animator_duration_scale' 'system system_locales'; \
+        'secure high_text_contrast_enabled' 'system system_locales'; \
     do echo \"${key#* }=$(settings get $key)\"; done; \
     echo persist=$(getprop persist.sys.locale); \
     echo product=$(getprop ro.product.locale); \
@@ -151,54 +133,6 @@ fn command(tweak: &Tweak) -> (String, String) {
             put("secure", "high_text_contrast_enabled", flag(on)),
             said(on, "Text has high contrast", "Text has its usual contrast"),
         ),
-        Tweak::Inverted(on) => (
-            put(
-                "secure",
-                "accessibility_display_inversion_enabled",
-                flag(on),
-            ),
-            said(on, "Colours are inverted", "Colours are not inverted"),
-        ),
-        Tweak::Colors(colors) => {
-            let mode = match colors {
-                Colors::Usual => None,
-                Colors::Grey => Some("0"),
-                Colors::Protanomaly => Some("11"),
-                Colors::Deuteranomaly => Some("12"),
-                Colors::Tritanomaly => Some("13"),
-            };
-
-            let enabled = put(
-                "secure",
-                "accessibility_display_daltonizer_enabled",
-                flag(mode.is_some()),
-            );
-
-            (
-                match mode {
-                    Some(mode) => format!(
-                        "{}; {enabled}",
-                        put("secure", "accessibility_display_daltonizer", mode)
-                    ),
-                    None => enabled,
-                },
-                "Colours are set".to_owned(),
-            )
-        }
-        Tweak::Still(on) => {
-            let scale = flag(!on);
-            let all = [
-                "window_animation_scale",
-                "transition_animation_scale",
-                "animator_duration_scale",
-            ]
-            .map(|name| put("global", name, scale));
-
-            (
-                all.join("; "),
-                said(on, "Animations are off", "Animations are on"),
-            )
-        }
         Tweak::TidyBar(on) => (
             if on { TIDY } else { UNTIDY }.to_owned(),
             said(
@@ -239,15 +173,6 @@ fn parse(said: &str) -> Tweaks {
         text_size: (scale.unwrap_or(1.0) * 100.0).round() as u16,
         bold: on("font_weight_adjustment"),
         high_contrast: on("high_text_contrast_enabled"),
-        inverted: on("accessibility_display_inversion_enabled"),
-        colors: match get("accessibility_display_daltonizer") {
-            _ if !on("accessibility_display_daltonizer_enabled") => Colors::Usual,
-            Some("0") => Colors::Grey,
-            Some("11") => Colors::Protanomaly,
-            Some("13") => Colors::Tritanomaly,
-            _ => Colors::Deuteranomaly,
-        },
-        still: get("animator_duration_scale").is_some_and(|scale| scale.parse() == Ok(0.0)),
         tidy_bar: on("tidy"),
         // The language chosen in settings, then the persisted one, then the
         // factory default.
@@ -280,9 +205,6 @@ mod tests {
     fn reads_how_a_device_is_set() {
         let untouched = "night=Night mode: custom_bedtime\nfont_scale=1.0\n\
             font_weight_adjustment=null\nhigh_text_contrast_enabled=null\n\
-            accessibility_display_inversion_enabled=null\n\
-            accessibility_display_daltonizer_enabled=null\n\
-            accessibility_display_daltonizer=null\nanimator_duration_scale=null\n\
             system_locales=null\npersist=\nproduct=en-US\ntidy=\nroot=0\n";
 
         assert_eq!(
@@ -296,9 +218,7 @@ mod tests {
         );
 
         let changed = "night=Night mode: yes\nfont_scale=1.3\nfont_weight_adjustment=300\n\
-            high_text_contrast_enabled=1\naccessibility_display_inversion_enabled=0\n\
-            accessibility_display_daltonizer_enabled=1\naccessibility_display_daltonizer=11\n\
-            animator_duration_scale=0.0\nsystem_locales=fr-FR,en-US\npersist=de-DE\n\
+            high_text_contrast_enabled=1\nsystem_locales=fr-FR,en-US\npersist=de-DE\n\
             product=en-US\ntidy=1\nroot=\n";
 
         assert_eq!(
@@ -308,9 +228,6 @@ mod tests {
                 text_size: 130,
                 bold: true,
                 high_contrast: true,
-                inverted: false,
-                colors: Colors::Protanomaly,
-                still: true,
                 tidy_bar: true,
                 locale: Some("fr-FR".to_owned()),
                 rooted: false,
@@ -339,17 +256,6 @@ mod tests {
                 "settings put system font_scale 3.00".to_owned(),
                 "Text is at 300% of its usual size".to_owned()
             )
-        );
-
-        assert_eq!(
-            command(&Tweak::Colors(Colors::Grey)).0,
-            "settings put secure accessibility_display_daltonizer 0; \
-             settings put secure accessibility_display_daltonizer_enabled 1"
-        );
-
-        assert_eq!(
-            command(&Tweak::Colors(Colors::Usual)).0,
-            "settings put secure accessibility_display_daltonizer_enabled 0"
         );
     }
 }

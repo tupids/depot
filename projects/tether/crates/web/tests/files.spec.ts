@@ -89,9 +89,11 @@ test("an uploaded file is written into the open folder", async ({ tetherd, tethe
 	const written = new Map<string, string>();
 	const device = phone(tetherd, pixel8.id, [...FOLDERS]);
 
-	// `cat > <path>` takes the file on stdin, as a real shell would.
+	// The file comes on stdin into `<path>.tether-part`, which is then copied over `<path>`.
 	device.on(/^cat > /, async (command, process) => {
-		written.set(command.slice("cat > ".length), new TextDecoder().decode(await process.all()));
+		const path = command.match(/&& cat \S+ > (\S+);/)?.[1] ?? command;
+
+		written.set(path, new TextDecoder().decode(await process.all()));
 
 		return "";
 	});

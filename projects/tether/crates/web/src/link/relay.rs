@@ -23,10 +23,10 @@ use super::heard::{Heard, bytes, ends};
 use super::usb::Phone;
 use super::{Link, ServerStoreFields};
 
-/// A write waits while more than `HIGH` bytes are buffered on its channel,
-/// until the buffer drains below `LOW`.
-const HIGH: u32 = 1024 * 1024;
-const LOW: u32 = 256 * 1024;
+/// A write on a relay or a lane (lane.rs) waits while more than `HIGH` bytes
+/// are buffered on its channel, until the buffer drains below `LOW`.
+pub(super) const HIGH: u32 = 1024 * 1024;
+pub(super) const LOW: u32 = 256 * 1024;
 
 impl Link {
     /// It is the same device each time, because it keeps dropped channels
