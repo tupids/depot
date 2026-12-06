@@ -122,7 +122,7 @@ pub(super) fn QueryPane(
             (false, Some(keys)) => Some(format!("{keys} keys.")),
         }
     };
-    let path = format!("shared_prefs/{}", store.name);
+    let path = store.name.clone();
 
     view! {
         <StoreList app stores open=store listing sought tables on_table />

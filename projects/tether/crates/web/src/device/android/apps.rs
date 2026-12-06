@@ -1,10 +1,19 @@
+use std::rc::Rc;
+
 use android::apps::{self, Package};
 use async_trait::async_trait;
 use protocol::Request;
 
 use super::Android;
 use super::helper::Helper;
-use crate::views::apps::{Apps, Features};
+use crate::views::apps::{Apps, Features, Found, Labeler};
+
+#[async_trait(?Send)]
+impl Labeler for Helper {
+    async fn apps(&self, ids: &[&str]) -> Result<Vec<Found>, String> {
+        Helper::apps(self, ids).await
+    }
+}
 
 #[async_trait(?Send)]
 impl Apps for Android {
@@ -18,8 +27,9 @@ impl Apps for Android {
             .map_err(|error| format!("apps failed: {error:#}"))
     }
 
-    async fn labels(&self) -> Result<Helper, String> {
-        Helper::start(self.link, &self.adb().await).await
+    /// The helper runs until the last handle on it goes.
+    async fn labels(&self) -> Result<Rc<dyn Labeler>, String> {
+        Ok(Rc::new(Helper::start(self.link, &self.adb().await).await?))
     }
 
     async fn sum(&self, package: &Package) -> Result<String, String> {

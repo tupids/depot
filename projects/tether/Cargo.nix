@@ -1225,6 +1225,80 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "async-compression-0.4.53" = {
+      name = "async-compression";
+      version = "0.4.53";
+      source = {
+        sha256 = "7bde8322bfc31ade96978b8d3c06be0fd60401192e7ddb9a0b2de5e215d22e61";
+        type = "crates-io";
+      };
+      edition = "2018";
+      authors = "Wim Looman <wim@nemo157.com>:Allen Bui <fairingrey@gmail.com>";
+      description = "Adaptors between compression crates and Rust's modern asynchronous IO types.\n";
+      repository = "https://github.com/Nullus157/async-compression";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.83.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "async_compression";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = {
+        all = ["all-implementations" "all-algorithms"];
+        all-algorithms = ["brotli" "bzip2" "deflate" "deflate64" "gzip" "lz4" "lzma" "xz" "xz-parallel" "zlib" "zstd"];
+        all-implementations = ["futures-io" "tokio"];
+        brotli = ["compression-codecs/brotli"];
+        brotli-mbrotli = ["compression-codecs/brotli-mbrotli"];
+        bzip2 = ["compression-codecs/bzip2"];
+        deflate = ["compression-codecs/deflate"];
+        deflate64 = ["compression-codecs/deflate64"];
+        futures-io = ["dep:futures-io" "dep:pin-project-lite"];
+        gzip = ["compression-codecs/gzip"];
+        lz4 = ["compression-codecs/lz4"];
+        lzma = ["compression-codecs/lzma"];
+        tokio = ["dep:tokio" "dep:pin-project-lite"];
+        xz = ["compression-codecs/xz" "lzma"];
+        xz-parallel = ["compression-codecs/xz-parallel" "xz"];
+        xz2 = ["compression-codecs/xz2" "xz"];
+        zlib = ["compression-codecs/zlib"];
+        zstd = ["compression-codecs/zstd"];
+        zstd-mzstd = ["compression-codecs/zstd-mzstd"];
+        zstd-zrip = ["compression-codecs/zstd-zrip"];
+        zstdmt = ["compression-codecs/zstdmt" "zstd"];
+      };
+      dependencies = [
+        {
+          name = "compression-codecs";
+          package = "compression-codecs-0.4.48";
+        }
+        {
+          name = "compression-core";
+          package = "compression-core-0.4.34";
+        }
+        {
+          name = "futures-io";
+          package = "futures-io-0.3.34";
+          optional = true;
+          uses_default_features = false;
+          features = ["std"];
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.18";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
     "async-lock-3.5.0" = {
       name = "async-lock";
       version = "3.5.0";
@@ -1424,6 +1498,90 @@ cargo-nix.mkWorkspace {
           package = "syn-3.0.10";
           uses_default_features = false;
           features = ["clone-impls" "full" "parsing" "printing" "proc-macro" "visit-mut"];
+        }
+      ];
+    };
+    "async_zip-0.0.18" = {
+      name = "async_zip";
+      version = "0.0.18";
+      source = {
+        sha256 = "0d8c50d65ce1b0e0cb65a785ff615f78860d7754290647d3b983208daa4f85e6";
+        type = "crates-io";
+      };
+      edition = "2021";
+      authors = "Harry [hello@majored.pw]";
+      description = "An asynchronous ZIP archive reading/writing crate.";
+      homepage = "https://github.com/Majored/rs-async-zip";
+      repository = "https://github.com/Majored/rs-async-zip";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "async_zip";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = {
+        async-compression = ["dep:async-compression"];
+        bzip2 = ["async-compression/bzip2"];
+        chrono = ["dep:chrono"];
+        deflate = ["async-compression/deflate"];
+        deflate64 = ["async-compression/deflate64"];
+        full = ["chrono" "tokio-fs" "deflate" "bzip2" "lzma" "zstd" "xz" "deflate64"];
+        full-wasm = ["chrono" "deflate" "zstd"];
+        lzma = ["async-compression/lzma"];
+        tokio = ["dep:tokio" "tokio-util" "tokio/io-util"];
+        tokio-fs = ["tokio/fs"];
+        tokio-util = ["dep:tokio-util"];
+        xz = ["async-compression/xz"];
+        zstd = ["async-compression/zstd"];
+      };
+      dependencies = [
+        {
+          name = "async-compression";
+          package = "async-compression-0.4.53";
+          optional = true;
+          uses_default_features = false;
+          features = ["futures-io"];
+        }
+        {
+          name = "chrono";
+          optional = true;
+          uses_default_features = false;
+          features = ["clock"];
+        }
+        {
+          name = "crc32fast";
+          package = "crc32fast-1.5.5";
+        }
+        {
+          name = "futures-lite";
+          package = "futures-lite-2.6.1";
+          uses_default_features = false;
+          features = ["std"];
+        }
+        {
+          name = "pin-project";
+          package = "pin-project-1.2.0";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tokio-util";
+          package = "tokio-util-0.7.20";
+          optional = true;
+          features = ["compat"];
         }
       ];
     };
@@ -4315,6 +4473,143 @@ cargo-nix.mkWorkspace {
           uses_default_features = false;
           features = ["codec"];
         }
+      ];
+    };
+    "compression-codecs-0.4.48" = {
+      name = "compression-codecs";
+      version = "0.4.48";
+      source = {
+        sha256 = "5e41632c2efd201c62f1432f7cbee121b97878eab579da9d85676573d1fd33b9";
+        type = "crates-io";
+      };
+      edition = "2018";
+      authors = "Wim Looman <wim@nemo157.com>:Allen Bui <fairingrey@gmail.com>";
+      description = "Adaptors for various compression algorithms.\n";
+      repository = "https://github.com/Nullus157/async-compression";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.83.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "compression_codecs";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = {
+        all-algorithms = ["brotli" "bzip2" "deflate" "gzip" "lz4" "lzma" "xz-parallel" "xz" "zlib" "zstd" "deflate64"];
+        brotli = ["dep:brotli"];
+        brotli-mbrotli = ["dep:mbrotli"];
+        bzip2 = ["dep:bzip2"];
+        deflate = ["flate2"];
+        deflate64 = ["dep:deflate64"];
+        flate2 = ["dep:flate2"];
+        gzip = ["flate2" "memchr"];
+        libzstd = ["dep:libzstd"];
+        lz4 = ["dep:lz4"];
+        lzma = ["dep:liblzma"];
+        memchr = ["dep:memchr"];
+        xz = ["lzma"];
+        xz-parallel = ["xz" "liblzma/parallel"];
+        xz2 = ["xz"];
+        zlib = ["flate2"];
+        zstd = ["libzstd" "zstd-safe"];
+        zstd-mzstd = ["dep:mzstd"];
+        zstd-safe = ["dep:zstd-safe"];
+        zstd-zrip = ["dep:zrip"];
+        zstdmt = ["zstd" "zstd-safe/zstdmt"];
+      };
+      dependencies = [
+        {
+          name = "brotli";
+          optional = true;
+        }
+        {
+          name = "bzip2";
+          optional = true;
+        }
+        {
+          name = "compression-core";
+          package = "compression-core-0.4.34";
+        }
+        {
+          name = "deflate64";
+          optional = true;
+        }
+        {
+          name = "flate2";
+          package = "flate2-1.1.11";
+          optional = true;
+        }
+        {
+          name = "liblzma";
+          optional = true;
+        }
+        {
+          name = "zstd";
+          rename = "libzstd";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "lz4";
+          optional = true;
+        }
+        {
+          name = "mbrotli";
+          optional = true;
+          uses_default_features = false;
+          features = ["std" "compression" "decompression"];
+        }
+        {
+          name = "memchr";
+          optional = true;
+        }
+        {
+          name = "mzstd";
+          optional = true;
+          uses_default_features = false;
+          features = ["std" "compression" "decompression"];
+        }
+        {
+          name = "zrip";
+          optional = true;
+          uses_default_features = false;
+          features = ["std" "ldm" "simd"];
+        }
+        {
+          name = "zstd-safe";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "compression-core-0.4.34" = {
+      name = "compression-core";
+      version = "0.4.34";
+      source = {
+        sha256 = "2ebdda89edc534bf8d5dd2857562633b6495557e5846552ade994b99ed13c36a";
+        type = "crates-io";
+      };
+      edition = "2018";
+      authors = "Wim Looman <wim@nemo157.com>:Allen Bui <fairingrey@gmail.com>";
+      description = "Abstractions for compression algorithms.\n";
+      repository = "https://github.com/Nullus157/async-compression";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "compression_core";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = {};
+      dependencies = [
       ];
     };
     "config-0.15.27" = {
@@ -8829,6 +9124,72 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "futures-lite-2.6.1" = {
+      name = "futures-lite";
+      version = "2.6.1";
+      source = {
+        sha256 = "f78e10609fe0e0b3f4157ffab1876319b5b0db102a2c60dc4626306dc46b44ad";
+        type = "crates-io";
+      };
+      edition = "2021";
+      authors = "Stjepan Glavina <stjepang@gmail.com>:Contributors to futures-rs";
+      description = "Futures, streams, and async I/O combinators";
+      homepage = "https://github.com/smol-rs/futures-lite";
+      repository = "https://github.com/smol-rs/futures-lite";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures_lite";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = {
+        alloc = [];
+        default = ["race" "std"];
+        fastrand = ["dep:fastrand"];
+        futures-io = ["dep:futures-io"];
+        memchr = ["dep:memchr"];
+        parking = ["dep:parking"];
+        race = ["fastrand"];
+        std = ["alloc" "fastrand/std" "futures-io" "parking"];
+      };
+      dependencies = [
+        {
+          name = "fastrand";
+          package = "fastrand-2.5.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-io";
+          package = "futures-io-0.3.34";
+          optional = true;
+        }
+        {
+          name = "memchr";
+          optional = true;
+        }
+        {
+          name = "parking";
+          package = "parking-2.2.1";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.18";
+        }
+      ];
+    };
     "futures-macro-0.3.34" = {
       name = "futures-macro";
       version = "0.3.34";
@@ -11810,6 +12171,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "async_zip";
+          package = "async_zip-0.0.18";
           optional = true;
         }
         {
@@ -11818,6 +12180,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "bytes";
+          package = "bytes-1.12.2";
           optional = true;
         }
         {
@@ -12658,6 +13021,12 @@ cargo-nix.mkWorkspace {
           features = ["std"];
         }
         {
+          name = "idevice";
+          package = "idevice-0.1.68";
+          uses_default_features = false;
+          features = ["afc" "core_device_proxy" "crashreportcopymobile" "device_info" "display_stream" "house_arrest" "installation_proxy" "location_simulation" "notification_proxy" "pair" "rsd" "springboardservices" "syslog_relay" "tunnel_tcp_stack"];
+        }
+        {
           name = "plist";
           package = "plist-1.10.4";
         }
@@ -12669,6 +13038,7 @@ cargo-nix.mkWorkspace {
           name = "tokio";
           package = "tokio-1.54.1";
           uses_default_features = false;
+          features = ["io-util"];
         }
         {
           name = "tracing";
@@ -12684,14 +13054,14 @@ cargo-nix.mkWorkspace {
           name = "idevice";
           package = "idevice-0.1.68";
           uses_default_features = false;
-          features = ["pair" "wasm" "core_device_proxy" "tunnel_tcp_stack" "rsd" "display_stream" "notification_proxy" "springboardservices"];
+          features = ["wasm"];
           target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or []) && builtins.elem "unknown" (cfg.values."target_os" or []));
         }
         {
           name = "idevice";
           package = "idevice-0.1.68";
           uses_default_features = false;
-          features = ["pair" "aws-lc" "core_device_proxy" "tunnel_tcp_stack" "rsd" "display_stream" "notification_proxy" "springboardservices" "cryptexd"];
+          features = ["aws-lc" "cryptexd"];
           target = cfg: !(builtins.elem "wasm" (cfg.values."target_family" or []));
         }
       ];
@@ -19558,12 +19928,30 @@ cargo-nix.mkWorkspace {
         {
           name = "anyhow";
           package = "anyhow-1.0.104";
-          target = cfg: (builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "macos" (cfg.values."target_os" or []));
         }
         {
           name = "bytes";
           package = "bytes-1.12.2";
-          target = cfg: (builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "macos" (cfg.values."target_os" or []));
+        }
+        {
+          name = "scuffle-bytes-util";
+          package = "scuffle-bytes-util-0.1.5";
+        }
+        {
+          name = "scuffle-expgolomb";
+          package = "scuffle-expgolomb-0.1.5";
+        }
+        {
+          name = "scuffle-h264";
+          package = "scuffle-h264-0.2.2";
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.44";
+        }
+        {
+          name = "web-time";
+          package = "web-time-1.1.0";
         }
         {
           name = "nusb";
@@ -19571,29 +19959,9 @@ cargo-nix.mkWorkspace {
           target = cfg: (builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "macos" (cfg.values."target_os" or []));
         }
         {
-          name = "scuffle-bytes-util";
-          package = "scuffle-bytes-util-0.1.5";
-          target = cfg: (builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "macos" (cfg.values."target_os" or []));
-        }
-        {
-          name = "scuffle-expgolomb";
-          package = "scuffle-expgolomb-0.1.5";
-          target = cfg: (builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "macos" (cfg.values."target_os" or []));
-        }
-        {
-          name = "scuffle-h264";
-          package = "scuffle-h264-0.2.2";
-          target = cfg: (builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "macos" (cfg.values."target_os" or []));
-        }
-        {
           name = "tokio";
           package = "tokio-1.54.1";
           features = ["time"];
-          target = cfg: (builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "macos" (cfg.values."target_os" or []));
-        }
-        {
-          name = "tracing";
-          package = "tracing-0.1.44";
           target = cfg: (builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "macos" (cfg.values."target_os" or []));
         }
         {
@@ -29048,6 +29416,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "futures-io";
+          package = "futures-io-0.3.34";
           optional = true;
         }
         {
@@ -32006,6 +32375,10 @@ cargo-nix.mkWorkspace {
           package = "android-0.1.0";
         }
         {
+          name = "anyhow";
+          package = "anyhow-1.0.104";
+        }
+        {
           name = "async-trait";
           package = "async-trait-0.1.92";
         }
@@ -32037,6 +32410,7 @@ cargo-nix.mkWorkspace {
           name = "futures-util";
           package = "futures-util-0.3.34";
           uses_default_features = false;
+          features = ["std"];
         }
         {
           name = "indexed_db_futures";
@@ -32067,6 +32441,10 @@ cargo-nix.mkWorkspace {
           package = "percent-encoding-2.3.2";
         }
         {
+          name = "plist";
+          package = "plist-1.10.4";
+        }
+        {
           name = "protocol";
           package = "protocol-0.1.0";
         }
@@ -32075,6 +32453,10 @@ cargo-nix.mkWorkspace {
           package = "qrcode-0.14.1";
           uses_default_features = false;
           features = ["svg"];
+        }
+        {
+          name = "quicktime";
+          package = "quicktime-0.1.0";
         }
         {
           name = "reactive_stores";
@@ -32112,7 +32494,11 @@ cargo-nix.mkWorkspace {
         {
           name = "web-sys";
           package = "web-sys-0.3.107";
-          features = ["AudioData" "AudioDecoder" "AudioDecoderConfig" "AudioDecoderInit" "Blob" "BlobEvent" "CanvasRenderingContext2d" "Clipboard" "CodecState" "console" "Crypto" "CryptoKey" "CryptoKeyPair" "ClipboardEvent" "CssStyleDeclaration" "DataTransfer" "DataTransferItem" "DataTransferItemList" "DedicatedWorkerGlobalScope" "DisplayMediaStreamConstraints" "DomRect" "DomTokenList" "DragEvent" "EcKeyGenParams" "EcdsaParams" "Element" "EncodedVideoChunk" "EncodedVideoChunkInit" "EncodedVideoChunkType" "Event" "EventTarget" "File" "FileSystemDirectoryHandle" "FileSystemFileHandle" "FileSystemGetDirectoryOptions" "FileSystemGetFileOptions" "FileSystemRemoveOptions" "FileSystemWritableFileStream" "FocusEvent" "FileList" "HtmlAnchorElement" "ImageData" "HtmlCanvasElement" "HtmlCollection" "HtmlDialogElement" "HtmlElement" "HtmlImageElement" "ImageBitmap" "HtmlInputElement" "HtmlMediaElement" "HtmlSelectElement" "HtmlVideoElement" "KeyboardEvent" "LatencyMode" "Location" "MediaDeviceInfo" "MediaDeviceKind" "MediaDevices" "MediaQueryList" "EncodedAudioChunk" "EncodedAudioChunkInit" "EncodedAudioChunkType" "MediaRecorder" "MediaStream" "MediaStreamConstraints" "MediaStreamTrack" "MediaStreamTrackGenerator" "MediaStreamTrackGeneratorInit" "MessageEvent" "Navigator" "Node" "NodeList" "OffscreenCanvas" "OffscreenCanvasRenderingContext2d" "PointerEvent" "RequestInit" "ResizeObserver" "Response" "RtcConfiguration" "RtcDataChannel" "RtcDataChannelState" "RtcDataChannelType" "RtcIceConnectionState" "RtcIceGatheringState" "RtcIceServer" "RtcPeerConnection" "RtcPeerConnectionState" "RtcRtpReceiver" "RtcRtpTransceiver" "RtcRtpTransceiverDirection" "RtcRtpTransceiverInit" "RtcSdpType" "RtcSessionDescription" "RtcSessionDescriptionInit" "StorageManager" "SubtleCrypto" "UiEvent" "Usb" "UsbAlternateInterface" "UsbConfiguration" "UsbConnectionEvent" "UsbDevice" "UsbDeviceFilter" "UsbDeviceRequestOptions" "UsbDirection" "UsbEndpoint" "UsbEndpointType" "UsbInTransferResult" "UsbInterface" "UsbOutTransferResult" "UsbTransferStatus" "VideoColorPrimaries" "VideoColorSpaceInit" "VideoDecoder" "VideoDecoderConfig" "VideoDecoderInit" "VideoEncoder" "VideoEncoderConfig" "VideoEncoderEncodeOptions" "VideoEncoderInit" "VideoFrame" "VideoFrameInit" "VideoMatrixCoefficients" "VideoTransferCharacteristics" "Url" "WheelEvent" "Worker" "WritableStream" "WritableStreamDefaultWriter"];
+          features = ["AudioData" "AudioDataInit" "AudioDecoder" "AudioDecoderConfig" "AudioDecoderInit" "AudioSampleFormat" "Blob" "BlobEvent" "CanvasRenderingContext2d" "Clipboard" "CodecState" "console" "Crypto" "CryptoKey" "CryptoKeyPair" "ClipboardEvent" "CssStyleDeclaration" "DataTransfer" "DataTransferItem" "DataTransferItemList" "DedicatedWorkerGlobalScope" "DisplayMediaStreamConstraints" "DomRect" "DomTokenList" "DragEvent" "EcKeyGenParams" "EcdsaParams" "Element" "EncodedVideoChunk" "EncodedVideoChunkInit" "EncodedVideoChunkType" "Event" "EventTarget" "File" "FileSystemDirectoryHandle" "FileSystemFileHandle" "FileSystemGetDirectoryOptions" "FileSystemGetFileOptions" "FileSystemRemoveOptions" "FileSystemWritableFileStream" "FocusEvent" "FileList" "HtmlAnchorElement" "ImageData" "HtmlCanvasElement" "HtmlCollection" "HtmlDialogElement" "HtmlElement" "HtmlImageElement" "ImageBitmap" "HtmlInputElement" "HtmlMediaElement" "HtmlSelectElement" "HtmlVideoElement" "KeyboardEvent" "LatencyMode" "Location" "MediaDeviceInfo" "MediaDeviceKind" "MediaDevices" "MediaQueryList" "EncodedAudioChunk" "EncodedAudioChunkInit" "EncodedAudioChunkType" "MediaRecorder" "MediaStream" "MediaStreamConstraints" "MediaStreamTrack" "MediaStreamTrackGenerator" "MediaStreamTrackGeneratorInit" "MessageEvent" "Navigator" "Node" "NodeList" "OffscreenCanvas" "OffscreenCanvasRenderingContext2d" "PointerEvent" "RequestInit" "ResizeObserver" "Response" "RtcConfiguration" "RtcDataChannel" "RtcDataChannelState" "RtcDataChannelType" "RtcIceConnectionState" "RtcIceGatheringState" "RtcIceServer" "RtcPeerConnection" "RtcPeerConnectionState" "RtcRtpReceiver" "RtcRtpTransceiver" "RtcRtpTransceiverDirection" "RtcRtpTransceiverInit" "RtcSdpType" "RtcSessionDescription" "RtcSessionDescriptionInit" "StorageManager" "SubtleCrypto" "UiEvent" "Usb" "UsbAlternateInterface" "UsbConfiguration" "UsbConnectionEvent" "UsbControlTransferParameters" "UsbDevice" "UsbDeviceFilter" "UsbDeviceRequestOptions" "UsbDirection" "UsbEndpoint" "UsbEndpointType" "UsbInTransferResult" "UsbInterface" "UsbOutTransferResult" "UsbRecipient" "UsbRequestType" "UsbTransferStatus" "VideoColorPrimaries" "VideoColorSpaceInit" "VideoDecoder" "VideoDecoderConfig" "VideoDecoderInit" "VideoEncoder" "VideoEncoderConfig" "VideoEncoderEncodeOptions" "VideoEncoderInit" "VideoFrame" "VideoFrameInit" "VideoMatrixCoefficients" "VideoTransferCharacteristics" "Url" "WheelEvent" "Worker" "WritableStream" "WritableStreamDefaultWriter"];
+        }
+        {
+          name = "web-time";
+          package = "web-time-1.1.0";
         }
       ];
       lints = ["--deny=unreachable_pub" "--deny=clippy::mod_module_files"];

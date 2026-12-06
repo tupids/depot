@@ -41,6 +41,7 @@ pub(super) async fn start(
     size: u64,
     kind: &str,
     served: RwSignal<u64>,
+    broke: RwSignal<Option<String>>,
 ) -> Result<Option<Stream>, String> {
     let ready = JsFuture::from(ready())
         .await
@@ -51,8 +52,8 @@ pub(super) async fn start(
         return Ok(None);
     }
 
-    // The stream gets its own helper, so its reads never wait behind the
-    // gallery's thumbnails.
+    // The stream gets a library of its own, such as its own Android helper,
+    // so its reads never wait behind the gallery's thumbnails.
     let helper = device
         .gallery()
         .await
@@ -66,6 +67,9 @@ pub(super) async fn start(
                 let bytes = helper
                     .read(&path, offset as u64, length as u64)
                     .await
+                    .inspect_err(|error| {
+                        broke.try_set(Some(format!("stream failed: {error}")));
+                    })
                     .map_err(|error| JsValue::from_str(&error))?;
 
                 served.try_update(|served| *served += bytes.len() as u64);
@@ -112,7 +116,8 @@ pub(super) fn kind(name: &str) -> &'static str {
         "webp" => "image/webp",
         "gif" => "image/gif",
         "heic" => "image/heic",
-        "mp4" => "video/mp4",
+        "heif" => "image/heif",
+        "mp4" | "m4v" => "video/mp4",
         "webm" => "video/webm",
         "mkv" => "video/x-matroska",
         "mov" => "video/quicktime",

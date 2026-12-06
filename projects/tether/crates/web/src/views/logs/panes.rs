@@ -105,10 +105,7 @@ impl Panes {
 
         Panes {
             device: StoredValue::new_local(Log::default()),
-            output: StoredValue::new_local(Log {
-                emulator: true,
-                ..Log::default()
-            }),
+            output: StoredValue::new_local(Log::emulator()),
             device_frame: Frame::new(),
             output_frame: Frame::new(),
             whose,

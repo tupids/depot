@@ -2,8 +2,8 @@ use js_sys::Uint8Array;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{
-    AudioData, AudioDecoder, AudioDecoderConfig, AudioDecoderInit, EncodedAudioChunk,
-    EncodedAudioChunkInit, EncodedAudioChunkType, MediaStreamTrackGenerator,
+    AudioData, AudioDataInit, AudioDecoder, AudioDecoderConfig, AudioDecoderInit, EncodedAudioChunk,
+    AudioSampleFormat, EncodedAudioChunkInit, EncodedAudioChunkType, MediaStreamTrackGenerator,
     MediaStreamTrackGeneratorInit, WritableStreamDefaultWriter,
 };
 
@@ -62,6 +62,25 @@ impl Speaker {
 
         if let Ok(chunk) = EncodedAudioChunk::new(&init) {
             let _ = self.decoder.decode(&chunk);
+        }
+    }
+}
+
+impl Speaker {
+    /// Plays 16-bit stereo PCM at 48 kHz, interleaved, as an iPhone's
+    /// QuickTime capture sends it.
+    pub(super) fn pcm(&self, time: u64, data: &[u8]) {
+        let frames = data.len() / 4;
+        // SAFETY: as in `decode`, `AudioData` copies the view before anything
+        // here can allocate.
+        let data = unsafe { Uint8Array::view(&data[..frames * 4]) };
+        let init = AudioDataInit::new(&data, AudioSampleFormat::S16, 2, frames as u32, 48_000.0, 0);
+
+        init.set_timestamp_f64(time as f64);
+
+        // The track takes ownership of the `AudioData` and closes it.
+        if let Ok(sound) = AudioData::new(&init) {
+            let _ = self.writer.write_with_chunk(&sound);
         }
     }
 }

@@ -20,7 +20,7 @@ mod tile;
 mod tiles;
 mod viewer;
 
-pub(crate) use device::{Item, Media};
+pub(crate) use device::{Found, Item, Library, Media, Medium};
 use gallery::Gallery;
 
 stylance::import_style!(
@@ -77,8 +77,8 @@ pub(crate) fn Media() -> impl IntoView {
     ui.drops.take(move |file| add.run(file));
 
     // The listing also changes for other reasons, such as an emulator being
-    // rotated. Only a new connection needs a new helper. That includes a new
-    // connection to the server, which ends the helper's channels while the
+    // rotated. Only a new connection needs a new library. That includes a new
+    // connection to the server, which ends the library's channels while the
     // listing stays the same.
     let reached = Memo::new(move |_| {
         let linked = link.connected.get();
@@ -95,8 +95,8 @@ pub(crate) fn Media() -> impl IntoView {
         },
     );
 
-    // The gallery is built again for each helper, so nothing read through an
-    // old helper outlives it.
+    // The gallery is built again for each library, so nothing read through an
+    // old one outlives it.
     view! {
         <Status of=helper line=move |said: String| waiting(add, said) let:helper>
             <Gallery helper changed add />

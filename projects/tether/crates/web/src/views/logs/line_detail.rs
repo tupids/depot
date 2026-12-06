@@ -2,6 +2,7 @@ use std::collections::HashMap;
 
 use leptos::prelude::*;
 
+use super::device::BREAK;
 use super::line::{Level, device_line, emulator_line};
 use super::panes::{PickedLine, Whose};
 use super::style;
@@ -36,7 +37,7 @@ pub(super) fn LineDetail(
     .flatten()
     .collect::<Vec<_>>()
     .join(" · ");
-    let message = parsed.message.to_owned();
+    let whole = line.raw.replace(BREAK, "\n");
 
     view! {
         <div class=style::detail>
@@ -46,7 +47,7 @@ pub(super) fn LineDetail(
                     "Close"
                 </Button>
             </header>
-            <pre>{message}</pre>
+            <pre>{whole}</pre>
         </div>
     }
 }

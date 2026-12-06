@@ -79,7 +79,7 @@ impl Link {
     /// A phone on this browser's WebUSB is released here, and the primary
     /// tetherd learns of it from the next report.
     pub(crate) fn disconnect(self, id: DeviceId) {
-        if self.held(&id.serial()).is_some() {
+        if self.holds_usb(&id.serial()) {
             self.let_go(&id.serial());
         } else {
             let request = Request::Disconnect { device: id.clone() };

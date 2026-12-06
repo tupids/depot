@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use leptos::prelude::*;
 use leptos::{ev, html};
 use stylance::classes;
@@ -5,9 +7,8 @@ use stylance::classes;
 use super::thumbnails::Thumbnails;
 use super::tiles::Tiles;
 use super::viewer::{Viewed, Viewer};
-use super::{Item, Upload, style};
+use super::{Item, Library, Upload, style};
 use crate::app::{Global, Picked};
-use crate::device::Helper;
 use crate::link;
 use crate::ui;
 use crate::ui::action::use_action;
@@ -24,20 +25,21 @@ const PAGE: usize = 60;
 #[allow(unreachable_pub)]
 #[component]
 pub(super) fn Gallery(
-    helper: Helper,
+    helper: Rc<dyn Library>,
     changed: Trigger,
     add: Callback<web_sys::File>,
 ) -> impl IntoView {
     let Global { link, ui, .. } = expect_context::<Global>();
     let device = expect_context::<Picked>().device;
+    let changes = helper.changes();
     let helper = StoredValue::new_local(helper);
     let picking = Picking::new();
     let total = use_load(
         move || changed.track(),
         move |()| {
-            let helper = helper.get_value();
+            let helper = helper.try_get_value().ok_or_else(gone);
 
-            async move { helper.count().await.map(|count| count as usize) }
+            async move { helper?.count().await.map(|count| count as usize) }
         },
     );
     // The gallery is paged because a phone holds thousands of items and is
@@ -57,10 +59,10 @@ pub(super) fn Gallery(
             page.get()
         },
         move |at: usize| {
-            let helper = helper.get_value();
+            let helper = helper.try_get_value().ok_or_else(gone);
 
             async move {
-                let items = helper.page(at * PAGE, PAGE).await?;
+                let items = helper?.page(at * PAGE, PAGE).await?;
                 let items: Vec<Item> = items
                     .into_iter()
                     .map(|medium| Item {
@@ -168,7 +170,7 @@ pub(super) fn Gallery(
             under=move || {
                 view! {
                     <div class=style::row>
-                        <Upload add />
+                        {changes.then(|| view! { <Upload add /> })}
                         <Pager page pages on_turn=turn />
                     </div>
                 }
@@ -191,7 +193,8 @@ pub(super) fn Gallery(
                     shown
                     all="Pick the page"
                     on_download=move |()| save.run(picked.get_untracked())
-                    on_delete=move |()| delete.run(picked.get_untracked())
+                    on_delete=changes
+                        .then(|| Callback::new(move |()| delete.run(picked.get_untracked())))
                 />
             </div>
             {menu
@@ -204,11 +207,17 @@ pub(super) fn Gallery(
                                 item.path.clone(),
                                 item.name().to_owned(),
                                 save,
-                                Some(delete),
+                                changes.then_some(delete),
                             ),
                         )
                     },
                 )}
         </Pane>
     }
+}
+
+/// The gallery can be built after the Media view has closed, when its library
+/// loads late, and then has nothing to read from.
+fn gone() -> String {
+    "the gallery has closed".to_owned()
 }

@@ -22,25 +22,29 @@ use unregistered::Unregistered;
 pub(super) struct Entry {
     pub(super) package: Package,
     pub(super) app: Option<App>,
+    /// The name the device gives it, once its label is read.
+    pub(super) label: Option<String>,
 }
 
 impl Entry {
-    /// Only registry apps have a name the page knows, so the others go by
-    /// their id.
+    /// The others go by their id until the device has named them.
     pub(super) fn name(&self) -> String {
-        self.app
-            .as_ref()
-            .map_or_else(|| self.package.id.clone(), called)
+        match (&self.app, &self.label) {
+            (Some(app), _) => called(app),
+            (None, Some(label)) => label.clone(),
+            (None, None) => self.package.id.clone(),
+        }
     }
 
     /// The row itself follows what its key leaves out, such as whether the app
     /// runs.
-    pub(super) fn key(&self) -> (String, u64, String, bool) {
+    pub(super) fn key(&self) -> (String, u64, String, bool, Option<String>) {
         (
             self.package.id.clone(),
             self.package.version,
             self.package.path.clone(),
             self.app.is_some(),
+            self.label.clone(),
         )
     }
 }

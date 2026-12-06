@@ -16,11 +16,12 @@ fn is(name: &str, kinds: &[&str]) -> bool {
 }
 
 pub(super) fn is_picture(name: &str) -> bool {
-    is(name, &["jpg", "jpeg", "png", "webp", "gif"])
+    // HEIC is the iPhone camera's own, and only Safari draws it.
+    is(name, &["jpg", "jpeg", "png", "webp", "gif", "heic", "heif"])
 }
 
 pub(super) fn is_video(name: &str) -> bool {
-    is(name, &["mp4", "webm", "mkv", "mov", "3gp"])
+    is(name, &["mp4", "webm", "mkv", "mov", "m4v", "3gp"])
 }
 
 #[allow(unreachable_pub)]
