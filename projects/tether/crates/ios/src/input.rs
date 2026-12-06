@@ -6,7 +6,7 @@
 //! only while CoreDevice's display stream runs. tether does not start that
 //! stream, because it blanks the phone's camera.
 
-use anyhow::{Result, anyhow};
+use anyhow::{Result, anyhow, bail};
 use idevice::core_device::{
     ButtonState, DigitizerEdge, DigitizerEventType, DigitizerTarget, IndigoHidClient,
 };
@@ -16,8 +16,10 @@ pub use idevice::springboardservices::InterfaceOrientation;
 use idevice::springboardservices::SpringBoardServicesClient;
 use idevice::tcp::handle::AdapterHandle;
 use idevice::{Idevice, ReadWrite, RsdService};
+use protocol::IosOperation;
 
-use crate::phone::LABEL;
+use crate::perform::{Done, perform};
+use crate::phone::{LABEL, Phone, Ports};
 
 mod keys;
 
@@ -82,18 +84,45 @@ fn failed(error: impl std::fmt::Display) -> anyhow::Error {
     anyhow!("input failed: {error}")
 }
 
+/// The developer services in the CoreDeviceProxy tunnel ([`TUNNEL`]). The
+/// adapter carries the tunnel and has to be kept while they are used.
+pub(crate) async fn developer(tunnel: Box<dyn ReadWrite>) -> Result<(AdapterHandle, RsdHandshake)> {
+    let proxy = CoreDeviceProxy::new(Idevice::new(tunnel, LABEL))
+        .await
+        .map_err(tunnel_failed)?;
+    let rsd_port = proxy.tunnel_info().server_rsd_port;
+    let mut adapter = proxy
+        .create_software_tunnel()
+        .map_err(tunnel_failed)?
+        .to_async_handle();
+    let rsd = adapter.connect(rsd_port).await.map_err(tunnel_failed)?;
+    let handshake = RsdHandshake::new(rsd).await.map_err(tunnel_failed)?;
+
+    Ok((adapter, handshake))
+}
+
+fn tunnel_failed(error: impl std::fmt::Display) -> anyhow::Error {
+    anyhow!("tunnel failed: {error}")
+}
+
+/// Presses and lets go of `button` through a tunnel of its own. Power wakes
+/// a screen that is off, and turns off one that is on.
+pub async fn press<P: Ports>(phone: &Phone<P>, button: Button) -> Result<()> {
+    let operation = IosOperation::Open {
+        service: TUNNEL.to_owned(),
+    };
+    let Done::Stream(tunnel) = perform(phone, &operation).await? else {
+        bail!("input failed: no tunnel");
+    };
+    let mut input = Input::open(tunnel).await?;
+
+    input.button(button, true).await?;
+    input.button(button, false).await
+}
+
 impl Input {
     pub async fn open(tunnel: Box<dyn ReadWrite>) -> Result<Self> {
-        let proxy = CoreDeviceProxy::new(Idevice::new(tunnel, LABEL))
-            .await
-            .map_err(failed)?;
-        let rsd_port = proxy.tunnel_info().server_rsd_port;
-        let mut adapter = proxy
-            .create_software_tunnel()
-            .map_err(failed)?
-            .to_async_handle();
-        let rsd = adapter.connect(rsd_port).await.map_err(failed)?;
-        let mut handshake = RsdHandshake::new(rsd).await.map_err(failed)?;
+        let (mut adapter, mut handshake) = developer(tunnel).await?;
         let indigo = IndigoHidClient::connect_rsd(&mut adapter, &mut handshake)
             .await
             .map_err(failed)?;

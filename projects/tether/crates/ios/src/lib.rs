@@ -1,9 +1,10 @@
-
 // Apple's signing server is asked over HTTP, which only tetherd does.
+pub mod afc;
 #[cfg(not(target_family = "wasm"))]
 pub mod ddi;
 pub mod display;
 pub mod input;
+pub mod instruments;
 pub mod lockdown;
 pub mod perform;
 pub mod phone;
