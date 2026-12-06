@@ -11,7 +11,7 @@
 use std::path::Path;
 
 use anyhow::{Result, anyhow, bail};
-use idevice::Idevice;
+use idevice::{Idevice, ReadWrite};
 use idevice::core_device_proxy::CoreDeviceProxy;
 use idevice::cryptexd::{Cryptex1Assets, install_ddi, installed_ddi};
 use idevice::rsd::RsdHandshake;
@@ -42,6 +42,14 @@ pub async fn mount<P: Ports>(phone: &Phone<P>, folder: &Path) -> Result<Mounted>
     let Done::Stream(tunnel) = perform(phone, &open).await? else {
         bail!("ddi failed: no tunnel");
     };
+
+    install(tunnel, folder).await
+}
+
+/// Installs the image through the phone's CoreDeviceProxy service
+/// ([`TUNNEL`]), unless it is installed already. A page that holds the
+/// phone over WebUSB carries that service to tetherd for this.
+pub async fn install(tunnel: Box<dyn ReadWrite>, folder: &Path) -> Result<Mounted> {
     let proxy = CoreDeviceProxy::new(Idevice::new(tunnel, LABEL))
         .await
         .map_err(failed)?;

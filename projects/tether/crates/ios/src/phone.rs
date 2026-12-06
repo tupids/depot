@@ -9,7 +9,7 @@ use idevice::{Idevice, IdeviceError, ReadWrite};
 
 use crate::usbmux::Mux;
 
-pub(crate) const LABEL: &str = "tether";
+pub const LABEL: &str = "tether";
 
 pub trait Ports: Clone + Debug + Send + Sync + Unpin + 'static {
     fn connect(&self, port: u16) -> impl Future<Output = Result<Box<dyn ReadWrite>>> + Send;

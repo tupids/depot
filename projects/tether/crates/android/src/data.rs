@@ -1,5 +1,7 @@
 mod sqlite;
 
+pub use sqlite::{ask, with_wal};
+
 use adb::Device;
 use adb::libadb::Session;
 use anyhow::{Result, ensure};
