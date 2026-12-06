@@ -7,8 +7,10 @@
 //! stream, because it blanks the phone's camera.
 
 use anyhow::{Result, anyhow, bail};
+pub use idevice::core_device::RotationDirection;
 use idevice::core_device::{
     ButtonState, DigitizerEdge, DigitizerEventType, DigitizerTarget, IndigoHidClient,
+    OrientationServiceClient,
 };
 use idevice::core_device_proxy::CoreDeviceProxy;
 use idevice::rsd::RsdHandshake;
@@ -118,6 +120,27 @@ pub async fn press<P: Ports>(phone: &Phone<P>, button: Button) -> Result<()> {
 
     input.button(button, true).await?;
     input.button(button, false).await
+}
+
+/// Turns the phone a quarter `times` times, as if it were turned in the
+/// hand, through CoreDevice's devicecontrol service. False if Rotation Lock
+/// kept the screen from turning with it.
+pub async fn rotate(
+    tunnel: Box<dyn ReadWrite>,
+    direction: RotationDirection,
+    times: usize,
+) -> Result<bool> {
+    let (mut adapter, mut handshake) = developer(tunnel).await?;
+    let mut control = OrientationServiceClient::connect_rsd(&mut adapter, &mut handshake)
+        .await
+        .map_err(failed)?;
+    let mut locked = false;
+
+    for _ in 0..times {
+        locked = control.rotate(direction).await.map_err(failed)?.locked;
+    }
+
+    Ok(!locked)
 }
 
 impl Input {

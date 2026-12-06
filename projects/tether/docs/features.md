@@ -37,20 +37,21 @@ The device's screen sits beside every view, with touch, keyboard, sound, screens
 
 ## By kind of device
 
-| Feature                               | Android phone            | Emulator | iPhone                       |
-| ------------------------------------- | ------------------------ | -------- | ---------------------------- |
-| Screen, sound, screenshots, recording | yes                      | yes      | yes                          |
-| Input                                 | yes                      | yes      | one finger, buttons and keys |
-| Logs, Crashes                         | yes                      | yes      | yes                          |
-| Apps                                  | yes                      | yes      | list, open, stop, uninstall  |
-| Shell                                 | yes                      | yes      | no                           |
-| Files                                 | no app data without root | yes      | media folder only            |
-| Database                              | no app data without root | yes      | development builds only      |
-| Location                              | yes                      | yes      | set, not read                |
-| Media                                 | yes                      | yes      | camera roll, view only       |
-| Clipboard                             | yes                      | yes      | no                           |
-| Camera                                | mirrors its own cameras  | fed      | no                           |
-| Preferences                           | no language without root | yes      | no                           |
+| Feature                               | Android phone            | Emulator | iPhone                                  |
+| ------------------------------------- | ------------------------ | -------- | --------------------------------------- |
+| Screen, sound, screenshots, recording | yes                      | yes      | yes                                     |
+| Input                                 | yes                      | yes      | one finger, scrolling, buttons and keys |
+| Rotation                              | yes                      | yes      | turns, no follow                        |
+| Logs, Crashes                         | yes                      | yes      | yes                                     |
+| Apps                                  | yes                      | yes      | list, open, stop, uninstall             |
+| Shell                                 | yes                      | yes      | no                                      |
+| Files                                 | no app data without root | yes      | media folder only                       |
+| Database                              | no app data without root | yes      | development builds only                 |
+| Location                              | yes                      | yes      | set, not read                           |
+| Media                                 | yes                      | yes      | camera roll, view only                  |
+| Clipboard                             | yes                      | yes      | no                                      |
+| Camera                                | mirrors its own cameras  | fed      | no                                      |
+| Preferences                           | no language without root | yes      | no                                      |
 
 ## Not built yet
 
