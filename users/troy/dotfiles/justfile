@@ -1,0 +1,14 @@
+# Hostnames are <username>-<buildName> (system/modules/common.nix), and the flake names the
+# configuration troy/dotfiles/<buildName> in the monorepo and in this workspace alike.
+host := replace_regex(`hostname`, '^[^-]+-', '')
+root := `git rev-parse --show-toplevel`
+
+# Build this machine's configuration and switch to it.
+switch *args:
+    nh os switch '{{ root }}' -H 'troy/dotfiles/{{ host }}' {{ args }}
+
+# deploy-rs only reads a quoted node name when the profile follows it.
+
+# Build the rented Mac's configuration on the Mac and activate it.
+deploy-mac *args:
+    deploy '{{ root }}#"troy/dotfiles/mac".system' {{ args }}
