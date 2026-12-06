@@ -14,8 +14,8 @@ use crate::device::speaker::Speaker;
 use crate::link::usb::iphone::Held;
 use crate::views::screen::{Input, Session, Told};
 
-/// Frames and sound are stamped as they arrive, in microseconds since the
-/// epoch, so each frame's lag behind its arrival is what the stats show.
+/// Frames are stamped as they arrive, in microseconds since the epoch, so
+/// each frame's lag behind its arrival is what the stats show.
 fn now() -> u64 {
     (js_sys::Date::now() * 1000.0) as u64
 }
@@ -76,7 +76,7 @@ pub(super) fn decoded(held: &Held, input: mpsc::UnboundedSender<Input>) -> Resul
 
                     player.decode(*key, now(), data);
                 }
-                Sample::Sound { data, .. } => speaker.pcm(now(), data),
+                Sample::Sound { data, .. } => speaker.pcm(data),
             }
         };
 

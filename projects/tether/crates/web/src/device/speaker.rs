@@ -1,4 +1,6 @@
-use js_sys::Uint8Array;
+use std::cell::Cell;
+
+use js_sys::{Float32Array, Uint8Array};
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{
@@ -9,6 +11,8 @@ use web_sys::{
 
 pub(super) struct Speaker {
     decoder: AudioDecoder,
+    /// The frames given to [`Speaker::pcm`] so far, which place the next.
+    played: Cell<u64>,
     writer: WritableStreamDefaultWriter,
     pub(super) track: MediaStreamTrackGenerator,
     _heard: Closure<dyn Fn(AudioData)>,
@@ -44,6 +48,7 @@ impl Speaker {
 
         Some(Speaker {
             decoder,
+            played: Cell::new(0),
             writer,
             track,
             _heard: heard,
@@ -67,16 +72,35 @@ impl Speaker {
 }
 
 impl Speaker {
-    /// Plays 16-bit stereo PCM at 48 kHz, interleaved, as an iPhone's
-    /// QuickTime capture sends it.
-    pub(super) fn pcm(&self, time: u64, data: &[u8]) {
-        let frames = data.len() / 4;
-        // SAFETY: as in `decode`, `AudioData` copies the view before anything
-        // here can allocate.
-        let data = unsafe { Uint8Array::view(&data[..frames * 4]) };
-        let init = AudioDataInit::new(&data, AudioSampleFormat::S16, 2, frames as u32, 48_000.0, 0);
+    /// Plays 16-bit stereo PCM at 48 kHz, interleaved and little-endian, as
+    /// an iPhone's QuickTime capture sends it. It is handed on as the Opus
+    /// decoder's output is, 32-bit float with each channel whole, on a
+    /// timeline of its own from zero, since that is the form the track was
+    /// seen to play.
+    pub(super) fn pcm(&self, data: &[u8]) {
+        let samples: Vec<f32> = data
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|sample| f32::from(i16::from_le_bytes(*sample)) / 32_768.0)
+            .collect();
+        let frames = samples.len() / 2;
+        let planar: Vec<f32> = (0..2)
+            .flat_map(|channel| samples.iter().skip(channel).step_by(2).take(frames))
+            .copied()
+            .collect();
+        let played = self.played.get();
+        let init = AudioDataInit::new(
+            &Float32Array::from(planar.as_slice()),
+            AudioSampleFormat::F32Planar,
+            2,
+            frames as u32,
+            48_000.0,
+            0,
+        );
 
-        init.set_timestamp_f64(time as f64);
+        init.set_timestamp_f64((played * 1_000_000 / 48_000) as f64);
+        self.played.set(played + frames as u64);
 
         // The track takes ownership of the `AudioData` and closes it.
         if let Ok(sound) = AudioData::new(&init) {
