@@ -7,10 +7,9 @@ The file is an attribute set with up to five fields, all optional. `{}` is a val
 
 ```nix
 {
-  workspace.view = true;
-  workspace.direnv = true;
+  workspace.depends = ["projects/cargo-nix"];
+  direnv = true;
 
-  dependencies = ["projects/cargo-nix"];
   members = [./tools];
 
   module = {inputs, workspace, ...}: {
@@ -29,10 +28,10 @@ The file is an attribute set with up to five fields, all optional. `{}` is a val
 
 What the module builds, as an ordinary [flake-parts](https://flake.parts) module. `perSystem` holds
 what is built for each system, and `flake` holds the rest, such as `nixosModules`, `overlays` or
-`lib`. Write the names plainly, such as `packages.default`. The workspace puts the module's name in
+`lib`. Write the names plainly, such as `packages.default`. The depot puts the module's name in
 front ([names](naming.md)).
 
-The workspace adds these arguments to flake-parts' own:
+The depot adds these arguments to flake-parts' own:
 
 | Argument                                 | Where       | What it is                                                 |
 | ---------------------------------------- | ----------- | ---------------------------------------------------------- |
@@ -49,12 +48,12 @@ The workspace adds these arguments to flake-parts' own:
 A pin is a source path, so `import inputs.rust-overlay` and `"${inputs.home-manager}/nixos"` both
 work. `inputs.nixpkgs` is nixpkgs as a flake.
 
-`src` is the module's folder without other projects and without what a view adds. It is the same in
-the monorepo and in the module's view, so a check that reads it is not rebuilt when another project
-changes.
+`src` is the module's folder without other projects and without what a workspace adds. It is the
+same in the monorepo and in the module's workspace, so a check that reads it is not rebuilt when
+another project changes.
 
 `dir` is for a program that has to run in the module's folder, such as a dev script. It is `.` at
-the top of a checkout, so it differs between the monorepo and the module's view:
+the top of a checkout, so it differs between the monorepo and the module's workspace:
 
 ```nix
 cd "$(git rev-parse --show-toplevel)/${dir}"
@@ -74,7 +73,7 @@ perSystem = {system, ...}: {
 
 A module that builds for one system only sets `systems = ["x86_64-linux"];`.
 
-### Outputs the workspace adds
+### Outputs the depot adds
 
 **`formatter`** is a program that formats the folder it runs in. It becomes the module's `fmt` app,
 and `nix fmt` runs it. `mkDprint` makes one from dprint plugins and the folder's dprint config:
@@ -123,23 +122,17 @@ The other outputs:
 
 ## `workspace`
 
-Two switches, both off unless set. `tupids repair` writes the files they ask for
-([generated files](projects.md#generated-files)).
-
-- `workspace.view = true;` gives the module a [view](views.md), so it can be cloned on its own. The
-  root `mod.nix` cannot set it.
-- `workspace.direnv = true;` makes [direnv](direnv.md) load the module's default dev shell.
-
-## `dependencies`
-
-The other projects this module uses, by their location. A module with `dependencies` has to set
-`workspace.view = true;`.
+Gives the module a [workspace](workspaces.md), so it can be cloned on its own. A module without the
+field has none. A workspace leaves out the workspaces inside it, which are cloned on their own. So
+the root's workspace has the root's files without any project.
 
 ```nix
-dependencies = ["projects/cargo-nix"];
+workspace = {};                                # a workspace of the module alone
+workspace.depends = ["projects/cargo-nix"];    # with the other projects it uses
 ```
 
-Each one is then in `workspace` under its name, with its outputs as that module wrote them:
+`depends` lists the other projects this module uses, by their location. Each one is then in the
+`workspace` argument under its name, with its outputs as that module wrote them:
 
 ```nix
 workspace.cargo-nix.lib.fromCargoLock
@@ -147,8 +140,15 @@ workspace.cargo-nix.packages.${system}.generate
 workspace'.cargo-nix.packages.generate    # the same, in perSystem
 ```
 
-A module that is not in `dependencies` is not in `workspace`. Never write a path such as
-`../cargo-nix`, because the other module is somewhere else in a view.
+A module that is not in `depends` is not in the argument. Never write a path such as `../cargo-nix`,
+because the other module is somewhere else in a workspace.
+
+## `direnv`
+
+`direnv = true;` makes [direnv](direnv.md) load the module's default dev shell.
+
+`tupids repair` writes the files that `workspace` and `direnv` ask for
+([generated files](projects.md#generated-files)).
 
 ## `members`
 
@@ -193,7 +193,7 @@ nix build .#checks.x86_64-linux.example/builds
 nix run .#example/fmt
 ```
 
-From the project's view, with or without the name:
+From the project's workspace, with or without the name:
 
 ```sh
 nix build
@@ -201,11 +201,11 @@ nix develop
 nix build .#checks.x86_64-linux.builds
 ```
 
-From outside, a view is an ordinary flake input. Its only input is `nixpkgs`, which a consumer
+From outside, a workspace is an ordinary flake input. Its only input is `nixpkgs`, which a consumer
 points at their own:
 
 ```nix
-inputs.example.url = "<the view's repository>";
+inputs.example.url = "<the workspace's repository>";
 inputs.example.inputs.nixpkgs.follows = "nixpkgs";
 ```
 
@@ -217,8 +217,8 @@ A project that people use without flakes adds a `default.nix` with one line:
 (import ./.workspace {top = ./.;}).standalone
 ```
 
-It works at the top of the project's view. It takes `pkgs` and `system`, both optional, and returns
-what a consumer uses: `packages`, `lib`, `overlays`, `nixosModules`, `homeModules` and
+It works at the top of the project's workspace. It takes `pkgs` and `system`, both optional, and
+returns what a consumer uses: `packages`, `lib`, `overlays`, `nixosModules`, `homeModules` and
 `darwinModules`.
 
 ```nix

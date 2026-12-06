@@ -1,6 +1,6 @@
 {
-  workspace.view = true;
-  workspace.direnv = true;
+  workspace = {};
+  direnv = true;
 
   module = {inputs, ...}: {
     perSystem = {pkgs, ...}: let
@@ -11,7 +11,7 @@
       };
 
       # The package reads the commit of the folder it runs in. The project is in
-      # projects/technorino in the monorepo and at the top of its own view.
+      # projects/technorino in the monorepo and at the top of its own workspace.
       generate-stamped = pkgs.writeShellApplication {
         name = "generate-stamped";
         text = ''

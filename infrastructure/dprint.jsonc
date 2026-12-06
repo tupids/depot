@@ -17,7 +17,7 @@
 		"indentWidth": 2
 	},
 	"excludes": [
-		// In a view these are the workspace's shared files and the linked modules, which their
+		// In a workspace these are the depot's shared files and the linked modules, which their
 		// own formatters own.
 		".modules/",
 		".workspace/",

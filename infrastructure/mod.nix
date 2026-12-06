@@ -1,7 +1,7 @@
 # Each member is one independent OpenTofu deployment, which an admin applies from their checkout
 # (README.md).
 {
-  workspace.view = true;
+  workspace = {};
 
   members = [./billing ./bootstrap ./runs-on];
 

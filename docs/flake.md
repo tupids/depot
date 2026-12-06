@@ -17,9 +17,10 @@ nix build .#checks.x86_64-linux.cargo-nix/clippy    # one check
 nix eval .#packages.x86_64-linux --apply builtins.attrNames    # every package's name
 ```
 
-## In a view
+## In a workspace
 
-A [view](views.md) is its project's own flake, so the name can be left out. In a view of cargo-nix:
+A [workspace](workspaces.md) is its project's own flake, so the name can be left out. In a workspace
+of cargo-nix:
 
 ```sh
 nix build                                 # cargo-nix's default package
@@ -29,7 +30,7 @@ nix build .#checks.x86_64-linux.clippy
 ```
 
 The names with the project in front work there too. The projects in `.modules/` give no outputs in a
-view.
+workspace.
 
 ## What the flake adds
 
@@ -42,7 +43,7 @@ view.
 | `checks.<system>.<name>/git-hooks` | A project's git hooks, run on all of its files                      |
 | `buildJobs.<system>`               | What CI builds besides the checks, such as packages                 |
 
-In a view, `nix develop` is the project's own dev shell, which includes the tools shell.
+In a workspace, `nix develop` is the project's own dev shell, which includes the tools shell.
 `nix flake check` does not build `buildJobs`.
 
 The flake names `cache.tupids.dev` as a binary cache. nix asks before it uses it.

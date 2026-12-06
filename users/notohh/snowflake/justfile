@@ -1,6 +1,6 @@
 set shell := ["nu", "-c"]
 
-# The flake is at the top of the checkout, which is the monorepo or a view of this module.
+# The flake is at the top of the checkout, which is the monorepo or a workspace of this module.
 top := `git rev-parse --show-toplevel`
 
 default:

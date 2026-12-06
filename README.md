@@ -32,17 +32,18 @@ With git you get everything:
 git clone git@github.com:tupids/depot.git
 ```
 
-With [git view](projects/git-view/README.md) you get one project as a repository of its own, called
-a view. It has the project's files at the top, the monorepo's history, and what the project needs to
-build: the flake, the pins and the projects it depends on.
+With [git ws](projects/git-ws/README.md) you get one project as a repository of its own, called a
+workspace. It has the project's files at the top, the monorepo's history, and what the project needs
+to build: the flake, the pins and the projects it depends on.
 
 ```sh
-nix profile install github:tupids/depot#git-view    # once, for the `git view` command
-git view clone --view=projects/tether git@github.com:tupids/depot.git tether
+nix profile install github:tupids/depot#git-ws    # once, for the `git ws` command
+git ws clone git@github.com:tupids/depot.git:projects/tether tether
 ```
 
-Inside a view, plain `git pull` and `git push` work. A push goes back to this repository, with the
-files put back under `projects/tether`. [docs/views.md](docs/views.md) has more on views.
+Inside a workspace, plain `git pull` and `git push` work. A push goes back to this repository, with
+the files put back under `projects/tether`. [docs/workspaces.md](docs/workspaces.md) has more on
+workspaces.
 
 ## Contributing
 

@@ -39,7 +39,7 @@
 	"malva": {},
 	"markup": {},
 	"excludes": [
-		// In a view these are the workspace's shared files and the linked
+		// In a workspace these are the depot's shared files and the linked
 		// projects, which their own formatters own.
 		".modules/",
 		".workspace/",

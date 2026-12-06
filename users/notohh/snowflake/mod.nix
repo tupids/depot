@@ -1,8 +1,6 @@
 {
-  workspace.view = true;
-  workspace.direnv = true;
-
-  dependencies = [ "projects/awakened-poe-flake" ];
+  workspace.depends = [ "projects/awakened-poe-flake" ];
+  direnv = true;
 
   # The flake-shaped inputs that the files of this folder expect, built from the pins.
   inputs =

@@ -66,7 +66,7 @@ in {
   # A mod.nix in flake-parts' `imports` would define these, since the module system reads its
   # fields as config. .workspace/default.nix fails when one is defined.
   options =
-    lib.genAttrs ["workspace" "dependencies" "members" "inputs" "module"] (_:
+    lib.genAttrs ["workspace" "direnv" "members" "inputs" "module"] (_:
       mkOption {
         type = types.raw;
         internal = true;
