@@ -180,6 +180,7 @@ pub(super) fn Needs(view: Views, title: &'static str, children: ChildrenFn) -> i
                             view! {
                                 <Button
                                     tone=Tone::Blue
+                                    class=ui::style::lone
                                     on:click=move |_| link.connect_to(ui, id.get_value(), None)
                                 >
                                     {act}

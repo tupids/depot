@@ -48,13 +48,31 @@ pub(super) fn use_device_log(panes: Panes, sift: Sift, reading: Reading) -> Devi
 
     // Ended processes stay, since their lines do.
     let known = move |listed: Vec<Process>| {
-        sift.names.try_update_value(|names| {
-            names.extend(
-                listed
-                    .into_iter()
-                    .map(|process| (process.pid, process.name)),
-            );
-        });
+        let added = sift
+            .names
+            .try_update_value(|names| {
+                let before = names.len();
+
+                names.extend(
+                    listed
+                        .into_iter()
+                        .map(|process| (process.pid, process.name)),
+                );
+
+                names.len() > before
+            })
+            .unwrap_or(false);
+
+        // Lines from a process not listed before were kept hidden (log.rs
+        // `Filters::keeps`), and the app filter can place them now. A log
+        // being read where it is scrolled to is left as it is.
+        if added
+            && sift.with(|filters| filters.app.is_some()) == Some(true)
+            && reading.pinned()
+            && !reading.is_paused_now()
+        {
+            reading.show_latest();
+        }
 
         // The app choices: each app once, without the `:suffix` of its
         // other processes.
@@ -196,18 +214,16 @@ impl DeviceLog {
             return;
         }
 
-        if self.reading.is_paused_now() {
-            self.panes.device.update_value(|log| {
-                log.push(&new, None);
-            });
+        let held = self.reading.is_paused_now();
 
-            self.reading.held(new.lines().count());
-        } else {
-            self.sift.with(|filters| {
-                self.panes.device.update_value(|log| {
-                    log.push(&new, Some(filters));
-                });
+        self.sift.with(|filters| {
+            self.panes.device.update_value(|log| {
+                log.push(&new, filters, held);
             });
+        });
+
+        if held {
+            self.reading.held(self.panes.device.with_value(Log::held));
         }
 
         self.reading.drawn_after(Whose::Device);

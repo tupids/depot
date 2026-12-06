@@ -70,9 +70,12 @@ impl OutputLog {
                 .skip(skip)
                 .flat_map(|line| [line, "\n"])
                 .collect();
-            let same = panes
-                .output
-                .with_value(|log| log.lines.iter().map(String::as_str).eq(text.lines()));
+            let same = panes.output.with_value(|log| {
+                log.lines
+                    .iter()
+                    .map(|(_, line)| line.as_str())
+                    .eq(text.lines())
+            });
 
             if reading.is_paused_now() || same {
                 return;
@@ -81,7 +84,7 @@ impl OutputLog {
             sift.with(|filters| {
                 panes.output.update_value(|log| {
                     log.clear();
-                    log.push(&text, Some(filters));
+                    log.push(&text, filters, false);
                 });
             });
 

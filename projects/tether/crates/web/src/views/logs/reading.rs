@@ -83,10 +83,11 @@ impl Reading {
         }
     }
 
+    /// Sets how many new lines the pause holds back.
     pub(super) fn held(self, lines: usize) {
         self.held.update(|held| {
             if let Some(held) = held {
-                held.lines += lines;
+                held.lines = lines;
             }
         });
     }

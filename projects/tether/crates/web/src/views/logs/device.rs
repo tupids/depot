@@ -12,8 +12,14 @@ bitflags::bitflags! {
         const DEVICE = 1 << 0;
         /// The output of the emulator it runs in, which tetherd keeps.
         const OUTPUT = 1 << 1;
+        /// It can say which app is in front, as `Logs::front` does.
+        const FRONT = 1 << 2;
     }
 }
+
+/// Stands for a line break inside one entry, since the log keeps an entry per
+/// line. A line shows it as `↵` and its detail as a real break.
+pub(crate) const BREAK: char = '\u{2028}';
 
 /// The lines the device still has come first, then each new batch as it
 /// comes. Dropping it stops following.

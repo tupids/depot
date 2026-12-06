@@ -66,6 +66,11 @@ div.pane-top {
 	}
 }
 
+/* A single button in a pane body, which would otherwise stretch across it. */
+.lone {
+	align-self: flex-start;
+}
+
 .view-head {
 	flex: none;
 	margin: 0;

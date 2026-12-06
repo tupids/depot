@@ -15,6 +15,10 @@ pub(super) fn failed(error: impl std::fmt::Display) -> String {
 
 #[async_trait(?Send)]
 impl Files for Android {
+    fn home(&self) -> &'static str {
+        "/sdcard"
+    }
+
     async fn places(&self) -> Result<Vec<(String, String)>, String> {
         let mut places: Vec<(String, String)> = [
             ("/sdcard", "Shared storage"),

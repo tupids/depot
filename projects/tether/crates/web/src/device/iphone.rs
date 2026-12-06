@@ -1,6 +1,7 @@
 use async_trait::async_trait;
 use futures_channel::mpsc;
 use futures_util::StreamExt;
+use ios::idevice::Idevice;
 use ios::input::{InterfaceOrientation, Orientation};
 use leptos::prelude::*;
 use leptos::task::spawn_local;
@@ -9,16 +10,22 @@ use protocol::DeviceId;
 use super::tracked::tracked;
 use super::{Device, Views};
 use crate::link::Link;
-use crate::views::apps::Apps;
 use crate::views::camera::Camera;
 use crate::views::clipboard::Clipboard;
-use crate::views::crashes::Crashes;
-use crate::views::data::Data;
-use crate::views::location::Location;
-use crate::views::logs::Logs;
 use crate::views::preferences::Tweaks;
 use crate::views::screen::{self, Button, Input, Screen, Session, TouchAction};
 use crate::views::shell::Shell;
+
+mod apps;
+mod crashes;
+mod data;
+mod decoded;
+mod files;
+mod front;
+mod instruments;
+mod location;
+mod logs;
+mod media;
 
 #[derive(Clone)]
 pub(super) struct Iphone {
@@ -30,28 +37,33 @@ impl Iphone {
     pub(super) fn new(link: Link, id: DeviceId) -> Self {
         Self { link, id }
     }
+
+    /// A lockdown service, with its TLS done by tetherd.
+    async fn service(&self, name: &str) -> Result<Idevice, String> {
+        let stream = self.link.ios_open(self.id.clone(), name).await?;
+
+        Ok(Idevice::new(stream, ios::phone::LABEL))
+    }
 }
 
 impl Device for Iphone {
-    // No view other than the screen has an iPhone implementation.
     fn views(&self) -> Signal<Views> {
-        Signal::stored(Views::empty())
+        Signal::stored(
+            Views::APPS
+                | Views::LOGS
+                | Views::CRASHES
+                | Views::DATABASE
+                | Views::FILES
+                | Views::LOCATION
+                | Views::MEDIA,
+        )
     }
 }
 
 impl Camera for Iphone {}
 
 #[async_trait(?Send)]
-impl Logs for Iphone {}
-
-#[async_trait(?Send)]
 impl Shell for Iphone {}
-
-#[async_trait(?Send)]
-impl crate::views::files::Files for Iphone {}
-
-#[async_trait(?Send)]
-impl crate::views::media::Media for Iphone {}
 
 #[async_trait(?Send)]
 impl Screen for Iphone {
@@ -61,6 +73,11 @@ impl Screen for Iphone {
 
     async fn start(&self) -> Result<Session, String> {
         let input = input(self.link, self.id.clone());
+
+        if let Some(held) = self.link.held_iphone(&self.id.serial()) {
+            return decoded::decoded(&held, input);
+        }
+
         let tracked = tracked(self.link, &self.id).await?;
 
         Ok(Session {
@@ -73,19 +90,7 @@ impl Screen for Iphone {
 }
 
 #[async_trait(?Send)]
-impl Apps for Iphone {}
-
-#[async_trait(?Send)]
-impl Crashes for Iphone {}
-
-#[async_trait(?Send)]
-impl Data for Iphone {}
-
-#[async_trait(?Send)]
 impl Tweaks for Iphone {}
-
-#[async_trait(?Send)]
-impl Location for Iphone {}
 
 #[async_trait(?Send)]
 impl Clipboard for Iphone {}
@@ -97,7 +102,7 @@ fn input(link: Link, id: DeviceId) -> mpsc::UnboundedSender<Input> {
 
     spawn_local(async move {
         let opened = match link.ios_open(id.clone(), ios::input::TUNNEL).await {
-            Ok(tunnel) => ios::input::Input::open(Box::new(tunnel))
+            Ok(tunnel) => ios::input::Input::open(tunnel)
                 .await
                 .map_err(|error| format!("{error:#}")),
             Err(error) => Err(error),
@@ -111,7 +116,7 @@ fn input(link: Link, id: DeviceId) -> mpsc::UnboundedSender<Input> {
             .ios_open(id.clone(), Orientation::SERVICE)
             .await
             .ok()
-            .map(|stream| Orientation::open(Box::new(stream)));
+            .map(Orientation::open);
         let mut touching = Touching {
             finger: None,
             turned: InterfaceOrientation::Portrait,

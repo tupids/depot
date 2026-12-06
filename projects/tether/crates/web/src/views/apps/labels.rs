@@ -6,14 +6,14 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 use android::apps::Package;
-use android::helper::Found;
 use leptos::prelude::*;
 use serde::Serialize;
 
+use super::device::{Found, Labeler};
 use super::icon::{Icon, png_background};
 use crate::app::Picked;
 use crate::cache;
-use crate::device::{Device, Helper};
+use crate::device::Device;
 use crate::ui::loadable::Loadable;
 
 /// The most apps asked of the helper at once. One request draws every icon
@@ -77,16 +77,16 @@ type Asked = Signal<Rc<dyn Device>, LocalStorage>;
 
 /// Started for the first batch the cache cannot answer, and stopped with
 /// the view.
-type Started = StoredValue<Option<Helper>, LocalStorage>;
+type Started = StoredValue<Option<Rc<dyn Labeler>>, LocalStorage>;
 
 #[derive(Clone, Copy)]
-pub(super) struct Labels {
+pub(crate) struct Labels {
     /// A package is read once while the view is open, even when that failed.
     read: RwSignal<HashMap<Key, Answer>>,
 }
 
 impl Labels {
-    pub(super) fn start(listed: Signal<Vec<Package>>) -> Self {
+    pub(crate) fn start(listed: Signal<Vec<Package>>) -> Self {
         let device = expect_context::<Picked>().device;
         let read = RwSignal::new(HashMap::new());
         let helper = StoredValue::new_local(None);
@@ -145,7 +145,7 @@ impl Labels {
         })
     }
 
-    pub(super) fn name(self, package: &Package) -> Option<String> {
+    pub(crate) fn name(self, package: &Package) -> Option<String> {
         self.of(package).ready()?.name
     }
 }
@@ -220,7 +220,7 @@ async fn answered(device: Asked, helper: Started, batch: &[Package]) -> Vec<(Key
     answers
 }
 
-async fn started(device: Asked, helper: Started) -> Result<Helper, String> {
+async fn started(device: Asked, helper: Started) -> Result<Rc<dyn Labeler>, String> {
     if let Some(helper) = helper.try_get_value().flatten() {
         return Ok(helper);
     }

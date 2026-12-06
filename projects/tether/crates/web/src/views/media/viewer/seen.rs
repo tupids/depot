@@ -27,6 +27,7 @@ pub(super) fn Seen(item: Item, download: Signal<Option<u64>>) -> impl IntoView {
     let shown = RwSignal::new_local(Shown::Fetching);
     let early = RwSignal::new(None::<Address>);
     let served = RwSignal::new(0u64);
+    let broke = RwSignal::new(None::<String>);
 
     // The viewer may close while this runs. `try_set` then hands the value
     // back and it is dropped, which closes the stream and revokes the
@@ -36,7 +37,8 @@ pub(super) fn Seen(item: Item, download: Signal<Option<u64>>) -> impl IntoView {
             early.try_set(Address::of(&kept));
         }
 
-        let started = stream::start(&*device, item.path.clone(), item.size, kind, served).await;
+        let started =
+            stream::start(&*device, item.path.clone(), item.size, kind, served, broke).await;
         let fetched = match started {
             Ok(Some(stream)) => Shown::Streaming(stream),
             Ok(None) => match device.read(&item.path).await.map(|file| Address::of(&file)) {
@@ -50,7 +52,15 @@ pub(super) fn Seen(item: Item, download: Signal<Option<u64>>) -> impl IntoView {
         shown.try_set(fetched);
     });
 
-    let failed = Callback::new(move |()| shown.set(Shown::Failed("stream failed".to_owned())));
+    // Without a failed read the browser gave up on the bytes themselves, as
+    // with HEIC outside Safari, which stops after the first chunk.
+    let failed = Callback::new(move |()| {
+        let why = broke
+            .get_untracked()
+            .unwrap_or_else(|| "The media can't be decoded.".to_owned());
+
+        shown.set(Shown::Failed(why));
+    });
 
     move || {
         shown.with(|shown| {
@@ -62,8 +72,15 @@ pub(super) fn Seen(item: Item, download: Signal<Option<u64>>) -> impl IntoView {
                     }
                     .into_any();
                 }
+                // The thumbnail stays, if there is one, so there is still
+                // something to see.
                 Shown::Failed(why) => {
                     return view! {
+                        {move || {
+                            early
+                                .with(|early| early.as_ref().map(|early| early.as_str().to_owned()))
+                                .map(|early| view! { <img class=style::early src=early alt="" /> })
+                        }}
                         <p class=classes!(ui::style::hint, style::error)>{why.clone()}</p>
                         <Bars download total />
                     }
