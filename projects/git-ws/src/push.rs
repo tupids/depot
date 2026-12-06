@@ -339,6 +339,27 @@ fn brought(
             .is_some_and(|was| was.contains(&commit)))
 }
 
+/// True if `git ws materialize` made `commit`. Its message ends in the `Git-Workspace: <commit>:<view>`
+/// line, and its only parent is the commit that the line names, or it has none after `--squash`.
+fn materialized(repo: &Repo, commit: ObjectId) -> Result<bool> {
+    let found = repo.git.find_commit(commit)?;
+    let message = found.message_raw()?.to_string();
+    let named = message
+        .lines()
+        .rev()
+        .find_map(|line| line.strip_prefix("Git-Workspace: "))
+        .and_then(|value| value.split_once(':'))
+        .and_then(|(named, _)| parse_id(named).ok());
+
+    let Some(named) = named else {
+        return Ok(false);
+    };
+
+    let parents = repo.parents_of(commit)?;
+
+    Ok(parents.is_empty() || parents == [named])
+}
+
 /// The commits under `tip` that neither the monorepo nor the commits `kept` have, parents first.
 /// Each comes with true if it is a monorepo commit, and false if it was made in the workspace and
 /// is in its layout.
@@ -431,11 +452,13 @@ pub fn to_mono(
     for (commit, parents) in &commits {
         let commit = *commit;
         let short = commit.to_hex_with_len(8);
-        let brought = brought(repo, &carried, commit)?;
 
         // A commit goes to the monorepo as it is when it was made while the whole monorepo
-        // was shown, or when `git ws switch` left it as a monorepo commit.
-        let Some(path) = path.filter(|_| !brought) else {
+        // was shown, when `git ws switch` left it as a monorepo commit, or when
+        // `git ws materialize` made it to publish a view.
+        let as_is = brought(repo, &carried, commit)? || materialized(repo, commit)?;
+
+        let Some(path) = path.filter(|_| !as_is) else {
             known.insert(commit, commit);
             pairs.push((commit, commit));
 

@@ -117,3 +117,18 @@ fn materialize_leaves_out_the_folders_that_the_view_leaves_out() {
     t.git("ws switch projects/b");
     assert_eq!(t.git("ws materialize --from=/"), made);
 }
+
+#[test]
+fn a_push_through_origin_sends_a_materialized_commit_as_it_is() {
+    let t = Test::workspace("b");
+    let made = t.git("ws materialize");
+    let squashed = t.git("ws materialize --squash");
+
+    t.git(&format!("push -q origin {made}:refs/heads/release"));
+    t.git(&format!("push -q origin {squashed}:refs/heads/squashed"));
+
+    // The monorepo gets the commits with their hashes and the files of the view at the top.
+    assert_eq!(t.tip("release"), made);
+    assert_eq!(t.tip("squashed"), squashed);
+    assert_eq!(t.mono("show release:main.txt"), "b");
+}
