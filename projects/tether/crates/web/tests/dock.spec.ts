@@ -48,15 +48,15 @@ test("every dock entry opens its view", async ({ tetherd, tether }) => {
 	}
 });
 
-test("an iPhone has no Apps view yet", async ({ tetherd, tether }) => {
+test("an iPhone has no Shell view yet", async ({ tetherd, tether }) => {
 	const troy = iphone("00008130", { name: "TroyiPhone" });
 
 	noScreens(tetherd);
 	// The tunnel an iPhone's input goes through, which this test leaves alone.
 	tetherd.ignore("Lane", { job: "Ios" });
-	await tether.open(`${route(troy.id)}/apps`);
+	await tether.open(`${route(troy.id)}/shell`);
 	await connect(tetherd, { devices: [troy] });
 	await tether.ready();
 
-	await expect(tether.page.getByText("TroyiPhone has no Apps.")).toBeVisible();
+	await expect(tether.page.getByText("TroyiPhone has no Shell.")).toBeVisible();
 });
