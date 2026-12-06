@@ -361,6 +361,19 @@
       "url": "https://github.com/Gerg-L/mnw/archive/0151d9fa87992cbeb67c86616fb9170dcec830b6.tar.gz",
       "hash": "sha256-HRn4O1X2ShYtbq5Egji72/aemyc2cIQicjRZD9hBqM8="
     },
+    "nix-darwin": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "nix-darwin",
+        "repo": "nix-darwin"
+      },
+      "branch": "master",
+      "submodules": false,
+      "revision": "63721512e2c96f940a270931d83ed79cc5e57497",
+      "url": "https://github.com/nix-darwin/nix-darwin/archive/63721512e2c96f940a270931d83ed79cc5e57497.tar.gz",
+      "hash": "sha256-us7bWsz1Qd5gEaOZJKHCq27pdTbzyeg4hspXWum5Jhs="
+    },
     "nix-gaming": {
       "type": "Git",
       "repository": {

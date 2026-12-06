@@ -1,5 +1,6 @@
 {
   workspace.depends = ["projects/cargo-nix" "projects/technorino"];
+  direnv = true;
 
   module = {
     inputs,
@@ -20,6 +21,8 @@
       lanzaboote
       cosmic-nightlight
       determinate
+      nix-darwin
+      deploy-rs
       ;
 
     nixosSystem = args:
@@ -196,9 +199,42 @@
         ];
       };
     };
+
+    # The rented Mac mini, an aarch64-darwin builder. system/modules/mac-builder.nix points the
+    # laptops at it.
+    macPkgs = import nixpkgs {
+      system = "aarch64-darwin";
+      overlays = [(flakes.compat deploy-rs).overlays.default];
+    };
+
+    mac = import "${nix-darwin}/eval-config.nix" {
+      inherit (macPkgs) lib;
+      specialArgs = {inherit variables;};
+      modules = [
+        (flakes.compat determinate).darwinModules.default
+        {nixpkgs.pkgs = macPkgs;}
+        ./system/mac.nix
+      ];
+    };
   in {
     flake = {
       inherit nixosConfigurations;
+      darwinConfigurations = {inherit mac;};
+
+      # Builds on the Mac itself. The Mac is reached through the rental's gateway port, and
+      # system/mac.nix gives rentamac sudo without a password. The first deploy, before that rule
+      # exists, needs `--interactive-sudo true`.
+      deploy.nodes.mac = {
+        hostname = "gate1.rentamac.io";
+        sshUser = "rentamac";
+        sshOpts = ["-p" "22427"];
+        user = "root";
+        # /tmp is a symlink on macOS, and the activation never saw the confirmation in it, so
+        # magic rollback undid a good deploy.
+        tempPath = "/private/tmp";
+        remoteBuild = true;
+        profiles.system.path = macPkgs.deploy-rs.lib.activate.darwin mac;
+      };
 
       packages.x86_64-linux.iso = nixosConfigurations.liveIso.config.system.build.isoImage;
       buildJobs.x86_64-linux.framework = nixosConfigurations.framework.config.system.build.toplevel;
@@ -206,7 +242,16 @@
 
     # The monorepo's `nix fmt` runs this with no paths, where alejandra would read stdin.
     # cargo-nix writes the Cargo.nix files, so they stay as it writes them.
-    perSystem = {pkgs, ...}: {
+    perSystem = {
+      pkgs,
+      workspaceShell,
+      ...
+    }: {
+      devShells.default = pkgs.mkShell {
+        inputsFrom = [workspaceShell];
+        packages = [pkgs.deploy-rs pkgs.just];
+      };
+
       gitHooks = mkGitHooks {
         inherit pkgs src;
         hooks = {
