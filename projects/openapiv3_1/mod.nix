@@ -64,7 +64,7 @@
           allFeatures = true;
         };
         # Some tests need the `debug` feature.
-        tests = cargo.test {
+        tests = cargo.nextest {
           allFeatures = true;
           # insta otherwise asks cargo for the workspace root, and the tests
           # run in the package's directory, without cargo.
