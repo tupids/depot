@@ -1884,6 +1884,7 @@ dependencies = [
  "tinc-build",
  "tokio",
  "tonic",
+ "tonic-types",
  "tower",
 ]
 

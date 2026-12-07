@@ -9,12 +9,37 @@
 //! # #[allow(clippy::needless_doctest_main)]
 //! fn main() {
 //!     tinc_build::Config::new()
-//!         .compile_protos(&["proto/test.proto"], &["proto"])
+//!         .compile_protos(&["proto/greeter.proto"], &["proto"])
 //!         .unwrap();
 //! }
 //! ```
 //!
-//! Look at [`Config`] to see different options to configure the generator.
+//! Then include the generated code with `tinc::include_proto!("greeter")`. See
+//! [tinc](https://docs.rs/tinc) for how to annotate the protos and serve the generated services.
+//!
+//! [`Config`] changes what is generated. Paths are proto paths with a leading dot, and `"."` means
+//! every message:
+//!
+//! ```rust,no_run
+//! # #[allow(clippy::needless_doctest_main)]
+//! fn main() {
+//!     tinc_build::Config::new()
+//!         // `BTreeMap` instead of `HashMap` for every map field.
+//!         .btree_map(".")
+//!         // `bytes::Bytes` instead of `Vec<u8>` for these bytes fields.
+//!         .bytes(".greeter.Upload.data")
+//!         // Box a recursive field.
+//!         .boxed(".greeter.Node.child")
+//!         // Accept and write `NaN` and the infinities for this float field.
+//!         .float_with_non_finite_vals(".greeter.Reading.value")
+//!         .compile_protos(&["proto/greeter.proto"], &["proto"])
+//!         .unwrap();
+//! }
+//! ```
+//!
+//! [`Config::load_fds`] generates from an already compiled `FileDescriptorSet` instead, when
+//! another tool compiles the protos. The set must keep the extension options, so encode it with
+//! source info and imports, as `protoc --include_imports --include_source_info` does.
 //!
 //! ## License
 //!

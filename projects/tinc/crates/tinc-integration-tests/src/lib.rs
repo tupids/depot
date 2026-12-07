@@ -5,6 +5,7 @@ mod bool_expressions;
 mod bytes_service;
 mod cel_access;
 mod cel_functions;
+mod errors;
 mod expressions;
 mod flattened;
 mod floats;

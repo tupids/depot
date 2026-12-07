@@ -62,7 +62,6 @@ features = ["docs"]
 [package.metadata.sync-readme.rustdoc-mappings]
 changelog = "./CHANGELOG.md"
 Annotations = "./annotations.proto"
-CEL = "./CEL.md"
 
 [package.metadata.sync-readme.badges]
 docs-rs = true

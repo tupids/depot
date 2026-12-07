@@ -79,6 +79,8 @@
       };
     in {
       packages.default = cargo.build {};
+      # The mdBook guide in docs/.
+      packages.docs = import ./docs {inherit pkgs;};
       buildJobs.default = cargo.build {};
 
       checks =
@@ -103,6 +105,7 @@
             noDeps = true;
           };
           is-current = cargo.cargoNixCheck;
+          book = config.packages.docs;
         }
         // lib.genAttrs' published (package: lib.nameValuePair "readme-${package}" (cargo.syncReadme {inherit package;}));
 

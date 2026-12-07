@@ -9698,7 +9698,6 @@ cargo-nix.mkWorkspace {
           features = ["docs"];
           rustdoc-mappings = {
             Annotations = "./annotations.proto";
-            CEL = "./CEL.md";
             changelog = "./CHANGELOG.md";
           };
         };
@@ -10096,6 +10095,11 @@ cargo-nix.mkWorkspace {
         {
           name = "tonic";
           package = "tonic-0.14.9";
+          kind = "dev";
+        }
+        {
+          name = "tonic-types";
+          package = "tonic-types-0.14.9";
           kind = "dev";
         }
         {
