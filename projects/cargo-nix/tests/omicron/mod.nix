@@ -4,8 +4,8 @@
 {
   module = {inputs, ...}: {
     perSystem = {pkgs, ...}: let
-      inherit (inputs) rust-overlay;
-      cargo-nix = (import ../../nix/build.nix {inherit pkgs rust-overlay;}).lib;
+      inherit (inputs) rust-overlay advisory-db;
+      cargo-nix = (import ../../nix/build.nix {inherit pkgs rust-overlay advisory-db;}).lib;
       src = import ./source.nix;
       cargo = import ./workspace.nix {inherit pkgs cargo-nix;};
     in {
@@ -17,7 +17,6 @@
           config = "${src}/clippy.toml";
         };
         is-current = cargo.cargoNixCheck;
-        deterministic = cargo.checkDeterministic {workspace = true;};
       };
     };
   };

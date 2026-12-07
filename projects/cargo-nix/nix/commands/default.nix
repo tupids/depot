@@ -116,28 +116,6 @@ shared: {
   check = import ./check.nix shared;
 
   /**
-  Compiles the metadata of each selected package's library a second time,
-  and fails naming each one whose two compiles differ. Dependencies are not
-  checked. Dependents are compiled against a library's metadata and linked
-  with its code, so such a library makes them fail to link with E0463. A
-  macro whose output changes between runs is the usual cause. A build script
-  runs once and both compiles read its output, so it cannot cause this. The
-  build itself is unchanged, so this is a check to run in CI.
-
-  Only plain Rust libraries are compared. Their metadata is compiled for the
-  check whether or not the workspace's `pipelining` uses it.
-
-  Each library's check is in `passthru.checks`, by crate key.
-
-  # Example
-
-  ```nix
-  checks.${system}.metadata = cargo.checkDeterministic { workspace = true; };
-  ```
-  */
-  checkDeterministic = import ./check-deterministic.nix shared;
-
-  /**
   `cargo clippy`: lints the selected targets. Dependencies are not linted.
   `[lints]` and `[workspace.lints]` apply. A `clippy.toml` in the workspace
   is not read, so clippy's configuration is given with `config`.
@@ -277,6 +255,35 @@ shared: {
   ```
   */
   nextest = import ./nextest.nix shared;
+
+  /**
+  `cargo semver-checks`: compares the public API of each selected package's
+  library with the same library in `baseline`, using
+  [cargo-semver-checks](https://github.com/obi1kenobi/cargo-semver-checks),
+  and fails on a change the two versions in Cargo.toml do not allow. Both
+  sides are read from `doc`'s rustdoc JSON, with the call's features. A
+  selected package without a library is skipped.
+
+  # Inputs
+
+  `baseline`
+  : The workspace to compare with, such as an earlier revision of this one
+    from `fromCargoLock`. Its packages are found by name.
+
+  # Example
+
+  ```nix
+  checks.${system}.semver = cargo.semverChecks {
+    package = "api";
+    baseline = cargo-nix.lib.fromCargoLock {
+      src = previous-release;
+      cargoNix = "${previous-release}/Cargo.nix";
+      toolchain.pkgs = pkgs;
+    };
+  };
+  ```
+  */
+  semverChecks = import ./semver-checks.nix shared;
 
   /**
   Checks UI tests: each `.rs` file in `dir`, in a derivation of its own,

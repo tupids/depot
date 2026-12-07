@@ -21,6 +21,7 @@ commands, it has these.
   compileEnv = import ../crate/compile-env.nix {inherit lib;};
 
   generator = import ../generator.nix {inherit lib cargo-nix;};
+  vendor = import ../vendor {inherit lib;};
 
   # Runs the generator's `--check` against a checked-in file. It compares
   # parsed forms with nix-instantiate, so formatting does not count.
@@ -144,6 +145,68 @@ in {
     assert lib.assertMsg (!generation.generated)
     "cargo-nix: cargoNixCheck compares a checked-in Cargo.nix, and this workspace generates its Cargo.nix with generateCargoNix, which is always current.";
       isCurrent "cargo-nix-is-current" src cargoNix "Cargo.nix is out of date. Regenerate it with: nix run github:troymoder/cargo-nix#generate";
+
+  /**
+  `cargo deny check`: a flake check that runs
+  [cargo-deny](https://github.com/EmbarkStudios/cargo-deny) on the
+  workspace's `src` and its `Cargo.lock`. Its configuration is the
+  `deny.toml` that cargo-deny finds in `src`, or `config`. Advisories come
+  from the copy of [RustSec's advisory-db](https://github.com/rustsec/advisory-db)
+  pinned with cargo-nix, and are as recent as that pin. Only the default
+  `db-urls` is available.
+
+  # Inputs
+
+  `checks`
+  : The checks to run, from `advisories`, `bans`, `licenses` and `sources`.
+    Default: all of them.
+
+  `config`
+  : A cargo-deny configuration file. A path, or a string naming a file, such
+    as `"${src}/deny.toml"` in a fetched source.
+
+  # Example
+
+  ```nix
+  checks.${system} = {
+    deny = cargo.deny { };
+    licenses = cargo.deny { checks = [ "licenses" ]; config = ./licenses.toml; };
+  };
+  ```
+  */
+  deny = args: let
+    allowed = ["checks" "config"];
+    unknown = lib.subtractLists allowed (lib.attrNames args);
+    inherit (generation) src;
+    inherit (settings.toolchain.host.host) pkgs;
+    vendored = vendor {
+      inherit pkgs;
+      lockFile = src + "/Cargo.lock";
+    };
+  in
+    assert lib.assertMsg (unknown == []) "cargo-nix: `deny` takes no argument `${lib.head (unknown ++ [""])}`. It takes ${lib.concatStringsSep ", " allowed}.";
+      pkgs.runCommand "cargo-deny" {
+        nativeBuildInputs = [
+          pkgs.cargo
+          pkgs.cargo-deny
+        ];
+      } ''
+        mkdir .cargo
+        cp ${vendored.directory}/.cargo/config.toml .cargo/config.toml
+        export CARGO_HOME=$PWD/.cargo
+
+        # cargo-deny looks for the default database under this name, a hash of
+        # its url, and takes its age from the time of .git/FETCH_HEAD.
+        db=.cargo/advisory-dbs/advisory-db-3157b0e258782691
+        mkdir -p $db/.git
+        ln -s ${cargo-nix.advisoryDb}/* $db/
+        touch $db/.git/FETCH_HEAD
+
+        cargo-deny --color never --offline --locked --manifest-path ${src}/Cargo.toml \
+          ${lib.optionalString (args ? config) "--config ${args.config}"} \
+          check ${lib.escapeShellArgs (args.checks or [])}
+        touch $out
+      '';
 
   /**
   A program that writes `Cargo.rust-src.nix` in the current directory: the

@@ -33,7 +33,5 @@ in {
   checks = {
     unpipelined = prints "${unpipelined.build {package = "app";}}/bin/app" "app uses dep";
     unpipelined-tests = unpipelined.test {workspace = true;};
-    # Each library's metadata compiles the same way twice.
-    deterministic = workspace.checkDeterministic {workspace = true;};
   };
 }

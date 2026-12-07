@@ -34,7 +34,7 @@ generate *args:
 update-targets:
     update-targets
 
-# Build omicron's `build`, `is-current` or `deterministic` (tests/omicron/README.md).
+# Build omicron's `build`, `check`, `clippy` or `is-current` (tests/omicron/README.md).
 omicron target="build":
     nom build --no-link -L --keep-going .#cargo-nix/tests/omicron/{{ target }}
 

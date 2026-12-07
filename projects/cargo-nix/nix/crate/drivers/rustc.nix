@@ -41,10 +41,7 @@ in
     # metadata a dependent needs only when it also compiles, so the first
     # step runs the whole command and stops rustc once the metadata is
     # written.
-    #
-    # The metadata step is always compiled as a pipelined first step, so
-    # checkDeterministic can compare it with pipelining off too.
-    pipelinedLibrary = (environment.pipelining || metadataOnly) && environment.compilesLibrary && !check;
+    pipelinedLibrary = environment.pipelining && environment.compilesLibrary && !check;
 
     output =
       if check

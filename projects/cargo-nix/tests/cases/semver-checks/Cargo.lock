@@ -3,12 +3,9 @@
 version = 4
 
 [[package]]
-name = "app"
-version = "0.1.0"
-dependencies = [
- "clock",
-]
+name = "additive"
+version = "0.1.1"
 
 [[package]]
-name = "clock"
-version = "0.1.0"
+name = "removal"
+version = "0.1.1"

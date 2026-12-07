@@ -8,21 +8,21 @@ cargo-nix.mkWorkspace {
   formatVersion = 1;
   resolver = "2";
   members = {
-    app = "app-0.1.0";
-    clock = "clock-0.1.0";
+    additive = "additive-0.1.0";
+    removal = "removal-0.1.0";
   };
   packages = {
-    "app-0.1.0" = {
-      name = "app";
+    "additive-0.1.0" = {
+      name = "additive";
       version = "0.1.0";
       source = {
-        path = "app";
+        path = "crates/additive";
         type = "path";
       };
       edition = "2021";
       targets = [
         {
-          name = "app";
+          name = "additive";
           kind = "lib";
           crate_types = ["lib"];
           src_path = "src/lib.rs";
@@ -37,26 +37,22 @@ cargo-nix.mkWorkspace {
       ];
       features = {};
       dependencies = [
-        {
-          name = "clock";
-          package = "clock-0.1.0";
-        }
       ];
       lints = [];
     };
-    "clock-0.1.0" = {
-      name = "clock";
+    "removal-0.1.0" = {
+      name = "removal";
       version = "0.1.0";
       source = {
-        path = "clock";
+        path = "crates/removal";
         type = "path";
       };
       edition = "2021";
       targets = [
         {
-          name = "clock";
+          name = "removal";
           kind = "lib";
-          crate_types = ["proc-macro"];
+          crate_types = ["lib"];
           src_path = "src/lib.rs";
           edition = "2021";
           required_features = [];
