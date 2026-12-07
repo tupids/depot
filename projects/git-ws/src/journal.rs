@@ -12,7 +12,8 @@ use gix::ObjectId;
 
 use crate::layout::stored;
 use crate::push::CARRIED;
-use crate::repo::{LAYOUT, Repo, git_dir, ref_changes, step, top_dir, worktree};
+use crate::repo::{LAYOUT, Repo, common_dir, git_dir, ref_changes, step, top_dir, worktree};
+use crate::worktrees::write_stand_ins;
 
 /// A folder in the git directory. It is there from just before a switch changes the clone until
 /// the switch is complete or undone, so a later command only finds it after a kill. Its files:
@@ -41,10 +42,9 @@ pub const MARKED: &str = "marked";
 /// The files in the git directory that a switch writes again.
 const KEPT: [&str; 1] = [LAYOUT];
 
-/// The refs that a switch changes.
-const SWITCHED: [&str; 6] = [
+/// The refs that a switch changes. The stand-ins of the worktree come on top.
+const SWITCHED: [&str; 5] = [
     "refs/heads/",
-    "refs/replace/",
     "refs/namespaces/ws/",
     "refs/remotes/origin/",
     "refs/ws/",
@@ -58,6 +58,16 @@ pub fn switched_refs(repo: &Repo) -> Result<HashMap<String, ObjectId>> {
 
     for prefix in SWITCHED {
         found.extend(repo.refs(prefix)?);
+    }
+
+    // The main worktree keeps it under refs/ws/ above.
+    if !repo.is_main() {
+        found.extend(repo.refs(&repo.private_ref("work"))?);
+    }
+
+    // With more than one worktree these are refs of each worktree, which worktrees.rs writes.
+    for (commit, stand_in) in repo.stand_ins()? {
+        found.insert(format!("refs/replace/{commit}"), stand_in);
     }
 
     Ok(found)
@@ -239,13 +249,17 @@ pub fn undo(repo: &mut Repo, top: &str) -> Result<()> {
     // overwrite one that is in their way.
     take_back(&dir.join(RESTORED_LOG))?;
 
-    let edits = ref_changes(&switched_refs(repo)?, &refs)?;
+    let (stand_ins, edits): (Vec<_>, Vec<_>) = ref_changes(&switched_refs(repo)?, &refs)?
+        .into_iter()
+        .partition(|edit| edit.name.as_bstr().starts_with(b"refs/replace/"));
+
+    write_stand_ins(repo, stand_ins)?;
 
     if !edits.is_empty() {
         repo.update_packed_refs(edits)?;
     }
 
-    repo.set_config(&[("ws.path", &path), ("ws.local", &local)])?;
+    repo.set_view(&path, local == "true")?;
 
     for name in KEPT {
         let file = Path::new(&repo.dir).join(name);
@@ -289,7 +303,7 @@ pub fn undo(repo: &mut Repo, top: &str) -> Result<()> {
 pub fn lock() -> Result<File> {
     // The lock is on the git directory itself, so no file is left behind. The system drops the
     // lock of a program that ends, also of one that was killed.
-    let lock = File::open(git_dir()?)?;
+    let lock = File::open(common_dir()?)?;
 
     lock.try_lock()
         .ok()
@@ -317,10 +331,15 @@ pub fn repair() -> Result<()> {
     Ok(())
 }
 
+/// True in a clone that a killed switch left half changed, or while a switch runs.
+pub fn half_switched(dir: &str) -> bool {
+    Path::new(dir).join(JOURNAL).exists()
+}
+
 /// Fails in a clone that a killed switch left half changed. Any command there would read
 /// commits and files in the wrong layout.
 pub fn refuse_half_switched(dir: &str) -> Result<()> {
-    if Path::new(dir).join(JOURNAL).exists() {
+    if half_switched(dir) {
         bail!("a `git ws switch` did not finish here. Run `git ws repair`");
     }
 

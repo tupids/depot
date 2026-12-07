@@ -14,13 +14,13 @@ use crate::repo::{Repo, delete_ref, parse_id, set_ref, step, worktree};
 /// The changes to tracked files that are not committed, as a commit in the layout of the
 /// monorepo on top of the monorepo commit they were made on. It also holds the changes that
 /// the current project does not show.
-const WORK: &str = "refs/ws/work";
+const WORK: &str = "work";
 
 /// Folder in the git directory for untracked files, under their paths in the monorepo.
 pub const PARKED: &str = "ws-parked";
 
 pub fn shown_tree(repo: &Repo, head: ObjectId) -> Result<ObjectId> {
-    let stand_in = repo.find_ref(&format!("refs/replace/{head}"))?;
+    let stand_in = repo.stand_in(head)?;
 
     repo.tree_of(stand_in.unwrap_or(head))
 }
@@ -28,7 +28,7 @@ pub fn shown_tree(repo: &Repo, head: ObjectId) -> Result<ObjectId> {
 /// The commit with the changes that were saved at an earlier switch and that no layout has
 /// shown since.
 pub fn saved_work(repo: &Repo) -> Result<Option<ObjectId>> {
-    repo.find_ref(WORK)
+    repo.find_ref(&repo.private_ref(WORK))
 }
 
 /// Saves the changes to tracked files that are not committed. `stash` is what
@@ -48,7 +48,7 @@ pub fn save_work(
         repo.tree_of(parse_id(stash)?)?
     };
 
-    let prior = repo.find_ref(WORK)?;
+    let prior = repo.find_ref(&repo.private_ref(WORK))?;
 
     // The files outside the workspace come from the changes saved at an earlier switch, moved onto
     // the commits that were made or pulled since.
@@ -64,7 +64,8 @@ pub fn save_work(
 
                 if let Some(name) = conflict {
                     bail!(
-                        "the uncommitted changes to {name}, made in another project, do not fit the commits that came since. They are kept in {WORK}"
+                        "the uncommitted changes to {name}, made in another project, do not fit the commits that came since. They are kept in {}",
+                        repo.private_ref(WORK)
                     );
                 }
 
@@ -83,7 +84,7 @@ pub fn save_work(
 
     if tree == repo.tree_of(head_mono)? {
         if prior.is_some() {
-            repo.update_refs(vec![delete_ref(WORK)?])?;
+            repo.update_refs(vec![delete_ref(&repo.private_ref(WORK))?])?;
         }
 
         return Ok(());
@@ -99,13 +100,13 @@ pub fn save_work(
         .objects
         .write_buf(Kind::Commit, commit.as_bytes())?;
 
-    repo.update_refs(vec![set_ref(WORK, id, None)?])
+    repo.update_refs(vec![set_ref(&repo.private_ref(WORK), id, None)?])
 }
 
 /// Puts the saved changes back into the files that `project` shows. `head` is the monorepo
 /// commit that is checked out.
 pub fn apply_work(repo: &mut Repo, top: &str, project: Option<&str>, head: ObjectId) -> Result<()> {
-    let Some(work) = repo.find_ref(WORK)? else {
+    let Some(work) = repo.find_ref(&repo.private_ref(WORK))? else {
         return Ok(());
     };
 
@@ -139,7 +140,7 @@ pub fn apply_work(repo: &mut Repo, top: &str, project: Option<&str>, head: Objec
     };
 
     if !hidden {
-        repo.update_refs(vec![delete_ref(WORK)?])?;
+        repo.update_refs(vec![delete_ref(&repo.private_ref(WORK))?])?;
     }
 
     Ok(())

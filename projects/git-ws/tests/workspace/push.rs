@@ -24,7 +24,11 @@ fn push_puts_files_at_their_place_in_the_monorepo() {
 
 #[test]
 fn push_moves_the_branch_onto_the_monorepo_commit() {
-    let t = edited("main.txt");
+    let t = Test::workspace("b");
+
+    t.write("main.txt", "edit\n");
+    t.commit_in_view("edit");
+
     let local = t.head();
 
     t.git("push -q");

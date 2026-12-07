@@ -18,9 +18,10 @@ use gix::revision::walk::Sorting;
 use crate::journal::refuse_half_switched;
 use crate::layout::has_folder;
 use crate::repo::{
-    FETCH, HEADS, MONO, NAMESPACE, REMOTE, Repo, confirm, delete_ref, git_command, parse_id,
-    ref_changes, set_ref, step, tag, text, to_stderr, trace_command,
+    FETCH, HEADS, MONO, NAMESPACE, REMOTE, Repo, TARGETS, confirm, delete_ref, git_command,
+    parse_id, ref_changes, set_ref, step, tag, text, to_stderr, trace_command,
 };
+use crate::worktrees;
 
 /// Fetches refspecs from the monorepo, one on each line. `options` say how far back the history
 /// goes. A loud fetch shows git's own progress.
@@ -118,7 +119,7 @@ fn date_of_depth(repo: &Repo, depth: usize) -> Result<i64> {
     let mut rows = history(repo, &head)?;
 
     // Git removes the file once the history is complete, and then there is nothing older.
-    while rows.len() < depth && Path::new(&repo.dir).join("shallow").exists() {
+    while rows.len() < depth && Path::new(&repo.common).join("shallow").exists() {
         steps *= 2;
 
         let depth = format!("--depth={steps}");
@@ -472,7 +473,7 @@ pub fn stand_in(
     if stand_in == commit {
         // A commit at the cut of a shallow workspace has a stand-in without parents. It would
         // hide the older commits after the cut has moved.
-        return match repo.find_ref(&name)? {
+        return match repo.stand_in(commit)? {
             Some(_) => Ok(Some(delete_ref(&name)?)),
             None => Ok(None),
         };
@@ -491,7 +492,7 @@ pub fn stand_ins(
 ) -> Result<Vec<RefEdit>> {
     let started = Instant::now();
     let live = std::io::stderr().is_terminal();
-    let shallow = Path::new(&repo.dir).join("shallow").exists();
+    let shallow = Path::new(&repo.common).join("shallow").exists();
     let tips = repo.refs(MONO)?.into_iter().map(|(_, id)| id);
 
     // The refs that origin offers are only moved after the stand-ins below them exist, so
@@ -569,21 +570,31 @@ pub fn stand_ins(
 /// commits that get a new one, which are the commits at the cut of a shallow workspace after the
 /// cut moved. They get their parents back.
 pub fn project(repo: &mut Repo, everything: bool, redo: &HashSet<ObjectId>) -> Result<()> {
-    // Without a project the whole monorepo is shown, and no commit needs a stand-in.
-    let Some(path) = repo.workspace_path() else {
-        return Ok(());
-    };
+    // Each worktree has a view of its own, and every view needs stand-ins.
+    for dir in worktrees::dirs(repo)? {
+        let mut viewer = Repo::new(&dir)?;
 
-    let done: HashSet<ObjectId> = repo
-        .refs("refs/replace/")?
-        .iter()
-        .filter_map(|(name, _)| parse_id(name.rsplit('/').next()?).ok())
-        .filter(|id| !redo.contains(id))
-        .collect();
-    let edits = stand_ins(repo, &path, everything, &done)?;
+        // Without a project the whole monorepo is shown, and no commit needs a stand-in.
+        let Some(path) = viewer.workspace_path() else {
+            continue;
+        };
 
-    if !edits.is_empty() {
-        repo.update_packed_refs(edits)?;
+        // A commit is done in this view once it has a stand-in or a copy here. With one worktree
+        // those are the refs under refs/replace/.
+        let prefix = if worktrees::linked(&viewer)? {
+            TARGETS
+        } else {
+            "refs/replace/"
+        };
+        let done: HashSet<ObjectId> = viewer
+            .ref_names(prefix)?
+            .iter()
+            .filter_map(|name| parse_id(name.rsplit('/').next()?).ok())
+            .filter(|id| !redo.contains(id))
+            .collect();
+        let edits = stand_ins(&mut viewer, &path, everything, &done)?;
+
+        worktrees::write_stand_ins(&viewer, edits)?;
     }
 
     Ok(())
@@ -593,7 +604,14 @@ pub fn project(repo: &mut Repo, everything: bool, redo: &HashSet<ObjectId>) -> R
 /// branch of the monorepo. A branch that is not fetched, or that the workspace cannot show, is
 /// offered as a placeholder.
 pub fn offer(repo: &Repo, branches: &[String]) -> Result<()> {
-    let path = repo.workspace_path();
+    // Worktrees with views of their own share these branches. Each is offered as it is, and the
+    // reference-transaction hook refuses a move onto a commit that the view of a worktree cannot
+    // show.
+    let path = if worktrees::linked(repo)? {
+        None
+    } else {
+        repo.workspace_path()
+    };
     let tips: HashMap<String, ObjectId> = repo
         .refs(MONO)?
         .into_iter()

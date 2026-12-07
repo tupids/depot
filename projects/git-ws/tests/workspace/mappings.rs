@@ -144,26 +144,26 @@ fn workspace_toml_can_be_committed_without_a_new_layout() {
 }
 
 #[test]
-fn workspace_toml_that_maps_nothing_cannot_be_pushed() {
+fn workspace_toml_that_maps_nothing_cannot_be_committed() {
     let t = Test::workspace("b");
 
     t.write(
         ".workspace.toml",
         &format!("{WORKSPACE_B}\"x\" = \"nope\"\n"),
     );
-    t.commit("broken");
+    t.git("add -A");
 
-    assert!(t.fails("push").contains("nope"));
+    assert!(t.fails("commit -q -m broken").contains("nope"));
 }
 
 #[test]
-fn workspace_toml_with_an_unknown_key_cannot_be_pushed() {
+fn workspace_toml_with_an_unknown_key_cannot_be_committed() {
     let t = Test::workspace("b");
 
     t.write(".workspace.toml", &format!("typo = 1\n{WORKSPACE_B}"));
-    t.commit("typo");
+    t.git("add -A");
 
-    assert!(t.fails("push").contains("typo"));
+    assert!(t.fails("commit -q -m typo").contains("typo"));
 }
 
 #[test]

@@ -1,8 +1,11 @@
-//! The hooks that judge what git checks out in a workspace. The post-checkout hook fetches a branch
-//! at its first checkout and takes back one that the workspace cannot show. The other hooks refuse
-//! a command before it loses a change. A reset, an amend, a rebase, a cherry-pick and a revert are
-//! refused for a commit that the workspace only shows a part of. A branch is also kept from moving
-//! onto a commit that the workspace cannot show.
+//! The hooks that follow git in a workspace. The reference-transaction hook sees every move of HEAD
+//! and of a branch. Before a move it refuses a commit that cannot become a commit of the monorepo,
+//! and a reset, an amend, a cherry-pick or a revert that would lose the part of a commit that the
+//! workspace does not show. After a move it turns the new commit into a commit of the monorepo and
+//! lays the workspace out again for a new .workspace.toml. The post-checkout hook fetches a branch
+//! at its first checkout and takes back one that the workspace cannot show. The pre-rebase hook
+//! refuses a rebase early, and the post-rewrite hook follows up the end of a rebase without a
+//! branch.
 
 use std::collections::HashSet;
 use std::io::Read;
@@ -13,11 +16,13 @@ use gix::ObjectId;
 
 use crate::commands::switch::follow;
 use crate::fetch::{fetch_mono, placeholder};
-use crate::push::{changes_outside, unpushed};
+use crate::journal::half_switched;
+use crate::push::{changes_outside, mono_of, settle, unpushed};
 use crate::repo::{
-    FETCH, HEADS, MONO, Repo, capture, delete_ref, git_command, parse_id, report, set_ref, step,
-    worktree,
+    FETCH, HEADS, MONO, Repo, capture, delete_ref, git_command, hook_worktree, parse_id, refusal,
+    report, set_ref, step, worktree,
 };
+use crate::worktrees;
 
 /// Fetches the branch `branch`, which the workspace only had a placeholder for, and returns its
 /// tip.
@@ -91,26 +96,46 @@ fn take_back() -> Result<()> {
     let output = capture(command, None)?;
 
     if !output.status.success() {
-        bail!(
+        return Err(refusal(anyhow!(
             "the checkout could not be taken back:\n{}",
             String::from_utf8_lossy(&output.stderr)
-        );
+        )));
     }
 
     // The exit code of this hook becomes the exit code of `git checkout`.
-    bail!("the checkout was taken back");
+    Err(refusal(anyhow!("the checkout was taken back")))
 }
 
 /// Runs after every `git checkout`, with the commit that is now checked out. A branch that was
-/// not fetched yet is fetched here, and the checkout is taken back if it has no workspace.
+/// not fetched yet is fetched here, and the checkout is taken back if it has no workspace. The
+/// exit code of this hook is the exit code of `git checkout`, which the reference-transaction hook
+/// cannot give, so this one stays.
 pub fn post_checkout(dir: &str, new: &str) -> Result<()> {
-    if std::env::var_os(TAKING_BACK).is_some() {
+    let dir = &hook_worktree(dir);
+
+    if std::env::var_os(TAKING_BACK).is_some() || half_switched(dir) {
         return Ok(());
     }
 
     let repo = Repo::from_client_hook(dir)?;
     let new = parse_id(new)?;
     let mut branch = None;
+
+    // With more than one worktree, a commit that git wrote without the hooks may be in the layout
+    // of another view, and this one would read its files in the wrong places. Git has written the
+    // files already, so the checkout is taken back.
+    if worktrees::linked(&repo)?
+        && unpushed(&repo, new, &[])?
+            .iter()
+            .any(|(_, is_mono)| !is_mono)
+    {
+        step(&format!(
+            "{} has commits that are not commits of the monorepo yet, and may be in the layout of another worktree. Run `git ws status` in the worktree that made them",
+            new.to_hex_with_len(8)
+        ));
+
+        return take_back();
+    }
 
     for (name, tip) in repo.refs("refs/remotes/origin/")? {
         let name = name.trim_start_matches("refs/remotes/origin/");
@@ -123,13 +148,9 @@ pub fn post_checkout(dir: &str, new: &str) -> Result<()> {
     }
 
     let Some(branch) = branch else {
-        // A rebase starts with a checkout. A new layout at that point would move the branch
-        // while git still works on it, so it waits for the post-rewrite hook at the end.
-        let rebasing = ["rebase-merge", "rebase-apply"]
-            .iter()
-            .any(|name| Path::new(dir).join(name).exists());
-
-        if rebasing {
+        // A rebase starts with a checkout, and its end is followed up by the reference-transaction
+        // hook.
+        if in_sequence(dir) {
             return Ok(());
         }
 
@@ -222,10 +243,10 @@ fn refuse_half_shown(repo: &mut Repo, old: ObjectId, kept: &[ObjectId], path: &s
 /// has commits that no workspace shows. Upgrade if a `git rebase --onto` such a commit bites.
 fn refuse_not_shown(repo: &Repo, new: ObjectId, path: &str) -> Result<()> {
     if !repo.can_show(new)? {
-        bail!(
+        return Err(refusal(anyhow!(
             "{} cannot be shown in the workspace `/{path}`\n  stop the workspace with `git ws stop` to use it",
             new.to_hex_with_len(8)
-        );
+        )));
     }
 
     Ok(())
@@ -236,66 +257,16 @@ fn half_shown(commit: ObjectId, path: &str) -> anyhow::Error {
     let short = commit.to_hex_with_len(8);
 
     // Without the flag git shows the stand-in, which only has the files of the workspace.
-    anyhow!(
+    refusal(anyhow!(
         "{short} changes files outside of the workspace `/{path}`\n  switch to a workspace which shows all the files, or stop the workspace with `git ws stop`\n  to see the files: git --no-replace-objects show --stat {short}"
-    )
-}
-
-/// Runs before git moves refs, with the moves as git gives them to the reference-transaction hook
-/// in its `prepared` phase. A failure here cancels the moves. Git has no hook for a reset, so this
-/// is the only place that can stop one. A branch is kept from leaving a commit behind that changes
-/// files the workspace does not show, as a `git reset` and a `git commit --amend` do. It is also
-/// kept from moving onto a commit that the workspace cannot show.
-/// shortcut: only branches are judged, so a reset without a branch checked out is not stopped.
-/// Upgrade by judging the move of `HEAD` too.
-pub fn branch_moves(dir: &str) -> Result<()> {
-    let mut repo = Repo::from_client_hook(dir)?;
-
-    let Some(path) = repo.workspace_path() else {
-        return Ok(());
-    };
-
-    let mut moves = String::new();
-
-    std::io::stdin().read_to_string(&mut moves)?;
-
-    for line in moves.lines() {
-        let mut words = line.split(' ');
-        let old = words.next().context("a ref moves without its old commit")?;
-        let new = words.next().context("a ref moves without its new commit")?;
-
-        let Some(branch) = words
-            .next()
-            .and_then(|name| name.strip_prefix("refs/heads/"))
-        else {
-            continue;
-        };
-
-        let new = parse_id(new)?;
-
-        // Git gives zeros for the old commit of a move that does not check it.
-        let old = match parse_id(old)? {
-            old if old.is_null() => repo.find_ref(&format!("refs/heads/{branch}"))?,
-            old => Some(old),
-        };
-
-        // A branch that is made or deleted leaves no commit behind. The post-checkout hook judges
-        // a new branch when it is checked out.
-        let Some(old) = old.filter(|_| !new.is_null()) else {
-            continue;
-        };
-
-        refuse_not_shown(&repo, new, &path)?;
-        refuse_half_shown(&mut repo, old, &[new], &path)?;
-    }
-
-    Ok(())
+    ))
 }
 
 /// Runs before a `git rebase`, with the upstream that git gives the pre-rebase hook and the branch
 /// if one was named. The branch move at the end of the rebase would be refused too, but only
 /// after all the work of the rebase.
 pub fn pre_rebase(dir: &str, upstream: &str, branch: Option<&str>) -> Result<()> {
+    let dir = &hook_worktree(dir);
     let mut repo = Repo::from_client_hook(dir)?;
 
     let Some(path) = repo.workspace_path() else {
@@ -325,11 +296,110 @@ pub fn pre_rebase(dir: &str, upstream: &str, branch: Option<&str>) -> Result<()>
     refuse_half_shown(&mut repo, head, &kept, &path)
 }
 
-/// Runs before the commit of a `git cherry-pick` or a `git revert`, with the file of its message.
-/// Both only act on what the workspace shows of a commit. One that changes other files too is
-/// refused, because the copy or the revert would be of a part of it without saying so.
-/// shortcut: git runs no hook with `--no-commit`, so that is not stopped.
-pub fn prepare_commit_msg(dir: &str, message: &str) -> Result<()> {
+/// Git's folders while a command makes one commit after another. Each commit moves HEAD or the
+/// branch, and only the end of a rebase can be told apart.
+const SEQUENCES: [&str; 3] = ["rebase-merge", "rebase-apply", "sequencer"];
+
+fn in_sequence(dir: &str) -> bool {
+    SEQUENCES
+        .iter()
+        .any(|name| Path::new(dir).join(name).exists())
+}
+
+/// One move of HEAD or of a branch, as git hands it to the reference-transaction hook. A value is
+/// a commit, or `ref:<name>` for HEAD that is put on a branch.
+struct Move {
+    old: String,
+    new: String,
+    name: String,
+}
+
+impl Move {
+    fn new_commit(&self) -> Option<ObjectId> {
+        parse_id(&self.new).ok()
+    }
+
+    /// The old commit, or None when git did not check it, as for a new branch.
+    fn old_commit(&self) -> Option<ObjectId> {
+        parse_id(&self.old).ok().filter(|old| !old.is_null())
+    }
+}
+
+/// The moves of HEAD and of the branches in what git gave the hook. A ref that stays where it is
+/// and a branch that is deleted are left out.
+fn read_moves(text: &str) -> Result<Vec<Move>> {
+    let mut moves = Vec::new();
+
+    for line in text.lines().filter(|line| !line.is_empty()) {
+        let [old, new, name] = line.split(' ').collect::<Vec<_>>()[..] else {
+            bail!("git moved a ref in a way that cannot be read: {line}");
+        };
+
+        let deleted = parse_id(new).is_ok_and(|new| new.is_null());
+
+        if (name == "HEAD" || name.starts_with("refs/heads/")) && old != new && !deleted {
+            moves.push(Move {
+                old: old.to_string(),
+                new: new.to_string(),
+                name: name.to_string(),
+            });
+        }
+    }
+
+    Ok(moves)
+}
+
+/// Follows up the end of a rebase on HEAD without a branch. Its last move of HEAD looks like the
+/// picks before it, so the reference-transaction hook cannot tell that the rebase is done. A
+/// rebase on a branch ends by putting HEAD back on it, and that hook follows it up there.
+pub fn rebased(dir: &str) -> Result<()> {
+    let dir = &hook_worktree(dir);
+
+    if Repo::from_client_hook(dir)?.git.head_name()?.is_some() {
+        return Ok(());
+    }
+
+    follow(dir)
+}
+
+/// The reference-transaction hook. `phase` is the one git names, and stdin has the moves.
+pub fn transaction(phase: &str, dir: &str) -> Result<()> {
+    let dir = &hook_worktree(dir);
+    let mut text = String::new();
+
+    std::io::stdin().read_to_string(&mut text)?;
+
+    let moves = read_moves(&text)?;
+
+    match phase {
+        "prepared" => prepared(dir, &moves),
+        "committed" => committed(dir, &moves),
+        _ => Ok(()),
+    }
+}
+
+/// Runs before git moves HEAD or branches, and a failure cancels the moves. Git has no hook for a
+/// reset, so this is the only place that can stop one.
+/// - A commit that git just wrote in the view has to become a commit of the monorepo once the move
+///   is done. One that cannot, such as one with a broken .workspace.toml, is refused, and that
+///   commit is remembered so that the move after this one does not translate it again.
+/// - A cherry-pick and a revert only act on what the view shows of a commit, so one of a commit
+///   that changes other files too is refused.
+/// - A branch is kept from leaving a commit behind that changes files the view does not show, as
+///   a `git reset` and a `git commit --amend` would, and from moving onto a commit that the view
+///   cannot show.
+///
+/// shortcut: only branches are kept from leaving commits behind, so a reset without a branch is
+/// not stopped. Upgrade by judging the moves of HEAD the same way.
+fn prepared(dir: &str, moves: &[Move]) -> Result<()> {
+    // The stand-ins and the layout may not belong together until `git ws repair` runs.
+    if !moves.is_empty() && half_switched(dir) {
+        return Err(refusal(anyhow!(
+            "a `git ws switch` did not finish here, so git does not move {}. Run `git ws repair`",
+            moves[0].name
+        )));
+    }
+
     let mut repo = Repo::from_client_hook(dir)?;
 
     let Some(path) = repo.workspace_path() else {
@@ -341,31 +411,127 @@ pub fn prepare_commit_msg(dir: &str, message: &str) -> Result<()> {
         .iter()
         .any(|name| Path::new(dir).join(name).exists());
 
-    if rebasing {
-        return Ok(());
+    for change in moves {
+        let Some(new) = change.new_commit() else {
+            continue;
+        };
+
+        let old = change.old_commit();
+        let short = new.to_hex_with_len(8);
+
+        // Git gives no old commit for a checkout and for a new branch, which write no commit.
+        if old.is_some()
+            && unpushed(&repo, new, &[])?
+                .iter()
+                .any(|(_, is_mono)| !is_mono)
+        {
+            mono_of(&mut repo, new, Some(&path)).with_context(|| {
+                format!("{short} cannot become a commit of the monorepo, so git does not move {} onto it", change.name)
+            })?;
+        }
+
+        if !rebasing
+            && let Some(source) = picked_from(&repo, dir, old, new)?
+            && unpushed(&repo, source, &[])?.last() != Some(&(source, false))
+            && let Some(commit) = changes_outside(&mut repo, [source], &path)?
+        {
+            return Err(half_shown(commit, &path));
+        }
+
+        if !change.name.starts_with("refs/heads/") {
+            continue;
+        }
+
+        // A branch that is made leaves no commit behind. The checkout judges it when it is
+        // checked out.
+        let Some(old) = old.or(repo.find_ref(&change.name)?) else {
+            continue;
+        };
+
+        refuse_not_shown(&repo, new, &path)?;
+        refuse_half_shown(&mut repo, old, &[new], &path)?;
     }
 
-    // A cherry-pick names its commit in CHERRY_PICK_HEAD. Git keeps no such file for a single
-    // revert, so that commit is read from the message that git wrote.
-    let source = match std::fs::read_to_string(Path::new(dir).join("CHERRY_PICK_HEAD")) {
-        Ok(picked) => picked,
-        Err(_) => std::fs::read_to_string(message)?
-            .lines()
-            .find_map(|line| line.strip_prefix("This reverts commit "))
-            .context("the hook ran without a cherry-pick or a revert")?
-            .to_string(),
+    Ok(())
+}
+
+/// The commit that a cherry-pick or a revert copied or reverted into `new`, when git just made
+/// `new` on top of `old` that way.
+fn picked_from(
+    repo: &Repo,
+    dir: &str,
+    old: Option<ObjectId>,
+    new: ObjectId,
+) -> Result<Option<ObjectId>> {
+    if repo.parents_of(new)?.first().copied() != old {
+        return Ok(None);
+    }
+
+    let named = ["CHERRY_PICK_HEAD", "REVERT_HEAD"]
+        .iter()
+        .find_map(|name| std::fs::read_to_string(Path::new(dir).join(name)).ok());
+
+    // Git keeps no such file for a single revert, so that commit is read from its message.
+    let source = match named {
+        Some(named) => named,
+        None => {
+            let found = repo.git.find_commit(new)?;
+            let message = found.message_raw()?.to_string();
+
+            match message
+                .lines()
+                .find_map(|line| line.strip_prefix("This reverts commit "))
+            {
+                Some(reverted) => reverted.to_string(),
+                None => return Ok(None),
+            }
+        }
     };
 
     let hex: String = source.chars().take_while(char::is_ascii_hexdigit).collect();
-    let source = parse_id(&hex)?;
 
-    // A commit made in the workspace only has the files that the workspace shows.
-    if unpushed(&repo, source, &[])?.last() == Some(&(source, false)) {
+    Ok(Some(parse_id(&hex)?))
+}
+
+/// Runs after git moved HEAD or branches. A push waiting to be settled is settled. While a rebase,
+/// a cherry-pick or a revert makes one commit after another, nothing is done, because git read the
+/// stand-ins once when it started and would not see new ones. A rebase ends by putting HEAD back on
+/// the branch, and that is followed up. A checkout and a new branch are left alone, and the
+/// post-checkout hook follows up a checkout. Otherwise the commit is turned into a commit of the
+/// monorepo, the workspace is laid out again if the move brought another .workspace.toml, and the op
+/// log gets an entry.
+fn committed(dir: &str, moves: &[Move]) -> Result<()> {
+    let repo = Repo::from_client_hook(dir)?;
+
+    if Path::new(&repo.common).join("ws-settle").exists() {
+        settle(dir)?;
+    }
+
+    if moves.is_empty() || std::env::var_os(TAKING_BACK).is_some() {
         return Ok(());
     }
 
-    match changes_outside(&mut repo, [source], &path)? {
-        Some(commit) => Err(half_shown(commit, &path)),
-        None => Ok(()),
+    // `git worktree add` puts the HEAD of the new worktree on its commit from here, before it
+    // checks out its files, and git gives no old commit for it. So does a checkout.
+    let new_head = moves
+        .iter()
+        .any(|change| change.name == "HEAD" && change.old_commit().is_none());
+
+    if new_head && let Err(error) = worktrees::adopt(&repo) {
+        report(&error.context("the new worktree does not get the view of this one"));
     }
+
+    let attached = moves
+        .iter()
+        .any(|change| change.name == "HEAD" && change.new.starts_with("ref:"));
+
+    // Git gives no old commit for a checkout and for a new branch, which write no commit.
+    let moved_on = moves.iter().any(|change| change.old_commit().is_some());
+    let wanted = if in_sequence(dir) { attached } else { moved_on };
+
+    if !wanted {
+        return Ok(());
+    }
+
+    follow(dir)
 }

@@ -287,6 +287,26 @@ impl Test {
         write_file(&self.workspace, name, text);
     }
 
+    /// Commits everything that changed in the workspace with its hooks off. The commit then stays
+    /// in the layout of the view, as one does that was made with `core.hooksPath` set.
+    pub fn commit_in_view(&self, subject: &str) {
+        self.git("add -A");
+        self.run(
+            self.command(
+                &self.workspace,
+                &[
+                    "-c",
+                    "core.hooksPath=/dev/null",
+                    "commit",
+                    "-q",
+                    "-m",
+                    subject,
+                ],
+            ),
+            true,
+        );
+    }
+
     /// Commits everything that changed in the workspace.
     pub fn commit(&self, subject: &str) {
         self.git("add -A");

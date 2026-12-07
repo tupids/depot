@@ -15,12 +15,13 @@ use crate::layout::project;
 use crate::push::mono_of;
 use crate::repo::{Paint, Repo, paint, step};
 
-/// The ref whose reflog is the op log. It points at a commit for the newest state, whose tree
-/// has `rev` as a link to the commit that was checked out, `head` as a file with the name of the
-/// branch or `detached`, and `view` as a file with the view. A state of the whole monorepo has no
-/// `view`. The reflog message of an entry is its action. So `git reflog show refs/ws/state`
-/// lists the op log, and git expires it like any other reflog.
-pub const STATE: &str = "refs/ws/state";
+/// The ref of each worktree whose reflog is the op log, as `Repo::private_ref` names it. It points
+/// at a commit for the newest state, whose tree has `rev` as a link to the commit that was checked
+/// out, `head` as a file with the name of the branch or `detached`, and `view` as a file with the
+/// view. A state of the whole monorepo has no `view`. The reflog message of an entry is its
+/// action. So `git reflog show refs/ws/state` lists the op log of the main worktree, and git
+/// expires it like any other reflog.
+pub const STATE: &str = "state";
 
 /// Set for the git commands that a `git ws` command runs. The command writes one entry of its
 /// own at its end, so the hooks under it write none.
@@ -143,7 +144,7 @@ pub fn current(repo: &mut Repo) -> Result<OplogEntry> {
 
 /// The entries of the op log, the newest first.
 pub fn entries(repo: &Repo) -> Result<Vec<OplogEntry>> {
-    let Some(state) = repo.git.try_find_reference(STATE)? else {
+    let Some(state) = repo.git.try_find_reference(&repo.private_ref(STATE))? else {
         return Ok(Vec::new());
     };
 
@@ -206,7 +207,8 @@ pub fn record(repo: &mut Repo, action: &str, forced: bool) -> Result<()> {
     shown.extend(now.view.map(|view| file("view", view, EntryKind::Blob)));
 
     let tree = repo.git.write_object(Tree { entries: shown })?.detach();
-    let newest = repo.find_ref(STATE)?;
+    let state_ref = repo.private_ref(STATE);
+    let newest = repo.find_ref(&state_ref)?;
 
     if !forced && newest.is_some_and(|newest| repo.tree_of(newest).ok() == Some(tree)) {
         return Ok(());
@@ -236,7 +238,7 @@ pub fn record(repo: &mut Repo, action: &str, forced: bool) -> Result<()> {
             expected: PreviousValue::Any,
             new: Target::Object(state),
         },
-        name: STATE.try_into()?,
+        name: state_ref.as_str().try_into()?,
         deref: false,
     }])
 }

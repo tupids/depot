@@ -1,4 +1,4 @@
-use crate::common::{Test, WORKSPACE_B};
+use crate::common::{REV, Test, WORKSPACE_B};
 
 /// WORKSPACE_B with projects/c shown as .modules/c.
 fn with_c() -> String {
@@ -95,4 +95,52 @@ fn pull_with_rebase_lays_out_a_changed_workspace_toml_under_local_work() {
         t.status(),
         ["## main...origin/main [ahead 1]", " M main.txt"]
     );
+}
+
+#[test]
+fn pull_keeps_set_aside_changes_that_conflict_in_the_stash_list() {
+    let t = Test::workspace("b");
+
+    t.write("mine.txt", "mine\n");
+    t.commit("mine");
+    t.write("main.txt", "work\n");
+    t.upstream_files(&[
+        ("projects/b/.workspace.toml", &with_c()),
+        ("projects/b/main.txt", "theirs\n"),
+    ]);
+
+    let said = t.says("pull -q --rebase --autostash");
+
+    assert!(said.contains("git stash list"), "{said}");
+    assert_eq!(t.git("stash list").lines().count(), 1);
+    assert!(t.read("main.txt").contains("<<<<<<<"));
+
+    // Once the conflict is resolved, the workspace is laid out by the new mappings.
+    t.write("main.txt", "work\n");
+    t.git("reset -q");
+    t.git("ws switch");
+    assert_eq!(t.read("main.txt"), "work\n");
+    assert_eq!(t.read(".modules/c/secret.txt"), "c\n");
+}
+
+#[test]
+fn pull_with_a_merge_lays_out_a_changed_workspace_toml_under_local_work() {
+    let t = Test::workspace("b");
+
+    t.write("mine.txt", "mine\n");
+    t.commit("mine");
+    t.write("main.txt", "work\n");
+    t.upstream("projects/b/.workspace.toml", &with_c());
+    t.git("pull -q --no-rebase --no-edit --autostash");
+
+    assert_eq!(t.read(".modules/c/secret.txt"), "c\n");
+    assert_eq!(t.read("main.txt"), "work\n");
+    assert_eq!(t.git("stash list"), "");
+
+    // The merge is a commit of the monorepo already, so the push keeps its hash.
+    let merged = t.head();
+
+    assert_eq!(t.oplog(REV)[0], t.head());
+    t.git("push -q");
+    assert_eq!(t.tip("main"), merged);
 }
