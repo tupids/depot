@@ -27,6 +27,7 @@
     flake.lib = import ./nix/lib.nix {
       inherit lib;
       tools = lib.mapAttrs (_: build: build.tool.package.bins) builds;
+      manifests = "${inputs.rust-overlay}/manifests";
     };
 
     perSystem = {
@@ -84,7 +85,6 @@
       checks =
         import ./tests {
           inherit pkgs cargo-nix;
-          inherit (inputs) rust-overlay;
         }
         // {
           inherit (tool) clippy tests doc is-current;

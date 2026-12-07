@@ -19,7 +19,6 @@
 {
   pkgs,
   cargo-nix,
-  rust-overlay,
 }: let
   inherit (pkgs) lib;
 
@@ -196,7 +195,6 @@
         pkgs
         lib
         cargo-nix
-        rust-overlay
         toolchain
         crossRunner
         onArm

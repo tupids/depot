@@ -68,4 +68,52 @@ the workspace's `toolchain` option, listed under
   ```
   */
   rustcCfg = (import ./rustc-cfg.nix {inherit lib;}).forTriple;
+
+  /**
+  A Rust release from the official builds, read from a rust-toolchain.toml,
+  for a dev shell or a package outside a workspace. A workspace takes the
+  file as its toolchain's `rustToolchain` instead. The file's `components`,
+  with those of its `profile`, and its `targets` are all anything made from
+  it may use: asking for another fails evaluation.
+
+  # Inputs
+
+  `pkgs`
+  : The package set of the machine the compiler runs on.
+
+  `toolchain`
+  : A rust-toolchain.toml, or its `[toolchain]` table as a set.
+
+  # Output
+
+  `version`
+  : The release.
+
+  `slice { targets ? [ ]; tools ? [ ]; }`
+  : A toolchain with rustc, std for `targets`, and any of the `tools`
+    `rustdoc`, `clippy`, `cargo`, `rustfmt`, `rust-analyzer`, `rust-src` and
+    `llvm-tools`.
+
+  `full`
+  : The slice with everything the file lists, for a dev shell.
+
+  # Example
+
+  ```nix
+  rust = cargo-nix.lib.rustToolchain {
+    inherit pkgs;
+    toolchain = ./rust-toolchain.toml;
+  };
+
+  devShells.default = pkgs.mkShell { packages = [ rust.full ]; };
+  ```
+  */
+  rustToolchain = {
+    pkgs,
+    toolchain,
+  }:
+    import ./rust {inherit lib;} {
+      inherit pkgs toolchain;
+      manifests = cargo-nix.rustManifests;
+    };
 }

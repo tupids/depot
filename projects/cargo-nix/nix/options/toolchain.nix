@@ -157,11 +157,25 @@ in {
       type = types.raw;
       description = "The host's package set.";
     };
+    rustToolchain = mkOption {
+      type = types.nullOr (types.either types.path (types.attrsOf types.raw));
+      default = null;
+      example = literalExpression "./rust-toolchain.toml";
+      description = ''
+        A rust-toolchain.toml, or its `[toolchain]` table as a set, to build with
+        that official Rust release instead of `rustc`. Each derivation gets a
+        toolchain with only what it uses: rustc and std for the platform it
+        compiles for, with rustdoc to document, clippy to lint, and llvm-tools
+        for a coverage report. The file's `components`, with those of its
+        `profile`, and its `targets` are all a build may use, and one that needs
+        another fails evaluation.
+      '';
+    };
     rustc = mkOption {
       type = types.nullOr types.package;
       default = null;
       defaultText = literalExpression "nixpkgs' rustc";
-      description = "The compiler. It must ship std for the host and for every target that does not set `buildStd`.";
+      description = "The compiler. It must ship std for the host and for every target that does not set `buildStd`. Not with `rustToolchain`.";
     };
     clippy = mkOption {
       type = types.nullOr types.package;

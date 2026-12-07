@@ -97,5 +97,5 @@ If you forget, the `cargo-nix` check from step 2 fails and prints the difference
 ## Next
 
 - [Common tasks](common-tasks.md) has copyable recipes: running a binary, several systems, cross
-  compiling, rust-overlay toolchains, native libraries, Docker images, CI.
+  compiling, toolchains from `rust-toolchain.toml`, native libraries, Docker images, CI.
 - [Commands](commands.md) explains choosing packages and targets the way cargo's flags do.

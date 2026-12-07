@@ -134,8 +134,8 @@ nix build .#checks.x86_64-linux.tests.coverage -o coverage   # coverage/lcov.inf
 - Only members are instrumented. Dependencies stay shared, and the report names only the workspace's
   files, by workspace path.
 - Integration tests and doctests count. Programs from `build` write profiles wherever they run.
-- `llvm-profdata` and `llvm-cov` come from rustc's LLVM. A rust-overlay bundle needs
-  `extensions = [ "llvm-tools" ];`.
+- `llvm-profdata` and `llvm-cov` come from rustc's LLVM. With `rustToolchain`, the file lists the
+  `llvm-tools` component.
 - Without the setting, `.coverage` fails to evaluate.
 
 ### Compared with cargo-llvm-cov

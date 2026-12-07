@@ -19,6 +19,12 @@
     # Null for a platform that links without them, such as wasm.
     pkgs,
     triple,
+    # The Rust release from `rustToolchain`, which gives each derivation a
+    # toolchain cut to what it uses. Null with `rustc`.
+    release ? null,
+    # False when the platform's std comes from elsewhere, so the release's
+    # is left out.
+    prebuiltStd ? true,
     rustc,
     clippy,
     llvmTools,
@@ -47,6 +53,8 @@
     native = pkgs != null && triple == pkgs.stdenv.hostPlatform.rust.rustcTarget;
 
     baseCfg = cfg // {inherit triple;};
+    # The std a slice of the release carries.
+    targets = lib.optional prebuiltStd triple;
     platform =
       if native
       then pkgs.stdenv.hostPlatform
@@ -70,29 +78,52 @@
       rustdocflags = config.rustdocflags ++ rustdocflags;
       env = config.env // env;
 
+      inherit release;
+
       # The directory holding llvm-profdata and llvm-cov. nixpkgs' rustc
       # names its LLVM, and a toolchain bundle carries them when it has the
       # `llvm-tools` component.
       llvmTools =
         if llvmTools != null
         then "${llvmTools}/bin"
+        else if release != null
+        then release.llvmTools
         else if rustc == null || rustc ? llvmPackages
         then "${self.rustc.llvmPackages.llvm}/bin"
         else "${rustc}/lib/rustlib/${defaultPkgs.stdenv.buildPlatform.rust.rustcTarget}/bin";
 
       rustc =
-        if rustc != null
+        if release != null
+        then release.slice {inherit targets;}
+        else if rustc != null
         then rustc
         else defaultPkgs.buildPackages.rustc;
 
       # Toolchain bundles ship clippy-driver next to rustc. nixpkgs' rustc
       # does not, even when it is given explicitly.
       clippy =
-        if clippy != null
+        if release != null
+        then
+          release.slice {
+            inherit targets;
+            tools = ["clippy"];
+          }
+        else if clippy != null
         then clippy
         else if rustc != null && !(rustc ? llvmPackages)
         then rustc
         else defaultPkgs.buildPackages.clippy;
+
+      # The package with `bin/rustdoc`, which only documentation and
+      # doctests take.
+      rustdoc =
+        if release != null
+        then
+          release.slice {
+            inherit targets;
+            tools = ["rustdoc"];
+          }
+        else self.rustc;
 
       # A foreign triple has no matching C compiler here, so rustc's own
       # linker is used.
@@ -102,7 +133,7 @@
         else if native
         then "${cc}/bin/${cc.targetPrefix}cc"
         # nixpkgs' rustc ships no wasm linker, unlike the official toolchains.
-        else if rustc == null && lib.hasPrefix "wasm" triple
+        else if rustc == null && release == null && lib.hasPrefix "wasm" triple
         then "${buildPkgs.lld}/bin/wasm-ld"
         else null;
 
@@ -140,7 +171,16 @@
             buildPkgs = defaultPkgs.buildPackages;
             pkgs = defaultPkgs.buildPackages;
             triple = defaultPkgs.buildPackages.stdenv.hostPlatform.rust.rustcTarget;
-            inherit (self) rustc clippy env;
+            inherit release;
+            rustc =
+              if release != null
+              then null
+              else self.rustc;
+            clippy =
+              if release != null
+              then null
+              else self.clippy;
+            inherit (self) env;
             cfg = table.${defaultPkgs.buildPackages.stdenv.hostPlatform.rust.rustcTarget};
             # The build machine's side reads no cargo configuration.
             cargoConfig = null;

@@ -1,10 +1,10 @@
-# A toolchain from rust-overlay instead of nixpkgs' rustc: one bundle with
-# rustc, clippy-driver, rustdoc and std for several targets.
+# One toolchain bundle given as `rustc`: rustc, clippy-driver, rustdoc and
+# std for several targets in one package. The bundle is the `full` slice of
+# an official release, which is laid out like rustup's.
 {
   pkgs,
   cargo-nix,
   source,
-  rust-overlay,
   prints,
   crossRunner,
   crossPkgs,
@@ -12,19 +12,22 @@
   crossTriple,
   ...
 }: let
-  overlaid = pkgs.lib.fix (final: import rust-overlay (pkgs // final) pkgs);
-  rust = overlaid.rust-bin.stable.latest.default.override {
-    targets = [
-      crossTriple
-      "wasm32-unknown-unknown"
-    ];
-    # llvm-profdata and llvm-cov for coverage, from the bundle's own LLVM.
-    # rust-src puts std's source in the sysroot, where rustc finds it.
-    extensions = [
-      "llvm-tools"
-      "rust-src"
-    ];
-  };
+  releaseWith = components:
+    cargo-nix.rustToolchain {
+      inherit pkgs;
+      toolchain = {
+        channel = "1.100.0";
+        profile = "minimal";
+        inherit components;
+        targets = [
+          crossTriple
+          "wasm32-unknown-unknown"
+        ];
+      };
+    };
+  # llvm-profdata and llvm-cov for coverage, from the bundle's own LLVM.
+  # rust-src puts std's source in the sysroot, where rustc finds it.
+  rust = (releaseWith ["clippy" "llvm-tools" "rust-src"]).full;
   load = toolchain:
     cargo-nix.fromCargoLock {
       src = source;
@@ -57,7 +60,7 @@ in {
     coverage-needs-llvm-tools = let
       plain = load {
         inherit pkgs;
-        rustc = overlaid.rust-bin.stable.latest.default;
+        rustc = (releaseWith ["clippy"]).full;
       };
       failure = pkgs.testers.testBuildFailure ((plain.extend {coverage = true;}).test {package = "app";}).coverage;
     in

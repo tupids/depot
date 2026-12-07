@@ -7,7 +7,7 @@
       inherit (inputs) rust-overlay;
       cargo-nix = (import ../../nix/build.nix {inherit pkgs rust-overlay;}).lib;
       src = import ./source.nix;
-      cargo = import ./workspace.nix {inherit pkgs cargo-nix rust-overlay;};
+      cargo = import ./workspace.nix {inherit pkgs cargo-nix;};
     in {
       packages = {
         build = cargo.build {workspace = true;};

@@ -8,6 +8,10 @@ All notable changes to cargo-nix are recorded here. The format follows
 
 ### Added
 
+- The `rustToolchain` toolchain option and `cargo-nix.lib.rustToolchain`, which build with the
+  official Rust release a `rust-toolchain.toml` names. Each derivation gets a toolchain with only
+  the parts it uses, and a build that needs a component or target the file does not list fails to
+  evaluate.
 - The `methods` workspace option, which adds methods that are given the workspace, so a tool can
   ship a module that extends `cargo`.
 - `cargo.compileEnv`, the command line and variables to compile a crate of your own against a

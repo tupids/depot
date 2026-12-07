@@ -45,24 +45,27 @@ a target's own settings reach only its own crates. Cargo with `--target` keeps `
 scripts, because it has one `RUSTFLAGS` for everything. A target with the host's triple and the same
 settings as the host builds the same derivations as the host.
 
-Without `rustc`, each target uses nixpkgs' rustc for its `pkgs`: the normal one on the host, and a
-cross-built rustc, with std for the target, for a target with its own `pkgs`. With a bundle such as
-rust-overlay's, every target shares it, so build scripts and proc-macros are compiled once for all
-of them.
+Without a compiler named, each target uses nixpkgs' rustc for its `pkgs`: the normal one on the
+host, and a cross-built rustc, with std for the target, for a target with its own `pkgs`.
+
+`rustToolchain` builds with an official Rust release instead, the one a `rust-toolchain.toml` names.
+Every target shares its compiler, so build scripts and proc-macros are compiled once for all of
+them. Each derivation gets a toolchain with only what it uses: rustc and the std of the platform it
+compiles for, with rustdoc for docs and doctests, clippy for `clippy`, and llvm-tools for a coverage
+report. Adding a component or a target to the file rebuilds nothing that does not use it, and two
+workspaces on the same release share their compiles.
 
 ```nix
-pkgs = import nixpkgs { inherit system; overlays = [ rust-overlay.overlays.default ]; };
-
 toolchain = {
   inherit pkgs;
-  # rust-toolchain.toml lists the targets, and `llvm-tools` for coverage.
-  rustc = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+  # It lists the targets, `clippy`, and `llvm-tools` for coverage.
+  rustToolchain = ./rust-toolchain.toml;
   targets = {
     arm = {
       triple = "aarch64-unknown-linux-gnu";
       pkgs = pkgs.pkgsCross.aarch64-multiplatform;
     };
-    # The bundle links wasm with its own rust-lld.
+    # The release links wasm with its own rust-lld.
     wasm.triple = "wasm32-unknown-unknown";
   };
 };
@@ -70,12 +73,33 @@ toolchain = {
 cargo = cargo-nix.lib.fromCargoLock { src = ./.; cargoNix = ./Cargo.nix; inherit toolchain; };
 ```
 
+The file's `components`, with those of its `profile`, and its `targets` are all the builds may use.
+A build that needs another, such as `clippy` without the `clippy` component, fails to evaluate and
+says what to add. The release comes from [rust-overlay](https://github.com/oxalica/rust-overlay)'s
+list of official builds, as pinned with cargo-nix, so a release newer than that pin is not there
+yet.
+
+`cargo-nix.lib.rustToolchain` reads the same file for a dev shell, whose `full` is a toolchain with
+everything the file lists:
+
+```nix
+devShells.default = pkgs.mkShell {
+  packages = [
+    (cargo-nix.lib.rustToolchain { inherit pkgs; toolchain = ./rust-toolchain.toml; }).full
+  ];
+};
+```
+
+`rustc` takes any other compiler package, such as a bundle with rustc, clippy-driver, rustdoc and
+the std of every target in one.
+
 A toolchain has one compiler. To also check your minimum supported Rust, or to use nightly for some
-builds, extend the workspace with another one:
+builds, extend the workspace with another one. `rustToolchain` also takes the file's `[toolchain]`
+table as a set:
 
 ```nix
 msrv = cargo.extend ({ lib, ... }: {
-  toolchain.rustc = lib.mkForce pkgs.rust-bin.stable."1.75.0".default;
+  toolchain.rustToolchain = lib.mkForce { channel = "1.75.0"; };
 });
 
 checks.msrv = msrv.test { workspace = true; };
@@ -173,8 +197,8 @@ rebuilt with your profile: `panic = "abort"` all the way down, LTO with your cod
 ```nix
 toolchain = {
   inherit pkgs;
-  # A bundle needs the rust-src component. nixpkgs' rustc has it already.
-  rustc = pkgs.rust-bin.stable.latest.default.override { extensions = [ "rust-src" ]; };
+  # The file lists the rust-src component. nixpkgs' rustc has std's source already.
+  rustToolchain = ./rust-toolchain.toml;
   stdCargoNix = ./Cargo.rust-src.nix;
   host.buildStd = true;   # std and panic_abort, as -Zbuild-std
   targets = {
@@ -313,12 +337,12 @@ toolchain = {
 };
 ```
 
-With a rust-overlay bundle, add the target's standard library to it:
+With `rustToolchain`, list the target in the file, and the release links it with its own rust-lld:
 
-```nix
-rustc = pkgs.rust-bin.stable.latest.default.override {
-  targets = [ "wasm32-unknown-unknown" ];
-};
+```toml
+[toolchain]
+channel = "1.100.0"
+targets = ["wasm32-unknown-unknown"]
 ```
 
 ```nix

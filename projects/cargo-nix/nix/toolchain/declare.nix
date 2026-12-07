@@ -8,6 +8,19 @@
   forPlatform = import ./platform-toolchain.nix {inherit lib;};
   buildStdFor = import ./std.nix {inherit lib cargo-nix;};
 
+  # std's own toolchain is given the release already read.
+  release =
+    if config.rustToolchain == null
+    then null
+    else if config.rustToolchain ? slice
+    then config.rustToolchain
+    else
+      assert lib.assertMsg (rustc == null) "cargo-nix: the toolchain sets both `rustToolchain` and `rustc`. Keep one.";
+        cargo-nix.rustToolchain {
+          inherit pkgs;
+          toolchain = config.rustToolchain;
+        };
+
   # nixpkgs' rustc keeps its library source apart, and a bundle such as
   # rust-overlay's has it inside when it has the `rust-src` component.
   # nixpkgs' rustc is the one carrying `llvmPackages`, which spares
@@ -15,6 +28,8 @@
   library =
     if config.rustSrc != null
     then config.rustSrc
+    else if release != null
+    then release.rustSrc
     else if rustc == null || rustc ? llvmPackages
     then pkgs.rustPlatform.rustLibSrc
     else "${rustc}/lib/rustlib/src/rust/library";
@@ -32,7 +47,6 @@
           buildStd = settings;
           stdSysroot = buildStdFor {
             inherit pkgs platform stdCargoNix;
-            inherit (platform) rustc;
             rustSrc = library;
             buildStd = settings;
           };
@@ -50,6 +64,10 @@
       inherit (settings) linker runner rustflags rustdocflags env cfg;
       buildPkgs = pkgs;
       pkgs = platformPkgs;
+      inherit release;
+      # A platform that builds std, or names its own sysroot, takes no
+      # prebuilt std.
+      prebuiltStd = settings.buildStd == null && !(lib.elem "--sysroot" settings.rustflags);
       inherit
         (config)
         rustc

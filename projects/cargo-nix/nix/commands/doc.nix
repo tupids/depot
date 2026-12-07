@@ -74,7 +74,7 @@ in
   derivationArguments "doc" args (
     toolchain.host.pkgs.runCommand "${nameOf crates args}-doc${lib.optionalString json "-json"}"
     {
-      nativeBuildInputs = [toolchain.rustc];
+      nativeBuildInputs = [toolchain.rustdoc];
       inherit units;
       # rustdoc's `--read-doc-meta-dir`, which merges the crates' pages, is
       # unstable.

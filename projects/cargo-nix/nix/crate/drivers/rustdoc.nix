@@ -28,8 +28,8 @@
     // {
       driver = "rustdoc";
       # The package that has `driver`.
-      rustc = toolchain.rustc;
-      nativeBuildInputs = [toolchain.rustc];
+      rustc = toolchain.rustdoc;
+      nativeBuildInputs = [toolchain.rustdoc];
       linkKind = "doc";
       mode = "doc";
       nameSuffix = "-doc${lib.optionalString json "-json"}";
@@ -119,8 +119,9 @@
     // {
       # The program the flags are for.
       driver = "rustc";
-      rustc = toolchain.rustc;
-      nativeBuildInputs = [toolchain.rustc tool];
+      # rustdoc lists the tests, and its toolchain has rustc too.
+      rustc = toolchain.rustdoc;
+      nativeBuildInputs = [toolchain.rustdoc tool];
       mode = "doctest";
       nameSuffix = "";
       env = environment.env // {driver = {};};
