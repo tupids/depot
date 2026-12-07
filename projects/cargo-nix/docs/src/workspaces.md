@@ -136,8 +136,8 @@ cargo-nix.lib.fromCargoLock { …; pipelining = false; }
 cargo.extend { pipelining = false; }
 ```
 
-A library whose two compiles differ makes its dependents fail to link with E0463.
-[`checkDeterministic`](commands.md#checkdeterministic) finds it.
+A library whose two compiles differ, usually from a macro whose output changes between runs, makes
+its dependents fail to link with E0463.
 
 ## Reading package data
 

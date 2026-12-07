@@ -32,7 +32,6 @@
   commandArguments = {
     build = [];
     check = [];
-    checkDeterministic = [];
     bench = [];
     clippy = ["flags" "config"];
     doc = ["noDeps" "json" "flags"];

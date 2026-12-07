@@ -2,19 +2,18 @@
 
 Each command mirrors a cargo subcommand and takes its flags as arguments.
 
-| Function                   | Like                  | Does                                                                 |
-| -------------------------- | --------------------- | -------------------------------------------------------------------- |
-| `cargo.build`              | `cargo build`         | Compiles the selected targets and installs them.                     |
-| `cargo.check`              | `cargo check`         | Compiles them up to metadata, linking nothing.                       |
-| `cargo.clippy`             | `cargo clippy`        | Lints them. Dependencies are not linted.                             |
-| `cargo.doc`                | `cargo doc`           | Documents the selected packages and their dependencies.              |
-| `cargo.bench`              | `cargo bench`         | Compiles benchmarks into a program for `nix run`.                    |
-| `cargo.test`               | `cargo test`          | See [Testing](testing.md).                                           |
-| `cargo.nextest`            | `cargo nextest run`   | See [Testing](testing.md).                                           |
-| `cargo.uiTest`             |                       | Checks UI tests. See [Testing](testing.md#ui-tests).                 |
-| `cargo.semverChecks`       | `cargo semver-checks` | Fails on an API change the libraries' versions do not allow.         |
-| `cargo.checkDeterministic` |                       | Fails when a library compiles to different metadata from run to run. |
-| `cargo.deny`               | `cargo deny check`    | Checks Cargo.lock for advisories, licenses, bans and sources.        |
+| Function             | Like                  | Does                                                          |
+| -------------------- | --------------------- | ------------------------------------------------------------- |
+| `cargo.build`        | `cargo build`         | Compiles the selected targets and installs them.              |
+| `cargo.check`        | `cargo check`         | Compiles them up to metadata, linking nothing.                |
+| `cargo.clippy`       | `cargo clippy`        | Lints them. Dependencies are not linted.                      |
+| `cargo.doc`          | `cargo doc`           | Documents the selected packages and their dependencies.       |
+| `cargo.bench`        | `cargo bench`         | Compiles benchmarks into a program for `nix run`.             |
+| `cargo.test`         | `cargo test`          | See [Testing](testing.md).                                    |
+| `cargo.nextest`      | `cargo nextest run`   | See [Testing](testing.md).                                    |
+| `cargo.uiTest`       |                       | Checks UI tests. See [Testing](testing.md#ui-tests).          |
+| `cargo.semverChecks` | `cargo semver-checks` | Fails on an API change the libraries' versions do not allow.  |
+| `cargo.deny`         | `cargo deny check`    | Checks Cargo.lock for advisories, licenses, bans and sources. |
 
 Each command's own arguments are in the API reference under [Commands](api-reference.md#commands).
 
@@ -168,15 +167,3 @@ Every result also has:
 A plain Rust library is compiled but not installed, as it is only useful to other Rust crates.
 `check` and `clippy` results hold nothing, and succeed when every unit does. `test` results are
 described in [Testing](testing.md).
-
-## `checkDeterministic`
-
-With [pipelining](workspaces.md#pipelining), a library is compiled twice, and its dependents are
-compiled against one compile and linked with the other. A library whose two compiles differ, usually
-from a macro whose output changes between runs, makes them fail to link with E0463. This check
-compiles each selected library's metadata again and names each one that differs:
-
-```nix
-# in checks.${system}
-metadata = cargo.checkDeterministic { workspace = true; };
-```

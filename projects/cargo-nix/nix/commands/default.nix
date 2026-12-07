@@ -116,28 +116,6 @@ shared: {
   check = import ./check.nix shared;
 
   /**
-  Compiles the metadata of each selected package's library a second time,
-  and fails naming each one whose two compiles differ. Dependencies are not
-  checked. Dependents are compiled against a library's metadata and linked
-  with its code, so such a library makes them fail to link with E0463. A
-  macro whose output changes between runs is the usual cause. A build script
-  runs once and both compiles read its output, so it cannot cause this. The
-  build itself is unchanged, so this is a check to run in CI.
-
-  Only plain Rust libraries are compared. Their metadata is compiled for the
-  check whether or not the workspace's `pipelining` uses it.
-
-  Each library's check is in `passthru.checks`, by crate key.
-
-  # Example
-
-  ```nix
-  checks.${system}.metadata = cargo.checkDeterministic { workspace = true; };
-  ```
-  */
-  checkDeterministic = import ./check-deterministic.nix shared;
-
-  /**
   `cargo clippy`: lints the selected targets. Dependencies are not linted.
   `[lints]` and `[workspace.lints]` apply. A `clippy.toml` in the workspace
   is not read, so clippy's configuration is given with `config`.

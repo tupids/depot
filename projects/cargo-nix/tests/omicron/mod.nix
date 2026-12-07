@@ -17,7 +17,6 @@
           config = "${src}/clippy.toml";
         };
         is-current = cargo.cargoNixCheck;
-        deterministic = cargo.checkDeterministic {workspace = true;};
       };
     };
   };
