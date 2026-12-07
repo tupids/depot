@@ -15,3 +15,6 @@ All notable changes to cargo-nix are recorded here. The format follows
 - `test`'s `runner`, which hands the compiled test executables to a test runner.
   `cargo.runners.default` runs each executable in a derivation of its own, and
   `cargo.runners.nextest` runs them all under nextest, as `cargo.nextest` does.
+- `cargo.uiTest`, which checks UI tests: Rust files that say in `//@` headers and `//~` annotations,
+  as with ui_test, what rustc must report for them, each compiled against the package in a
+  derivation of its own. `.expanded.rs` snapshots are kept only for files with `//@ expand`.

@@ -400,6 +400,19 @@ cargo-nix.mkWorkspace {
           harness = true;
           bench = true;
         }
+        {
+          name = "cargo-nix-ui-test";
+          kind = "bin";
+          crate_types = ["bin"];
+          src_path = "src/bin/cargo-nix-ui-test.rs";
+          edition = "2024";
+          required_features = [];
+          doctest = false;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
       ];
       features = {};
       dependencies = [
@@ -424,6 +437,10 @@ cargo-nix.mkWorkspace {
           name = "minijinja";
           package = "minijinja-3.1.0";
           features = ["serde"];
+        }
+        {
+          name = "regex-lite";
+          package = "regex-lite-0.1.9";
         }
         {
           name = "serde_json";
@@ -2798,6 +2815,38 @@ cargo-nix.mkWorkspace {
           package = "proc-macro2-1.0.107";
           uses_default_features = false;
         }
+      ];
+    };
+    "regex-lite-0.1.9" = {
+      name = "regex-lite";
+      version = "0.1.9";
+      source = {
+        sha256 = "cab834c73d247e67f4fae452806d17d3c7501756d98c8808d7c9c7aa7d18f973";
+        type = "crates-io";
+      };
+      edition = "2021";
+      authors = "The Rust Project Developers:Andrew Gallant <jamslam@gmail.com>";
+      description = "A lightweight regex engine that optimizes for binary size and compilation time.\n";
+      homepage = "https://github.com/rust-lang/regex/tree/master/regex-lite";
+      repository = "https://github.com/rust-lang/regex";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "regex_lite";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = {
+        default = ["std" "string"];
+        std = [];
+        string = [];
+      };
+      dependencies = [
       ];
     };
     "semver-1.0.28" = {

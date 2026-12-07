@@ -1,0 +1,2 @@
+//@ expand
+fn main() {}

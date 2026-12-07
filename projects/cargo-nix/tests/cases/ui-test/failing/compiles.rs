@@ -1,0 +1,2 @@
+//@ check-fail
+fn main() {}

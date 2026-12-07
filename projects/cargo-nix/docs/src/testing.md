@@ -82,6 +82,39 @@ the same as `test`, doctests included. Reports a nextest profile writes, such as
 `[profile.default.junit]`, land in `$out/nextest/<profile>/`. Like every run, the result fails when
 a test does, so only a passing run is cached.
 
+## UI tests
+
+`uiTest` checks how rustc treats code that uses a package, such as the errors a macro gives for bad
+input. Each `.rs` file in `dir` is compiled, in a derivation of its own, as one of the package's
+integration tests would be: against its lib, dependencies and dev-dependencies.
+
+```nix
+checks.ui = cargo.uiTest { package = "macros"; dir = ./macros/tests/ui; };
+```
+
+The file says what must happen, in the syntax of [ui_test](https://github.com/oli-obk/ui_test), so
+no rendered compiler output is checked in and a reworded message does not churn anything.
+
+```rust
+//@ edition: 2024
+fn main() {
+    let number: u32 = "two";
+    //~^ ERROR mismatched types
+    let unused = 1; //~ WARN unused variable
+}
+```
+
+- A file must compile unless it has `//~ ERROR` annotations. `//@ check-pass` and `//@ check-fail`
+  say so outright, and `//@ run-pass` also runs its `#[test]` functions.
+- Every annotation must match a diagnostic, and every error and warning must be annotated. Notes and
+  helps may be left out.
+- `//@ expand` compares the file's code with its macros expanded to a checked-in
+  `<name>.expanded.rs`. `.bless` on the result is a program that writes those files. Run it in
+  `dir`. They hold rustc's output exactly, so keep formatters such as rustfmt off them.
+
+The headers and annotations are listed under [`cargo.uiTest`](api-reference.md#cargo.uiTest). Each
+file's check is on the result as `.tests.<name>`.
+
 ## Coverage
 
 Coverage is a workspace setting. With it, every command compiles the members instrumented, and the

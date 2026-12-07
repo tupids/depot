@@ -277,4 +277,61 @@ shared: {
   ```
   */
   nextest = import ./nextest.nix shared;
+
+  /**
+  Checks UI tests: each `.rs` file in `dir`, in a derivation of its own,
+  compiled as one of the package's integration tests would be, against its
+  lib, dependencies and dev-dependencies. Headers and annotations in the
+  file, in the syntax of [ui_test](https://github.com/oli-obk/ui_test), say
+  what rustc must report, so no rendered output is checked in.
+
+  `//@` headers at the top:
+
+  `check-pass`
+  : It compiles. The default without `//~ ERROR` annotations.
+
+  `check-fail`
+  : It fails to compile. The default with them.
+
+  `run-pass`
+  : It compiles as a test harness, and its `#[test]` functions pass.
+
+  `edition: <year>`, `compile-flags: <flags>`
+  : Its edition, by default the package's, and extra rustc flags.
+
+  `expand`
+  : Its code with macros expanded must equal the checked-in
+    `<name>.expanded.rs`.
+
+  `//~ LEVEL message` annotations mark a diagnostic on their line, `//~^`
+  on the line above, `//~v` on the line below, with more `^` or `v` for
+  further, and `//~|` at the same place as the annotation before. `LEVEL` is
+  `ERROR`, `WARN`, `NOTE` or `HELP`, and the message is part of rustc's, or
+  a regular expression written `/…/`. `//~ E0308` matches an error by its
+  code. Every annotation must match, and every error and warning must be
+  annotated. Notes and helps may be left out.
+
+  The result has each file's check as `.tests.<name>`, and `.bless`, a
+  program that writes the `.expanded.rs` files. Run it in `dir`.
+
+  # Inputs
+
+  `dir`
+  : The directory of the UI tests, as a path.
+
+  # Example
+
+  ```nix
+  checks.${system}.ui = cargo.uiTest { package = "macros"; dir = ./macros/tests/ui; };
+  ```
+
+  ```rust
+  //@ edition: 2024
+  fn main() {
+      let x: u32 = "no";
+      //~^ ERROR mismatched types
+  }
+  ```
+  */
+  uiTest = import ./ui-test.nix shared;
 }
