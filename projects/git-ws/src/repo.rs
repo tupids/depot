@@ -847,7 +847,7 @@ impl Repo {
 /// The git directory that all worktrees of the clone share.
 pub fn common_dir() -> Result<String> {
     let found = gix::discover(".").ok().context("not in a git clone")?;
-    let dir = std::path::absolute(found.common_dir())?;
+    let dir = std::fs::canonicalize(found.common_dir())?;
 
     Ok(dir
         .to_str()

@@ -484,10 +484,14 @@ fn client_hook(exe: &str, filter: &str, run: &str) -> String {
 /// at `exe`.
 fn hook_scripts(repo: &Repo, exe: &str) -> Vec<(PathBuf, String)> {
     let me = format!("{exe} git-hook");
-    let hooks = Path::new(&repo.common).join("ws-hooks");
-    let client_hooks = Path::new(&repo.common).join("hooks");
-    let marker = quote(&format!("{}/ws-settle", repo.common));
-    let dir = quote(&repo.common);
+    // From a linked worktree the common dir is worktrees/<name>/../.., which stops resolving once
+    // that worktree is removed, and the hooks keep the path.
+    let common = std::fs::canonicalize(&repo.common).unwrap_or_else(|_| repo.common.clone().into());
+    let common = common.to_string_lossy();
+    let hooks = Path::new(&*common).join("ws-hooks");
+    let client_hooks = Path::new(&*common).join("hooks");
+    let marker = quote(&format!("{common}/ws-settle"));
+    let dir = quote(&common);
     let mut scripts = Vec::new();
 
     for name in ["pre-receive", "post-receive"] {
