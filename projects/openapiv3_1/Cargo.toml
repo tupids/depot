@@ -1,17 +1,14 @@
 [package]
 name = "openapiv3_1"
 version = "0.1.5"
-authors.workspace = true
+authors = ["Troy Benson <me@troymoder.dev>"]
 documentation = "https://docs.rs/openapiv3_1"
-edition.workspace = true
+edition = "2024"
 keywords = ["openapi", "jsonschema", "json"]
-license.workspace = true
+license = "MIT OR Apache-2.0"
 readme = "README.md"
-repository.workspace = true
+repository = "https://github.com/tupids/depot"
 description = "OpenAPI 3.1.x bindings for rust"
-
-[lints]
-workspace = true
 
 [features]
 ## Enables changelog and documentation of feature flags
@@ -24,7 +21,7 @@ yaml = ["dep:serde_norway"]
 [dependencies]
 bon = "3"
 document-features = { optional = true, version = "0.2" }
-embed-changelog = { optional = true, path = "../embed-changelog", version = "0.1" }
+embed-changelog = { optional = true, version = "0.1" }
 indexmap = { features = ["serde"], version = "2" }
 is_empty = { features = ["std_impls"], version = "0.3" }
 ordered-float = { features = ["serde"], version = "5" }
@@ -32,7 +29,6 @@ serde = "1"
 serde_derive = "1"
 serde_json = "1"
 serde_norway = { optional = true, version = "0.9" }
-workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 insta = { features = ["json", "redactions"], version = "1" }
@@ -56,4 +52,9 @@ changelog = "./CHANGELOG.md"
 docs-rs = true
 crates-io = true
 license = true
-codecov.component = "openapiv3_1"
+
+[workspace]
+
+[workspace.metadata.cargo-nix]
+# syncReadme reads the docs features from [package.metadata.sync-readme].
+include-metadata = "members"

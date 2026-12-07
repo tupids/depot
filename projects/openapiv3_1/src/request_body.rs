@@ -65,7 +65,6 @@ impl<S: request_body_builder::IsComplete> From<RequestBodyBuilder<S>> for Reques
 }
 
 #[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use insta::assert_json_snapshot;
 

@@ -206,7 +206,6 @@ impl From<Ref> for RefOr<Response> {
 }
 
 #[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use insta::assert_json_snapshot;
 

@@ -113,6 +113,7 @@ enum WorkspaceCommand {
 }
 
 #[derive(Clone, Default, serde_derive::Deserialize)]
+#[serde(default)]
 struct ManifestMetadata {
     #[serde(alias = "sync-readme")]
     sync_readme: Metadata,

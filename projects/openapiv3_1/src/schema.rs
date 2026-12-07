@@ -1456,7 +1456,6 @@ impl Schema {
 }
 
 #[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use insta::assert_json_snapshot;
     use serde_json::{Value, json};

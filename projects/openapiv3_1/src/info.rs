@@ -167,7 +167,6 @@ impl<S: license_builder::IsComplete> From<LicenseBuilder<S>> for License {
 }
 
 #[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::Contact;
 

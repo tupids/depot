@@ -745,7 +745,6 @@ pub enum ParameterStyle {
 
 #[cfg(test)]
 #[cfg(feature = "debug")]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::{HttpMethod, Operation};
     use crate::security::SecurityRequirement;

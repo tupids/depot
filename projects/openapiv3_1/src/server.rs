@@ -164,7 +164,6 @@ impl<S: server_variable_builder::IsComplete> From<ServerVariableBuilder<S>> for 
 }
 
 #[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 
