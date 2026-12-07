@@ -6,6 +6,7 @@ sparse-exclude = [
     "projects/cargo-nix",
     "projects/cargo-sync-readme2",
     "projects/dioxus-material-icons",
+    "projects/embed-changelog",
     "projects/git-ws",
     "projects/helix-onedarkpro",
     "projects/technorino",
