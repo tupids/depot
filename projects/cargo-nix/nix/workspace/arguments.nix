@@ -38,6 +38,7 @@
     doc = ["noDeps" "json" "flags"];
     test = ["runner" "testArgs" "coverageIgnore" "run"];
     nextest = ["config" "flags" "testArgs" "coverageIgnore" "run"];
+    semverChecks = ["baseline"];
     uiTest = ["dir"];
   };
 

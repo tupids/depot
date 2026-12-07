@@ -8,6 +8,8 @@ All notable changes to cargo-nix are recorded here. The format follows
 
 ### Added
 
+- `cargo.semverChecks`, which runs cargo-semver-checks on the selected libraries against the same
+  libraries in a baseline workspace, such as an earlier revision.
 - `cargo.deny`, which runs cargo-deny on the workspace. Advisories come from the copy of RustSec's
   advisory-db pinned with cargo-nix.
 - A crates.io or git package given a `src` of its own, such as another project's copy of it, fails

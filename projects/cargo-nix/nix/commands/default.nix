@@ -279,6 +279,35 @@ shared: {
   nextest = import ./nextest.nix shared;
 
   /**
+  `cargo semver-checks`: compares the public API of each selected package's
+  library with the same library in `baseline`, using
+  [cargo-semver-checks](https://github.com/obi1kenobi/cargo-semver-checks),
+  and fails on a change the two versions in Cargo.toml do not allow. Both
+  sides are read from `doc`'s rustdoc JSON, with the call's features. A
+  selected package without a library is skipped.
+
+  # Inputs
+
+  `baseline`
+  : The workspace to compare with, such as an earlier revision of this one
+    from `fromCargoLock`. Its packages are found by name.
+
+  # Example
+
+  ```nix
+  checks.${system}.semver = cargo.semverChecks {
+    package = "api";
+    baseline = cargo-nix.lib.fromCargoLock {
+      src = previous-release;
+      cargoNix = "${previous-release}/Cargo.nix";
+      toolchain.pkgs = pkgs;
+    };
+  };
+  ```
+  */
+  semverChecks = import ./semver-checks.nix shared;
+
+  /**
   Checks UI tests: each `.rs` file in `dir`, in a derivation of its own,
   compiled as one of the package's integration tests would be, against its
   lib, dependencies and dev-dependencies. Headers and annotations in the
