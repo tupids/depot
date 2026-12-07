@@ -6,10 +6,11 @@
   writes **Cargo.nix**, which is generated and never edited by hand.
 - **The library** is the Nix code in `nix/`, exported as the flake's `lib`. It turns Cargo.nix into
   one derivation per rustc invocation.
-- **The helpers** are `cargo-nix-doctest` and `cargo-nix-nextest` in `cargo-nix/src/bin`. The
-  library runs them inside builds. `nix/build.nix` builds them and the generator once, with the
-  toolchain in `rust-toolchain.toml`, whatever toolchain a workspace uses. `cargo-nix-diff`, also
-  there, compares a checked-in Nix file with a generated one by meaning, for the tests.
+- **The helpers** are `cargo-nix-doctest`, `cargo-nix-nextest` and `cargo-nix-ui-test` in
+  `cargo-nix/src/bin`. The library runs them inside builds. `nix/build.nix` builds them and the
+  generator once, with the toolchain in `rust-toolchain.toml`, whatever toolchain a workspace uses.
+  `cargo-nix-diff`, also there, compares a checked-in Nix file with a generated one by meaning, for
+  the tests.
 - **The book** is `docs/`, built with `just docs`. Its API reference is generated from the doc
   comments in `nix/` and the option declarations in `nix/options`.
 - **The tests** are `tests/cases/<name>`, each a workspace and a `test.nix` with evaluation-time

@@ -47,6 +47,8 @@
 		"flake.lock",
 		// Rust source with template tags, which no formatter understands.
 		"**/*.jinja",
+		// UI test snapshots, which must stay exactly as rustc prints them.
+		"**/*.expanded.rs",
 		// A bench target that must not compile, which rustfmt cannot parse.
 		"tests/cases/target-settings/benches/ignored.rs",
 		"**/node_modules",

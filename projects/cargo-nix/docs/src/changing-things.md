@@ -311,6 +311,17 @@ a build, such as a derivation's output, is used whole by every target, since spl
 build it while Nix evaluates. The change reaches every call that builds `server`, including one that
 builds it as another member's dependency, so a command's own `src` argument only names a member.
 
+A package from crates.io or git takes a `src` too, such as a copy of the crate that another project
+of yours publishes. Cargo.lock stays on the release, so cargo builds the same thing elsewhere:
+
+```nix
+crates.openapiv3_1.src = openapiv3_1-project.src;
+```
+
+Cargo.nix keeps the dependencies and features of the release Cargo.lock names, so the copy has to be
+that release. A copy whose `Cargo.toml` has another version fails to evaluate, and says to publish
+it and update Cargo.lock.
+
 ## Files outside a crate
 
 A crate whose code or build script reads `../../proto` gets a file set holding its directory and

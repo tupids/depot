@@ -2,10 +2,13 @@
   pkgs,
   rust-overlay,
 }: rec {
-  # rust-overlay's toolchains are the upstream builds, which compile much faster than nixpkgs'
-  # rustc. The overlay is laid over `pkgs` alone, since `pkgs.extend` would evaluate a second
-  # nixpkgs.
-  rust = (pkgs.lib.fix (final: import rust-overlay (pkgs // final) pkgs)).rust-bin.fromRustupToolchainFile ../rust-toolchain.toml;
+  # The official builds compile much faster than nixpkgs' rustc. The dev shell gets every
+  # component rust-toolchain.toml lists.
+  rust =
+    (lib.rustToolchain {
+      inherit pkgs;
+      toolchain = ../rust-toolchain.toml;
+    }).full;
 
   # `tool` and `lib` refer to each other. The library builds the generator crate and runs its
   # binaries, and building the crate itself never runs them.
@@ -13,13 +16,14 @@
     cargo-nix = lib;
     toolchain = {
       inherit pkgs;
-      rustc = rust;
+      rustToolchain = ../rust-toolchain.toml;
     };
   };
 
   lib = import ./lib.nix {
     inherit (pkgs) lib;
     tools.${pkgs.stdenv.hostPlatform.system} = tool.package.bins;
+    manifests = "${rust-overlay}/manifests";
   };
 
   packages = {

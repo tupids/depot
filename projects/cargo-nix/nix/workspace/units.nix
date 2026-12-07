@@ -155,7 +155,7 @@ in rec {
     ) "cargo-nix: `${package.name}` has no lib target, so `doc = true` has no doctests to run";
     assert lib.assertMsg (
       verb == "test" || !(args ? doc)
-    ) "cargo-nix: `doc` selects doctests, which only `test` and `nextest` run";
+    ) "cargo-nix: `doc` selects doctests, which only `test` runs";
     assert lib.assertMsg (
       !(args.doc or false) || lib.all (flag: flag == "doc" || !(args ? ${flag})) targetFlags
     ) "cargo-nix: `doc` cannot be combined with another target flag, as with cargo's `--doc`"; {

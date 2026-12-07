@@ -114,22 +114,38 @@
         // settings
         // changes
       );
+
+    own =
+      lib.mapAttrs overridable (commands shared)
+      // {
+        # The ways `test` can run its executables, documented in runners.nix.
+        runners = import ./runners.nix {inherit lib;};
+      }
+      // import ./methods.nix {
+        inherit
+          lib
+          cargo-nix
+          generation
+          settings
+          rebuild
+          extendWith
+          resolved
+          platform
+          config
+          targetName
+          ;
+        cargoData = data;
+      };
+
+    # A workspace made inside cargo-nix, such as std's, has no options and so
+    # no added methods.
+    added =
+      if config == null
+      then {}
+      else config.methods;
+    clashes = lib.attrNames (lib.intersectAttrs added own);
   in
-    lib.mapAttrs overridable (commands shared)
-    // import ./methods.nix {
-      inherit
-        lib
-        cargo-nix
-        generation
-        settings
-        rebuild
-        extendWith
-        resolved
-        platform
-        config
-        targetName
-        ;
-      cargoData = data;
-    };
+    assert lib.assertMsg (clashes == []) "cargo-nix: `methods` adds ${lib.concatStringsSep ", " clashes}, which the workspace already has.";
+      lib.fix (self: own // lib.mapAttrs (_: method: method self) added);
 in
   workspace

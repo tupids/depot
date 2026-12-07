@@ -17,6 +17,8 @@ commands, it has these.
   targetName,
 }: let
   inherit (import ./arguments.nix {inherit lib;}) selectionArguments;
+  inherit (import ../crate/names.nix {inherit lib;}) libTarget;
+  compileEnv = import ../crate/compile-env.nix {inherit lib;};
 
   generator = import ../generator.nix {inherit lib cargo-nix;};
 
@@ -197,6 +199,77 @@ in {
     assert lib.assertMsg (stdCargoNix != null && !lib.isFunction stdCargoNix)
     "cargo-nix: stdCargoNixCheck compares a checked-in stdCargoNix, and this toolchain has none.";
       isCurrent "std-cargo-nix-is-current" rustSrc stdCargoNix "The checked-in std Cargo.nix is out of date. Regenerate it with the workspace's generateStd.";
+
+  /**
+  What it takes to compile a crate of your own against a package, as one of
+  its tests: the package's lib, dependencies and dev-dependencies, its
+  features, profile, `rustflags` and build script output. It is what the
+  package's doctests are compiled with, for a tool that compiles code while
+  its tests run, such as a UI test runner.
+
+  It takes `package` or `src` to name one package, and `features`,
+  `noDefaultFeatures`, `allFeatures` and `profile`, as `test` does.
+
+  The result has:
+
+  `rustc`
+  : The toolchain's compiler, for `nativeBuildInputs`.
+
+  `driver`
+  : The program `setup` expects to run: `rustc`.
+
+  `flagSets`
+  : The command line in named sets, each a list: `platform`, `profile`,
+    `rustflags`, `paths`, `crate` and `dependencies`. The crate being
+    compiled adds its name, source, lints and output. `dependencies` holds the `--extern` and search
+    flags that reach the package and what it depends on.
+
+  `args`
+  : The sets joined in that order. A build script's output is only known
+    once it runs, so a build uses `setup` instead.
+
+  `envSets`
+  : The variables cargo would set, in named sets: `package`, `target`,
+    `toolchain`, `buildScript` and `driver`.
+
+  `env`
+  : The sets merged, for a derivation's `env`.
+
+  `setup`
+  : Shell code that sets the array `rustcArgs` to `args` with what the build
+    scripts printed. The crate's name, source, crate type and output are
+    left to the caller.
+
+  # Example
+
+  ```nix
+  environment = cargo.compileEnv { package = "macros"; };
+
+  checks.${system}.expands = pkgs.runCommand "expands" {
+    nativeBuildInputs = [ environment.rustc ];
+    inherit (environment) env;
+  } ''
+    ${environment.setup}
+    rustc "''${rustcArgs[@]}" --crate-name expands --crate-type lib \
+      --emit metadata -o $TMPDIR/out ${./tests/expands.rs}
+    touch $out
+  '';
+  ```
+  */
+  compileEnv = args: let
+    allowed = ["package" "src" "features" "noDefaultFeatures" "allFeatures" "profile"];
+    unknown = lib.subtractLists allowed (lib.attrNames args);
+    inherit (resolved args "test") crates;
+    crate = lib.head crates;
+    library = libTarget crate.package;
+  in
+    assert lib.assertMsg (unknown == []) "cargo-nix: `compileEnv` takes no argument `${lib.head (unknown ++ [""])}`. It takes ${lib.concatStringsSep ", " allowed}.";
+    assert lib.assertMsg (lib.length crates == 1) "cargo-nix: `compileEnv` needs one package, named with `package` or `src`.";
+    assert lib.assertMsg (library != null) "cargo-nix: `compileEnv` compiles against `${crate.package.name}`'s lib, and it has none.";
+      compileEnv.describe (crate.call {
+        target = library;
+        doctest = (cargo-nix.toolsFor settings.toolchain.host.host.pkgs).cargo-nix-doctest;
+      });
 
   /**
   The root crate of a call, or a list of them when several packages are

@@ -1,0 +1,34 @@
+{
+	// The plugins are pinned in nix and passed by mod.nix, so this file only holds their settings.
+	"lineWidth": 100,
+	"alejandra": {
+		"useTabs": false,
+		"indentWidth": 2
+	},
+	"exec": {
+		"cwd": "${configDir}",
+		"commands": [
+			{
+				"command": "rustfmt --edition 2024",
+				"exts": ["rs"],
+				"cacheKeyFiles": ["rust-toolchain.toml"]
+			}
+		]
+	},
+	"markdown": {},
+	"toml": {
+		"indentWidth": 4,
+		// Keeps the order the manifest is written in.
+		"cargo.applyConventions": false
+	},
+	"excludes": [
+		// In a workspace these are the depot's shared files and the linked projects, which their own
+		// formatters own.
+		".modules/",
+		".workspace/",
+		"flake.nix",
+		"flake.lock",
+		"Cargo.lock",
+		"target/"
+	]
+}

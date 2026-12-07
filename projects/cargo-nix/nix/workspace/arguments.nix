@@ -36,8 +36,9 @@
     bench = [];
     clippy = ["flags" "config"];
     doc = ["noDeps" "json" "flags"];
-    test = ["testArgs" "coverageIgnore" "run"];
-    nextest = ["config" "flags" "testArgs" "junit" "coverageIgnore" "run"];
+    test = ["runner" "testArgs" "coverageIgnore" "run"];
+    nextest = ["config" "flags" "testArgs" "coverageIgnore" "run"];
+    uiTest = ["dir"];
   };
 
   # Cargo brings dev-dependencies in when it builds a test, a bench or an

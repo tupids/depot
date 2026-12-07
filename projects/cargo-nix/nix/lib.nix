@@ -5,6 +5,8 @@
   # The generator crate's binaries by the system they run on. nix/build.nix builds them with
   # cargo-nix's own toolchain, whatever toolchain a workspace uses.
   tools,
+  # rust-overlay's `manifests` directory, which lists the official Rust builds for `rustToolchain`.
+  manifests ? null,
 }:
 lib.fix (
   cargo-nix:
@@ -13,6 +15,10 @@ lib.fix (
         inherit (pkgs.stdenv.hostPlatform) system;
       in
         tools.${system} or (throw "cargo-nix: its generator is not built for ${system}. It is for ${lib.concatStringsSep ", " (lib.attrNames tools)}.");
+      rustManifests =
+        if manifests != null
+        then manifests
+        else throw "cargo-nix: this copy of the library was made without rust-overlay's manifests, so it has no `rustToolchain`.";
     } [
       ./toolchain
       ./workspaces.nix

@@ -103,11 +103,11 @@
           allTargets = true;
         };
         cargo-nix = cargo.cargoNixCheck;
-        tests = cargo.test {
+        tests = cargo.nextest {
           workspace = true;
           run.nativeBuildInputs = [pkgs.git ssh-keygen pkgs.util-linux];
         };
-        tests-static = cargo.toolchain.static.test {
+        tests-static = cargo.toolchain.static.nextest {
           workspace = true;
           run.nativeBuildInputs = [pkgs.git ssh-keygen pkgs.util-linux];
         };

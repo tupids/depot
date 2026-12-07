@@ -25,7 +25,7 @@ in {
 
   clippy = cargo.clippy {allTargets = true;};
 
-  tests = cargo.nextest {junit = true;};
+  tests = cargo.nextest {};
 
   doc = cargo.doc {noDeps = true;};
 

@@ -90,6 +90,12 @@
       file = ../nix/commands/default.nix;
       prefix = "cargo";
     }
+    {
+      id = "test-runners";
+      title = "Test runners";
+      file = ../nix/workspace/runners.nix;
+      prefix = "cargo.runners";
+    }
   ];
 
   # nixdoc names an entry `<prefix>.<category>.<name>`. An empty category

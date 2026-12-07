@@ -116,6 +116,26 @@
       };
     };
 
+  # A crates.io or git package given files of its own, such as another
+  # project's copy of the crate, is still resolved with the dependencies and
+  # features of the release Cargo.lock names. So the files have to be that
+  # release. Only a `src` set above `mkDefault` is read, since the default is
+  # a fetch, which evaluation must not build.
+  sameRelease = crate: evaluated: let
+    inherit (crate) package;
+    inherit (evaluated.config) src;
+    manifest = "${src}/Cargo.toml";
+    version = (lib.importTOML manifest).package.version or null;
+  in
+    package.source.type
+    == "path"
+    || evaluated.options.src.highestPrio >= (mkDefault null).priority
+    || !(builtins.isPath src || lib.isStringLike src)
+    || !builtins.pathExists manifest
+    || !builtins.isString version
+    || lib.assertMsg (version == package.version)
+    "cargo-nix: crates.${package.name}.src is version ${version} of ${package.name}, and Cargo.lock has ${package.version}. Cargo.nix lists the dependencies and features of ${package.version}, so publish ${version} and update Cargo.lock, or give the files of ${package.version}.";
+
   apply = crate: config: let
     splits = crate.regionsOf config.src != null;
     targetSettings = target: let
@@ -203,21 +223,19 @@ in {
     definitions = checked packages (definitionsOf cratesModule arguments);
     change = key: crate: let
       modules = modulesFor definitions key packages.${key}.name;
+      evaluated = lib.evalModules {
+        specialArgs =
+          arguments
+          // {
+            name = key;
+            base = crate;
+          };
+        modules = [(crateModule crate.package) (crateBase crate)] ++ modules;
+      };
     in
       if modules == []
       then crate
-      else
-        apply crate
-        (lib.evalModules {
-          specialArgs =
-            arguments
-            // {
-              name = key;
-              base = crate;
-            };
-          modules = [(crateModule crate.package) (crateBase crate)] ++ modules;
-        })
-        .config;
+      else assert sameRelease crate evaluated; apply crate evaluated.config;
   in
     if definitions == {}
     then {}

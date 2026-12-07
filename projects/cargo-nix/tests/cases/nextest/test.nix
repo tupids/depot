@@ -17,16 +17,6 @@
     touch $out
   '';
 
-  # Without a configuration, `junit` turns the report on, and a passing run
-  # offers it on the check's own output.
-  checks.junit = pkgs.runCommand "junit" {} ''
-    grep -q 'answer_is_42' ${workspace.nextest {
-      package = "app";
-      junit = true;
-    }}/junit.xml
-    touch $out
-  '';
-
   crossChecks.run = workspace.toolchain.cross.nextest {
     package = "app";
   };

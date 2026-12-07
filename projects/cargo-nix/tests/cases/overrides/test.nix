@@ -51,7 +51,7 @@ in {
     "resolve refuses an argument it does not take" = fails (workspace.resolve {packge = "app";});
     "a command refuses another command's argument" = fails (workspace.build {
       package = "app";
-      junit = true;
+      runner = workspace.runners.default {};
     });
     "a setting is not a command argument" = fails (workspace.build {
       package = "app";

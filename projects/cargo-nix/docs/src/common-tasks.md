@@ -92,35 +92,28 @@ Inside it, `cargo-nix-generate` rewrites `Cargo.nix`, the same as `nix run .#gen
 
 ## A toolchain from `rust-toolchain.toml`
 
-Use [rust-overlay](https://github.com/oxalica/rust-overlay) for an exact Rust release instead of the
-one in nixpkgs.
+Build with the exact Rust release a `rust-toolchain.toml` names instead of the one in nixpkgs:
 
 ```nix
-inputs.rust-overlay = {
-  url = "github:oxalica/rust-overlay";
-  inputs.nixpkgs.follows = "nixpkgs";
-};
-```
-
-```nix
-pkgs = import nixpkgs {
-  inherit system;
-  overlays = [ rust-overlay.overlays.default ];
-};
-
 cargo = cargo-nix.lib.fromCargoLock {
   src = ./.;
   cargoNix = ./Cargo.nix;
   toolchain = {
     inherit pkgs;
-    rustc = pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+    rustToolchain = ./rust-toolchain.toml;
   };
+};
+
+devShells.default = pkgs.mkShell {
+  packages = [
+    (cargo-nix.lib.rustToolchain { inherit pkgs; toolchain = ./rust-toolchain.toml; }).full
+  ];
 };
 ```
 
-The toolchain file must list every target you cross compile to, and `llvm-tools` if you collect
-coverage. Every target then shares this compiler, so build scripts and proc-macros are compiled once
-for all of them.
+The file must list every target you cross compile to, `clippy` if you lint, and `llvm-tools` if you
+collect coverage. A build that needs anything else fails to evaluate.
+[The compiler](toolchains.md#the-compiler) explains what each build is given.
 
 ## Release, debug and custom profiles
 
@@ -231,26 +224,22 @@ image = pkgs.dockerTools.buildLayeredImage {
 nix build .#image && docker load < result
 ```
 
-## Tests in CI with JUnit and coverage
+## Tests in CI with coverage
 
-`nextest` runs the tests under [cargo-nextest](https://nexte.st). With `junit = true`, its `.report`
-always builds, so CI can upload the report even when a test fails, and the check itself still fails.
+`nextest` runs the tests under [cargo-nextest](https://nexte.st), and coverage turns on for the
+workspace.
 
 ```nix
 # in checks.${system}
-tests = (cargo.extend { coverage = true; }).nextest {
-  workspace = true;
-  junit = true;
-};
+tests = (cargo.extend { coverage = true; }).nextest { workspace = true; };
 ```
 
 ```sh
-nix build .#checks.x86_64-linux.tests.report -o report       # report/junit.xml, never fails
-nix build .#checks.x86_64-linux.tests.coverage -o coverage   # coverage/lcov.info
 nix build .#checks.x86_64-linux.tests                         # fails if a test failed
+nix build .#checks.x86_64-linux.tests.coverage -o coverage   # coverage/lcov.info
 ```
 
-The tests run once: the last two reuse the report. See [Testing](testing.md).
+The coverage report reuses the run, so the tests run once. See [Testing](testing.md).
 
 ## API documentation
 

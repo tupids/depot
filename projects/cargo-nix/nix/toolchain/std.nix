@@ -7,8 +7,7 @@
 }: {
   # The build machine's package set.
   pkgs,
-  # The compiler, and the platform it builds std for.
-  rustc,
+  # The platform std is built for, which gives the compiler.
   platform,
   # rust-src's `library` directory, and its Cargo.nix, or a function such as
   # generateCargoNix that makes it.
@@ -23,23 +22,28 @@
   # One target with the platform's triple, so build scripts keep the normal
   # std. Its crates see only the std being built, through an empty sysroot,
   # and std's unstable items are allowed, as rustc's own bootstrap does.
-  toolchain = import ./eval.nix {inherit lib cargo-nix;} {
-    inherit pkgs rustc;
-    # The host compiles std's build scripts, which use unstable features too.
-    host.env.RUSTC_BOOTSTRAP = "1";
-    targets.std = {
-      inherit (platform) triple;
-      cfg = platform.printedCfg;
-      env.RUSTC_BOOTSTRAP = "1";
-      pkgs = platform.targetPkgs;
-      inherit (platform) linker;
-      rustflags = [
-        "-Zforce-unstable-if-unmarked"
-        "--sysroot"
-        "${pkgs.emptyDirectory}"
-      ];
-    };
-  };
+  toolchain = import ./eval.nix {inherit lib cargo-nix;} ({
+      inherit pkgs;
+      # The host compiles std's build scripts, which use unstable features too.
+      host.env.RUSTC_BOOTSTRAP = "1";
+      targets.std = {
+        inherit (platform) triple;
+        cfg = platform.printedCfg;
+        env.RUSTC_BOOTSTRAP = "1";
+        pkgs = platform.targetPkgs;
+        inherit (platform) linker;
+        rustflags = [
+          "-Zforce-unstable-if-unmarked"
+          "--sysroot"
+          "${pkgs.emptyDirectory}"
+        ];
+      };
+    }
+    // (
+      if platform.release != null
+      then {rustToolchain = platform.release;}
+      else {inherit (platform) rustc;}
+    ));
 
   file =
     if lib.isFunction stdCargoNix

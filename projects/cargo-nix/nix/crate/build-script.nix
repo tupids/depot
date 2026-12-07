@@ -32,7 +32,7 @@ in
           OPT_LEVEL = toString profile.opt-level;
           DEBUG = lib.boolToString (profiles.hasDebug profile);
           RUSTC = "${toolchain.rustc}/bin/rustc";
-          RUSTDOC = "${toolchain.rustc}/bin/rustdoc";
+          RUSTDOC = "${toolchain.rustdoc}/bin/rustdoc";
           # Cargo separates the target's rustflags with the unit separator.
           CARGO_ENCODED_RUSTFLAGS = lib.concatStringsSep (builtins.fromJSON ''"\u001f"'') toolchain.rustflags;
         }

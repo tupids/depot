@@ -2,8 +2,9 @@
 
 ## `test`
 
-Compiles the selected targets as tests and runs each executable in a derivation of its own. A
-failing run does not recompile, and a passing run is cached.
+Compiles the selected targets as tests and has a test runner run them. The default runner runs each
+executable in a derivation of its own. A failing run does not recompile, and a passing run is
+cached.
 
 ```nix
 checks.tests = cargo.test { workspace = true; };
@@ -13,8 +14,8 @@ cargo.test { package = "server"; tests = [ "api" ]; testArgs = [ "--skip" "slow"
 Its options are in [`cargo.test`](api-reference.md#cargo.test). Target selection is in
 [Commands](commands.md#choosing-targets).
 
-- Each run is on the result, as `.libTest`, `.binTests.<name>`, `.tests.<name>` and `.doctest`, each
-  with `.executable`.
+- With the default runner, each run is on the result, as `.libTest`, `.binTests.<name>`,
+  `.tests.<name>` and `.doctest`, each with `.executable`.
 - `cargo.build { tests = true; }` compiles the tests without running them.
 - Tests run from the package's directory, which is read-only. `CARGO_TARGET_TMPDIR` is created
   before each run.
@@ -24,7 +25,7 @@ Its options are in [`cargo.test`](api-reference.md#cargo.test). Target selection
 ### Where tests run
 
 A test that reads a variable or starts a program while it runs needs it where it runs, not where it
-compiles. The call's `run` sets it, for each test run of a `test` call and for the `nextest` run:
+compiles. The call's `run` sets it, on every derivation the test runner runs tests in:
 
 ```nix
 checks.${system}.tests = cargo.test {
@@ -52,56 +53,89 @@ cargo.test { package = "core"; doc = true; }
 Each lib's doctests compile in one derivation and run in another. Every kind works: `should_panic`,
 `compile_fail`, `no_run`, `ignore`, `standalone_crate` and `test_harness`.
 
-## `nextest`
+## Test runners
 
-Compiles the same executables as `test` and runs them all under nextest in one derivation.
+`test`'s `runner` decides how the compiled executables run. It is one of `cargo.runners`, called
+with its own arguments. Without it, `test` uses `cargo.runners.default {}`.
+
+```nix
+checks.tests = cargo.test { workspace = true; runner = cargo.runners.nextest {}; };
+```
+
+A runner of your own is a function given as `runner`. It is given the selected crates, their
+compiled test executables, the platform, `testArgs` and the call's `run` settings, and returns the
+derivation that is `test`'s result. The [Test runners](api-reference.md#test-runners) reference
+lists what it is given.
+
+## nextest
+
+`cargo.runners.nextest` runs every executable under [cargo-nextest](https://nexte.st) in one
+derivation. `cargo.nextest` is `test` with that runner, and takes the runner's `config` and `flags`
+too.
 
 ```nix
 checks.tests = cargo.nextest { workspace = true; config = ./.config/nextest.toml; };
 ```
 
-Its options are in [`cargo.nextest`](api-reference.md#cargo.nextest). Selection is the same as
-`test`, doctests included. Reports a nextest profile writes land in `$out/nextest/<profile>/`.
+Its options are in [`cargo.runners.nextest`](api-reference.md#cargo.runners.nextest). Selection is
+the same as `test`, doctests included. Reports a nextest profile writes, such as the JUnit XML of
+`[profile.default.junit]`, land in `$out/nextest/<profile>/`. Like every run, the result fails when
+a test does, so only a passing run is cached.
 
-### JUnit
+## UI tests
 
-With `junit = true`, the run is split so CI gets JUnit whether or not the tests pass.
+`uiTest` checks how rustc treats code that uses a package, such as the errors a macro gives for bad
+input. Each `.rs` file in `dir` is compiled, in a derivation of its own, as one of the package's
+integration tests would be: against its lib, dependencies and dev-dependencies.
 
-- `.report`: Runs every test and always builds, holding `junit.xml`, `exit-code` and `output.log`.
-- _the result_: Fails only when the tests did, and links the same files.
-
-```sh
-nix build .#checks.x86_64-linux.tests.report -o report   # always succeeds
-nix build .#checks.x86_64-linux.tests                    # fails the job if a test failed
+```nix
+checks.ui = cargo.uiTest { package = "macros"; dir = ./macros/tests/ui; };
 ```
 
-The second command reuses the report, so the tests run once. A failing report is cached like any
-build, so rerun a flaky failure with `nix build --rebuild`.
+The file says what must happen, in the syntax of [ui_test](https://github.com/oli-obk/ui_test), so
+no rendered compiler output is checked in and a reworded message does not churn anything.
 
-Without `junit`, and always on `test`, `.report` fails to evaluate.
+```rust
+//@ edition: 2024
+fn main() {
+    let number: u32 = "two";
+    //~^ ERROR mismatched types
+    let unused = 1; //~ WARN unused variable
+}
+```
+
+- A file must compile unless it has `//~ ERROR` annotations. `//@ check-pass` and `//@ check-fail`
+  say so outright, and `//@ run-pass` also runs its `#[test]` functions.
+- Every annotation must match a diagnostic, and every error and warning must be annotated. Notes and
+  helps may be left out.
+- `//@ expand` compares the file's code with its macros expanded to a checked-in
+  `<name>.expanded.rs`. `.bless` on the result is a program that writes those files. Run it in
+  `dir`. They hold rustc's output exactly, so keep formatters such as rustfmt off them.
+
+The headers and annotations are listed under [`cargo.uiTest`](api-reference.md#cargo.uiTest). Each
+file's check is on the result as `.tests.<name>`.
 
 ## Coverage
 
 Coverage is a workspace setting. With it, every command compiles the members instrumented, and the
-results of `test` and `nextest` offer `.coverage` with `lcov.info`.
+results of `test` offer `.coverage` with `lcov.info`, whichever runner ran them.
 
 ```nix
 covering = cargo.extend { coverage = true; };
-checks.tests = covering.nextest { workspace = true; junit = true; };
+checks.tests = covering.nextest { workspace = true; };
 ```
 
 ```sh
 nix build .#checks.x86_64-linux.tests.coverage -o coverage   # coverage/lcov.info
 ```
 
-`coverageIgnore` on `test` or `nextest` takes regular expressions for files to leave out of the
-report.
+`coverageIgnore` on `test` takes regular expressions for files to leave out of the report.
 
 - Only members are instrumented. Dependencies stay shared, and the report names only the workspace's
   files, by workspace path.
 - Integration tests and doctests count. Programs from `build` write profiles wherever they run.
-- `llvm-profdata` and `llvm-cov` come from rustc's LLVM. A rust-overlay bundle needs
-  `extensions = [ "llvm-tools" ];`.
+- `llvm-profdata` and `llvm-cov` come from rustc's LLVM. With `rustToolchain`, the file lists the
+  `llvm-tools` component.
 - Without the setting, `.coverage` fails to evaluate.
 
 ### Compared with cargo-llvm-cov

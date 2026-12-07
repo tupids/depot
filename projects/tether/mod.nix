@@ -15,7 +15,6 @@
     build = pkgs:
       import ./nix/lib/build.nix {
         inherit pkgs src;
-        inherit (inputs) rust-overlay;
         cargo-nix = workspace.cargo-nix.lib;
       };
 

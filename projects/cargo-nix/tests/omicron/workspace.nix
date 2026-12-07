@@ -5,17 +5,15 @@
 {
   pkgs,
   cargo-nix,
-  rust-overlay,
 }: let
   src = import ./source.nix;
-  overlaid = pkgs.lib.fix (final: import rust-overlay (pkgs // final) pkgs);
 in
   cargo-nix.fromCargoLock {
     inherit src;
     cargoNix = ./Cargo.nix;
     toolchain = {
       inherit pkgs;
-      rustc = overlaid.rust-bin.fromRustupToolchainFile "${src}/rust-toolchain.toml";
+      rustToolchain = "${src}/rust-toolchain.toml";
     };
     crates = import ./crates.nix src;
   }
