@@ -11,16 +11,35 @@ use gix::ObjectId;
 use crate::fetch::project;
 use crate::journal::refuse_half_switched;
 use crate::layout::{join, parse_mappings, shown_path};
-use crate::repo::{HEADS, MONO, NAMESPACE, Repo, capture, git_command, parse_id, refusal, set_ref};
+use crate::repo::{
+    HEADS, MONO, NAMESPACE, Repo, capture, common_dir, git_command, git_dir, parse_id, refusal,
+    set_ref,
+};
 
 /// The notes that say which monorepo commit a rewritten commit was.
 pub const CARRIED: &str = "refs/notes/ws";
 
+/// Set for the hooks of a push, with the git directory of the worktree that pushes.
+const PUSHED_FROM: &str = "GIT_WS_PUSHED_FROM";
+
 /// Hands a push to git, with the hooks of the workspace in charge.
 pub fn receive_pack(dir: &str) -> Result<()> {
-    refuse_half_switched(dir)?;
-
     let mut serve = git_command();
+
+    // Git starts this in the folder of the push, which is in the worktree that pushes. Its view is
+    // the layout of the pushed commits, and pre-receive runs in the git directory instead.
+    let same = |common: &str| {
+        let canonical = |path: &str| std::fs::canonicalize(path).ok();
+
+        canonical(common).is_some() && canonical(common) == canonical(dir)
+    };
+    let worktree = match (git_dir(), common_dir()) {
+        (Ok(worktree), Ok(common)) if same(&common) => worktree,
+        _ => dir.to_string(),
+    };
+
+    refuse_half_switched(&worktree)?;
+    serve.env(PUSHED_FROM, &worktree);
 
     // A hooks path from the user's global config would skip pre-receive and accept every push
     // without sending it to the monorepo.
@@ -112,7 +131,7 @@ fn pushed_refs() -> Result<Vec<(ObjectId, ObjectId, String)>> {
 /// monorepo commit it became.
 pub fn settle(dir: &str) -> Result<()> {
     let repo = Repo::from_client_hook(dir)?;
-    let file = Path::new(dir).join("ws-settle");
+    let file = Path::new(&repo.common).join("ws-settle");
     let lines = std::fs::read_to_string(&file)?;
     let mut waiting = String::new();
 
@@ -328,7 +347,7 @@ pub fn brought(
     carried: &HashMap<ObjectId, Vec<ObjectId>>,
     commit: ObjectId,
 ) -> Result<bool> {
-    let stands_in = repo.find_ref(&format!("refs/replace/{commit}"))?.is_some();
+    let stands_in = repo.stand_in(commit)?.is_some();
 
     // `git ws switch` notes each commit it brings along with the commit itself. One from before
     // the project existed, or one that looks the same in the workspace, has no stand-in. Only the
@@ -420,7 +439,7 @@ pub fn to_mono(
     new: ObjectId,
     path: Option<&str>,
 ) -> Result<(Option<ObjectId>, Landed)> {
-    let landed = read_map(&repo.dir)?;
+    let landed = read_map(&repo.common)?;
     let carried = read_carried(repo)?;
     let mono_tips: Vec<ObjectId> = repo.refs(MONO)?.into_iter().map(|(_, id)| id).collect();
     let commits = repo.ahead(&[new], &mono_tips)?;
@@ -535,7 +554,8 @@ pub fn to_mono(
 /// Turns the pushed commits into monorepo commits and pushes those. Any failure rejects the
 /// push.
 pub fn pre_receive(dir: &str) -> Result<()> {
-    let mut repo = Repo::new(dir)?;
+    let worktree = std::env::var(PUSHED_FROM).unwrap_or_else(|_| dir.to_string());
+    let mut repo = Repo::new(&worktree)?;
     let path = repo.workspace_path();
     let url = repo.mono_url()?;
 
@@ -622,14 +642,14 @@ fn remember(dir: &str, pairs: &[(ObjectId, ObjectId)]) -> Result<()> {
 /// differently each time.
 pub fn mono_of(repo: &mut Repo, tip: ObjectId, path: Option<&str>) -> Result<Option<ObjectId>> {
     let (mono, pairs) = to_mono(repo, tip, path)?;
-    let landed = read_map(&repo.dir)?;
+    let landed = read_map(&repo.common)?;
     let made: Landed = pairs
         .into_iter()
         .filter(|(commit, mono)| commit != mono && landed.get(commit) != Some(mono))
         .collect();
 
     if !made.is_empty() {
-        remember(&repo.dir, &made)?;
+        remember(&repo.common, &made)?;
     }
 
     Ok(mono)

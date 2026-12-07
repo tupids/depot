@@ -20,11 +20,12 @@ use crate::layout::{
     shown_path, stored, with_local,
 };
 use crate::oplog::{self, DateFormat, HeadState, OplogEntry, QUIET, read_view, undone, view_spec};
-use crate::push::{CARRIED, brought, mono_of, read_carried, to_mono};
+use crate::push::{CARRIED, brought, mono_of, read_carried, to_mono, unpushed};
 use crate::repo::{
     HEADS, LAYOUT, MONO, Paint, Repo, delete_ref, git_command, paint, parse_id, print_lines,
     report, run, set_ref, step, top_dir, trace, workspace_dir, worktree,
 };
+use crate::worktrees::{self, write_stand_ins};
 
 /// The .workspace.toml text that the project at `path` is laid out by on the monorepo commit
 /// `commit`, with the mappings of the checkout's own file. `old` and `old_layout` are what the
@@ -97,9 +98,26 @@ pub fn switch_to(path: Option<String>, edited: Option<Vec<u8>>) -> Result<()> {
     let mut tips = Vec::new();
     let mut moves = Vec::new();
 
+    let linked = worktrees::linked(&repo)?;
+    let on = repo.git.head_name()?.map(|name| name.as_bstr().to_string());
+
     // A commit that is not pushed was made in the old layout. Here it becomes the monorepo
     // commit that a push would make of it, which every layout can show.
     for (name, tip) in repo.refs("refs/heads/")? {
+        // shortcut: with more than one worktree, a commit that git wrote without the hooks on a
+        // branch that is not checked out here may be in the layout of another view. Its branch
+        // gets no stand-ins until the worktree that made it runs `git ws`.
+        if linked && on.as_ref() != Some(&name) {
+            if unpushed(&repo, tip, &[])?
+                .iter()
+                .all(|(_, is_mono)| *is_mono)
+            {
+                tips.push(tip);
+            }
+
+            continue;
+        }
+
         let (mono, _) = to_mono(&mut repo, tip, old.as_deref())?;
 
         // A branch that is not built on a commit of the workspace stays where it is.
@@ -260,13 +278,10 @@ pub fn switch_to(path: Option<String>, edited: Option<Vec<u8>>) -> Result<()> {
         park(&repo, &top, old.as_deref(), &old_layout, &mut journal)?;
         repo.set_layout(new_layout.clone());
         std::fs::write(&layout_file, &text)?;
-        repo.set_config(&[
-            ("ws.path", stored(path.as_deref())),
-            ("ws.local", if local_only { "true" } else { "false" }),
-        ])?;
+        repo.set_view(stored(path.as_deref()), local_only)?;
         install(&mut repo)?;
         trace("writing the refs");
-        repo.update_packed_refs(replace)?;
+        write_stand_ins(&repo, replace)?;
         fetch::offer(&repo, &offered)?;
         fetch::copy_offer(&repo)?;
 
@@ -378,7 +393,7 @@ fn flush_named(repo: &mut Repo, rev: Option<&str>) -> Result<()> {
 /// commit that is not built on a commit of the workspace, which stays where it is, as at a switch.
 fn flushed(repo: &mut Repo, commit: ObjectId, path: &str) -> Result<Option<ObjectId>> {
     // Only a monorepo commit has a stand-in. This saves reading the notes for most refs.
-    if repo.find_ref(&format!("refs/replace/{commit}"))?.is_some() {
+    if repo.stand_in(commit)?.is_some() {
         return Ok(None);
     }
 
@@ -406,18 +421,29 @@ fn move_onto(
 
     // The stand-ins come first. A branch on a commit without one would show the files of the
     // whole monorepo.
-    repo.update_packed_refs(replace)?;
+    write_stand_ins(repo, replace)?;
     edits.extend(note_carried(repo, &carried)?);
     repo.update_refs(edits)
 }
 
-/// HEAD without a branch, and every branch, each with its commit. These are the refs where git
-/// writes commits.
+/// The refs where git writes commits in the layout of this view, each with its commit: HEAD
+/// without a branch, and every branch. With more than one worktree it is only the ref that HEAD
+/// is on, because a commit on another branch may be in the layout of another worktree's view.
 fn local_tips(repo: &Repo) -> Result<Vec<(String, ObjectId)>> {
+    let head = repo.git.head_id()?.detach();
+    let name = match repo.git.head_name()? {
+        Some(name) => name.as_bstr().to_string(),
+        None => "HEAD".to_string(),
+    };
+
+    if worktrees::linked(repo)? {
+        return Ok(vec![(name, head)]);
+    }
+
     let mut tips = repo.refs("refs/heads/")?;
 
-    if repo.git.head_name()?.is_none() {
-        tips.push(("HEAD".to_string(), repo.git.head_id()?.detach()));
+    if name == "HEAD" {
+        tips.push((name, head));
     }
 
     Ok(tips)
@@ -624,6 +650,7 @@ pub fn catch_up(dir: &str) {
         }
 
         install(&mut repo)?;
+        worktrees::adopt(&repo)?;
 
         let moved = flush_all(&mut repo)?;
 

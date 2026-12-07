@@ -97,6 +97,18 @@ A workspace cloned from a URL only has the files it has shown so far. A switch t
 more says how many, which is most of the monorepo for `git ws stop`, and asks before it goes on.
 `--yes` skips the question, and a script is not asked.
 
+### Worktrees
+
+Each worktree of a workspace has a view of its own. `git worktree add` gives the new worktree the
+view of the one it was run in, and a switch in one worktree leaves the others as they are. A commit
+made in one view is a commit of the monorepo right away, so every other worktree reads it in its own
+view.
+
+```sh
+git worktree add ../topic -b topic    # shows the view of this worktree
+git -C ../topic ws switch projects/c  # only ../topic shows projects/c
+```
+
 ### A commit that changes files outside the view
 
 A commit can change files that the view does not show, such as one you made in another view. It
@@ -383,6 +395,20 @@ git ws completions fish > ~/.config/fish/completions/git-ws.fish    # or bash, z
   `git revert` with `--no-commit`, `git rebase --onto`, and a commit that is checked out without a
   branch.
 
+### Worktrees
+
+- With more than one worktree, each stand-in is a symbolic ref, and git cannot pack those. Every git
+  command reads them, about 120 ms for 10,000 stand-ins. A clone with one worktree again packs them
+  at the next `git ws` command.
+- A worktree whose view does not change a commit reads it through a copy, whose message has one more
+  newline at its end. Such a copy of a signed commit fails `git verify-commit`.
+- A commit that git made without the hooks only becomes a commit of the monorepo in the worktree
+  that has it checked out. Another worktree takes back a checkout of it until then.
+- `enable` and `disable` refuse a clone with more than one worktree.
+- `git worktree add` with the hooks off writes the files of the view of the worktree it ran in, and
+  fails in a clone that has more than one worktree already. The next `git ws` command sets the new
+  worktree up.
+
 ### History
 
 - A commit from before the project existed cannot be shown as a workspace. Checked out without a
@@ -411,7 +437,9 @@ git ws completions fish > ~/.config/fish/completions/git-ws.fish    # or bash, z
 
 - A cancel (Ctrl-C) during the short step of a switch that swaps the refs and files. It was checked
   once by hand.
-- `enable` on a shallow clone, and on a clone with several worktrees.
+- `enable` on a shallow clone.
+- A clone with several worktrees and thousands of stand-ins. Each stand-in is then a file of its own
+  for each worktree, which every git command reads.
 - The undo of an `enable` that failed halfway.
 
 ## Working on it

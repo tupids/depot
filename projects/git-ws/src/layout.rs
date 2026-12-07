@@ -12,7 +12,7 @@ use gix::objs::{Find, Kind, Write};
 use serde::Deserialize;
 
 use crate::push::read_carried;
-use crate::repo::{MONO, Repo, capture, parse_id, refusal, text};
+use crate::repo::{MONO, Repo, VIEW_LOCAL, capture, parse_id, refusal, text};
 
 /// (key, value) pairs of a .workspace.toml, parent keys before the keys nested inside them.
 pub type Mappings = Rc<Vec<(String, String)>>;
@@ -387,7 +387,7 @@ impl Repo {
     /// True if this clone shows its project by the checkout's own LOCAL file alone, because the
     /// monorepo has no .workspace.toml for it.
     pub fn local_only(&self) -> bool {
-        self.config("ws.local").as_deref() == Some("true")
+        self.view_setting(VIEW_LOCAL, "ws.local").as_deref() == Some("true")
     }
 
     /// True if `commit` has the project at `path` for this clone to show. That takes the
@@ -408,7 +408,7 @@ impl Repo {
     /// True if the workspace at `path` shows the monorepo commit `mono`. Such a commit has a
     /// stand-in, unless it looks the same in the workspace as in the monorepo.
     pub fn shows(&self, mono: ObjectId, path: &str) -> Result<bool> {
-        if self.find_ref(&format!("refs/replace/{mono}"))?.is_some() {
+        if self.stand_in(mono)?.is_some() {
             return Ok(true);
         }
 
@@ -422,7 +422,7 @@ impl Repo {
     /// that only the checkout's own file makes, have no file in their commits to tell them by, so
     /// every commit passes. Upgrade by walking back to a commit of the monorepo.
     pub fn can_show(&self, commit: ObjectId) -> Result<bool> {
-        let stand_in = self.find_ref(&format!("refs/replace/{commit}"))?;
+        let stand_in = self.stand_in(commit)?;
 
         if stand_in.is_some() || self.local_only() {
             return Ok(true);

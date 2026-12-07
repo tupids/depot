@@ -41,6 +41,14 @@ pub const LAYOUT: &str = "workspace.toml";
 /// The branches that `origin` offers. They are only moved after the stand-ins below them exist.
 pub const HEADS: &str = "refs/namespaces/ws/refs/heads/";
 
+/// Files in the git directory of a worktree with the stored path of the project it shows, and
+/// with true if only its own .workspace.local.toml lays it out.
+pub const VIEW_PATH: &str = "ws-path";
+pub const VIEW_LOCAL: &str = "ws-local";
+
+/// The stand-ins of a worktree, in a clone with more than one. worktrees.rs has the details.
+pub const TARGETS: &str = "refs/worktree/ws/replace/";
+
 /// A part of the output that has a style of its own.
 #[derive(Clone, Copy)]
 pub enum Paint {
@@ -400,6 +408,25 @@ pub fn set_ref(name: &str, id: ObjectId, expected: Option<ObjectId>) -> Result<R
     })
 }
 
+/// An update of the ref `name` to a symbolic ref to `target`.
+pub fn symbolic_ref(name: &str, target: &str) -> Result<RefEdit> {
+    let log = LogChange {
+        mode: RefLog::AndReference,
+        force_create_reflog: false,
+        message: "git ws".into(),
+    };
+
+    Ok(RefEdit {
+        change: Change::Update {
+            log,
+            expected: PreviousValue::Any,
+            new: Target::Symbolic(target.try_into()?),
+        },
+        name: name.try_into()?,
+        deref: false,
+    })
+}
+
 pub fn delete_ref(name: &str) -> Result<RefEdit> {
     let change = Change::Delete {
         expected: PreviousValue::Any,
@@ -456,9 +483,13 @@ fn open(dir: &str) -> Result<gix::Repository> {
 /// The workspace tree for a project's tree and the entries that the mappings show.
 type Workspaces = HashMap<(ObjectId, Vec<Option<Entry>>), Option<ObjectId>>;
 
-/// The git directory of a workspace, with what has been worked out from it so far.
+/// The git directory of a worktree of a workspace, with what has been worked out from it so far.
 pub struct Repo {
+    /// The git directory of the worktree. A linked worktree has its own, under the common one.
     pub dir: String,
+
+    /// The git directory that all worktrees share, with the config, the objects and the refs.
+    pub common: String,
     pub git: gix::Repository,
     from_client_hook: bool,
     layout: Mappings,
@@ -476,10 +507,16 @@ impl Repo {
     pub fn new(dir: &str) -> Result<Self> {
         // The file is missing while the whole monorepo is shown, which has no mappings.
         let layout = std::fs::read(Path::new(dir).join(LAYOUT)).unwrap_or_default();
+        let git = open(dir)?;
+        let common = std::path::absolute(git.common_dir())?
+            .to_str()
+            .context("the path of this clone is not UTF-8")?
+            .to_string();
 
         Ok(Self {
             dir: dir.to_string(),
-            git: open(dir)?,
+            common,
+            git,
             from_client_hook: false,
             layout: parse_mappings(&layout).into(),
             plans: false,
@@ -507,6 +544,43 @@ impl Repo {
 
         // The trees worked out so far are in the old layout.
         self.workspaces.borrow_mut().clear();
+    }
+
+    /// True for the main worktree, which has the common git directory as its own.
+    pub fn is_main(&self) -> bool {
+        self.dir == self.common
+    }
+
+    /// The ref `name` of this program that belongs to this worktree alone. The main worktree
+    /// keeps the one under refs/ws/ that earlier versions wrote.
+    pub fn private_ref(&self, name: &str) -> String {
+        if self.is_main() {
+            format!("refs/ws/{name}")
+        } else {
+            format!("refs/worktree/ws/{name}")
+        }
+    }
+
+    /// The stand-in of `commit` in the view of this worktree. A symbolic ref leads to the copy for
+    /// a view without one, as worktrees.rs describes.
+    pub fn stand_in(&self, commit: ObjectId) -> Result<Option<ObjectId>> {
+        match self.find_ref(&format!("{TARGETS}{commit}"))? {
+            Some(stand_in) => Ok(Some(stand_in)),
+            None => self.find_ref(&format!("refs/replace/{commit}")),
+        }
+    }
+
+    /// The commits that have a stand-in in this worktree, each with it.
+    pub fn stand_ins(&self) -> Result<HashMap<ObjectId, ObjectId>> {
+        let mut found = HashMap::new();
+
+        for prefix in ["refs/replace/", TARGETS] {
+            for (name, stand_in) in self.refs(prefix)? {
+                found.insert(parse_id(name.trim_start_matches(prefix))?, stand_in);
+            }
+        }
+
+        Ok(found)
     }
 
     /// For a hook that git runs in the user's checkout.
@@ -569,7 +643,36 @@ impl Repo {
 
     /// The project that the workspace shows. None while the whole monorepo is shown.
     pub fn workspace_path(&self) -> Option<String> {
-        from_stored(&self.config("ws.path")?)
+        from_stored(&self.view_setting(VIEW_PATH, "ws.path")?)
+    }
+
+    /// The setting `file` of the view of this worktree. A main worktree from an earlier version
+    /// has it in the config as `key`.
+    pub fn view_setting(&self, file: &str, key: &str) -> Option<String> {
+        match std::fs::read_to_string(Path::new(&self.dir).join(file)) {
+            Ok(text) => Some(text),
+            Err(_) if self.is_main() => self.config(key),
+            Err(_) => None,
+        }
+    }
+
+    /// Writes the view of this worktree: the stored path of its project, and whether only its own
+    /// .workspace.local.toml lays it out.
+    pub fn set_view(&self, path: &str, local: bool) -> Result<()> {
+        if self.plan(&format!(
+            "# the view of this worktree is set to {}",
+            quote(path)
+        )) {
+            return Ok(());
+        }
+
+        std::fs::write(Path::new(&self.dir).join(VIEW_PATH), path)?;
+        std::fs::write(
+            Path::new(&self.dir).join(VIEW_LOCAL),
+            if local { "true" } else { "false" },
+        )?;
+
+        Ok(())
     }
 
     pub fn shown_project(&self) -> Result<String> {
@@ -598,7 +701,7 @@ impl Repo {
     /// Writes settings into the config file of the repo. A key that is given more than once
     /// gets all of its values.
     pub fn set_config(&mut self, values: &[(&str, &str)]) -> Result<()> {
-        let path = Path::new(&self.dir).join("config");
+        let path = Path::new(&self.common).join("config");
         let mut file =
             gix::config::File::from_path_no_includes(path.clone(), gix::config::Source::Local)?;
         let mut written: Vec<&str> = Vec::new();
@@ -633,6 +736,20 @@ impl Repo {
         self.git = open(&self.dir)?;
 
         Ok(())
+    }
+
+    /// The names of the refs under `prefix`, symbolic ones too.
+    pub fn ref_names(&self, prefix: &str) -> Result<Vec<String>> {
+        let mut found = Vec::new();
+
+        for reference in self.git.references()?.prefixed(prefix)? {
+            let reference = reference
+                .map_err(|error| anyhow::anyhow!("cannot read the refs under {prefix}: {error}"))?;
+
+            found.push(reference.name().as_bstr().to_string());
+        }
+
+        Ok(found)
     }
 
     /// Names and ids of the refs under `prefix`. A symbolic ref like origin/HEAD is left out.
@@ -727,9 +844,34 @@ impl Repo {
     }
 }
 
-pub fn git_dir() -> Result<String> {
+/// The git directory that all worktrees of the clone share.
+pub fn common_dir() -> Result<String> {
     let found = gix::discover(".").ok().context("not in a git clone")?;
     let dir = std::path::absolute(found.common_dir())?;
+
+    Ok(dir
+        .to_str()
+        .context("the path of this clone is not UTF-8")?
+        .to_string())
+}
+
+/// The git directory of the worktree that a client hook runs for. Git runs a client hook in the top
+/// folder of the worktree, with GIT_DIR set for a linked one. `common` is the git directory that
+/// the hooks were written with, which is the answer if neither is found.
+pub fn hook_worktree(common: &str) -> String {
+    let set = std::env::var_os("GIT_DIR").map(std::path::PathBuf::from);
+    let found = set.or_else(|| Some(gix::discover(".").ok()?.git_dir().to_path_buf()));
+
+    found
+        .and_then(|dir| std::path::absolute(dir).ok())
+        .and_then(|dir| dir.to_str().map(str::to_string))
+        .unwrap_or_else(|| common.to_string())
+}
+
+/// The git directory of the worktree that a command runs in.
+pub fn git_dir() -> Result<String> {
+    let found = gix::discover(".").ok().context("not in a git clone")?;
+    let dir = std::path::absolute(found.git_dir())?;
 
     Ok(dir
         .to_str()

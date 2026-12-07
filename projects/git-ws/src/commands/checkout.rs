@@ -19,9 +19,10 @@ use crate::fetch::{fetch_mono, placeholder};
 use crate::journal::half_switched;
 use crate::push::{changes_outside, mono_of, settle, unpushed};
 use crate::repo::{
-    FETCH, HEADS, MONO, Repo, capture, delete_ref, git_command, parse_id, refusal, report, set_ref,
-    step, worktree,
+    FETCH, HEADS, MONO, Repo, capture, delete_ref, git_command, hook_worktree, parse_id, refusal,
+    report, set_ref, step, worktree,
 };
+use crate::worktrees;
 
 /// Fetches the branch `branch`, which the workspace only had a placeholder for, and returns its
 /// tip.
@@ -110,6 +111,8 @@ fn take_back() -> Result<()> {
 /// exit code of this hook is the exit code of `git checkout`, which the reference-transaction hook
 /// cannot give, so this one stays.
 pub fn post_checkout(dir: &str, new: &str) -> Result<()> {
+    let dir = &hook_worktree(dir);
+
     if std::env::var_os(TAKING_BACK).is_some() || half_switched(dir) {
         return Ok(());
     }
@@ -117,6 +120,22 @@ pub fn post_checkout(dir: &str, new: &str) -> Result<()> {
     let repo = Repo::from_client_hook(dir)?;
     let new = parse_id(new)?;
     let mut branch = None;
+
+    // With more than one worktree, a commit that git wrote without the hooks may be in the layout
+    // of another view, and this one would read its files in the wrong places. Git has written the
+    // files already, so the checkout is taken back.
+    if worktrees::linked(&repo)?
+        && unpushed(&repo, new, &[])?
+            .iter()
+            .any(|(_, is_mono)| !is_mono)
+    {
+        step(&format!(
+            "{} has commits that are not commits of the monorepo yet, and may be in the layout of another worktree. Run `git ws status` in the worktree that made them",
+            new.to_hex_with_len(8)
+        ));
+
+        return take_back();
+    }
 
     for (name, tip) in repo.refs("refs/remotes/origin/")? {
         let name = name.trim_start_matches("refs/remotes/origin/");
@@ -247,6 +266,7 @@ fn half_shown(commit: ObjectId, path: &str) -> anyhow::Error {
 /// if one was named. The branch move at the end of the rebase would be refused too, but only
 /// after all the work of the rebase.
 pub fn pre_rebase(dir: &str, upstream: &str, branch: Option<&str>) -> Result<()> {
+    let dir = &hook_worktree(dir);
     let mut repo = Repo::from_client_hook(dir)?;
 
     let Some(path) = repo.workspace_path() else {
@@ -333,6 +353,8 @@ fn read_moves(text: &str) -> Result<Vec<Move>> {
 /// picks before it, so the reference-transaction hook cannot tell that the rebase is done. A
 /// rebase on a branch ends by putting HEAD back on it, and that hook follows it up there.
 pub fn rebased(dir: &str) -> Result<()> {
+    let dir = &hook_worktree(dir);
+
     if Repo::from_client_hook(dir)?.git.head_name()?.is_some() {
         return Ok(());
     }
@@ -342,6 +364,7 @@ pub fn rebased(dir: &str) -> Result<()> {
 
 /// The reference-transaction hook. `phase` is the one git names, and stdin has the moves.
 pub fn transaction(phase: &str, dir: &str) -> Result<()> {
+    let dir = &hook_worktree(dir);
     let mut text = String::new();
 
     std::io::stdin().read_to_string(&mut text)?;
@@ -478,12 +501,24 @@ fn picked_from(
 /// monorepo, the workspace is laid out again if the move brought another .workspace.toml, and the op
 /// log gets an entry.
 fn committed(dir: &str, moves: &[Move]) -> Result<()> {
-    if Path::new(dir).join("ws-settle").exists() {
+    let repo = Repo::from_client_hook(dir)?;
+
+    if Path::new(&repo.common).join("ws-settle").exists() {
         settle(dir)?;
     }
 
     if moves.is_empty() || std::env::var_os(TAKING_BACK).is_some() {
         return Ok(());
+    }
+
+    // `git worktree add` puts the HEAD of the new worktree on its commit from here, before it
+    // checks out its files, and git gives no old commit for it. So does a checkout.
+    let new_head = moves
+        .iter()
+        .any(|change| change.name == "HEAD" && change.old_commit().is_none());
+
+    if new_head && let Err(error) = worktrees::adopt(&repo) {
+        report(&error.context("the new worktree does not get the view of this one"));
     }
 
     let attached = moves

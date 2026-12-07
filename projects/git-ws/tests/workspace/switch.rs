@@ -1303,7 +1303,7 @@ fn failed_switch_to_a_folder_with_only_a_local_file_leaves_the_clone_as_it_was()
         t.fails("ws switch projects/c")
             .contains("putting everything back")
     );
-    assert_eq!(t.git("config ws.local"), "false");
+    assert_eq!(t.read(".git/ws-local"), "false");
 }
 
 /// A workspace of projects/b that was cloned from a URL, so it only has the files it shows. A

@@ -12,6 +12,7 @@ mod oplog;
 mod options;
 mod push;
 mod repo;
+mod worktrees;
 
 use std::sync::atomic::Ordering;
 

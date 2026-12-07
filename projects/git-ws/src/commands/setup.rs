@@ -14,9 +14,10 @@ use crate::commands::switch::switch_to;
 use crate::fetch::{self, placeholder};
 use crate::push::CARRIED;
 use crate::repo::{
-    self, FETCH, LAYOUT, MONO, REMOTE, Repo, YES, capture, delete_ref, git_dir, list, quote,
-    set_ref, step, text, top_dir, workspace_dir,
+    self, FETCH, LAYOUT, MONO, REMOTE, Repo, VIEW_LOCAL, VIEW_PATH, YES, capture, common_dir,
+    delete_ref, list, quote, set_ref, step, text, top_dir, workspace_dir,
 };
+use crate::worktrees;
 
 /// Runs a git command that changes the clone, or only lists it.
 fn change(repo: &Repo, args: &[&str]) -> Result<()> {
@@ -130,7 +131,7 @@ fn confirm(header: &str, commands: &[String]) -> Result<()> {
 /// until `git ws switch`. A clone that is a workspace already gets its hooks and settings
 /// again, which hold the paths of the workspace and of this program.
 pub fn enable() -> Result<()> {
-    let dir = git_dir()?;
+    let dir = common_dir()?;
     let mut repo = Repo::new(&dir)?;
 
     if repo.config("ws.replace").is_some() {
@@ -161,6 +162,14 @@ pub fn enable() -> Result<()> {
     }
 
     top_dir()?;
+
+    // The stand-ins of a clone with more than one worktree are refs of each worktree, which
+    // `adopt` in worktrees.rs only sets up for a workspace.
+    if worktrees::linked(&repo)? {
+        bail!(
+            "this clone has more than one worktree. Remove the others with `git worktree remove`, enable workspaces, then add them again"
+        );
+    }
 
     if repo.config("remote.origin.url").is_none() {
         bail!("this clone has no remote called origin");
@@ -250,7 +259,17 @@ pub fn enable() -> Result<()> {
 
 /// Makes a plain clone of the workspace that the command was run in.
 pub fn disable() -> Result<()> {
-    let dir = workspace_dir()?;
+    workspace_dir()?;
+
+    let dir = common_dir()?;
+
+    // shortcut: only a clone with one worktree is turned back. Upgrade by stopping the view of
+    // every worktree first.
+    if worktrees::linked(&Repo::new(&dir)?)? {
+        bail!(
+            "this clone has more than one worktree. Remove the others with `git worktree remove` first"
+        );
+    }
 
     let shown = Repo::new(&dir)?.workspace_path().is_some();
     let mut commands = unmake(&dir, true)?;
@@ -327,7 +346,7 @@ fn remove_files(dir: &str) -> Result<()> {
 
     std::fs::remove_dir(Path::new(dir).join("ws-hooks")).ok();
 
-    for name in [LAYOUT, "ws-settle", "ws-map"] {
+    for name in [LAYOUT, VIEW_PATH, VIEW_LOCAL, "ws-settle", "ws-map"] {
         remove_file(&Path::new(dir).join(name))?;
     }
 
@@ -465,10 +484,10 @@ fn client_hook(exe: &str, filter: &str, run: &str) -> String {
 /// at `exe`.
 fn hook_scripts(repo: &Repo, exe: &str) -> Vec<(PathBuf, String)> {
     let me = format!("{exe} git-hook");
-    let hooks = Path::new(&repo.dir).join("ws-hooks");
-    let client_hooks = Path::new(&repo.dir).join("hooks");
-    let marker = quote(&format!("{}/ws-settle", repo.dir));
-    let dir = quote(&repo.dir);
+    let hooks = Path::new(&repo.common).join("ws-hooks");
+    let client_hooks = Path::new(&repo.common).join("hooks");
+    let marker = quote(&format!("{}/ws-settle", repo.common));
+    let dir = quote(&repo.common);
     let mut scripts = Vec::new();
 
     for name in ["pre-receive", "post-receive"] {
@@ -554,7 +573,7 @@ pub fn install(repo: &mut Repo) -> Result<()> {
         std::fs::read_to_string(file).is_ok_and(|had| had == *script)
     };
 
-    let older = older_hooks(&repo.dir);
+    let older = older_hooks(&repo.common);
 
     if !(scripts.iter().all(written) && older.is_empty())
         && !repo.plan("# the hooks of the workspace are written to .git/hooks and .git/ws-hooks")

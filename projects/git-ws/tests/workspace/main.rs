@@ -13,3 +13,4 @@ mod safety;
 mod shallow;
 mod ssh;
 mod switch;
+mod worktrees;
