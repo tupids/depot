@@ -495,6 +495,8 @@ fn stash_entries(repo: &Repo) -> Result<Vec<Stashed>> {
 /// A ref whose commits cannot become commits of the monorepo stays, with a warning.
 fn flush_all(repo: &mut Repo) -> Result<Vec<String>> {
     let Some(path) = repo.workspace_path() else {
+        note_whole(repo)?;
+
         return Ok(Vec::new());
     };
 
@@ -546,6 +548,32 @@ fn flush_all(repo: &mut Repo) -> Result<Vec<String>> {
     }
 
     Ok(moved)
+}
+
+/// Notes the commits that git made while the whole monorepo is shown, which are monorepo commits
+/// as they are. They get no stand-in, so without the note the post-checkout hook of a linked
+/// worktree takes them for commits in the layout of another view and takes the checkout back.
+fn note_whole(repo: &mut Repo) -> Result<()> {
+    let mut made = Vec::new();
+
+    for (_, tip) in local_tips(repo)? {
+        let commits = unpushed(repo, tip, &made)?;
+
+        made.extend(
+            commits
+                .into_iter()
+                .filter(|(_, is_mono)| !is_mono)
+                .map(|(commit, _)| commit),
+        );
+    }
+
+    if made.is_empty() {
+        return Ok(());
+    }
+
+    let kept = note_carried(repo, &made)?;
+
+    repo.update_refs(kept)
 }
 
 /// Where a stash entry was made, which is the layout of its commits.

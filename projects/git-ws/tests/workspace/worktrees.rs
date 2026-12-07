@@ -186,3 +186,15 @@ fn a_push_works_after_the_worktree_that_last_wrote_the_hooks_is_removed() {
 
     assert_eq!(t.pushed("projects/b/main.txt"), "b2");
 }
+#[test]
+fn a_commit_made_with_the_whole_monorepo_shown_is_checked_out_with_other_worktrees() {
+    let t = Test::two_workspaces();
+
+    t.add_worktree("other", "topic");
+    t.git("ws stop");
+    t.write("projects/a/new.txt", "a2\n");
+    t.commit("change");
+    t.git("checkout -q -b more");
+
+    assert_eq!(t.git("rev-parse --abbrev-ref HEAD"), "more");
+}
