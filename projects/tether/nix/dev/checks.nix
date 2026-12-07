@@ -37,13 +37,11 @@ in {
           (host.nextest (members
             // {
               exclude = members.exclude ++ ["vcam"];
-              junit = true;
             }))
         ]
         # The shim is for Linux's V4L2 only.
         ++ lib.optional pkgs.stdenv.hostPlatform.isLinux (host.nextest {
           package = "vcam";
-          junit = true;
           run.env."CARGO_TARGET_${pkgs.stdenv.hostPlatform.rust.cargoEnvVarTarget}_RUNNER" = "${vcamRunner}";
         })
       );

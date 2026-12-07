@@ -41,15 +41,15 @@ given to a call is refused, since a crate built as another call's dependency wou
 
 ## Choosing targets
 
-| Argument     | `true`                            | A list of names           |
-| ------------ | --------------------------------- | ------------------------- |
-| `lib`        | `--lib`                           |                           |
-| `bins`       | `--bins`                          | `--bin a --bin b`         |
-| `tests`      | `--tests`                         | `--test a --test b`       |
-| `benches`    | `--benches`                       | `--bench a --bench b`     |
-| `examples`   | `--examples`                      | `--example a --example b` |
-| `allTargets` | `--all-targets`                   |                           |
-| `doc`        | `--doc`, for `test` and `nextest` |                           |
+| Argument     | `true`              | A list of names           |
+| ------------ | ------------------- | ------------------------- |
+| `lib`        | `--lib`             |                           |
+| `bins`       | `--bins`            | `--bin a --bin b`         |
+| `tests`      | `--tests`           | `--test a --test b`       |
+| `benches`    | `--benches`         | `--bench a --bench b`     |
+| `examples`   | `--examples`        | `--example a --example b` |
+| `allTargets` | `--all-targets`     |                           |
+| `doc`        | `--doc`, for `test` |                           |
 
 ```nix
 cargo.build { package = "server"; bins = [ "server" "admin" ]; }
@@ -102,23 +102,24 @@ Change the result's own derivation with `.overrideAttrs`.
 Each result is one derivation that depends on every unit it selected, so building it builds them
 all. Each unit is also on the result as a derivation of its own, so you can build or check just one:
 
-| Attribute              | `build`, `check`, `clippy`, `nextest` | `test`                             |
-| ---------------------- | ------------------------------------- | ---------------------------------- |
-| `.lib`                 | the library                           | the library, built normally        |
-| `.bins.<name>`         | a binary                              | a binary, built normally           |
-| `.examples.<name>`     | an example                            | an example, built normally         |
-| `.libTest`             | the lib's unit tests, compiled        | the lib's unit tests, run          |
-| `.binTests.<name>`     | a binary's unit tests, compiled       | a binary's unit tests, run         |
-| `.tests.<name>`        | an integration test, compiled         | an integration test, run           |
-| `.benches.<name>`      | a bench, compiled                     | a bench, run once as a test        |
-| `.exampleTests.<name>` | an example compiled as a test         | an example's tests, run            |
-| `.doctest`             | the doctests, compiled                | the doctests, run                  |
-| `.packages.<package>`  | all of the above, for each package    | all of the above, for each package |
+| Attribute              | `build`, `check`, `clippy`         | `test`                             |
+| ---------------------- | ---------------------------------- | ---------------------------------- |
+| `.lib`                 | the library                        | the library, built normally        |
+| `.bins.<name>`         | a binary                           | a binary, built normally           |
+| `.examples.<name>`     | an example                         | an example, built normally         |
+| `.libTest`             | the lib's unit tests, compiled     | the lib's unit tests, run          |
+| `.binTests.<name>`     | a binary's unit tests, compiled    | a binary's unit tests, run         |
+| `.tests.<name>`        | an integration test, compiled      | an integration test, run           |
+| `.benches.<name>`      | a bench, compiled                  | a bench, run once as a test        |
+| `.exampleTests.<name>` | an example compiled as a test      | an example's tests, run            |
+| `.doctest`             | the doctests, compiled             | the doctests, run                  |
+| `.packages.<package>`  | all of the above, for each package | all of the above, for each package |
 
-`test` runs each unit in a derivation of its own, so a failing test does not recompile anything.
-`nextest` runs all of them together in one derivation, and its attributes are the compiled
-executables. A target the call did not select is `null`, or missing from its set. With one package
-selected, the attributes sit on the result directly. With several, they are only under `.packages`.
+The `test` column is the default test runner's, which runs each unit in a derivation of its own, so
+a failing test does not recompile anything. The nextest runner runs all of them together in one
+derivation, and its attributes are the compiled executables. A target the call did not select is
+`null`, or missing from its set. With one package selected, the attributes sit on the result
+directly. With several, they are only under `.packages`.
 
 ```nix
 let
@@ -162,8 +163,8 @@ Every result also has:
 | `$out/lib`      | a `cdylib` or `staticlib`                   |
 
 A plain Rust library is compiled but not installed, as it is only useful to other Rust crates.
-`check` and `clippy` results hold nothing, and succeed when every unit does. `test` and `nextest`
-results are described in [Testing](testing.md).
+`check` and `clippy` results hold nothing, and succeed when every unit does. `test` results are
+described in [Testing](testing.md).
 
 ## `checkDeterministic`
 

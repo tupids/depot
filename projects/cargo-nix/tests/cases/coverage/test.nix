@@ -44,14 +44,6 @@ in {
     "a coverage build sees cfg(coverage_nightly)" = lib.elem "coverage_nightly" (crates true).lib.rustcArgs;
 
     "without coverage there is no coverage report" = fails (workspace.test {package = "app";}).coverage;
-    "test has no JUnit report" = fails (covering.test {package = "app";}).report;
-    "nextest without junit has no JUnit report" = fails (covering.nextest {package = "app";}).report;
-    "nextest with junit has one" =
-      !fails
-      (covering.nextest {
-        package = "app";
-        junit = true;
-      }).report;
   };
 
   checks = {

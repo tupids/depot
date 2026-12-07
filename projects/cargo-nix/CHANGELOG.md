@@ -12,3 +12,6 @@ All notable changes to cargo-nix are recorded here. The format follows
   ship a module that extends `cargo`.
 - `cargo.compileEnv`, the command line and variables to compile a crate of your own against a
   package as one of its tests, with the build scripts' output applied by its `setup`.
+- `test`'s `runner`, which hands the compiled test executables to a test runner.
+  `cargo.runners.default` runs each executable in a derivation of its own, and
+  `cargo.runners.nextest` runs them all under nextest, as `cargo.nextest` does.

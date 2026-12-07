@@ -130,7 +130,7 @@ With the same settings, every unit is the same derivation as the host's, so noth
 ### Running tests
 
 Testing for a target the host cannot run needs a `runner`, which runs each test executable, as
-cargo's `target.<triple>.runner` does. Without one, `test` and `nextest` are refused.
+cargo's `target.<triple>.runner` does. Without one, `test` is refused.
 
 ```nix
 arm = {

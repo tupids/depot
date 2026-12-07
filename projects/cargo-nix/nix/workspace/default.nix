@@ -117,6 +117,10 @@
 
     own =
       lib.mapAttrs overridable (commands shared)
+      // {
+        # The ways `test` can run its executables, documented in runners.nix.
+        runners = import ./runners.nix {inherit lib;};
+      }
       // import ./methods.nix {
         inherit
           lib

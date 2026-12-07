@@ -231,26 +231,22 @@ image = pkgs.dockerTools.buildLayeredImage {
 nix build .#image && docker load < result
 ```
 
-## Tests in CI with JUnit and coverage
+## Tests in CI with coverage
 
-`nextest` runs the tests under [cargo-nextest](https://nexte.st). With `junit = true`, its `.report`
-always builds, so CI can upload the report even when a test fails, and the check itself still fails.
+`nextest` runs the tests under [cargo-nextest](https://nexte.st), and coverage turns on for the
+workspace.
 
 ```nix
 # in checks.${system}
-tests = (cargo.extend { coverage = true; }).nextest {
-  workspace = true;
-  junit = true;
-};
+tests = (cargo.extend { coverage = true; }).nextest { workspace = true; };
 ```
 
 ```sh
-nix build .#checks.x86_64-linux.tests.report -o report       # report/junit.xml, never fails
-nix build .#checks.x86_64-linux.tests.coverage -o coverage   # coverage/lcov.info
 nix build .#checks.x86_64-linux.tests                         # fails if a test failed
+nix build .#checks.x86_64-linux.tests.coverage -o coverage   # coverage/lcov.info
 ```
 
-The tests run once: the last two reuse the report. See [Testing](testing.md).
+The coverage report reuses the run, so the tests run once. See [Testing](testing.md).
 
 ## API documentation
 

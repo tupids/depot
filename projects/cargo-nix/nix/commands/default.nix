@@ -37,7 +37,7 @@ singular one:
 : `--all-targets`.
 
 `doc`
-: `--doc`, for `test` and `nextest` only.
+: `--doc`, for `test` only.
 
 Features and how to build:
 
@@ -55,7 +55,7 @@ Features and how to build:
 : Set on the result.
 
 Any other argument is refused, including one that only another command
-takes, such as `junit` on `build`.
+takes, such as `runner` on `build`.
 
 Every result has `.override`, which runs the same command with some of its
 arguments changed. Settings change with `cargo.extend`. The commands build
@@ -216,15 +216,18 @@ shared: {
   bench = import ./bench.nix shared;
 
   /**
-  `cargo test`: compiles the selected targets as tests and runs each test
-  executable in a derivation of its own. A failing run does not recompile.
-
-  Each run is on the result, as `.libTest`, `.binTests.<name>`,
-  `.tests.<name>`, `.benches.<name>`, `.exampleTests.<name>` and `.doctest`,
-  each with `.executable`. With coverage on
-  in the workspace, `.coverage` holds `lcov.info`.
+  `cargo test`: compiles the selected targets as tests and has a runner run
+  them. The default runner, `cargo.runners.default`, runs each test
+  executable in a derivation of its own, so a failing run does not
+  recompile. The result is the runner's, and with coverage on in the
+  workspace, `.coverage` holds `lcov.info`.
 
   # Inputs
+
+  `runner`
+  : How the tests run, as one of [`cargo.runners`](#test-runners) called
+    with its arguments, such as `cargo.runners.nextest { config = ./nextest.toml; }`.
+    Default `cargo.runners.default {}`.
 
   `testArgs`
   : Passed to every test executable.
@@ -259,32 +262,10 @@ shared: {
   test = import ./test.nix shared;
 
   /**
-  `cargo nextest run`: compiles the same executables as `test`, doctests
-  included, and runs them all under nextest in one derivation. Reports a
-  nextest profile writes land in `$out/nextest/<profile>/`.
-
-  # Inputs
-
-  `config`
-  : A nextest configuration file.
-
-  `flags`
-  : Passed to `cargo nextest run`, such as `[ "-E" "test(api)" ]`.
-
-  `testArgs`
-  : Passed to every test executable.
-
-  `run`
-  : As for `test`: where the tests run.
-
-  `junit`
-  : Splits the run so CI gets JUnit whether or not the tests pass.
-    `.report` runs every test and always builds, holding `junit.xml`,
-    `exit-code` and `output.log`. The result fails only when the tests
-    did. Default `false`.
-
-  `coverageIgnore`
-  : As for `test`.
+  `cargo nextest run`: `test` with the runner
+  [`cargo.runners.nextest`](#cargo.runners.nextest), which runs every test
+  executable, doctests included, under nextest in one derivation. It takes
+  `test`'s arguments, and the runner's `config` and `flags`.
 
   # Example
 
@@ -292,12 +273,7 @@ shared: {
   checks.${system}.tests = cargo.nextest {
     workspace = true;
     config = ./.config/nextest.toml;
-    junit = true;
   };
-
-  # In CI: always get the report, then fail if a test did.
-  #   nix build .#checks.x86_64-linux.tests.report -o report
-  #   nix build .#checks.x86_64-linux.tests
   ```
   */
   nextest = import ./nextest.nix shared;
