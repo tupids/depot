@@ -190,10 +190,10 @@ fn hook_of_the_user_is_not_written_over() {
     let t = Test::two_workspaces();
     let own = "#!/bin/sh\nexit 0\n";
 
-    t.write(".git/hooks/prepare-commit-msg", own);
+    t.write(".git/hooks/pre-rebase", own);
 
     assert!(t.fails("ws switch projects/c").contains("has its own hook"));
-    assert_eq!(t.read(".git/hooks/prepare-commit-msg"), own);
+    assert_eq!(t.read(".git/hooks/pre-rebase"), own);
     assert_eq!(t.read("main.txt"), "b\n");
 }
 
@@ -429,17 +429,26 @@ fn empty_folder_goes_with_its_project() {
     assert!(!t.exists(".modules"));
 }
 
+/// The action at the end of a line of `git ws op log`. The column of the time before it is as wide
+/// as its widest entry, such as "12 seconds ago".
+fn action_of(line: &str) -> &str {
+    line.split_once(" ago ").unwrap().1.trim_start()
+}
+
 /// Kills `git ws switch projects/c` with `kill -9` when it starts the git command whose
 /// arguments match `pattern`, then checks that `git ws repair` puts everything back.
 fn kill_switch_at(pattern: &str) {
     let t = Test::two_workspaces();
 
     t.write("local.txt", "local\n");
-    t.commit("local");
+    t.commit_in_view("local");
     t.write("main.txt", "b-work\n");
     t.write(".env", "b-env\n");
     t.write("new.txt", "new\n");
     t.git("add -N new.txt");
+
+    // The op log gets the entry of the commit now, which the switch would write before it starts.
+    t.git("ws status");
 
     let status = t.status();
     let refs = t.git("for-each-ref");
@@ -479,6 +488,14 @@ fn kill_switch_at(pattern: &str) {
     assert!(t.fails("fetch origin").contains("did not finish"));
     assert!(t.fails("ws status").contains("git ws repair"));
 
+    // Plain git still reads the clone, and only a move of a branch waits for the repair.
+    t.git("status");
+    t.git("log -1");
+    assert!(
+        t.fails("commit -q --allow-empty -m x")
+            .contains("git ws repair")
+    );
+
     t.git("ws repair");
 
     assert_eq!(t.status(), status);
@@ -495,7 +512,7 @@ fn kill_switch_at(pattern: &str) {
 
 #[test]
 fn switch_killed_before_the_branches_move_is_undone() {
-    kill_switch_at("*\"notes --ref\"*");
+    kill_switch_at("*\" add -f -m \"*");
 }
 
 #[test]
@@ -532,7 +549,7 @@ fn switch_goes_back_to_the_view_that_was_shown_before() {
         "{lines:?}"
     );
     assert!(lines[0].starts_with("@{0}  *  "), "{lines:?}");
-    assert!(lines[0].ends_with(" ago  switch *"), "{lines:?}");
+    assert_eq!(action_of(&lines[0]), "switch *", "{lines:?}");
     assert_eq!(lines[0].find(rev), lines[2].find(rev));
 
     // A dash is the view before this one, and a second dash goes forth again.
@@ -642,11 +659,11 @@ fn op_log_has_the_commit_that_a_push_makes() {
             .ends_with("refs/ws/state@{0}: commit")
     );
 
-    // Git does not show the commit of the push before the push.
+    // The hook flushed the commit, so git shows the commit of the push before the push.
     let commit = t.oplog(REV)[0].clone();
 
     assert!(t.lines("ws status")[0].ends_with(&format!("  {}  main", &commit[..7])));
-    assert_ne!(t.head(), commit);
+    assert_eq!(t.head(), commit);
     t.git("push -q");
     assert_eq!(t.head(), commit);
     assert_eq!(t.oplog(ACTION), ["commit"]);
@@ -660,12 +677,13 @@ fn op_log_lists_past_a_branch_that_cannot_be_pushed() {
         ".workspace.toml",
         &format!("{WORKSPACE_B}\"x\" = \"nope\"\n"),
     );
-    t.commit("maps nothing");
+    t.commit_in_view("maps nothing");
+    t.git("ws status");
     t.git("branch broken");
 
     // Git has no hook for a reset, so the next command that reads the log writes its entry.
     t.git("reset -q --hard HEAD~1");
-    assert_eq!(t.oplog(ACTION), ["reset", "commit"]);
+    assert_eq!(t.oplog(ACTION)[0], "reset");
     assert_eq!(t.oplog(REV)[0], t.head());
 }
 
@@ -692,31 +710,25 @@ fn op_restore_checks_a_commit_out_without_its_branch_that_has_moved_on() {
 }
 
 #[test]
-fn op_restore_of_a_commit_that_is_not_pushed_and_has_no_branch_needs_the_whole_monorepo() {
+fn op_restore_brings_back_a_commit_that_is_not_pushed_without_its_branch() {
     let t = Test::new();
 
     // With a .workspace.toml at the root, a commit of the monorepo has one at its top too.
     t.upstream(".workspace.toml", "[mappings]\n");
     t.clone("projects/b");
     t.write("main.txt", "b2\n");
-    t.commit("one");
+    t.commit_in_view("one");
+    t.git("ws status");
     t.write("main.txt", "b3\n");
-    t.commit("two");
-
-    assert!(t.fails("ws op restore @{1}").contains("cannot be shown"));
-    assert_eq!(t.read("main.txt"), "b3\n");
-    assert_eq!(t.status(), ["## main...origin/main [ahead 2]"]);
-
-    t.git("ws switch *");
-    t.git("ws op restore @{2}");
+    t.commit_in_view("two");
+    t.git("ws op restore @{1}");
     assert_eq!(t.read("main.txt"), "b2\n");
 
     // The branch of the entry has moved on, so its commit comes back without a branch.
     assert_eq!(t.status(), ["## HEAD (no branch)"]);
 
-    // The whole monorepo has no mappings that its files could ask to change.
-    assert!(!t.says("ws op restore -").contains("other mappings"));
-    assert_eq!(t.read("projects/b/main.txt"), "b3\n");
+    t.git("ws switch *");
+    assert_eq!(t.read("projects/b/main.txt"), "b2\n");
 }
 
 #[test]
@@ -827,7 +839,7 @@ fn op_log_entry_keeps_the_head_it_was_on() {
 
     assert!(lines[0].contains("  detached  "), "{lines:?}");
     assert!(lines[1].contains("  main  "), "{lines:?}");
-    assert!(lines[0].contains(" ago  checkout "), "{lines:?}");
+    assert!(action_of(&lines[0]).starts_with("checkout "), "{lines:?}");
 
     t.git("ws op restore -");
     assert_eq!(t.status(), ["## main...origin/main"]);
@@ -915,37 +927,11 @@ fn switch_takes_a_location_from_the_top_of_the_monorepo() {
 }
 
 #[test]
-fn flush_makes_the_branch_ready_to_be_pushed_without_pushing() {
+fn commit_can_be_amended() {
     let t = Test::workspace("b");
 
     t.write("main.txt", "b2\n");
     t.commit("change");
-
-    let made = t.head();
-
-    assert!(t.says("ws flush").contains("main is ready to be pushed"));
-
-    // The branch sits on the commit of the monorepo now, and the files are as they were.
-    let flushed = t.head();
-
-    assert_ne!(flushed, made);
-    assert_eq!(t.read("main.txt"), "b2\n");
-    assert_eq!(t.status(), ["## main...origin/main [ahead 1]"]);
-    assert!(t.says("ws flush").contains("ready to be pushed already"));
-
-    t.git("push -q");
-    assert_eq!(t.tip("main"), flushed);
-    assert_eq!(t.changed(), ["projects/b/main.txt"]);
-    t.assert_settled();
-}
-
-#[test]
-fn commit_can_be_amended_after_a_flush() {
-    let t = Test::workspace("b");
-
-    t.write("main.txt", "b2\n");
-    t.commit("change");
-    t.git("ws flush");
 
     t.write("main.txt", "b3\n");
     t.git("add -A");
@@ -953,37 +939,6 @@ fn commit_can_be_amended_after_a_flush() {
     t.git("push -q");
     assert_eq!(t.pushed("projects/b/main.txt"), "b3");
     assert_eq!(t.pushed_subjects(2), ["change", "init"]);
-}
-
-#[test]
-fn flush_takes_another_branch_or_all_of_them() {
-    let t = Test::workspace("b");
-
-    t.git("checkout -q -b one");
-    t.write("main.txt", "one\n");
-    t.commit("one");
-    t.git("checkout -q -b two");
-    t.write("main.txt", "two\n");
-    t.commit("two");
-    t.git("checkout -q main");
-
-    let one = t.git("rev-parse one");
-    let two = t.git("rev-parse two");
-
-    t.git("ws flush -b one");
-    assert_ne!(t.git("rev-parse one"), one);
-    assert_eq!(t.git("rev-parse two"), two);
-
-    t.git("ws flush --all");
-    assert_ne!(t.git("rev-parse two"), two);
-    assert_eq!(t.git("rev-parse two~1"), t.git("rev-parse one"));
-
-    t.git("push -q origin two");
-    assert_eq!(t.tip("two"), t.git("rev-parse two"));
-    assert!(
-        t.fails("ws flush -b nope")
-            .contains("there is no branch nope")
-    );
 }
 
 /// A workspace of the monorepo's root, which leaves the folders of the projects out.
@@ -1112,12 +1067,18 @@ fn folder_that_is_left_out_can_still_be_mapped() {
 }
 
 #[test]
-fn commit_into_a_folder_that_is_left_out_cannot_be_pushed() {
+fn commit_into_a_folder_that_is_left_out_is_refused() {
     let t = root_workspace();
 
     t.write("projects/new/file.txt", "new\n");
-    t.commit("new");
+    t.git("add -A");
+    assert!(
+        t.fails("commit -q -m new")
+            .contains("projects/new is left out")
+    );
 
+    // A commit made with the hooks off gets as far as the push.
+    t.commit_in_view("new");
     assert!(t.fails("push").contains("projects/new is left out"));
 }
 

@@ -5,7 +5,7 @@ use std::io::Write;
 use std::path::Path;
 use std::process::Command;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, anyhow, bail};
 use gix::ObjectId;
 use gix::refs::transaction::RefEdit;
 use toml_edit::{Array, DocumentMut, TableLike, Value};
@@ -20,10 +20,10 @@ use crate::layout::{
     shown_path, stored, with_local,
 };
 use crate::oplog::{self, DateFormat, HeadState, OplogEntry, QUIET, read_view, undone, view_spec};
-use crate::push::{CARRIED, mono_of, to_mono};
+use crate::push::{CARRIED, brought, mono_of, read_carried, to_mono};
 use crate::repo::{
-    HEADS, LAYOUT, MONO, Paint, Repo, delete_ref, git_command, paint, parse_id, print_lines, run,
-    set_ref, step, top_dir, trace, workspace_dir, worktree,
+    HEADS, LAYOUT, MONO, Paint, Repo, delete_ref, git_command, paint, parse_id, print_lines,
+    report, run, set_ref, step, top_dir, trace, workspace_dir, worktree,
 };
 
 /// The .workspace.toml text that the project at `path` is laid out by on the monorepo commit
@@ -99,7 +99,6 @@ pub fn switch_to(path: Option<String>, edited: Option<Vec<u8>>) -> Result<()> {
 
     // A commit that is not pushed was made in the old layout. Here it becomes the monorepo
     // commit that a push would make of it, which every layout can show.
-    // shortcut: only branches are handled. A commit on a detached HEAD keeps its old layout.
     for (name, tip) in repo.refs("refs/heads/")? {
         let (mono, _) = to_mono(&mut repo, tip, old.as_deref())?;
 
@@ -115,6 +114,33 @@ pub fn switch_to(path: Option<String>, edited: Option<Vec<u8>>) -> Result<()> {
         }
 
         tips.push(mono);
+    }
+
+    // `catch_up` has turned HEAD without a branch and the stash entries into monorepo commits
+    // already. Their commits that are not pushed need stand-ins in the new layout too.
+    if repo.git.head_name()?.is_none() {
+        if let Some(old) = &old
+            && flushed(&mut repo, head, old)?.is_some()
+        {
+            bail!(
+                "HEAD is on {}, which is still in the layout of the view. Run `git ws status` to turn it into a commit of the monorepo",
+                head.to_hex_with_len(8)
+            );
+        }
+
+        tips.push(head);
+    }
+
+    let entries = stash_entries(&repo)?;
+    let made = stashed_in_view(&repo, &entries, old.as_deref())?;
+
+    // shortcut: an entry that was made in another view keeps that layout. Only an entry of an
+    // earlier version of this program can be one, because `catch_up` turns every entry of the
+    // view into commits of the monorepo before a switch.
+    for (entry, made) in entries.iter().zip(made) {
+        if made == Stash::Monorepo {
+            tips.push(entry.commit);
+        }
     }
 
     let text = match (&path, edited) {
@@ -313,81 +339,312 @@ fn note_carried(repo: &Repo, carried: &[ObjectId]) -> Result<Vec<RefEdit>> {
     Ok(kept)
 }
 
-/// `git ws flush`: turns the commits of a branch that are not pushed into the monorepo commits
-/// that a push would make of them, and moves the branch onto them. The files stay as they are.
-/// `branch` names another branch than the one that is checked out, and `all` takes every local
-/// branch.
-pub fn flush(branch: Option<&str>, all: bool) -> Result<()> {
-    let mut repo = Repo::new(&workspace_dir()?)?;
-
+/// Flushes the local branch `rev`, or the branch that is checked out, or HEAD without a branch.
+/// A commit that is not flushed is in the layout of the view, and git only wrote it a moment ago.
+fn flush_named(repo: &mut Repo, rev: Option<&str>) -> Result<()> {
     let Some(path) = repo.workspace_path() else {
-        step("the whole monorepo is shown, so every commit is ready to be pushed");
-
         return Ok(());
     };
 
-    let branches = if all {
-        repo.refs("refs/heads/")?
-    } else {
-        let name = match branch {
-            Some(branch) => format!("refs/heads/{branch}"),
-            None => repo
-                .git
-                .head_name()?
-                .context("no branch is checked out. Name one with -b, or take all with --all")?
-                .as_bstr()
-                .to_string(),
-        };
-        let tip = repo
-            .find_ref(&name)?
-            .with_context(|| format!("there is no branch {}", short_branch(&name)))?;
+    let target = match rev {
+        // A commit or a remote branch in front of the colon has nothing to move.
+        Some(rev) => {
+            let name = format!("refs/heads/{rev}");
 
-        vec![(name, tip)]
-    };
-
-    let mut tips = Vec::new();
-    let mut moves = Vec::new();
-
-    for (name, tip) in branches {
-        let short = short_branch(&name);
-
-        // With --all such a branch stays where it is, as it does at a switch.
-        let Some(mono) = mono_of(&mut repo, tip, Some(&path))? else {
-            if all {
-                continue;
-            }
-
-            bail!("{short} is not built on a commit of the workspace");
-        };
-
-        if mono != tip {
-            step(&format!(
-                "{short} is ready to be pushed, at {}",
-                mono.to_hex_with_len(7)
-            ));
-            moves.push(set_ref(&name, mono, Some(tip))?);
-            tips.push(mono);
+            repo.find_ref(&name)?.map(|tip| (name, tip))
         }
-    }
+        None => {
+            let name = match repo.git.head_name()? {
+                Some(name) => name.as_bstr().to_string(),
+                None => "HEAD".to_string(),
+            };
 
-    if moves.is_empty() {
-        step("every commit is ready to be pushed already");
+            Some((name, repo.git.head_id()?.detach()))
+        }
+    };
 
+    let Some((name, tip)) = target else {
         return Ok(());
+    };
+
+    let Some(mono) = flushed(repo, tip, &path)? else {
+        return Ok(());
+    };
+
+    move_onto(repo, &path, vec![(name, tip, mono)], &[])
+}
+
+/// The monorepo commit that `commit` becomes, or None if it is one already. None as well for a
+/// commit that is not built on a commit of the workspace, which stays where it is, as at a switch.
+fn flushed(repo: &mut Repo, commit: ObjectId, path: &str) -> Result<Option<ObjectId>> {
+    // Only a monorepo commit has a stand-in. This saves reading the notes for most refs.
+    if repo.find_ref(&format!("refs/replace/{commit}"))?.is_some() {
+        return Ok(None);
     }
 
-    let (replace, carried) = not_pushed(&repo, &tips, &path)?;
+    Ok(mono_of(repo, commit, Some(path))?.filter(|mono| *mono != commit))
+}
+
+/// Moves each ref of `moves` from its commit onto its monorepo commit. Those and the monorepo
+/// commits `more` get stand-ins in the layout of the project at `path` first.
+fn move_onto(
+    repo: &mut Repo,
+    path: &str,
+    moves: Vec<(String, ObjectId, ObjectId)>,
+    more: &[ObjectId],
+) -> Result<()> {
+    let mut monos: Vec<ObjectId> = moves.iter().map(|(_, _, mono)| *mono).collect();
+
+    monos.extend(more);
+
+    let (replace, carried) = not_pushed(repo, &monos, path)?;
+    let mut edits = Vec::new();
+
+    for (name, tip, mono) in moves {
+        edits.push(set_ref(&name, mono, Some(tip))?);
+    }
 
     // The stand-ins come first. A branch on a commit without one would show the files of the
     // whole monorepo.
     repo.update_packed_refs(replace)?;
-    moves.extend(note_carried(&repo, &carried)?);
-
-    repo.update_refs(moves)
+    edits.extend(note_carried(repo, &carried)?);
+    repo.update_refs(edits)
 }
 
-fn short_branch(name: &str) -> &str {
-    name.strip_prefix("refs/heads/").unwrap_or(name)
+/// HEAD without a branch, and every branch, each with its commit. These are the refs where git
+/// writes commits.
+fn local_tips(repo: &Repo) -> Result<Vec<(String, ObjectId)>> {
+    let mut tips = repo.refs("refs/heads/")?;
+
+    if repo.git.head_name()?.is_none() {
+        tips.push(("HEAD".to_string(), repo.git.head_id()?.detach()));
+    }
+
+    Ok(tips)
+}
+
+const STASH_REF: &str = "refs/stash";
+
+/// An entry of `git stash list`.
+struct Stashed {
+    commit: ObjectId,
+    message: String,
+
+    /// When it was made, in seconds since 1970.
+    time: i64,
+}
+
+/// The entries of `git stash list`, the oldest first.
+fn stash_entries(repo: &Repo) -> Result<Vec<Stashed>> {
+    let Some(stash) = repo.git.try_find_reference(STASH_REF)? else {
+        return Ok(Vec::new());
+    };
+
+    let mut log = stash.log_iter();
+    let Some(lines) = log.rev()? else {
+        return Ok(Vec::new());
+    };
+
+    let mut entries = Vec::new();
+
+    for line in lines {
+        let line = line.map_err(|error| anyhow!("cannot read the stash list: {error}"))?;
+
+        entries.push(Stashed {
+            commit: line.new_oid,
+            message: line.message.to_string(),
+            time: line.signature.time.seconds,
+        });
+    }
+
+    entries.reverse();
+
+    Ok(entries)
+}
+
+/// Turns every commit that git wrote in the layout of the view into the commit of the monorepo
+/// that a push would make of it. These are the commits under HEAD, the branches and the stash
+/// entries. A stash entry is made on the commit that was checked out, so `git stash pop` in
+/// another view would read the two in different layouts. Returns the names of the refs that moved.
+/// A ref whose commits cannot become commits of the monorepo stays, with a warning.
+fn flush_all(repo: &mut Repo) -> Result<Vec<String>> {
+    let Some(path) = repo.workspace_path() else {
+        return Ok(Vec::new());
+    };
+
+    let mut moves = Vec::new();
+
+    for (name, tip) in local_tips(repo)? {
+        match flushed(repo, tip, &path) {
+            Ok(Some(mono)) => moves.push((name, tip, mono)),
+            Ok(None) => {}
+            Err(error) => report(&error.context(format!(
+                "{} stays in the layout of the view, and a push refuses it",
+                name.strip_prefix("refs/heads/").unwrap_or(&name)
+            ))),
+        }
+    }
+
+    let entries = stash_entries(repo)?;
+    let in_view = stashed_in_view(repo, &entries, Some(&path))?;
+    let mut stash = Vec::new();
+    let mut changed = Vec::new();
+
+    for (index, entry) in entries.iter().enumerate() {
+        let shown = entries.len() - 1 - index;
+        let mono = match in_view[index] {
+            Stash::Here => flushed(repo, entry.commit, &path).unwrap_or_else(|error| {
+                report(&error.context(format!(
+                    "stash@{{{shown}}} stays in the layout of the view, so a `git stash pop` in another view takes it apart"
+                )));
+
+                None
+            }),
+            Stash::Monorepo | Stash::Elsewhere => None,
+        };
+
+        changed.extend(mono);
+        stash.push((mono.unwrap_or(entry.commit), entry.message.clone()));
+    }
+
+    let moved = moves.iter().map(|(name, _, _)| name.clone()).collect();
+
+    if moves.is_empty() && changed.is_empty() {
+        return Ok(moved);
+    }
+
+    move_onto(repo, &path, moves, &changed)?;
+
+    if !changed.is_empty() {
+        rewrite_stash(entries.len(), &stash)?;
+    }
+
+    Ok(moved)
+}
+
+/// Where a stash entry was made, which is the layout of its commits.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Stash {
+    /// In the view at the path that `stashed_in_view` was given. Its commits may be in the layout
+    /// of that view.
+    Here,
+
+    /// In the monorepo layout already: made while the whole monorepo was shown, or turned into
+    /// commits of the monorepo since.
+    Monorepo,
+
+    /// In another view. It is left as it is, because only that view can read it.
+    Elsewhere,
+}
+
+/// Where each of the stash entries `entries` was made, for the clone that shows the project at
+/// `path` with its layout now. The op log has the view that was shown when an entry was made.
+fn stashed_in_view(repo: &Repo, entries: &[Stashed], path: Option<&str>) -> Result<Vec<Stash>> {
+    if entries.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let carried = read_carried(repo)?;
+    let log = oplog::entries(repo)?;
+    let view = match path {
+        Some(path) => Some(
+            repo.git
+                .write_blob(view_spec(path, &repo.layout())?)?
+                .detach(),
+        ),
+        None => None,
+    };
+    let mut found = Vec::new();
+
+    for entry in entries {
+        // The op log is the newest first. Every change of the view writes the view before it
+        // first, so an entry older than the whole op log was made in its oldest view, and one in
+        // a clone without an op log in the view that is shown.
+        let then = log
+            .iter()
+            .find(|state| state.time.seconds <= entry.time)
+            .or(log.last())
+            .map_or(view, |state| state.view);
+        let here = then == view;
+
+        let made = if brought(repo, &carried, entry.commit)? || (here && path.is_none()) {
+            Stash::Monorepo
+        } else if here {
+            Stash::Here
+        } else {
+            Stash::Elsewhere
+        };
+
+        found.push(made);
+    }
+
+    Ok(found)
+}
+
+/// Writes the stash list again as `stash`, the oldest first, over the `count` entries it has.
+/// Git keeps the list as the reflog of refs/stash. The new entries go on top before the old ones
+/// are dropped, so a kill in between leaves both and loses none.
+fn rewrite_stash(count: usize, stash: &[(ObjectId, String)]) -> Result<()> {
+    let top = top_dir()?;
+
+    for (commit, message) in stash {
+        worktree(
+            &top,
+            &["stash", "store", "-q", "-m", message, &commit.to_string()],
+        )?;
+    }
+
+    let oldest = format!("stash@{{{}}}", stash.len());
+
+    for _ in 0..count {
+        worktree(&top, &["stash", "drop", "-q", &oldest])?;
+    }
+
+    Ok(())
+}
+
+/// Catches up with what git did while the hooks of the workspace did not run: with
+/// `core.hooksPath` set, from a tool that runs no hooks, or after a hook failed. Hooks that are
+/// missing or start another program are written again, and commits that git wrote in the layout
+/// of the view become commits of the monorepo. Every `git ws` command runs this first, and it
+/// only warns, so the command goes on.
+pub fn catch_up(dir: &str) {
+    let caught = || -> Result<()> {
+        let mut repo = Repo::new(dir)?;
+
+        // A plain clone has no hooks of a workspace to write.
+        if repo.config("ws.replace").is_none() || journal::half_switched(dir) {
+            return Ok(());
+        }
+
+        if repo.config("core.hooksPath").is_some() {
+            step(
+                "warning: core.hooksPath is set, so git runs none of the hooks of the workspace. Each `git ws` command catches up with what git did",
+            );
+        }
+
+        install(&mut repo)?;
+
+        let moved = flush_all(&mut repo)?;
+
+        if !moved.is_empty() {
+            let names: Vec<&str> = moved
+                .iter()
+                .map(|name| name.strip_prefix("refs/heads/").unwrap_or(name))
+                .collect();
+
+            step(&format!(
+                "git made commits on {} without the hooks of the workspace. They are commits of the monorepo now",
+                names.join(", ")
+            ));
+        }
+
+        Ok(())
+    };
+
+    if let Err(error) = caught() {
+        report(&error.context("git ws could not catch up with what git did without its hooks"));
+    }
 }
 
 /// `git ws op log`: the states that the clone has shown, the newest first. `count` is how many
@@ -719,31 +976,59 @@ fn commit_named(
 /// repository outside the monorepo. Its parent is the monorepo commit, which brings the history
 /// of the monorepo with its own hashes. With `squash` it has no parent, and nothing of the
 /// monorepo but the view goes along. A `Git-Workspace:` line at the end of its message names the
-/// monorepo commit and the view, as `from` takes them. shortcut: no ref keeps the commit, so git
-/// prunes it after two weeks. Upgrade with a ref if it has to stay in the clone.
-pub fn materialize(from: Option<&str>, squash: bool) -> Result<()> {
+/// monorepo commit and the view, as `from` takes them. A push through origin sends the commit as
+/// it is.
+/// `allow_dirty` goes on with changed files, and `allow_local` lays the view out by the
+/// checkout's own mappings and an uncommitted .workspace.toml.
+pub fn materialize(
+    from: Option<&str>,
+    squash: bool,
+    allow_dirty: bool,
+    allow_local: bool,
+) -> Result<()> {
     let mut repo = Repo::new(&workspace_dir()?)?;
     let top = top_dir()?;
 
+    // The commit only has what is committed, so changed files would silently be left out.
+    if !allow_dirty && !worktree(&top, &["status", "--porcelain"])?.is_empty() {
+        bail!(
+            "this workspace has changed or untracked files, which the commit leaves out. Commit them, or pass --allow-dirty"
+        );
+    }
+
+    let (rev, name) = split(from.unwrap_or_default());
+
+    flush_named(&mut repo, rev)?;
     oplog::sync(&mut repo)?;
 
     let now = oplog::current(&mut repo)?;
-    let (rev, name) = split(from.unwrap_or_default());
     let commit = commit_named(&mut repo, &top, rev, &now)?;
     let shown = repo.workspace_path();
+    let short = commit.to_hex_with_len(7);
 
-    // Without a name it is the view that the clone shows, laid out as it is now.
-    let view = match from {
-        None => shown.map(|location| (location, repo.layout())),
+    // Without a name it is the view that the clone shows.
+    let location = match from {
+        None => shown.clone().map(|location| (location, None)),
         Some(_) => match named(&repo, &top, &now, name)?.0 {
             Named::Unfiltered => None,
             Named::View(view) => {
                 let (location, text) = read_view(&repo, view)?;
 
-                Some((location, parse_mappings(&text).into()))
+                Some((location, Some(text)))
             }
-            Named::Location(location) => {
-                let text = asked_layout(
+            Named::Location(location) => Some((location, None)),
+        },
+    };
+
+    let view = match location {
+        None => None,
+        Some((location, _)) if allow_local && from.is_none() => Some((location, repo.layout())),
+        Some((location, Some(text))) if allow_local => {
+            Some((location, parse_mappings(&text).into()))
+        }
+        Some((location, _)) => {
+            let text = if allow_local {
+                asked_layout(
                     &repo,
                     &top,
                     shown.as_deref(),
@@ -751,16 +1036,24 @@ pub fn materialize(from: Option<&str>, squash: bool) -> Result<()> {
                     &location,
                     commit,
                     commit == now.rev,
-                )?;
+                )?
+            } else {
+                let toml = repo
+                    .entry(commit, &join(&location, ".workspace.toml"))?
+                    .with_context(|| {
+                        format!(
+                            "/{location} has no .workspace.toml in {short}. --allow-local lays it out by {LOCAL}"
+                        )
+                    })?;
 
-                repo.check_workspace_toml(commit, &text)?;
+                repo.read_blob(toml.oid)?
+            };
 
-                Some((location, parse_mappings(&text).into()))
-            }
-        },
+            repo.check_workspace_toml(commit, &text)?;
+
+            Some((location, parse_mappings(&text).into()))
+        }
     };
-
-    let short = commit.to_hex_with_len(7);
 
     let (tree, what) = match view {
         Some((location, layout)) => {
@@ -795,6 +1088,9 @@ pub fn materialize(from: Option<&str>, squash: bool) -> Result<()> {
     let parents = if squash { Vec::new() } else { vec![commit] };
     let made = repo.rewrite_as(commit, tree, &parents, Some(&message))?;
 
+    // The note says that the commit is in the layout of the monorepo, so a push through origin
+    // sends it as it is.
+    repo.update_refs(note_carried(&repo, &[made])?)?;
     print_lines(&[made.to_string()]);
 
     Ok(())
@@ -892,6 +1188,7 @@ pub fn switch(spec: Option<&str>) -> Result<()> {
     let mut lock = journal::lock()?;
 
     journal::refuse_half_switched(&dir)?;
+    catch_up(&dir);
 
     let mut repo = Repo::new(&dir)?;
     let top = top_dir()?;
@@ -962,6 +1259,7 @@ fn restore_entry(
     let mut lock = journal::lock()?;
 
     journal::refuse_half_switched(&dir)?;
+    catch_up(&dir);
 
     let mut repo = Repo::new(&dir)?;
     let top = top_dir()?;
@@ -1413,6 +1711,48 @@ pub fn sparse_exclude(pattern: &str, remove: bool, local: bool, shared: bool) ->
     })
 }
 
+/// Applies the stash that `--autostash` made for a pull, a merge or a rebase, which git would
+/// apply after this hook. Git made it on top of the commit before, and the new layout changes how
+/// that commit is shown. So it is applied while both are still shown in the old layout, and the
+/// switch carries the changes along. A stash that conflicts is kept in `git stash list`.
+fn apply_autostash(repo: &Repo, top: &str) -> Result<()> {
+    let dir = Path::new(&repo.dir);
+    let files = [
+        dir.join("rebase-merge/autostash"),
+        dir.join("rebase-apply/autostash"),
+    ];
+    let found = files
+        .iter()
+        .find_map(|file| Some((std::fs::read_to_string(file).ok()?, file)));
+
+    // Git forgets the stash first, so that it does not apply it a second time.
+    let stash = match found {
+        Some((stash, file)) => {
+            std::fs::remove_file(file)?;
+
+            stash.trim().to_string()
+        }
+        None => {
+            let Some(stash) = repo.find_ref("MERGE_AUTOSTASH")? else {
+                return Ok(());
+            };
+
+            repo.output(&["update-ref", "-d", "MERGE_AUTOSTASH"], None)?;
+
+            stash.to_string()
+        }
+    };
+
+    if worktree(top, &["stash", "apply", "-q", &stash]).is_err() {
+        worktree(top, &["stash", "store", "-m", "autostash", &stash])?;
+        bail!(
+            "the changes that git set aside conflict, and are kept in `git stash list`. Resolve the conflicts, then run `git ws switch`"
+        );
+    }
+
+    Ok(())
+}
+
 /// Lays the workspace out again if a merge, a rebase or a checkout brought another
 /// .workspace.toml. It runs in the top folder of the checked out files.
 fn follow_files(repo: &Repo) -> Result<()> {
@@ -1429,6 +1769,7 @@ fn follow_files(repo: &Repo) -> Result<()> {
     }
 
     step("the mappings have changed, laying the workspace out again");
+    apply_autostash(repo, &top_dir()?)?;
 
     // Git points these at its own files for a hook, as paths from this folder. The switch
     // runs git in other folders, where they would lead nowhere.
@@ -1448,21 +1789,20 @@ fn follow_files(repo: &Repo) -> Result<()> {
 /// Runs after a merge, a rebase and a checkout, in the top folder of the checked out files. The
 /// op log gets an entry for what git did.
 pub fn follow(dir: &str) -> Result<()> {
-    follow_files(&Repo::from_client_hook(dir)?)?;
-
-    oplog::sync(&mut Repo::from_client_hook(dir)?)
-}
-
-/// Runs after a commit, which the op log gets an entry for. A rebase makes many commits, and its
-/// entry is written once at its end by `follow`.
-pub fn committed(dir: &str) -> Result<()> {
-    let rebasing = ["rebase-merge", "rebase-apply"]
-        .iter()
-        .any(|name| Path::new(dir).join(name).exists());
-
-    if rebasing {
+    // A switch that was killed is put back by `git ws repair`, which reads the clone as the
+    // switch left it.
+    if journal::half_switched(dir) {
         return Ok(());
     }
+
+    let mut repo = Repo::from_client_hook(dir)?;
+
+    // Git has made the commits already, so a failure only warns, and the push refuses them.
+    if let Err(error) = flush_all(&mut repo) {
+        report(&error.context("the commits stay in the layout of the view"));
+    }
+
+    follow_files(&repo)?;
 
     oplog::sync(&mut Repo::from_client_hook(dir)?)
 }

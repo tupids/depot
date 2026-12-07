@@ -80,15 +80,26 @@ pub fn adopt(repo: &Repo, was: &str) -> Result<()> {
 }
 
 /// The hooks of a workspace that git runs in the clone itself.
-const CLIENT_HOOKS: [&str; 7] = [
+const CLIENT_HOOKS: [&str; 4] = [
     "reference-transaction",
     "post-checkout",
-    "post-commit",
-    "post-merge",
-    "post-rewrite",
-    "prepare-commit-msg",
     "pre-rebase",
+    "post-rewrite",
 ];
+
+/// Hooks that earlier versions of this program wrote. The reference-transaction hook does their
+/// work now.
+const OLDER_HOOKS: [&str; 3] = ["post-commit", "post-merge", "prepare-commit-msg"];
+
+/// The hooks in the git directory `dir` that an earlier version of this program wrote. A hook of
+/// the same name that the user wrote is not among them.
+fn older_hooks(dir: &str) -> Vec<PathBuf> {
+    OLDER_HOOKS
+        .iter()
+        .map(|name| Path::new(dir).join("hooks").join(name))
+        .filter(|file| std::fs::read_to_string(file).is_ok_and(|had| had.contains(" git-hook ")))
+        .collect()
+}
 
 /// What `run` would change in the clone, as git commands. Nothing is changed.
 fn plan(repo: &mut Repo, run: impl Fn(&mut Repo) -> Result<()>) -> Result<Vec<String>> {
@@ -306,6 +317,10 @@ fn remove_files(dir: &str) -> Result<()> {
         remove_file(&Path::new(dir).join("hooks").join(name))?;
     }
 
+    for file in older_hooks(dir) {
+        remove_file(&file)?;
+    }
+
     for name in ["pre-receive", "post-receive"] {
         remove_file(&Path::new(dir).join("ws-hooks").join(name))?;
     }
@@ -436,9 +451,20 @@ fn program() -> Result<PathBuf> {
     Ok(link.unwrap_or(exe))
 }
 
-/// The hooks of a workspace, each as its file and its script. They start this program with the
-/// words `me`.
-fn hook_scripts(repo: &Repo, me: &str) -> Vec<(PathBuf, String)> {
+/// The script of a hook that git runs in the clone. `filter` decides in the shell whether the hook
+/// has anything to do, and `run` starts this program, which is at `exe`. Only exit code 1 of the
+/// program, a refusal, stops git. Without the program, or after a crash or a kill, git goes on and
+/// the next `git ws` command catches up.
+fn client_hook(exe: &str, filter: &str, run: &str) -> String {
+    format!(
+        "#!/bin/sh\n{filter}if [ ! -x {exe} ]; then\n    printf 'git ws: %s is not there, so git goes on without the workspace. Install git ws again and run any `git ws` command here, which points the hooks at it\\n' {exe} >&2\n    exit 0\nfi\n{run}\nstatus=$?\n[ $status -le 1 ] && exit $status\nprintf 'git ws: git ws stopped with exit code %s, so git goes on without it. The next `git ws` command catches up\\n' $status >&2\nexit 0\n"
+    )
+}
+
+/// The hooks of a workspace, each as its file and its script. They start this program, which is
+/// at `exe`.
+fn hook_scripts(repo: &Repo, exe: &str) -> Vec<(PathBuf, String)> {
+    let me = format!("{exe} git-hook");
     let hooks = Path::new(&repo.dir).join("ws-hooks");
     let client_hooks = Path::new(&repo.dir).join("hooks");
     let marker = quote(&format!("{}/ws-settle", repo.dir));
@@ -452,51 +478,68 @@ fn hook_scripts(repo: &Repo, me: &str) -> Vec<(PathBuf, String)> {
         ));
     }
 
-    // Git runs reference-transaction on every ref update, so the shell part decides cheaply. This
-    // program only starts before a branch moves, and when a push is waiting to be settled.
-    let transaction_hook = format!(
-        "#!/bin/sh\nif [ \"$1\" = prepared ]; then\n    moves=$(cat)\n    case \"$moves\" in\n    *\" refs/heads/\"*) printf '%s\\n' \"$moves\" | {me} branch-moves {dir} || exit 1 ;;\n    esac\n    exit 0\nfi\n[ \"$1\" = committed ] && [ -f {marker} ] || exit 0\nexec {me} settle {dir}\n"
+    // Git runs reference-transaction for every ref update, so the shell part decides cheaply. This
+    // program only starts when HEAD or a branch moves, and when a push is waiting to be settled.
+    // Its `prepared` phase can refuse the move, and its `committed` phase follows it up.
+    let transaction_filter = format!(
+        "case \"$1\" in\nprepared | committed) ;;\n*) exit 0 ;;\nesac\nmoves=$(cat)\nif [ \"$1\" = prepared ] || [ ! -f {marker} ]; then\n    case \"$moves\" in\n    *\" HEAD\"* | *\" refs/heads/\"*) ;;\n    *) exit 0 ;;\n    esac\nfi\n"
     );
 
-    scripts.push((client_hooks.join("reference-transaction"), transaction_hook));
-
-    // Git passes 1 as the third word for a checkout of a branch, and 0 for one of files.
-    let checkout_hook =
-        format!("#!/bin/sh\n[ \"$3\" = 1 ] || exit 0\nexec {me} post-checkout {dir} \"$2\"\n");
-
-    scripts.push((client_hooks.join("post-checkout"), checkout_hook));
-
-    // A pull ends in a merge or a rebase, and both can bring a changed .workspace.toml.
-    for name in ["post-merge", "post-rewrite"] {
-        scripts.push((
-            client_hooks.join(name),
-            format!("#!/bin/sh\nexec {me} follow {dir}\n"),
-        ));
-    }
-
-    // The op log gets an entry for the commit.
     scripts.push((
-        client_hooks.join("post-commit"),
-        format!("#!/bin/sh\nexec {me} committed {dir}\n"),
+        client_hooks.join("reference-transaction"),
+        client_hook(
+            exe,
+            &transaction_filter,
+            &format!("printf '%s\\n' \"$moves\" | {me} transaction \"$1\" {dir}"),
+        ),
     ));
 
-    // Git runs prepare-commit-msg for every commit, so the shell part lets all but a cherry-pick
-    // and a revert through without starting this program.
-    let picked = quote(&format!("{}/CHERRY_PICK_HEAD", repo.dir));
-    let pick_hook = format!(
-        "#!/bin/sh\n[ -f {picked} ] || grep -q '^This reverts commit ' \"$1\" || exit 0\nexec {me} prepare-commit-msg {dir} \"$1\"\n"
-    );
-
-    scripts.push((client_hooks.join("prepare-commit-msg"), pick_hook));
+    // Git passes 1 as the third word for a checkout of a branch, and 0 for one of files.
+    scripts.push((
+        client_hooks.join("post-checkout"),
+        client_hook(
+            exe,
+            "[ \"$3\" = 1 ] || exit 0\n",
+            &format!("{me} post-checkout {dir} \"$2\""),
+        ),
+    ));
 
     // Git only gives the second word when the rebase names a branch. The refusals are in
     // checkout.rs.
     scripts.push((
         client_hooks.join("pre-rebase"),
-        format!("#!/bin/sh\nexec {me} pre-rebase {dir} \"$1\" ${{2:+\"$2\"}}\n"),
+        client_hook(
+            exe,
+            "",
+            &format!("{me} pre-rebase {dir} \"$1\" ${{2:+\"$2\"}}"),
+        ),
+    ));
+
+    // Git passes amend or rebase as the first word.
+    scripts.push((
+        client_hooks.join("post-rewrite"),
+        client_hook(
+            exe,
+            "[ \"$1\" = rebase ] || exit 0\n",
+            &format!("{me} rebased {dir}"),
+        ),
     ));
 
     scripts
+}
+
+/// Runs in place of a hook that an earlier version of this program wrote, with the words it
+/// passed. The hooks of this version are written over it, and the work of this one run of the hook
+/// is left undone.
+pub fn reinstall(args: &[String]) -> Result<()> {
+    let dir = args
+        .get(1)
+        .context("a hook of an earlier version ran without the git directory")?;
+
+    install(&mut Repo::from_client_hook(dir)?)?;
+    step("the hooks of the workspace were written again for this version of git ws");
+
+    Ok(())
 }
 
 pub fn install(repo: &mut Repo) -> Result<()> {
@@ -504,15 +547,22 @@ pub fn install(repo: &mut Repo) -> Result<()> {
     let path = exe
         .to_str()
         .context("the path of this program is not UTF-8")?;
-    let me = format!("{} git-hook", quote(path));
-    let scripts = hook_scripts(repo, &me);
+    let exe = quote(path);
+    let me = format!("{exe} git-hook");
+    let scripts = hook_scripts(repo, &exe);
     let written = |(file, script): &(PathBuf, String)| {
         std::fs::read_to_string(file).is_ok_and(|had| had == *script)
     };
 
-    if !scripts.iter().all(written)
+    let older = older_hooks(&repo.dir);
+
+    if !(scripts.iter().all(written) && older.is_empty())
         && !repo.plan("# the hooks of the workspace are written to .git/hooks and .git/ws-hooks")
     {
+        for file in &older {
+            remove_file(file)?;
+        }
+
         // `enable` refuses a clone that has one of these hooks, but only knows the hooks of its
         // own version. A later version writes more hooks, and one that the user added in between
         // is not written over.

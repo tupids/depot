@@ -19,7 +19,7 @@ use anyhow::Result;
 use clap::{Parser, Subcommand};
 
 use crate::commands::{checkout, clone, man, setup, switch};
-use crate::repo::git_dir;
+use crate::repo::{Refusal, git_dir};
 
 // The released binary links musl statically, and musl's own allocator is slow.
 #[cfg(target_env = "musl")]
@@ -61,17 +61,6 @@ enum Action {
     /// Show the whole monorepo here, as `git ws switch '*'` does
     Stop,
 
-    /// Make the commits of a branch ready to be pushed, without pushing them
-    Flush {
-        /// Another branch than the one that is checked out
-        #[arg(short, long, conflicts_with = "all")]
-        branch: Option<String>,
-
-        /// Every local branch
-        #[arg(long)]
-        all: bool,
-    },
-
     /// Print a commit of a view that another repository can take
     Materialize {
         /// The view, as `git ws switch` takes it. Without it, the view that is shown
@@ -81,6 +70,14 @@ enum Action {
         /// Leave the history of the monorepo out, so that only the view goes along
         #[arg(long)]
         squash: bool,
+
+        /// Go on with changed or untracked files, which the commit leaves out
+        #[arg(long)]
+        allow_dirty: bool,
+
+        /// Lay the view out with .workspace.local.toml and an uncommitted .workspace.toml
+        #[arg(long)]
+        allow_local: bool,
     },
 
     /// The log of what this clone has shown, and going back to it
@@ -229,23 +226,11 @@ enum Hook {
     /// Prepares the pushed commits for the workspace
     PostReceive { dir: String },
 
-    /// Moves the branch onto the commits a push made
-    Settle { dir: String },
-
     /// The post-checkout hook
     PostCheckout { dir: String, new: String },
 
-    /// The post-merge and post-rewrite hooks
-    Follow { dir: String },
-
-    /// The post-commit hook
-    Committed { dir: String },
-
-    /// Refuses a cherry-pick or a revert that would only take a part of a commit
-    PrepareCommitMsg { dir: String, message: String },
-
-    /// Refuses a branch move that would lose a part of a commit, or that the workspace cannot show
-    BranchMoves { dir: String },
+    /// The reference-transaction hook, with the moves of HEAD and the branches on stdin
+    Transaction { phase: String, dir: String },
 
     /// Refuses a rebase that would lose a part of a commit
     PreRebase {
@@ -253,6 +238,13 @@ enum Hook {
         upstream: String,
         branch: Option<String>,
     },
+
+    /// The post-rewrite hook at the end of a rebase
+    Rebased { dir: String },
+
+    /// A hook that an earlier version of this program wrote, which writes the hooks of this one
+    #[command(external_subcommand)]
+    Older(Vec<String>),
 }
 
 fn run(action: Action) -> Result<()> {
@@ -270,8 +262,14 @@ fn run(action: Action) -> Result<()> {
         Action::Repair => Some(journal::lock()?),
         _ => {
             let lock = journal::lock()?;
+            let dir = git_dir()?;
 
-            journal::refuse_half_switched(&git_dir()?)?;
+            journal::refuse_half_switched(&dir)?;
+
+            // `enable` writes the hooks itself, and lists what it writes.
+            if !matches!(action, Action::Enable) {
+                switch::catch_up(&dir);
+            }
 
             Some(lock)
         }
@@ -281,8 +279,12 @@ fn run(action: Action) -> Result<()> {
         Action::Clone(args) => clone::clone(args),
         Action::Switch { view } => switch::switch(view.as_deref()),
         Action::Stop => switch::switch(Some("*")),
-        Action::Flush { branch, all } => switch::flush(branch.as_deref(), all),
-        Action::Materialize { from, squash } => switch::materialize(from.as_deref(), squash),
+        Action::Materialize {
+            from,
+            squash,
+            allow_dirty,
+            allow_local,
+        } => switch::materialize(from.as_deref(), squash, allow_dirty, allow_local),
         Action::Op(Op::Log {
             max_count,
             date,
@@ -334,14 +336,10 @@ fn run(action: Action) -> Result<()> {
         Action::GitHook(Hook::ReceivePack { dir }) => push::receive_pack(&dir),
         Action::GitHook(Hook::PreReceive { dir }) => push::pre_receive(&dir),
         Action::GitHook(Hook::PostReceive { dir }) => push::post_receive(&dir),
-        Action::GitHook(Hook::Settle { dir }) => push::settle(&dir),
         Action::GitHook(Hook::PostCheckout { dir, new }) => checkout::post_checkout(&dir, &new),
-        Action::GitHook(Hook::Follow { dir }) => switch::follow(&dir),
-        Action::GitHook(Hook::Committed { dir }) => switch::committed(&dir),
-        Action::GitHook(Hook::PrepareCommitMsg { dir, message }) => {
-            checkout::prepare_commit_msg(&dir, &message)
-        }
-        Action::GitHook(Hook::BranchMoves { dir }) => checkout::branch_moves(&dir),
+        Action::GitHook(Hook::Transaction { phase, dir }) => checkout::transaction(&phase, &dir),
+        Action::GitHook(Hook::Rebased { dir }) => checkout::rebased(&dir),
+        Action::GitHook(Hook::Older(args)) => setup::reinstall(&args),
         Action::GitHook(Hook::PreRebase {
             dir,
             upstream,
@@ -358,12 +356,35 @@ fn main() {
 
     repo::YES.store(cli.yes, Ordering::Relaxed);
 
+    // The exit code of these hooks decides whether git goes on.
+    let in_the_way = matches!(
+        cli.command,
+        Action::GitHook(
+            Hook::PostCheckout { .. }
+                | Hook::Transaction { .. }
+                | Hook::PreRebase { .. }
+                | Hook::Rebased { .. }
+                | Hook::Older(_)
+        )
+    );
+
     let done = run(cli.command);
 
     repo::trace("done");
 
     if let Err(error) = done {
         repo::report(&error);
+
+        // Only a refusal stops git. After any other failure the clone is still a clone that git
+        // can work in, and the next `git ws` command catches up with what git did.
+        if in_the_way && error.downcast_ref::<Refusal>().is_none() {
+            repo::step(
+                "git ws failed, so git goes on without it. The next `git ws` command catches up",
+            );
+
+            return;
+        }
+
         std::process::exit(1);
     }
 }

@@ -12,7 +12,7 @@ use gix::objs::{Find, Kind, Write};
 use serde::Deserialize;
 
 use crate::push::read_carried;
-use crate::repo::{MONO, Repo, capture, parse_id, text};
+use crate::repo::{MONO, Repo, capture, parse_id, refusal, text};
 
 /// (key, value) pairs of a .workspace.toml, parent keys before the keys nested inside them.
 pub type Mappings = Rc<Vec<(String, String)>>;
@@ -670,7 +670,9 @@ impl Repo {
 
         for pattern in excluded(&layout) {
             if let Some(added) = self.matching(workspace, pattern)?.first() {
-                bail!("{added} is left out of this workspace, so nothing can be committed there");
+                return Err(refusal(anyhow!(
+                    "{added} is left out of this workspace, so nothing can be committed there"
+                )));
             }
 
             for folder in self.matching(project, pattern)? {

@@ -132,3 +132,80 @@ fn a_push_through_origin_sends_a_materialized_commit_as_it_is() {
     assert_eq!(t.tip("squashed"), squashed);
     assert_eq!(t.mono("show release:main.txt"), "b");
 }
+
+#[test]
+fn materialize_refuses_changed_files_without_allow_dirty() {
+    let t = Test::workspace("b");
+
+    t.write("main.txt", "changed\n");
+
+    let (_, errors) = t.run(t.command(&t.workspace, &["ws", "materialize"]), false);
+
+    assert!(errors.contains("--allow-dirty"), "{errors}");
+
+    // The commit has the committed file.
+    let made = t.git("ws materialize --allow-dirty");
+
+    assert_eq!(t.git(&format!("show {made}:main.txt")), "b");
+}
+
+#[test]
+fn materialize_leaves_the_local_mappings_out_without_allow_local() {
+    let t = Test::two_workspaces();
+
+    t.write(".git/info/exclude", ".workspace.local.toml\n");
+    t.write(
+        ".workspace.local.toml",
+        "[mappings]\n\".modules/c\" = \"/projects/c\"\n",
+    );
+    t.git("ws switch .");
+
+    let made = t.git("ws materialize");
+    let local = t.git("ws materialize --allow-local");
+
+    assert!(
+        !t.git(&format!("ls-tree -r --name-only {made}"))
+            .contains(".modules/c")
+    );
+    assert_eq!(t.git(&format!("show {local}:.modules/c/secret.txt")), "c");
+}
+
+#[test]
+fn materialize_flushes_the_commits_that_are_not_pushed() {
+    let t = Test::workspace("b");
+
+    t.write("main.txt", "b2\n");
+    t.commit_in_view("change b");
+
+    let made_in_view = t.head();
+    let made = t.git("ws materialize");
+
+    // The branch sits on the monorepo commit that the push sends, and the materialized commit is
+    // built on it.
+    assert_ne!(t.head(), made_in_view);
+    assert_eq!(t.git(&format!("rev-parse {made}^")), t.head());
+    assert_eq!(t.git(&format!("show {made}:main.txt")), "b2");
+    assert_eq!(t.git("status --porcelain"), "");
+
+    t.git("push -q");
+    assert_eq!(t.tip("main"), t.head());
+}
+
+#[test]
+fn a_push_through_origin_rewrites_a_commit_that_only_copies_the_trailer() {
+    let t = Test::workspace("b");
+    let made = t.git("ws materialize");
+
+    let message = t.git(&format!("log -1 --format=%B {made}"));
+    let tree = format!("{made}^{{tree}}");
+    let parent = format!("{made}^");
+    let changed = format!("copy\n\n{message}");
+    let command = t.command(
+        &t.workspace,
+        &["commit-tree", &tree, "-p", &parent, "-m", &changed],
+    );
+    let copy = t.run(command, true).0;
+
+    t.git(&format!("push -q origin {copy}:refs/heads/copy"));
+    assert_ne!(t.tip("copy"), copy);
+}

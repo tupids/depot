@@ -273,6 +273,24 @@ pub fn print_lines(lines: &[String]) {
     }
 }
 
+/// An error of a hook that refuses what git is about to do. Any other error of a hook is a
+/// failure of this program, and git goes on without the workspace.
+#[derive(Debug)]
+pub struct Refusal(String);
+
+impl std::fmt::Display for Refusal {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Refusal {}
+
+/// Turns `error` into a refusal, with the same message.
+pub fn refusal(error: anyhow::Error) -> anyhow::Error {
+    anyhow::Error::new(Refusal(format!("{error:#}")))
+}
+
 pub fn report(error: &anyhow::Error) {
     let word = paint(Paint::Error, "error:");
 

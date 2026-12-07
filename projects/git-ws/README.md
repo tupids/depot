@@ -48,20 +48,22 @@ git ws clone --fetch-depth=1000 <monorepo>:projects/b      # about that many com
 git ws clone <monorepo>:/ [folder]                         # the root of the monorepo
 ```
 
-Use git in the workspace as in any clone. A push turns your commits into monorepo commits and moves
-your branch onto them. After changing commits that are already pushed, publish with
-`git push --force-with-lease`.
+Use git in the workspace as in any clone. Right after git makes a commit, the hooks of the workspace
+turn it into the commit of the monorepo, with the hash that the push sends, and move your branch
+onto it. The files stay as they are. So `git commit` prints one hash and `git log` the other. A
+commit that cannot become a commit of the monorepo, such as one with a broken `.workspace.toml`, is
+refused before your branch moves onto it, also from `git am` and `git merge`. After changing commits
+that are already pushed, publish with `git push --force-with-lease`.
 
-To get the commits that a push makes without pushing them:
+A cherry-pick or a revert of several commits and `git am` leave their commits in the layout of the
+view, because git reads the stand-ins only when it starts. So does a commit made with the hooks off,
+or by a tool that runs no hooks. The next commit, push or `git ws` command turns them into commits
+of the monorepo, on every branch, on HEAD without a branch and in the stash. Until then `git log`
+shows other hashes than the push sends.
 
-```sh
-git ws flush             # the branch that is checked out
-git ws flush -b topic    # another branch
-git ws flush --all       # every local branch
-```
-
-The branch then sits on its monorepo commits, with the hashes that the push sends. The files stay as
-they are.
+The hooks only stop git for one of the refusals above. If `git ws` fails, crashes or is not
+installed any more, git goes on without it and says so. The next `git ws` command catches up with
+what git did, and writes the hooks again if they are missing or start a program that is gone.
 
 In a workspace `origin` is the workspace itself, and the monorepo is the remote `ws@origin`.
 
@@ -139,9 +141,8 @@ git ws op log
 ```
 
 A line has the name of the entry, the view, the commit, the branch, the time and what was run. A `*`
-is the whole monorepo. The commit is the one the monorepo has. A commit that is not pushed is
-printed as the commit that its push makes, which `git log` only shows after the push or a
-`git ws flush`.
+is the whole monorepo. The commit is the one the monorepo has. A commit that is still in the layout
+of the view is printed as the commit that its push makes.
 
 ```sh
 git ws switch b14cc0c      # that view again, on the commit that is checked out now
@@ -222,9 +223,25 @@ the form that `--from` and `git ws switch` take. A `Co-authored-by` line names `
 second author.
 
 The same view of the same commit is always the same commit. A new one replaces the one before, so
-the push needs `--force`. Push your commits to the monorepo first, because a commit that is not
-pushed goes out as the commit that its push would make. A commit that is made in the other
-repository does not come back to the monorepo.
+the push needs `--force`. A commit that is made in the other repository does not come back to the
+monorepo.
+
+The commit only has what is committed, so changed or untracked files are refused. The view is laid
+out by the `.workspace.toml` that is committed, without `.workspace.local.toml` and without an edit
+that is not committed. Commits of the branch that are still in the layout of the view are turned
+into commits of the monorepo first, so the commit is built on the commits that the push sends.
+
+```sh
+git ws materialize --allow-dirty    # go on with changed files, which the commit leaves out
+git ws materialize --allow-local    # lay the view out as the workspace shows it, with its own mappings
+```
+
+The commit can go to a branch of the monorepo too. A push through `origin` sends a commit that
+`git ws materialize` made in this clone as it is, with its hash and the files of the view.
+
+```sh
+git push origin "$(git ws materialize)":refs/heads/release
+```
 
 ## Change the mappings
 
@@ -340,8 +357,8 @@ git ws completions fish > ~/.config/fish/completions/git-ws.fish    # or bash, z
   in the monorepo.
 - A custom push URL (`remote.origin.pushurl`) is not supported. `enable` refuses a clone that has
   one.
-- A signed commit is signed again with the key of whoever pushes. The author's signature cannot be
-  carried over.
+- A signed commit is signed again right after it is made, for the commit of the monorepo. The
+  signature of a commit made in the view cannot be carried over.
 
 ### Switching projects
 
@@ -355,12 +372,11 @@ git ws completions fish > ~/.config/fish/completions/git-ws.fish    # or bash, z
 - Only one `git ws` command runs in a clone at a time. A second one fails at once.
 - An untracked file that cannot be put back stays in `.git/ws-parked`. The next switch tries again,
   and `disable` refuses while the folder exists.
-- A commit that adds files to a folder the workspace leaves out cannot be pushed.
-- Commits on a detached HEAD keep their old layout.
-- An entry of the op log whose commit is not pushed, and that no branch of yours sits on any more,
-  is only restored after `git ws stop`.
-- A signed commit is signed a second time right after it is made, for the commit that the op log
-  prints. The push then signs nothing.
+- A commit that adds files to a folder the workspace leaves out is refused.
+- The untracked files of a `git stash -u` come back where the view that made the stash showed them.
+- A stash entry that an earlier version of git ws left in the layout of another view stays as it is.
+  Apply it in that view.
+- After a switch that was killed, git refuses to move HEAD or a branch until `git ws repair`.
 - A refused `git reset` has changed the index already. A refused `git reset --hard` or `git merge`
   has changed the files too. Run `git reset` for the index, or `git reset --hard` for the files.
 - These are not checked for commits that change files outside the view: `git cherry-pick` and
@@ -382,8 +398,10 @@ git ws completions fish > ~/.config/fish/completions/git-ws.fish    # or bash, z
 - The workspace stores its own absolute path, and the path of this program. After moving either, run
   `git ws enable` in the workspace. A link to the program on the `PATH`, such as the one of a nix
   profile, is stored as it is, so an upgrade behind the link needs nothing.
+- A workspace needs the `reference-transaction`, `post-checkout`, `pre-rebase` and `post-rewrite`
+  hooks of the clone. `enable` and `switch` refuse a clone that has its own.
 - `core.hooksPath` turns the hooks of a workspace off. `enable` checks for it in a plain clone.
-  `clone` does not.
+  `clone` does not. Every `git ws` command warns about it, and catches up with what git did.
 - `disable` deletes every ref under `refs/replace/`, also ones the workspace did not make. `enable`
   refuses a clone that already has some.
 - `disable` checks out the whole monorepo. In a workspace made from a URL that downloads every file
@@ -395,7 +413,6 @@ git ws completions fish > ~/.config/fish/completions/git-ws.fish    # or bash, z
   once by hand.
 - `enable` on a shallow clone, and on a clone with several worktrees.
 - The undo of an `enable` that failed halfway.
-- A `git stash` made in one layout and applied in another.
 
 ## Working on it
 

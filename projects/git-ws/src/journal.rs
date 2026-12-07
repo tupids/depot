@@ -317,10 +317,15 @@ pub fn repair() -> Result<()> {
     Ok(())
 }
 
+/// True in a clone that a killed switch left half changed, or while a switch runs.
+pub fn half_switched(dir: &str) -> bool {
+    Path::new(dir).join(JOURNAL).exists()
+}
+
 /// Fails in a clone that a killed switch left half changed. Any command there would read
 /// commits and files in the wrong layout.
 pub fn refuse_half_switched(dir: &str) -> Result<()> {
-    if Path::new(dir).join(JOURNAL).exists() {
+    if half_switched(dir) {
         bail!("a `git ws switch` did not finish here. Run `git ws repair`");
     }
 
