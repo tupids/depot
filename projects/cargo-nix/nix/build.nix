@@ -1,6 +1,7 @@
 {
   pkgs,
   rust-overlay,
+  advisory-db,
 }: rec {
   # The official builds compile much faster than nixpkgs' rustc. The dev shell gets every
   # component rust-toolchain.toml lists.
@@ -24,6 +25,7 @@
     inherit (pkgs) lib;
     tools.${pkgs.stdenv.hostPlatform.system} = tool.package.bins;
     manifests = "${rust-overlay}/manifests";
+    advisoryDb = advisory-db;
   };
 
   packages = {

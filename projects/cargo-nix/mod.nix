@@ -19,7 +19,7 @@
     builds = lib.genAttrs config.systems (system:
       import ./nix/build.nix {
         pkgs = withSystem system ({pkgs, ...}: pkgs);
-        inherit (inputs) rust-overlay;
+        inherit (inputs) rust-overlay advisory-db;
       });
   in {
     # The generator is built for each of the flake's systems, so a workspace on any of them runs
@@ -28,6 +28,7 @@
       inherit lib;
       tools = lib.mapAttrs (_: build: build.tool.package.bins) builds;
       manifests = "${inputs.rust-overlay}/manifests";
+      advisoryDb = inputs.advisory-db;
     };
 
     perSystem = {

@@ -8,6 +8,8 @@ All notable changes to cargo-nix are recorded here. The format follows
 
 ### Added
 
+- `cargo.deny`, which runs cargo-deny on the workspace. Advisories come from the copy of RustSec's
+  advisory-db pinned with cargo-nix.
 - A crates.io or git package given a `src` of its own, such as another project's copy of it, fails
   to evaluate when the copy's version is not the one Cargo.lock has.
 - The `rustToolchain` toolchain option and `cargo-nix.lib.rustToolchain`, which build with the

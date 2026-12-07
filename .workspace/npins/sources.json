@@ -1,5 +1,18 @@
 {
   "pins": {
+    "advisory-db": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "rustsec",
+        "repo": "advisory-db"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "3fb8d8a3cefedbe6f98a6ecea0b2af55080e800b",
+      "url": "https://github.com/rustsec/advisory-db/archive/3fb8d8a3cefedbe6f98a6ecea0b2af55080e800b.tar.gz",
+      "hash": "sha256-53hzVwvAmevlZOlaQN1sm07+E87IKZMPY2AT4yIgYro="
+    },
     "awww": {
       "type": "Git",
       "repository": {

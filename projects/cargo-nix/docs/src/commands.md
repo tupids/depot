@@ -13,6 +13,7 @@ Each command mirrors a cargo subcommand and takes its flags as arguments.
 | `cargo.nextest`            | `cargo nextest run` | See [Testing](testing.md).                                           |
 | `cargo.uiTest`             |                     | Checks UI tests. See [Testing](testing.md#ui-tests).                 |
 | `cargo.checkDeterministic` |                     | Fails when a library compiles to different metadata from run to run. |
+| `cargo.deny`               | `cargo deny check`  | Checks Cargo.lock for advisories, licenses, bans and sources.        |
 
 Each command's own arguments are in the API reference under [Commands](api-reference.md#commands).
 
