@@ -8,13 +8,38 @@
 //! ```rust,no_run
 //! # #[allow(clippy::needless_doctest_main)]
 //! fn main() {
-//!     tinc_build::Config::prost()
-//!         .compile_protos(&["proto/test.proto"], &["proto"])
+//!     tinc_build::Config::new()
+//!         .compile_protos(&["proto/greeter.proto"], &["proto"])
 //!         .unwrap();
 //! }
 //! ```
 //!
-//! Look at [`Config`] to see different options to configure the generator.
+//! Then include the generated code with `tinc::include_proto!("greeter")`. See
+//! [tinc](https://docs.rs/tinc) for how to annotate the protos and serve the generated services.
+//!
+//! [`Config`] changes what is generated. Paths are proto paths with a leading dot, and `"."` means
+//! every message:
+//!
+//! ```rust,no_run
+//! # #[allow(clippy::needless_doctest_main)]
+//! fn main() {
+//!     tinc_build::Config::new()
+//!         // `BTreeMap` instead of `HashMap` for every map field.
+//!         .btree_map(".")
+//!         // `bytes::Bytes` instead of `Vec<u8>` for these bytes fields.
+//!         .bytes(".greeter.Upload.data")
+//!         // Box a recursive field.
+//!         .boxed(".greeter.Node.child")
+//!         // Accept and write `NaN` and the infinities for this float field.
+//!         .float_with_non_finite_vals(".greeter.Reading.value")
+//!         .compile_protos(&["proto/greeter.proto"], &["proto"])
+//!         .unwrap();
+//! }
+//! ```
+//!
+//! [`Config::load_fds`] generates from an already compiled `FileDescriptorSet` instead, when
+//! another tool compiles the protos. The set must keep the extension options, so encode it with
+//! source info and imports, as `protoc --include_imports --include_source_info` does.
 //!
 //! ## License
 //!
@@ -27,13 +52,17 @@
 #![deny(unsafe_code)]
 #![deny(unreachable_pub)]
 #![deny(clippy::mod_module_files)]
-#![cfg_attr(not(feature = "prost"), allow(unused_variables, dead_code))]
 
+use std::collections::BTreeMap;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
 
 use anyhow::Context;
+use codegen::AttributeTarget;
 use extern_paths::ExternPaths;
+use quote::{ToTokens, quote};
+use syn::parse_quote;
+use types::{ProtoPath, ProtoTypeRegistry};
 
 use crate::path_set::PathSet;
 
@@ -41,28 +70,12 @@ mod codegen;
 mod extern_paths;
 mod path_set;
 
-#[cfg(feature = "prost")]
 mod prost_explore;
-
 mod types;
 
-/// The mode to use for the generator, currently we only support `prost` codegen.
-#[derive(Debug, Clone, Copy)]
-pub enum Mode {
-    /// Use `prost` to generate the protobuf structures
-    #[cfg(feature = "prost")]
-    Prost,
-}
-
-impl quote::ToTokens for Mode {
-    fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
-        match self {
-            #[cfg(feature = "prost")]
-            Mode::Prost => quote::quote!(prost).to_tokens(tokens),
-            #[cfg(not(feature = "prost"))]
-            _ => unreachable!(),
-        }
-    }
+#[allow(clippy::all, unreachable_pub, missing_docs)]
+mod pb {
+    include!(concat!(env!("OUT_DIR"), "/tinc.rs"));
 }
 
 #[derive(Default, Debug)]
@@ -78,31 +91,24 @@ struct PathConfigs {
 pub struct Config {
     disable_tinc_include: bool,
     root_module: bool,
-    mode: Mode,
     paths: PathConfigs,
     extern_paths: ExternPaths,
     out_dir: PathBuf,
 }
 
 impl Config {
-    /// New config with prost mode.
-    #[cfg(feature = "prost")]
-    pub fn prost() -> Self {
-        Self::new(Mode::Prost)
+    /// Make a new config that writes to `OUT_DIR`.
+    #[allow(clippy::new_without_default)]
+    pub fn new() -> Self {
+        Self::new_with_out_dir(std::env::var_os("OUT_DIR").expect("OUT_DIR not set"))
     }
 
-    /// Make a new config with a given mode.
-    pub fn new(mode: Mode) -> Self {
-        Self::new_with_out_dir(mode, std::env::var_os("OUT_DIR").expect("OUT_DIR not set"))
-    }
-
-    /// Make a new config with a given mode.
-    pub fn new_with_out_dir(mode: Mode, out_dir: impl Into<PathBuf>) -> Self {
+    /// Make a new config that writes to `out_dir`.
+    pub fn new_with_out_dir(out_dir: impl Into<PathBuf>) -> Self {
         Self {
             disable_tinc_include: false,
-            mode,
             paths: PathConfigs::default(),
-            extern_paths: ExternPaths::new(mode),
+            extern_paths: ExternPaths::new(),
             root_module: true,
             out_dir: out_dir.into(),
         }
@@ -154,34 +160,15 @@ impl Config {
         protos: &[impl AsRef<Path>],
         includes: &[impl AsRef<Path>],
     ) -> anyhow::Result<()> {
-        match self.mode {
-            #[cfg(feature = "prost")]
-            Mode::Prost => self.compile_protos_prost(protos, includes),
-        }
-    }
-
-    /// Generate tinc code based on a precompiled FileDescriptorSet.
-    pub fn load_fds(&mut self, fds: impl bytes::Buf) -> anyhow::Result<()> {
-        match self.mode {
-            #[cfg(feature = "prost")]
-            Mode::Prost => self.load_fds_prost(fds),
-        }
-    }
-
-    #[cfg(feature = "prost")]
-    fn compile_protos_prost(
-        &mut self,
-        protos: &[impl AsRef<Path>],
-        includes: &[impl AsRef<Path>],
-    ) -> anyhow::Result<()> {
         let mut includes = includes.iter().map(|i| i.as_ref()).collect::<Vec<_>>();
 
         {
             let tinc_out = self.out_dir.join("tinc");
+
             std::fs::create_dir_all(&tinc_out).context("failed to create tinc directory")?;
             std::fs::write(
                 tinc_out.join("annotations.proto"),
-                tinc_pb_prost::TINC_ANNOTATIONS,
+                include_str!("../annotations.proto"),
             )
             .context("failed to write tinc_annotations.rs")?;
             includes.push(&self.out_dir);
@@ -190,49 +177,37 @@ impl Config {
         // Encoded by protox itself, since prost-types drops the extension options that hold tinc's
         // annotations.
         let mut compiler = protox::Compiler::new(includes).context("failed to compile protos")?;
+
         compiler
             .include_source_info(true)
             .include_imports(true)
             .open_files(protos)
             .context("failed to compile protos")?;
         let fds = compiler.encode_file_descriptor_set();
-        self.load_fds_prost(fds.as_slice())
+
+        self.load_fds(fds.as_slice())
     }
 
-    #[cfg(feature = "prost")]
-    fn load_fds_prost(&mut self, fds: impl bytes::Buf) -> anyhow::Result<()> {
-        use std::collections::BTreeMap;
-
-        use codegen::prost_sanatize::to_snake;
-        use codegen::utils::get_common_import_path;
-        use proc_macro2::Span;
-        use prost::Message;
-        use prost_reflect::DescriptorPool;
-        use prost_types::FileDescriptorSet;
-        use quote::{ToTokens, quote};
-        use syn::parse_quote;
-        use types::{ProtoPath, ProtoTypeRegistry};
-
-        let pool = DescriptorPool::decode(fds).context("failed to add tonic fds")?;
-
+    /// Generate tinc code based on a precompiled FileDescriptorSet.
+    pub fn load_fds(&mut self, fds: impl bytes::Buf) -> anyhow::Result<()> {
+        let pool = prost_reflect::DescriptorPool::decode(fds).context("failed to add tonic fds")?;
         let mut registry = ProtoTypeRegistry::new(
-            self.mode,
             self.extern_paths.clone(),
             self.paths.floats_with_non_finite_vals.clone(),
         );
+        prost_explore::Extensions::new(&pool)
+            .process(&mut registry)
+            .context("failed to process extensions")?;
 
         let mut config = prost_build::Config::new();
-
-        // This option is provided to make sure prost_build does not internally
-        // set extern_paths. We manage that via a re-export of prost_types in the
-        // tinc crate.
+        // tinc re-exports prost_types for the well-known types, through `extern_paths` below, so
+        // prost-build must not map them on its own.
         config.compile_well_known_types();
-
-        config.btree_map(self.paths.btree_maps.iter());
-        self.paths.boxed.iter().for_each(|path| {
+        config.btree_map(&self.paths.btree_maps);
+        config.bytes(&self.paths.bytes);
+        for path in &self.paths.boxed {
             config.boxed(path);
-        });
-        config.bytes(self.paths.bytes.iter());
+        }
 
         for (proto, rust) in self.extern_paths.paths() {
             let proto = if proto.starts_with('.') {
@@ -240,173 +215,31 @@ impl Config {
             } else {
                 format!(".{proto}")
             };
+
             config.extern_path(proto, rust.to_token_stream().to_string());
         }
 
-        prost_explore::Extensions::new(&pool)
-            .process(&mut registry)
-            .context("failed to process extensions")?;
-
         let mut packages = codegen::generate_modules(&registry)?;
 
-        packages.iter_mut().for_each(|(path, package)| {
-            if self.extern_paths.contains(path) {
-                return;
+        for package in packages.values_mut() {
+            for (target, path, attribute) in std::mem::take(&mut package.attributes.0) {
+                let attribute = attribute.to_token_stream().to_string();
+
+                match target {
+                    AttributeTarget::Message => config.message_attribute(path, attribute),
+                    AttributeTarget::Enum => config.enum_attribute(path, attribute),
+                    AttributeTarget::Field => config.field_attribute(path, attribute),
+                };
             }
 
-            package.enum_configs().for_each(|(path, enum_config)| {
-                if self.extern_paths.contains(path) {
-                    return;
-                }
+            for service in &package.services {
+                package
+                    .extra_items
+                    .extend(tonic_modules(service, &registry));
+            }
+        }
 
-                enum_config.attributes().for_each(|attribute| {
-                    config.enum_attribute(path, attribute.to_token_stream().to_string());
-                });
-                enum_config.variants().for_each(|variant| {
-                    let path = format!("{path}.{variant}");
-                    enum_config
-                        .variant_attributes(variant)
-                        .for_each(|attribute| {
-                            config.field_attribute(&path, attribute.to_token_stream().to_string());
-                        });
-                });
-            });
-
-            package
-                .message_configs()
-                .for_each(|(path, message_config)| {
-                    if self.extern_paths.contains(path) {
-                        return;
-                    }
-
-                    message_config.attributes().for_each(|attribute| {
-                        config.message_attribute(path, attribute.to_token_stream().to_string());
-                    });
-                    message_config.fields().for_each(|field| {
-                        let path = format!("{path}.{field}");
-                        message_config
-                            .field_attributes(field)
-                            .for_each(|attribute| {
-                                config.field_attribute(
-                                    &path,
-                                    attribute.to_token_stream().to_string(),
-                                );
-                            });
-                    });
-                    message_config
-                        .oneof_configs()
-                        .for_each(|(field, oneof_config)| {
-                            let path = format!("{path}.{field}");
-                            oneof_config.attributes().for_each(|attribute| {
-                                // In prost oneofs (container) are treated as enums
-                                config
-                                    .enum_attribute(&path, attribute.to_token_stream().to_string());
-                            });
-                            oneof_config.fields().for_each(|field| {
-                                let path = format!("{path}.{field}");
-                                oneof_config.field_attributes(field).for_each(|attribute| {
-                                    config.field_attribute(
-                                        &path,
-                                        attribute.to_token_stream().to_string(),
-                                    );
-                                });
-                            });
-                        });
-                });
-
-            package
-                .extra_items
-                .extend(package.services.iter().flat_map(|service| {
-                    let mut builder = tonic_build::CodeGenBuilder::new();
-
-                    builder.emit_package(true).build_transport(true);
-
-                    let make_service = |is_client: bool| {
-                        let mut builder = tonic_build::manual::Service::builder()
-                            .name(service.name())
-                            .package(&service.package);
-
-                        if !service.comments.is_empty() {
-                            builder = builder.comment(service.comments.to_string());
-                        }
-
-                        service
-                        .methods
-                        .iter()
-                        .fold(builder, |service_builder, (name, method)| {
-                            let codec_path = if let Some(Some(codec_path)) =
-                                (!is_client).then_some(method.codec_path.as_ref())
-                            {
-                                let path = get_common_import_path(&service.full_name, codec_path);
-                                quote!(#path::<::tinc::reexports::tonic_prost::ProstCodec<_, _>>)
-                            } else {
-                                quote!(::tinc::reexports::tonic_prost::ProstCodec)
-                            };
-
-                            let mut builder = tonic_build::manual::Method::builder()
-                                .input_type(
-                                    registry
-                                        .resolve_rust_path(
-                                            &service.full_name,
-                                            method.input.value_type().proto_path(),
-                                        )
-                                        .unwrap()
-                                        .to_token_stream()
-                                        .to_string(),
-                                )
-                                .output_type(
-                                    registry
-                                        .resolve_rust_path(
-                                            &service.full_name,
-                                            method.output.value_type().proto_path(),
-                                        )
-                                        .unwrap()
-                                        .to_token_stream()
-                                        .to_string(),
-                                )
-                                .codec_path(codec_path.to_string())
-                                .name(to_snake(name))
-                                .route_name(name);
-
-                            if method.input.is_stream() {
-                                builder = builder.client_streaming()
-                            }
-
-                            if method.output.is_stream() {
-                                builder = builder.server_streaming();
-                            }
-
-                            if !method.comments.is_empty() {
-                                builder = builder.comment(method.comments.to_string());
-                            }
-
-                            service_builder.method(builder.build())
-                        })
-                        .build()
-                    };
-
-                    let mut client: syn::ItemMod =
-                        syn::parse2(builder.generate_client(&make_service(true), "")).unwrap();
-                    client.content.as_mut().unwrap().1.insert(
-                        0,
-                        parse_quote!(
-                            use ::tinc::reexports::tonic;
-                        ),
-                    );
-
-                    let mut server: syn::ItemMod =
-                        syn::parse2(builder.generate_server(&make_service(false), "")).unwrap();
-                    server.content.as_mut().unwrap().1.insert(
-                        0,
-                        parse_quote!(
-                            use ::tinc::reexports::tonic;
-                        ),
-                    );
-
-                    [client.into(), server.into()]
-                }));
-        });
-
+        // prost-build appends to existing package files, so earlier runs are cleared first.
         for package in packages.keys() {
             match std::fs::remove_file(self.out_dir.join(format!("{package}.rs"))) {
                 Err(err) if err.kind() != ErrorKind::NotFound => {
@@ -416,91 +249,179 @@ impl Config {
             }
         }
 
-        let fds = FileDescriptorSet {
+        let fds = prost_types::FileDescriptorSet {
             file: pool.file_descriptor_protos().cloned().collect(),
         };
 
-        let fd_path = self.out_dir.join("tinc.fd.bin");
-        std::fs::write(fd_path, fds.encode_to_vec()).context("write fds")?;
-
+        std::fs::write(
+            self.out_dir.join("tinc.fd.bin"),
+            prost::Message::encode_to_vec(&fds),
+        )
+        .context("write fds")?;
         config.compile_fds(fds).context("prost compile")?;
 
         for (package, module) in &mut packages {
-            if self.extern_paths.contains(package) {
-                continue;
-            };
-
             let path = self.out_dir.join(format!("{package}.rs"));
+
             write_module(&path, std::mem::take(&mut module.extra_items))
-                .with_context(|| package.to_owned())?;
-        }
-
-        #[derive(Default)]
-        struct Module<'a> {
-            proto_path: Option<&'a ProtoPath>,
-            children: BTreeMap<&'a str, Module<'a>>,
-        }
-
-        impl ToTokens for Module<'_> {
-            fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
-                let include = self
-                    .proto_path
-                    .map(|p| p.as_ref())
-                    .map(|path| quote!(include!(concat!(#path, ".rs"));));
-                let children = self.children.iter().map(|(part, child)| {
-                    let ident = syn::Ident::new(&to_snake(part), Span::call_site());
-                    quote! {
-                        #[allow(clippy::all)]
-                        pub mod #ident {
-                            #child
-                        }
-                    }
-                });
-                quote! {
-                    #include
-                    #(#children)*
-                }
-                .to_tokens(tokens);
-            }
+                .with_context(|| package.to_string())?;
         }
 
         if self.root_module {
-            let mut module = Module::default();
-            for package in packages.keys() {
-                let mut module = &mut module;
-                for part in package.split('.') {
-                    module = module.children.entry(part).or_default();
-                }
-                module.proto_path = Some(package);
-            }
-
-            let file: syn::File = parse_quote!(#module);
-            std::fs::write(
-                self.out_dir.join("___root_module.rs"),
-                prettyplease::unparse(&file),
-            )
-            .context("write root module")?;
+            write_root_module(&self.out_dir, packages.keys())?;
         }
 
         Ok(())
     }
 }
 
-fn write_module(path: &std::path::Path, module: Vec<syn::Item>) -> anyhow::Result<()> {
-    let mut file = match std::fs::read_to_string(path) {
-        Ok(content) if !content.is_empty() => syn::parse_file(&content).context("parse")?,
-        Err(err) if err.kind() != ErrorKind::NotFound => {
-            return Err(anyhow::anyhow!(err).context("read"));
-        }
-        _ => syn::File {
-            attrs: Vec::new(),
-            items: Vec::new(),
-            shebang: None,
-        },
+/// The tonic client and server modules of `service`, with codecs that validate requests.
+fn tonic_modules(
+    service: &codegen::ProcessedService,
+    registry: &ProtoTypeRegistry,
+) -> [syn::Item; 2] {
+    let rust_type = |io: &types::ProtoServiceMethodIo| {
+        registry
+            .resolve_rust_path(&service.full_name, io.value_type().proto_path())
+            .expect("method type not found")
+            .to_token_stream()
+            .to_string()
     };
 
-    file.items.extend(module);
-    std::fs::write(path, prettyplease::unparse(&file)).context("write")?;
+    let make_service = |is_client: bool| {
+        let mut builder = tonic_build::manual::Service::builder()
+            .name(&service.name)
+            .package(&service.package);
+        if !service.comments.is_empty() {
+            builder = builder.comment(service.comments.to_string());
+        }
 
-    Ok(())
+        for (name, method) in &service.methods {
+            let codec_path = match method.codec_path.as_ref().filter(|_| !is_client) {
+                Some(codec_path) => {
+                    let path =
+                        codegen::utils::get_common_import_path(&service.full_name, codec_path);
+                    quote!(#path::<::tinc::reexports::tonic_prost::ProstCodec<_, _>>)
+                }
+                None => quote!(::tinc::reexports::tonic_prost::ProstCodec),
+            };
+
+            let mut method_builder = tonic_build::manual::Method::builder()
+                .input_type(rust_type(&method.input))
+                .output_type(rust_type(&method.output))
+                .codec_path(codec_path.to_string())
+                .name(codegen::prost_sanatize::to_snake(name))
+                .route_name(name);
+            if method.input.is_stream() {
+                method_builder = method_builder.client_streaming();
+            }
+
+            if method.output.is_stream() {
+                method_builder = method_builder.server_streaming();
+            }
+
+            if !method.comments.is_empty() {
+                method_builder = method_builder.comment(method.comments.to_string());
+            }
+
+            builder = builder.method(method_builder.build());
+        }
+
+        builder.build()
+    };
+
+    let mut code_gen = tonic_build::CodeGenBuilder::new();
+
+    code_gen.emit_package(true).build_transport(true);
+    let with_tonic_import = |tokens| {
+        let mut module: syn::ItemMod = syn::parse2(tokens).expect("tonic generates a module");
+
+        module
+            .content
+            .as_mut()
+            .expect("tonic generates an inline module")
+            .1
+            .insert(
+                0,
+                parse_quote!(
+                    use ::tinc::reexports::tonic;
+                ),
+            );
+        syn::Item::Mod(module)
+    };
+
+    [
+        with_tonic_import(code_gen.generate_client(&make_service(true), "")),
+        with_tonic_import(code_gen.generate_server(&make_service(false), "")),
+    ]
+}
+
+/// Writes `___root_module.rs`, which nests a module per package segment around each package's
+/// file, for `tinc::include_protos!()`.
+fn write_root_module<'a>(
+    out_dir: &Path,
+    packages: impl Iterator<Item = &'a ProtoPath>,
+) -> anyhow::Result<()> {
+    #[derive(Default)]
+    struct Module<'a> {
+        proto_path: Option<&'a ProtoPath>,
+        children: BTreeMap<&'a str, Module<'a>>,
+    }
+
+    impl ToTokens for Module<'_> {
+        fn to_tokens(&self, tokens: &mut proc_macro2::TokenStream) {
+            let include = self.proto_path.map(|path| {
+                let path = path.as_ref();
+
+                quote!(include!(concat!(#path, ".rs"));)
+            });
+
+            let children = self.children.iter().map(|(part, child)| {
+                let ident = syn::Ident::new(
+                    &codegen::prost_sanatize::to_snake(part),
+                    proc_macro2::Span::call_site(),
+                );
+                quote! {
+                    #[allow(clippy::all)]
+                    pub mod #ident {
+                        #child
+                    }
+                }
+            });
+
+            quote!(#include #(#children)*).to_tokens(tokens);
+        }
+    }
+
+    let mut root = Module::default();
+
+    for package in packages {
+        let mut module = &mut root;
+
+        for part in package.split('.') {
+            module = module.children.entry(part).or_default();
+        }
+
+        module.proto_path = Some(package);
+    }
+
+    let file: syn::File = parse_quote!(#root);
+
+    std::fs::write(
+        out_dir.join("___root_module.rs"),
+        prettyplease::unparse(&file),
+    )
+    .context("write root module")
+}
+
+/// Appends `items` to the module file prost-build wrote, or creates it.
+fn write_module(path: &Path, items: Vec<syn::Item>) -> anyhow::Result<()> {
+    let mut file = match std::fs::read_to_string(path) {
+        Ok(content) => syn::parse_file(&content).context("parse")?,
+        Err(err) if err.kind() == ErrorKind::NotFound => syn::parse_quote!(),
+        Err(err) => return Err(anyhow::anyhow!(err).context("read")),
+    };
+
+    file.items.extend(items);
+    std::fs::write(path, prettyplease::unparse(&file)).context("write")
 }

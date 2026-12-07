@@ -3,7 +3,6 @@ use std::collections::BTreeMap;
 use quote::ToTokens;
 use syn::parse_quote;
 
-use crate::Mode;
 use crate::codegen::prost_sanatize::to_upper_camel;
 use crate::codegen::utils::{field_ident_from_str, type_ident_from_str};
 use crate::types::ProtoPath;
@@ -22,21 +21,21 @@ impl std::fmt::Debug for ExternPaths {
             map.value(&value.to_token_stream().to_string());
         }
 
-        Ok(())
+        map.finish()
     }
 }
 
 impl ExternPaths {
-    pub(crate) fn new(mode: Mode) -> Self {
+    pub(crate) fn new() -> Self {
         let mut paths = BTreeMap::new();
 
         paths.insert(
             ProtoPath::new("google.protobuf"),
-            parse_quote!(::tinc::well_known::#mode),
+            parse_quote!(::tinc::well_known),
         );
         paths.insert(
             ProtoPath::new("tinc"),
-            parse_quote!(::tinc::well_known::#mode::tinc),
+            parse_quote!(::tinc::well_known::tinc),
         );
 
         Self { paths }

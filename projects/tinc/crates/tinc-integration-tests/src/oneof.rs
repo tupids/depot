@@ -48,12 +48,7 @@ fn test_oneof() {
         TincValidate::validate(&message, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     OneofMessage {
         string_or_int32: Some(
@@ -102,7 +97,7 @@ fn test_oneof() {
                 OneOfTracker(
                     Some(
                         String(
-                            PrimitiveTracker<alloc::string::String>,
+                            LeafTracker<alloc::string::String>,
                         ),
                     ),
                 ),
@@ -111,14 +106,14 @@ fn test_oneof() {
                 TaggedOneOfTracker {
                     tracker: Some(
                         Int322(
-                            PrimitiveTracker<i32>,
+                            LeafTracker<i32>,
                         ),
                     ),
-                    state: 2,
-                    tag_buffer: Some(
+                    tag_invalid: false,
+                    tag: Some(
                         "int322",
                     ),
-                    value_buffer: [],
+                    content_buffer: [],
                 },
             ),
             tagged_nested: Some(
@@ -128,27 +123,27 @@ fn test_oneof() {
                             StructTracker(
                                 NestedMessageTracker {
                                     string: Some(
-                                        PrimitiveTracker<alloc::string::String>,
+                                        LeafTracker<alloc::string::String>,
                                     ),
                                     int32: Some(
-                                        PrimitiveTracker<i32>,
+                                        LeafTracker<i32>,
                                     ),
                                 },
                             ),
                         ),
                     ),
-                    state: 2,
-                    tag_buffer: Some(
+                    tag_invalid: false,
+                    tag: Some(
                         "nested_message",
                     ),
-                    value_buffer: [],
+                    content_buffer: [],
                 },
             ),
             nested: Some(
                 OneOfTracker(
                     Some(
                         CustomEnum2(
-                            EnumTracker<tinc_integration_tests::oneof::pb::CustomEnum>,
+                            LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::oneof::pb::CustomEnum>>,
                         ),
                     ),
                 ),
@@ -160,10 +155,10 @@ fn test_oneof() {
                             StructTracker(
                                 NestedMessageTracker {
                                     string: Some(
-                                        PrimitiveTracker<alloc::string::String>,
+                                        LeafTracker<alloc::string::String>,
                                     ),
                                     int32: Some(
-                                        PrimitiveTracker<i32>,
+                                        LeafTracker<i32>,
                                     ),
                                 },
                             ),
@@ -175,14 +170,14 @@ fn test_oneof() {
                 TaggedOneOfTracker {
                     tracker: Some(
                         MagicEnum3(
-                            EnumTracker<tinc_integration_tests::oneof::pb::CustomEnum>,
+                            LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::oneof::pb::CustomEnum>>,
                         ),
                     ),
-                    state: 2,
-                    tag_buffer: Some(
+                    tag_invalid: false,
+                    tag: Some(
                         "magic_enum3",
                     ),
-                    value_buffer: [],
+                    content_buffer: [],
                 },
             ),
         },
@@ -273,12 +268,7 @@ fn test_oneof_buffering() {
         TincValidate::validate(&message, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     OneofMessage {
         string_or_int32: Some(
@@ -326,7 +316,7 @@ fn test_oneof_buffering() {
                 OneOfTracker(
                     Some(
                         String(
-                            PrimitiveTracker<alloc::string::String>,
+                            LeafTracker<alloc::string::String>,
                         ),
                     ),
                 ),
@@ -335,14 +325,14 @@ fn test_oneof_buffering() {
                 TaggedOneOfTracker {
                     tracker: Some(
                         Int322(
-                            PrimitiveTracker<i32>,
+                            LeafTracker<i32>,
                         ),
                     ),
-                    state: 2,
-                    tag_buffer: Some(
+                    tag_invalid: false,
+                    tag: Some(
                         "int322",
                     ),
-                    value_buffer: [],
+                    content_buffer: [],
                 },
             ),
             tagged_nested: Some(
@@ -352,27 +342,27 @@ fn test_oneof_buffering() {
                             StructTracker(
                                 NestedMessageTracker {
                                     string: Some(
-                                        PrimitiveTracker<alloc::string::String>,
+                                        LeafTracker<alloc::string::String>,
                                     ),
                                     int32: Some(
-                                        PrimitiveTracker<i32>,
+                                        LeafTracker<i32>,
                                     ),
                                 },
                             ),
                         ),
                     ),
-                    state: 2,
-                    tag_buffer: Some(
+                    tag_invalid: false,
+                    tag: Some(
                         "nested_message",
                     ),
-                    value_buffer: [],
+                    content_buffer: [],
                 },
             ),
             nested: Some(
                 OneOfTracker(
                     Some(
                         CustomEnum2(
-                            EnumTracker<tinc_integration_tests::oneof::pb::CustomEnum>,
+                            LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::oneof::pb::CustomEnum>>,
                         ),
                     ),
                 ),
@@ -384,10 +374,10 @@ fn test_oneof_buffering() {
                             StructTracker(
                                 NestedMessageTracker {
                                     string: Some(
-                                        PrimitiveTracker<alloc::string::String>,
+                                        LeafTracker<alloc::string::String>,
                                     ),
                                     int32: Some(
-                                        PrimitiveTracker<i32>,
+                                        LeafTracker<i32>,
                                     ),
                                 },
                             ),
@@ -399,14 +389,14 @@ fn test_oneof_buffering() {
                 TaggedOneOfTracker {
                     tracker: Some(
                         MagicEnum3(
-                            EnumTracker<tinc_integration_tests::oneof::pb::CustomEnum>,
+                            LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::oneof::pb::CustomEnum>>,
                         ),
                     ),
-                    state: 2,
-                    tag_buffer: Some(
+                    tag_invalid: false,
+                    tag: Some(
                         "magic_enum3",
                     ),
-                    value_buffer: [],
+                    content_buffer: [],
                 },
             ),
         },

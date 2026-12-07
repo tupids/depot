@@ -31,7 +31,7 @@
 
       inherit (pkgs) lib;
       # The members that are published, each with a README that cargo-sync-readme2 writes.
-      published = ["tinc" "tinc-build" "tinc-cel" "tinc-pb-prost" "tinc-proc-macro"];
+      published = ["tinc" "tinc-build" "tinc-cel" "tinc-proc-macro"];
 
       cargo = workspace.cargo-nix.lib.fromCargoLock {
         imports = [workspace.cargo-sync-readme2.lib.cargoNixModule];
@@ -47,10 +47,10 @@
           tinc.lib.src = lib.fileset.unions [./crates/tinc/CHANGELOG.md ./crates/tinc/annotations.proto];
           # Its annotations.proto links to tinc's, so its files are laid out as in the workspace
           # with tinc's annotations.proto beside them.
-          tinc-pb-prost = {
+          tinc-build = {
             src = lib.fileset.unions [
-              (lib.fileset.fromSource (workspace.cargo-nix.lib.cleanRustSource ./crates/tinc-pb-prost))
-              ./crates/tinc-pb-prost/annotations.proto
+              (lib.fileset.fromSource (workspace.cargo-nix.lib.cleanRustSource ./crates/tinc-build))
+              ./crates/tinc-build/annotations.proto
               ./crates/tinc/annotations.proto
             ];
           };
@@ -79,6 +79,8 @@
       };
     in {
       packages.default = cargo.build {};
+      # The mdBook guide in docs/.
+      packages.docs = import ./docs {inherit pkgs;};
       buildJobs.default = cargo.build {};
 
       checks =
@@ -95,10 +97,7 @@
             # each in its package's folder alone. The snapshots are at their workspace paths here.
             run.env.INSTA_WORKSPACE_ROOT = "${lib.fileset.toSource {
               root = ./.;
-              fileset = lib.fileset.unions [
-                ./crates/tinc-build/src/codegen/cel/functions/snapshots
-                ./crates/tinc-integration-tests/src/snapshots
-              ];
+              fileset = ./crates/tinc-integration-tests/src/snapshots;
             }}";
           };
           doc = cargo.doc {
@@ -106,6 +105,7 @@
             noDeps = true;
           };
           is-current = cargo.cargoNixCheck;
+          book = config.packages.docs;
         }
         // lib.genAttrs' published (package: lib.nameValuePair "readme-${package}" (cargo.syncReadme {inherit package;}));
 

@@ -22,7 +22,6 @@ compile and execute [CEL](https://cel.dev/) expressions.
 
 ### Feature flags
 
-* **`runtime`** —  Enables runtime enum type indexing
 * **`docs`** —  Enables documentation of feature flags
 
 ### License

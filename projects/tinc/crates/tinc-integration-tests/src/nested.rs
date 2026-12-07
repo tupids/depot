@@ -34,12 +34,7 @@ fn test_nested() {
         TincValidate::validate(&message, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     NestedMessage {
         some_other: Some(
@@ -64,62 +59,56 @@ fn test_nested() {
         nested_enum: YetAnotherValue,
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         NestedMessageTracker {
             some_other: Some(
-                OptionalTracker(
-                    Some(
-                        StructTracker(
-                            SomeOtherMessageTracker {
-                                name: Some(
-                                    PrimitiveTracker<alloc::string::String>,
-                                ),
-                                id: Some(
-                                    PrimitiveTracker<i32>,
-                                ),
-                                nested: Some(
-                                    OptionalTracker(
-                                        Some(
-                                            StructTracker(
-                                                NestedMessageTracker {
-                                                    nested_enum: Some(
-                                                        EnumTracker<tinc_integration_tests::nested::pb::some_other_message::nested_message::NestedEnum>,
-                                                    ),
-                                                    name: Some(
-                                                        PrimitiveTracker<alloc::string::String>,
-                                                    ),
-                                                    id: Some(
-                                                        PrimitiveTracker<i32>,
-                                                    ),
-                                                    age: Some(
-                                                        PrimitiveTracker<i32>,
-                                                    ),
-                                                    nested: Some(
-                                                        OptionalTracker(
-                                                            Some(
-                                                                StructTracker(
-                                                                    NestedNestedMessageTracker {
-                                                                        depth: Some(
-                                                                            PrimitiveTracker<i32>,
-                                                                        ),
-                                                                    },
-                                                                ),
-                                                            ),
-                                                        ),
-                                                    ),
-                                                },
+                Some(
+                    StructTracker(
+                        SomeOtherMessageTracker {
+                            name: Some(
+                                LeafTracker<alloc::string::String>,
+                            ),
+                            id: Some(
+                                LeafTracker<i32>,
+                            ),
+                            nested: Some(
+                                Some(
+                                    StructTracker(
+                                        NestedMessageTracker {
+                                            nested_enum: Some(
+                                                LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::nested::pb::some_other_message::nested_message::NestedEnum>>,
                                             ),
-                                        ),
+                                            name: Some(
+                                                LeafTracker<alloc::string::String>,
+                                            ),
+                                            id: Some(
+                                                LeafTracker<i32>,
+                                            ),
+                                            age: Some(
+                                                LeafTracker<i32>,
+                                            ),
+                                            nested: Some(
+                                                Some(
+                                                    StructTracker(
+                                                        NestedNestedMessageTracker {
+                                                            depth: Some(
+                                                                LeafTracker<i32>,
+                                                            ),
+                                                        },
+                                                    ),
+                                                ),
+                                            ),
+                                        },
                                     ),
                                 ),
-                            },
-                        ),
+                            ),
+                        },
                     ),
                 ),
             ),
             nested_enum: Some(
-                EnumTracker<tinc_integration_tests::nested::pb::some_other_message::nested_message::NestedEnum>,
+                LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::nested::pb::some_other_message::nested_message::NestedEnum>>,
             ),
         },
     )

@@ -1,8 +1,8 @@
 use axum::response::IntoResponse;
 
 use super::{
-    HttpErrorResponse, HttpErrorResponseCode, HttpErrorResponseDetails,
-    HttpErrorResponseRequestViolation, TrackerFor, TrackerSharedState, TrackerWrapper,
+    HttpErrorResponse, HttpErrorResponseDetails, HttpErrorResponseRequestViolation, TrackerFor,
+    TrackerSharedState, TrackerWrapper, error_response,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -26,7 +26,6 @@ impl serde::de::Error for ValidationError {
     }
 }
 
-#[cfg(feature = "tonic")]
 impl From<ValidationError> for tonic::Status {
     fn from(value: ValidationError) -> Self {
         tonic::Status::internal(value.to_string())
@@ -35,13 +34,7 @@ impl From<ValidationError> for tonic::Status {
 
 impl IntoResponse for ValidationError {
     fn into_response(self) -> axum::response::Response {
-        let message = self.to_string();
-        HttpErrorResponse {
-            code: HttpErrorResponseCode::Internal,
-            message: &message,
-            details: HttpErrorResponseDetails::default(),
-        }
-        .into_response()
+        error_response(http::StatusCode::INTERNAL_SERVER_ERROR, &self.to_string())
     }
 }
 
@@ -69,57 +62,51 @@ where
         state.in_scope(|| self.validate(Some(tracker)))?;
 
         if state.errors.is_empty() {
-            Ok(())
-        } else {
-            let mut details = HttpErrorResponseDetails::default();
-
-            for error in &state.errors {
-                details
-                    .request
-                    .violations
-                    .push(HttpErrorResponseRequestViolation {
-                        field: error.path.as_ref(),
-                        description: error.message(),
-                    })
-            }
-
-            Err(HttpErrorResponse {
-                code: HttpErrorResponseCode::InvalidArgument,
-                message: "bad request",
-                details,
-            }
-            .into_response())
+            return Ok(());
         }
+
+        let mut details = HttpErrorResponseDetails::default();
+
+        details.request.violations = state
+            .errors
+            .iter()
+            .map(|error| HttpErrorResponseRequestViolation {
+                field: &error.path,
+                description: error.message(),
+            })
+            .collect();
+
+        Err(HttpErrorResponse {
+            code: http::StatusCode::BAD_REQUEST,
+            message: "bad request",
+            details,
+        }
+        .into_response())
     }
 
-    #[cfg(feature = "tonic")]
     #[allow(clippy::result_large_err)]
     fn validate_tonic(&self) -> Result<(), tonic::Status> {
-        tinc_cel::CelMode::Proto.set();
-
         use tonic_types::{ErrorDetails, StatusExt};
 
-        use crate::__private::TrackerSharedState;
-
+        tinc_cel::CelMode::Proto.set();
         let mut state = TrackerSharedState::default();
 
         state.in_scope(|| self.validate(None))?;
-
-        if !state.errors.is_empty() {
-            let mut details = ErrorDetails::new();
-
-            for error in state.errors {
-                details.add_bad_request_violation(error.path.as_ref(), error.message());
-            }
-
-            Err(tonic::Status::with_error_details(
-                tonic::Code::InvalidArgument,
-                "bad request",
-                details,
-            ))
-        } else {
-            Ok(())
+        if state.errors.is_empty() {
+            return Ok(());
         }
+
+        let mut details = ErrorDetails::new();
+
+        for error in state.errors {
+            details.add_bad_request_violation(error.path.as_ref(), error.message());
+        }
+
+        Err(tonic::Status::with_error_details(
+            tonic::Code::InvalidArgument,
+            "bad request",
+            details,
+        ))
     }
 }
 

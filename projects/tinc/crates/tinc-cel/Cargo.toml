@@ -11,8 +11,6 @@ repository.workspace = true
 description = "A CEL Type used by tinc-build and tinc for validating protobuf messages"
 
 [features]
-## Enables runtime enum type indexing
-runtime = []
 ## Enables documentation of feature flags
 docs = ["dep:document-features"]
 
@@ -22,12 +20,10 @@ chrono = "0.4"
 document-features = { optional = true, version = "0.2" }
 email_address = "0.2"
 float-cmp = "0.10"
-fmtools = "0.1"
-linkme = "0.3"
 num-traits = "0.2"
 regex = "1"
 thiserror = "2"
-ulid = "1"
+ulid = "3"
 url = "2"
 uuid = "1"
 

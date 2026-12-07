@@ -1,4 +1,4 @@
-use tinc::__private::{TincValidate, TrackerFor, TrackerSharedState, deserialize_tracker_target};
+use tinc::__private::{TincValidate, TrackerSharedState};
 
 mod pb {
     #![allow(clippy::all)]
@@ -17,12 +17,7 @@ fn test_bool_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -97,27 +92,13 @@ fn test_bool_list_too_long() {
 
 #[test]
 fn test_bool_with_defaults_deserialize() {
-    let mut message = pb::BoolWithDefaults::default();
-    let mut tracker = <pb::BoolWithDefaults as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::BoolWithDefaults>(
         r#"{
         "required_bool": true
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r"
     BoolWithDefaults {
         enabled: false,
@@ -129,11 +110,7 @@ fn test_bool_with_defaults_deserialize() {
 
 #[test]
 fn test_bool_with_defaults_all_provided() {
-    let mut message = pb::BoolWithDefaults::default();
-    let mut tracker = <pb::BoolWithDefaults as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::BoolWithDefaults>(
         r#"{
         "enabled": true,
         "disabled": false,
@@ -141,17 +118,7 @@ fn test_bool_with_defaults_all_provided() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r"
     BoolWithDefaults {
         enabled: true,
@@ -163,20 +130,11 @@ fn test_bool_with_defaults_all_provided() {
 
 #[test]
 fn test_bool_with_defaults_missing_required() {
-    let mut message = pb::BoolWithDefaults::default();
-    let mut tracker = <pb::BoolWithDefaults as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::BoolWithDefaults>(
         r#"{
         "enabled": true
     }"#,
     );
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
 
     insta::assert_debug_snapshot!(state, @r#"
     TrackerSharedState {

@@ -1,134 +1,58 @@
-use std::collections::BTreeMap;
+/// The kind of item prost-build puts an attribute on.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum AttributeTarget {
+    Message,
+    /// Enums, and oneofs, which prost generates as enums.
+    Enum,
+    /// Message fields, oneof variants and enum variants.
+    Field,
+}
 
-use crate::types::ProtoPath;
-
+/// Attributes for prost-build to add to the items it generates, by proto path.
 #[derive(Default)]
-pub(crate) struct AttributeConfig {
-    enum_configs: BTreeMap<ProtoPath, EnumConfig>,
-    message_configs: BTreeMap<ProtoPath, MessageConfig>,
-}
+pub(crate) struct Attributes(pub Vec<(AttributeTarget, String, syn::Attribute)>);
 
-impl AttributeConfig {
-    pub(crate) fn enum_configs(&self) -> impl Iterator<Item = (&ProtoPath, &EnumConfig)> {
-        self.enum_configs.iter()
+impl Attributes {
+    pub(crate) fn message_config(&mut self, path: &str) -> ItemAttributes<'_> {
+        self.item(AttributeTarget::Message, path)
     }
 
-    pub(crate) fn message_configs(&self) -> impl Iterator<Item = (&ProtoPath, &MessageConfig)> {
-        self.message_configs.iter()
+    pub(crate) fn enum_config(&mut self, path: &str) -> ItemAttributes<'_> {
+        self.item(AttributeTarget::Enum, path)
     }
 
-    pub(crate) fn enum_config(&mut self, name: &ProtoPath) -> &mut EnumConfig {
-        self.enum_configs.entry(name.clone()).or_default()
-    }
-
-    pub(crate) fn message_config(&mut self, name: &ProtoPath) -> &mut MessageConfig {
-        self.message_configs.entry(name.clone()).or_default()
+    fn item(&mut self, target: AttributeTarget, path: &str) -> ItemAttributes<'_> {
+        ItemAttributes {
+            attributes: self,
+            target,
+            path: path.to_owned(),
+        }
     }
 }
 
-#[derive(Default)]
-pub(crate) struct EnumConfig {
-    container_attributes: Vec<syn::Attribute>,
-    variant_attributes: BTreeMap<String, Vec<syn::Attribute>>,
+/// Adds attributes to one message, enum or oneof and to its members.
+pub(crate) struct ItemAttributes<'a> {
+    attributes: &'a mut Attributes,
+    target: AttributeTarget,
+    path: String,
 }
 
-impl EnumConfig {
-    pub(crate) fn attributes(&self) -> impl Iterator<Item = &syn::Attribute> {
-        self.container_attributes.iter()
-    }
-
-    pub(crate) fn variant_attributes(
-        &self,
-        variant: &str,
-    ) -> impl Iterator<Item = &syn::Attribute> {
-        self.variant_attributes.get(variant).into_iter().flatten()
-    }
-
-    pub(crate) fn variants(&self) -> impl Iterator<Item = &str> {
-        self.variant_attributes.keys().map(String::as_str)
-    }
-
+impl ItemAttributes<'_> {
     pub(crate) fn attribute(&mut self, attr: syn::Attribute) {
-        self.container_attributes.push(attr);
-    }
-
-    pub(crate) fn variant_attribute(&mut self, variant: &str, attr: syn::Attribute) {
-        self.variant_attributes
-            .entry(variant.to_owned())
-            .or_default()
-            .push(attr);
-    }
-}
-
-#[derive(Default)]
-pub(crate) struct MessageConfig {
-    pub container_attributes: Vec<syn::Attribute>,
-    pub field_attributes: BTreeMap<String, Vec<syn::Attribute>>,
-    pub oneof_attributes: BTreeMap<String, OneofConfig>,
-}
-
-impl MessageConfig {
-    pub(crate) fn attributes(&self) -> impl Iterator<Item = &syn::Attribute> {
-        self.container_attributes.iter()
-    }
-
-    pub(crate) fn field_attributes(&self, field: &str) -> impl Iterator<Item = &syn::Attribute> {
-        self.field_attributes.get(field).into_iter().flatten()
-    }
-
-    pub(crate) fn fields(&self) -> impl Iterator<Item = &str> {
-        self.field_attributes.keys().map(String::as_str)
-    }
-
-    pub(crate) fn oneof_configs(&self) -> impl Iterator<Item = (&str, &OneofConfig)> {
-        self.oneof_attributes
-            .iter()
-            .map(|(name, config)| (name.as_str(), config))
-    }
-
-    pub(crate) fn attribute(&mut self, attr: syn::Attribute) {
-        self.container_attributes.push(attr);
+        self.attributes
+            .0
+            .push((self.target, self.path.clone(), attr));
     }
 
     pub(crate) fn field_attribute(&mut self, field: &str, attr: syn::Attribute) {
-        self.field_attributes
-            .entry(field.to_owned())
-            .or_default()
-            .push(attr);
+        let path = format!("{}.{field}", self.path);
+
+        self.attributes.0.push((AttributeTarget::Field, path, attr));
     }
 
-    pub(crate) fn oneof_config(&mut self, oneof: &str) -> &mut OneofConfig {
-        self.oneof_attributes.entry(oneof.to_owned()).or_default()
-    }
-}
+    pub(crate) fn oneof_config(&mut self, oneof: &str) -> ItemAttributes<'_> {
+        let path = format!("{}.{oneof}", self.path);
 
-#[derive(Default)]
-pub(crate) struct OneofConfig {
-    pub container_attributes: Vec<syn::Attribute>,
-    pub field_attributes: BTreeMap<String, Vec<syn::Attribute>>,
-}
-
-impl OneofConfig {
-    pub(crate) fn attributes(&self) -> impl Iterator<Item = &syn::Attribute> {
-        self.container_attributes.iter()
-    }
-
-    pub(crate) fn field_attributes(&self, field: &str) -> impl Iterator<Item = &syn::Attribute> {
-        self.field_attributes.get(field).into_iter().flatten()
-    }
-
-    pub(crate) fn fields(&self) -> impl Iterator<Item = &str> {
-        self.field_attributes.keys().map(String::as_str)
-    }
-
-    pub(crate) fn attribute(&mut self, attr: syn::Attribute) {
-        self.container_attributes.push(attr);
-    }
-
-    pub(crate) fn field_attribute(&mut self, field: &str, attr: syn::Attribute) {
-        self.field_attributes
-            .entry(field.to_owned())
-            .or_default()
-            .push(attr);
+        self.attributes.item(AttributeTarget::Enum, &path)
     }
 }

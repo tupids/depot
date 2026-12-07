@@ -1,5 +1,5 @@
 use http_body_util::BodyExt;
-use rand::{RngCore, SeedableRng};
+use rand::{Rng, SeedableRng};
 use tinc::TincService;
 use tower::Service;
 

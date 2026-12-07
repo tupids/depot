@@ -1,0 +1,154 @@
+syntax = "proto3";
+
+package cel_functions;
+
+import "tinc/annotations.proto";
+
+enum Color {
+  COLOR_UNSPECIFIED = 0;
+  COLOR_RED = 1;
+  COLOR_BLUE = 2;
+}
+
+// Each field runs CEL functions at runtime. A valid message passes every check.
+message CelFunctions {
+  option (tinc.message).generate = true;
+  // Runtime arithmetic must keep its operand order: with count = 3, `count - 1` is 2.
+  option (tinc.message).cel = {
+    message: "count - 1 must be 2, got {input.count - 1}"
+    expression: "input.count - 1 == 2"
+  };
+  option (tinc.message).cel = {
+    message: "12 / count must be 4"
+    expression: "12 / input.count == 4"
+  };
+  option (tinc.message).cel = {
+    message: "count % 2 must be 1"
+    expression: "input.count % 2 == 1"
+  };
+  option (tinc.message).cel = {
+    message: "the first number must be 1"
+    expression: "input.numbers[0] == 1"
+  };
+  option (tinc.message).cel = {
+    message: "label must be in labels"
+    expression: "input.label in input.labels"
+  };
+
+  int32 count = 1;
+
+  repeated int32 numbers = 2 [(tinc.field).constraint = {
+    cel: {
+      message: "all numbers must be positive"
+      expression: "input.all(n, n > 0)"
+    }
+    cel: {
+      message: "a number must be even"
+      expression: "input.exists(n, n % 2 == 0)"
+    }
+    cel: {
+      message: "exactly one number must be 3"
+      expression: "input.existsOne(n, n == 3)"
+    }
+    cel: {
+      message: "two numbers must be above 1"
+      expression: "input.filter(n, n > 1).size() == 2"
+    }
+    cel: {
+      message: "a number times ten must be 30"
+      expression: "input.map(n, n * 10).contains(30)"
+    }
+  }];
+
+  string label = 3 [(tinc.field).constraint = {
+    cel: {
+      message: "label must start with ab"
+      expression: "input.startsWith('ab')"
+    }
+    cel: {
+      message: "label must end with yz"
+      expression: "input.endsWith('yz')"
+    }
+    cel: {
+      message: "label `{input}` must be lowercase letters"
+      expression: "input.matches('^[a-z]+$')"
+    }
+    cel: {
+      message: "label must be a key of the constant map"
+      expression: "input in {'abxyz': 1, 'abyz': 2}"
+    }
+    cel: {
+      message: "label size must fit"
+      expression: "input.size().string().int() < 10 && input.bytes().size() == input.size()"
+    }
+  }];
+
+  repeated string labels = 4;
+
+  string email = 5 [(tinc.field).constraint = {
+    cel: {
+      message: "email must be an email"
+      expression: "input.isEmail()"
+    }
+  }];
+
+  string host = 6 [(tinc.field).constraint = {
+    cel: {
+      message: "host must be a hostname, ipv4 or ipv6"
+      expression: "input.isHostname() || input.isIpv4() || input.isIpv6()"
+    }
+  }];
+
+  string id = 7 [(tinc.field).constraint = {
+    cel: {
+      message: "id must be a uuid or ulid"
+      expression: "input.isUuid() || input.isUlid()"
+    }
+  }];
+
+  string link = 8 [(tinc.field).constraint = {
+    cel: {
+      message: "link must be a uri"
+      expression: "input.isUri()"
+    }
+  }];
+
+  double ratio = 9 [(tinc.field).constraint = {
+    cel: {
+      message: "ratio must be finite"
+      expression: "!input.isNaN() && !input.isInf() && input.double() >= 0.0"
+    }
+  }];
+
+  Color color = 10 [(tinc.field).constraint = {
+    cel: {
+      message: "color must be a known color, got {input}"
+      expression: "input.bool()"
+    }
+  }];
+
+  map<string, uint32> scores = 11 [(tinc.field).constraint = {
+    cel: {
+      message: "score keys must be long"
+      expression: "input.all(k, k.size() > 1)"
+    }
+    cel: {
+      message: "scores must have bob"
+      expression: "'bob' in input && input['bob'].uint() > 0u"
+    }
+  }];
+
+  fixed32 fixed = 12 [(tinc.field).constraint = {
+    cel: {
+      message: "fixed must be an integer above 1, got {input}"
+      expression: "input > 1u && input.string() == '7'"
+    }
+  }];
+
+  sfixed64 sfixed = 13 [(tinc.field).constraint = {
+    cel: {
+      message: "sfixed must be negative, got {input}"
+      expression: "input < 0"
+    }
+  }];
+}

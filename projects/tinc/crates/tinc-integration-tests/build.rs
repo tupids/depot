@@ -1,5 +1,5 @@
 fn main() {
-    let mut config = tinc_build::Config::prost();
+    let mut config = tinc_build::Config::new();
     config
         .btree_map(".")
         .float_with_non_finite_vals(".floats.FloatMessageWithNonFinite")
@@ -12,34 +12,11 @@ fn main() {
         .float_with_non_finite_vals(".expressions.FloatExpressions")
         .float_with_non_finite_vals(".expressions.DoubleExpressions");
 
-    if let Some(pre_compiled_fds) = std::env::var_os("TINC_INTEGRATION_COMPILED_FD") {
-        let fds = std::fs::read(pre_compiled_fds).expect("pre_compiled_fds not found");
-        config.load_fds(fds.as_slice()).unwrap();
-    } else {
-        config
-            .compile_protos(
-                &[
-                    "pb/simple.proto",
-                    "pb/recursive.proto",
-                    "pb/simple_enum.proto",
-                    "pb/nested.proto",
-                    "pb/flattened.proto",
-                    "pb/oneof.proto",
-                    "pb/renamed.proto",
-                    "pb/visibility.proto",
-                    "pb/well_known.proto",
-                    "pb/simple_service.proto",
-                    "pb/bytes_service.proto",
-                    "pb/expressions.proto",
-                    "pb/floats.proto",
-                    "pb/bool_expressions.proto",
-                    "pb/sfixed_sint.proto",
-                    "pb/advanced_service.proto",
-                    "pb/message_cel.proto",
-                    "pb/optional_fields.proto",
-                ],
-                &["pb"],
-            )
-            .unwrap();
-    }
+    let mut protos: Vec<_> = std::fs::read_dir("pb")
+        .expect("pb directory")
+        .map(|entry| entry.expect("pb entry").path())
+        .filter(|path| path.extension().is_some_and(|ext| ext == "proto"))
+        .collect();
+    protos.sort();
+    config.compile_protos(&protos, &["pb"]).unwrap();
 }

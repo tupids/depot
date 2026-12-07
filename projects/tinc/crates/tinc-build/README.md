@@ -21,7 +21,6 @@ The code generator for [`tinc`](https://crates.io/crates/tinc).
 
 ### Feature flags
 
-* **`prost`** *(enabled by default)* —  Enables prost codegen
 * **`docs`** —  Enables documentation of feature flags
 
 ### Usage
@@ -30,13 +29,37 @@ In your `build.rs`:
 
 ````rust,no_run
 fn main() {
-    tinc_build::Config::prost()
-        .compile_protos(&["proto/test.proto"], &["proto"])
+    tinc_build::Config::new()
+        .compile_protos(&["proto/greeter.proto"], &["proto"])
         .unwrap();
 }
 ````
 
-Look at [`Config`](https://docs.rs/tinc-build/0.2.3/tinc_build/struct.Config.html) to see different options to configure the generator.
+Then include the generated code with `tinc::include_proto!("greeter")`. See
+[tinc](https://docs.rs/tinc) for how to annotate the protos and serve the generated services.
+
+[`Config`](https://docs.rs/tinc-build/0.2.3/tinc_build/struct.Config.html) changes what is generated. Paths are proto paths with a leading dot, and `"."` means
+every message:
+
+````rust,no_run
+fn main() {
+    tinc_build::Config::new()
+        // `BTreeMap` instead of `HashMap` for every map field.
+        .btree_map(".")
+        // `bytes::Bytes` instead of `Vec<u8>` for these bytes fields.
+        .bytes(".greeter.Upload.data")
+        // Box a recursive field.
+        .boxed(".greeter.Node.child")
+        // Accept and write `NaN` and the infinities for this float field.
+        .float_with_non_finite_vals(".greeter.Reading.value")
+        .compile_protos(&["proto/greeter.proto"], &["proto"])
+        .unwrap();
+}
+````
+
+[`Config::load_fds`](https://docs.rs/tinc-build/0.2.3/tinc_build/Config/fn.load_fds.html) generates from an already compiled `FileDescriptorSet` instead, when
+another tool compiles the protos. The set must keep the extension options, so encode it with
+source info and imports, as `protoc --include_imports --include_source_info` does.
 
 ### License
 

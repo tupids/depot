@@ -114,12 +114,7 @@ fn test_create_user_request_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -231,12 +226,7 @@ fn test_get_user_request_uuid_validation() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 
     let mut state = TrackerSharedState::default();
     let invalid = pb::GetUserRequest {
@@ -272,12 +262,7 @@ fn test_list_users_request_pagination() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 
     let mut state = TrackerSharedState::default();
     let invalid = pb::ListUsersRequest {
@@ -322,12 +307,7 @@ fn test_upload_avatar_request_validation() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 
     let mut state = TrackerSharedState::default();
     let invalid = pb::UploadAvatarRequest {

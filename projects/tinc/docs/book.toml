@@ -1,0 +1,9 @@
+[book]
+title = "tinc"
+description = "Serves one protobuf service as gRPC and JSON REST, with validation and OpenAPI"
+language = "en"
+src = "src"
+
+[output.html]
+# Adds protobuf highlighting, which mdBook's highlight.js lacks.
+additional-js = ["theme/protobuf.js"]

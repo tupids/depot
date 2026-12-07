@@ -35,12 +35,7 @@ fn test_string_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -189,12 +184,7 @@ fn test_float_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -312,12 +302,7 @@ fn test_double_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -431,12 +416,7 @@ fn test_int32_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -518,12 +498,7 @@ fn test_int64_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -605,12 +580,7 @@ fn test_uint32_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -692,12 +662,7 @@ fn test_uint64_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -776,12 +741,7 @@ fn test_bytes_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -837,12 +797,7 @@ fn test_enum_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -903,12 +858,7 @@ fn test_repeated_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -960,12 +910,7 @@ fn test_map_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -994,35 +939,35 @@ fn test_map_expressions_invalid() {
                     message: "value must match the pattern `^troy_`",
                 },
                 fatal: true,
-                path: "numbers.one",
+                path: "numbers[\"one\"]",
             },
             TrackedError {
                 kind: InvalidField {
                     message: "value must be greater than `0`",
                 },
                 fatal: true,
-                path: "numbers.one",
+                path: "numbers[\"one\"]",
             },
             TrackedError {
                 kind: InvalidField {
                     message: "value must match the pattern `^troy_`",
                 },
                 fatal: true,
-                path: "numbers.three",
+                path: "numbers[\"three\"]",
             },
             TrackedError {
                 kind: InvalidField {
                     message: "value must be greater than `0`",
                 },
                 fatal: true,
-                path: "numbers.three",
+                path: "numbers[\"three\"]",
             },
             TrackedError {
                 kind: InvalidField {
                     message: "value must be greater than `0`",
                 },
                 fatal: true,
-                path: "numbers.troy_five",
+                path: "numbers[\"troy_five\"]",
             },
         ],
     }
@@ -1040,12 +985,7 @@ fn test_message_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -1105,12 +1045,7 @@ fn test_repeated_message_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -1158,12 +1093,7 @@ fn test_map_message_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -1193,7 +1123,7 @@ fn test_map_message_expressions_invalid() {
                     message: "value must be at least `3` characters long",
                 },
                 fatal: true,
-                path: "messages.first.name",
+                path: "messages[\"first\"].name",
             },
         ],
     }
@@ -1209,12 +1139,7 @@ fn test_custom_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -1251,12 +1176,7 @@ fn test_oneof_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 
     let valid = pb::OneofExpressions {
         tagged_nested: Some(pb::oneof_expressions::TaggedNested::Name("troy".into())),
@@ -1264,12 +1184,7 @@ fn test_oneof_expressions_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]

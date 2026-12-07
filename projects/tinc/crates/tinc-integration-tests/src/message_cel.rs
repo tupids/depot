@@ -1,4 +1,4 @@
-use tinc::__private::{TincValidate, TrackerFor, TrackerSharedState, deserialize_tracker_target};
+use tinc::__private::{TincValidate, TrackerSharedState};
 
 mod pb {
     #![allow(clippy::all)]
@@ -16,12 +16,7 @@ fn test_password_change_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -133,12 +128,7 @@ fn test_date_range_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -155,12 +145,7 @@ fn test_date_range_same_date() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -269,12 +254,7 @@ fn test_conditional_required_phone() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 
     let mut state = TrackerSharedState::default();
     let invalid = pb::ConditionalRequired {
@@ -312,12 +292,7 @@ fn test_conditional_required_email() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 
     let mut state = TrackerSharedState::default();
     let invalid = pb::ConditionalRequired {
@@ -355,12 +330,7 @@ fn test_conditional_required_mail() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -374,12 +344,7 @@ fn test_at_least_one_of_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 
     let mut state = TrackerSharedState::default();
     let valid_all = pb::AtLeastOneOf {
@@ -390,12 +355,7 @@ fn test_at_least_one_of_valid() {
 
     state.in_scope(|| valid_all.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -436,12 +396,7 @@ fn test_mutually_exclusive_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 
     let mut state = TrackerSharedState::default();
     let valid_none = pb::MutuallyExclusive {
@@ -452,12 +407,7 @@ fn test_mutually_exclusive_valid() {
 
     state.in_scope(|| valid_none.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -513,11 +463,7 @@ fn test_mutually_exclusive_invalid() {
 
 #[test]
 fn test_password_change_deserialize() {
-    let mut message = pb::PasswordChange::default();
-    let mut tracker = <pb::PasswordChange as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::PasswordChange>(
         r#"{
         "old_password": "oldpassword123",
         "new_password": "newpassword456",
@@ -525,17 +471,7 @@ fn test_password_change_deserialize() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     PasswordChange {
         old_password: "oldpassword123",

@@ -5,9 +5,10 @@ use convert_case::{Case, Casing};
 use indexmap::IndexMap;
 use prost_reflect::prost_types::source_code_info::Location;
 use prost_reflect::{
-    DescriptorPool, EnumDescriptor, ExtensionDescriptor, FileDescriptor, Kind, MessageDescriptor,
-    ServiceDescriptor,
+    DescriptorPool, DynamicMessage, EnumDescriptor, ExtensionDescriptor, FileDescriptor, Kind,
+    MessageDescriptor, ServiceDescriptor,
 };
+
 use quote::format_ident;
 use tinc_cel::{CelEnum, CelValueConv};
 
@@ -21,13 +22,14 @@ use crate::types::{
     ProtoServiceOptions, ProtoType, ProtoTypeRegistry, ProtoValueType, ProtoVisibility, Tagged,
 };
 
+/// One of tinc's extensions on the options of a descriptor.
 pub(crate) struct Extension<T> {
     name: &'static str,
     descriptor: Option<ExtensionDescriptor>,
     _marker: std::marker::PhantomData<T>,
 }
 
-impl<T> Extension<T> {
+impl<T: prost::Message + Default> Extension<T> {
     fn new(name: &'static str, pool: &DescriptorPool) -> Self {
         Self {
             name,
@@ -36,162 +38,68 @@ impl<T> Extension<T> {
         }
     }
 
-    fn descriptor(&self) -> Option<&ExtensionDescriptor> {
-        self.descriptor.as_ref()
-    }
-
-    fn decode(&self, incoming: &T::Incoming) -> anyhow::Result<Option<T>>
-    where
-        T: ProstExtension,
-    {
-        let mut messages = self.decode_all(incoming)?;
-        Ok(if messages.is_empty() {
-            None
-        } else {
-            Some(messages.swap_remove(0))
-        })
-    }
-
-    fn decode_all(&self, incoming: &T::Incoming) -> anyhow::Result<Vec<T>>
-    where
-        T: ProstExtension,
-    {
-        let extension = match &self.descriptor {
-            Some(ext) => ext,
-            None => return Ok(Vec::new()),
+    /// The extension's value on `options`, or the default when it is not set.
+    fn decode(&self, options: &DynamicMessage) -> anyhow::Result<T> {
+        let Some(descriptor) = &self.descriptor else {
+            return Ok(T::default());
         };
 
-        let descriptor = match T::get_options(incoming) {
-            Some(desc) => desc,
-            None => return Ok(Vec::new()),
-        };
-
-        let message = descriptor.get_extension(extension);
-        match message.as_ref() {
-            prost_reflect::Value::Message(message) => {
-                if message.fields().next().is_some() {
-                    let message = message.transcode_to::<T>().with_context(|| {
-                        format!(
-                            "{} is not a valid {}",
-                            self.name,
-                            std::any::type_name::<T>()
-                        )
-                    })?;
-                    Ok(vec![message])
-                } else {
-                    Ok(Vec::new())
-                }
-            }
-            prost_reflect::Value::List(list) => list
-                .iter()
-                .map(|value| {
-                    let message = value.as_message().context("expected a message")?;
-                    message.transcode_to::<T>().context("transcoding failed")
+        match options.get_extension(descriptor).as_message() {
+            Some(message) if message.fields().next().is_some() => {
+                message.transcode_to::<T>().with_context(|| {
+                    format!(
+                        "{} is not a valid {}",
+                        self.name,
+                        std::any::type_name::<T>()
+                    )
                 })
-                .collect(),
-            _ => anyhow::bail!("expected a message or list of messages"),
+            }
+            _ => Ok(T::default()),
         }
     }
 }
 
-trait ProstExtension: prost::Message + Default {
-    type Incoming;
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage>;
-}
-
-impl ProstExtension for tinc_pb_prost::MessageOptions {
-    type Incoming = prost_reflect::MessageDescriptor;
-
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage> {
-        Some(incoming.options())
+fn cel_expression(
+    expr: crate::pb::CelExpression,
+    this: Option<tinc_cel::CelValue<'static>>,
+) -> CelExpression {
+    CelExpression {
+        expression: expr.expression,
+        jsonschemas: expr.jsonschemas,
+        message: expr.message,
+        this,
     }
 }
 
-impl ProstExtension for tinc_pb_prost::FieldOptions {
-    type Incoming = prost_reflect::FieldDescriptor;
-
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage> {
-        Some(incoming.options())
-    }
-}
-
-impl ProstExtension for tinc_pb_prost::PredefinedConstraints {
-    type Incoming = prost_reflect::FieldDescriptor;
-
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage> {
-        Some(incoming.options())
-    }
-}
-
-impl ProstExtension for tinc_pb_prost::EnumOptions {
-    type Incoming = prost_reflect::EnumDescriptor;
-
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage> {
-        Some(incoming.options())
-    }
-}
-
-impl ProstExtension for tinc_pb_prost::EnumVariantOptions {
-    type Incoming = prost_reflect::EnumValueDescriptor;
-
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage> {
-        Some(incoming.options())
-    }
-}
-
-impl ProstExtension for tinc_pb_prost::MethodOptions {
-    type Incoming = prost_reflect::MethodDescriptor;
-
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage> {
-        Some(incoming.options())
-    }
-}
-
-impl ProstExtension for tinc_pb_prost::ServiceOptions {
-    type Incoming = prost_reflect::ServiceDescriptor;
-
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage> {
-        Some(incoming.options())
-    }
-}
-
-impl ProstExtension for tinc_pb_prost::OneofOptions {
-    type Incoming = prost_reflect::OneofDescriptor;
-
-    fn get_options(incoming: &Self::Incoming) -> Option<prost_reflect::DynamicMessage> {
-        Some(incoming.options())
-    }
-}
-
-fn rename_field(field: &str, style: tinc_pb_prost::RenameAll) -> Option<String> {
+fn rename_field(field: &str, style: crate::pb::RenameAll) -> Option<String> {
     match style {
-        tinc_pb_prost::RenameAll::LowerCase => Some(field.to_lowercase()),
-        tinc_pb_prost::RenameAll::UpperCase => Some(field.to_uppercase()),
-        tinc_pb_prost::RenameAll::PascalCase => Some(field.to_case(Case::Pascal)),
-        tinc_pb_prost::RenameAll::CamelCase => Some(field.to_case(Case::Camel)),
-        tinc_pb_prost::RenameAll::SnakeCase => Some(field.to_case(Case::Snake)),
-        tinc_pb_prost::RenameAll::KebabCase => Some(field.to_case(Case::Kebab)),
-        tinc_pb_prost::RenameAll::ScreamingSnakeCase => Some(field.to_case(Case::UpperSnake)),
-        tinc_pb_prost::RenameAll::ScreamingKebabCase => Some(field.to_case(Case::UpperKebab)),
-        tinc_pb_prost::RenameAll::Unspecified => None,
+        crate::pb::RenameAll::LowerCase => Some(field.to_lowercase()),
+        crate::pb::RenameAll::UpperCase => Some(field.to_uppercase()),
+        crate::pb::RenameAll::PascalCase => Some(field.to_case(Case::Pascal)),
+        crate::pb::RenameAll::CamelCase => Some(field.to_case(Case::Camel)),
+        crate::pb::RenameAll::SnakeCase => Some(field.to_case(Case::Snake)),
+        crate::pb::RenameAll::KebabCase => Some(field.to_case(Case::Kebab)),
+        crate::pb::RenameAll::ScreamingSnakeCase => Some(field.to_case(Case::UpperSnake)),
+        crate::pb::RenameAll::ScreamingKebabCase => Some(field.to_case(Case::UpperKebab)),
+        crate::pb::RenameAll::Unspecified => None,
     }
 }
 
 pub(crate) struct Extensions<'a> {
     pool: &'a DescriptorPool,
     // Message extensions.
-    ext_message: Extension<tinc_pb_prost::MessageOptions>,
-    ext_field: Extension<tinc_pb_prost::FieldOptions>,
-    ext_oneof: Extension<tinc_pb_prost::OneofOptions>,
-    ext_predefined: Extension<tinc_pb_prost::PredefinedConstraints>,
+    ext_message: Extension<crate::pb::MessageOptions>,
+    ext_field: Extension<crate::pb::FieldOptions>,
+    ext_oneof: Extension<crate::pb::OneofOptions>,
+    ext_predefined: Extension<crate::pb::PredefinedConstraints>,
 
     // Enum extensions.
-    ext_enum: Extension<tinc_pb_prost::EnumOptions>,
-    ext_variant: Extension<tinc_pb_prost::EnumVariantOptions>,
+    ext_enum: Extension<crate::pb::EnumOptions>,
+    ext_variant: Extension<crate::pb::EnumVariantOptions>,
 
     // Service extensions.
-    ext_method: Extension<tinc_pb_prost::MethodOptions>,
-    ext_service: Extension<tinc_pb_prost::ServiceOptions>,
+    ext_method: Extension<crate::pb::MethodOptions>,
+    ext_service: Extension<crate::pb::ServiceOptions>,
 }
 
 impl<'a> Extensions<'a> {
@@ -242,6 +150,7 @@ impl<'a> FileWalker<'a> {
                 .map(|mut si| {
                     si.location.retain(|l| {
                         let len = l.path.len();
+
                         len > 0 && len.is_multiple_of(2)
                     });
 
@@ -254,12 +163,25 @@ impl<'a> FileWalker<'a> {
         }
     }
 
-    fn location(&self, path: &[i32]) -> Option<&Location> {
-        let idx = self
+    fn comments(&self, path: &[i32]) -> Comments {
+        let Ok(idx) = self
             .locations
             .binary_search_by_key(&path, |location| location.path.as_slice())
-            .ok()?;
-        Some(&self.locations[idx])
+        else {
+            return Comments::default();
+        };
+
+        let location = &self.locations[idx];
+
+        Comments {
+            leading: location.leading_comments.as_deref().map(Into::into),
+            detached: location
+                .leading_detached_comments
+                .iter()
+                .map(|s| s.as_str().into())
+                .collect(),
+            trailing: location.trailing_comments.as_deref().map(Into::into),
+        }
     }
 
     fn process(&self, registry: &mut ProtoTypeRegistry) -> anyhow::Result<()> {
@@ -295,11 +217,7 @@ impl<'a> FileWalker<'a> {
 
         let mut methods = IndexMap::new();
 
-        let opts = self
-            .extensions
-            .ext_service
-            .decode(service)?
-            .unwrap_or_default();
+        let opts = self.extensions.ext_service.decode(&service.options())?;
         let service_full_name = ProtoPath::new(service.full_name());
 
         for method in service.methods() {
@@ -312,11 +230,11 @@ impl<'a> FileWalker<'a> {
             let opts = self
                 .extensions
                 .ext_method
-                .decode(&method)
-                .with_context(|| format!("method {}", method.full_name()))?
-                .unwrap_or_default();
+                .decode(&method.options())
+                .with_context(|| format!("method {}", method.full_name()))?;
 
             let mut endpoints = Vec::new();
+
             for endpoint in opts.endpoint {
                 let Some(method) = endpoint.method else {
                     continue;
@@ -334,10 +252,7 @@ impl<'a> FileWalker<'a> {
                 ProtoServiceMethod {
                     full_name: ProtoPath::new(method.full_name()),
                     service: service_full_name.clone(),
-                    comments: self
-                        .location(method.path())
-                        .map(location_to_comments)
-                        .unwrap_or_default(),
+                    comments: self.comments(method.path()),
                     input: if method.is_client_streaming() {
                         ProtoServiceMethodIo::Stream(method_input)
                     } else {
@@ -352,12 +267,7 @@ impl<'a> FileWalker<'a> {
                     cel: opts
                         .cel
                         .into_iter()
-                        .map(|expr| CelExpression {
-                            expression: expr.expression,
-                            jsonschemas: expr.jsonschemas,
-                            message: expr.message,
-                            this: None,
-                        })
+                        .map(|expr| cel_expression(expr, None))
                         .collect(),
                 },
             );
@@ -365,10 +275,7 @@ impl<'a> FileWalker<'a> {
 
         registry.register_service(ProtoService {
             full_name: ProtoPath::new(service.full_name()),
-            comments: self
-                .location(service.path())
-                .map(location_to_comments)
-                .unwrap_or_default(),
+            comments: self.comments(service.path()),
             package: ProtoPath::new(service.package_name()),
             options: ProtoServiceOptions {
                 prefix: opts.prefix,
@@ -384,7 +291,7 @@ impl<'a> FileWalker<'a> {
         message: &MessageDescriptor,
         registry: &mut ProtoTypeRegistry,
     ) -> anyhow::Result<()> {
-        let opts = self.extensions.ext_message.decode(message)?;
+        let opts = self.extensions.ext_message.decode(&message.options())?;
 
         let fields = message
             .fields()
@@ -392,36 +299,27 @@ impl<'a> FileWalker<'a> {
                 let opts = self
                     .extensions
                     .ext_field
-                    .decode(&field)
+                    .decode(&field.options())
                     .with_context(|| field.full_name().to_owned())?;
-                Ok((field, opts.unwrap_or_default()))
+                Ok((field, opts))
             })
             .collect::<anyhow::Result<Vec<_>>>()?;
 
-        let opts = opts.unwrap_or_default();
         let message_full_name = ProtoPath::new(message.full_name());
         let rename_all = opts
             .rename_all
-            .and_then(|v| tinc_pb_prost::RenameAll::try_from(v).ok());
+            .and_then(|v| crate::pb::RenameAll::try_from(v).ok());
 
         let mut message_type = ProtoMessageType {
             full_name: message_full_name.clone(),
-            comments: self
-                .location(message.path())
-                .map(location_to_comments)
-                .unwrap_or_default(),
+            comments: self.comments(message.path()),
             package: ProtoPath::new(message.package_name()),
             fields: IndexMap::new(),
             options: ProtoMessageOptions {
                 cel: opts
                     .cel
                     .into_iter()
-                    .map(|cel| CelExpression {
-                        expression: cel.expression,
-                        jsonschemas: cel.jsonschemas,
-                        message: cel.message,
-                        this: None,
-                    })
+                    .map(|cel| cel_expression(cel, None))
                     .collect(),
             },
         };
@@ -456,10 +354,7 @@ impl<'a> FileWalker<'a> {
                     ProtoMessageField {
                         full_name: ProtoPath::new(field.full_name()),
                         message: message_full_name.clone(),
-                        comments: self
-                            .location(field.path())
-                            .map(location_to_comments)
-                            .unwrap_or_default(),
+                        comments: self.comments(field.path()),
                         ty: match field.kind() {
                             Kind::Message(message) if field.is_map() => {
                                 ProtoType::Modified(ProtoModifiedValueType::Map(
@@ -486,11 +381,7 @@ impl<'a> FileWalker<'a> {
                 continue;
             };
 
-            let opts = self
-                .extensions
-                .ext_oneof
-                .decode(&oneof)?
-                .unwrap_or_default();
+            let opts = self.extensions.ext_oneof.decode(&oneof.options())?;
             let mut entry = message_type.fields.entry(oneof.name().to_owned());
             let oneof = match entry {
                 indexmap::map::Entry::Occupied(ref mut entry) => entry.get_mut(),
@@ -502,10 +393,7 @@ impl<'a> FileWalker<'a> {
                     entry.insert(ProtoMessageField {
                         full_name: ProtoPath::new(oneof.full_name()),
                         message: message_full_name.clone(),
-                        comments: self
-                            .location(oneof.path())
-                            .map(location_to_comments)
-                            .unwrap_or_default(),
+                        comments: self.comments(oneof.path()),
                         options: ProtoFieldOptions {
                             flatten: opts.flatten(),
                             nullable: json_omittable.is_true(),
@@ -551,10 +439,7 @@ impl<'a> FileWalker<'a> {
                     // instead of through the oneof.
                     full_name: ProtoPath::new(format!("{full_name}.{}", field.name())),
                     message: message_full_name.clone(),
-                    comments: self
-                        .location(field.path())
-                        .map(location_to_comments)
-                        .unwrap_or_default(),
+                    comments: self.comments(field.path()),
                     ty: field_ty.clone(),
                     options: field_opts,
                 },
@@ -583,7 +468,7 @@ impl<'a> FileWalker<'a> {
         enum_: &EnumDescriptor,
         registry: &mut ProtoTypeRegistry,
     ) -> anyhow::Result<()> {
-        let opts = self.extensions.ext_enum.decode(enum_)?;
+        let opts = self.extensions.ext_enum.decode(&enum_.options())?;
 
         let values = enum_
             .values()
@@ -591,24 +476,20 @@ impl<'a> FileWalker<'a> {
                 let opts = self
                     .extensions
                     .ext_variant
-                    .decode(&value)
+                    .decode(&value.options())
                     .with_context(|| value.full_name().to_owned())?;
                 Ok((value, opts))
             })
             .collect::<anyhow::Result<Vec<_>>>()?;
 
-        let opts = opts.unwrap_or_default();
         let rename_all = opts
             .rename_all
-            .and_then(|v| tinc_pb_prost::RenameAll::try_from(v).ok())
-            .unwrap_or(tinc_pb_prost::RenameAll::ScreamingSnakeCase);
+            .and_then(|v| crate::pb::RenameAll::try_from(v).ok())
+            .unwrap_or(crate::pb::RenameAll::ScreamingSnakeCase);
 
         let mut enum_opts = ProtoEnumType {
             full_name: ProtoPath::new(enum_.full_name()),
-            comments: self
-                .location(enum_.path())
-                .map(location_to_comments)
-                .unwrap_or_default(),
+            comments: self.comments(enum_.path()),
             package: ProtoPath::new(enum_.package_name()),
             variants: IndexMap::new(),
             options: ProtoEnumOptions {
@@ -617,8 +498,6 @@ impl<'a> FileWalker<'a> {
         };
 
         for (variant, opts) in values {
-            let opts = opts.unwrap_or_default();
-
             let visibility = ProtoVisibility::from_pb(opts.visibility());
 
             let name = strip_enum_prefix(
@@ -629,10 +508,7 @@ impl<'a> FileWalker<'a> {
             enum_opts.variants.insert(
                 variant.name().to_owned(),
                 ProtoEnumVariant {
-                    comments: self
-                        .location(variant.path())
-                        .map(location_to_comments)
-                        .unwrap_or_default(),
+                    comments: self.comments(variant.path()),
                     // This is not the same as variant.full_name() because that strips the enum name.
                     full_name: ProtoPath::new(format!("{}.{}", enum_.full_name(), variant.name())),
                     value: variant.number(),
@@ -662,120 +538,110 @@ enum CelInput {
     RepeatedItem,
 }
 
+impl CelInput {
+    /// The input that the constraints inside a wrapper constraint of type `ty` apply to.
+    fn wrapped(self, ty: crate::pb::predefined_constraints::Type) -> Self {
+        use crate::pb::predefined_constraints::Type;
+
+        match ty {
+            Type::WrapperMapKey => Self::MapKey,
+            Type::WrapperMapValue => Self::MapValue,
+            Type::WrapperRepeatedItem => Self::RepeatedItem,
+            Type::Unspecified | Type::CustomExpression => self,
+        }
+    }
+}
+
+fn predefined(
+    extension: &ExtensionDescriptor,
+    options: &DynamicMessage,
+) -> anyhow::Result<Option<crate::pb::PredefinedConstraints>> {
+    if !options.has_extension(extension) {
+        return Ok(None);
+    }
+
+    let value = options.get_extension(extension);
+    let message = value.as_message().context("expected message")?;
+
+    Ok(Some(
+        message
+            .transcode_to()
+            .context("invalid predefined constraint")?,
+    ))
+}
+
 pub(crate) fn gather_cel_expressions(
-    extension: &Extension<tinc_pb_prost::PredefinedConstraints>,
-    field_options: &prost_reflect::DynamicMessage,
+    extension: &Extension<crate::pb::PredefinedConstraints>,
+    field_options: &DynamicMessage,
 ) -> anyhow::Result<CelExpressions> {
-    let Some(extension) = extension.descriptor() else {
+    let Some(extension) = &extension.descriptor else {
         return Ok(CelExpressions::default());
     };
 
-    let mut results = BTreeMap::new();
-    let mut input = CelInput::Root;
+    let input = match predefined(extension, field_options)? {
+        Some(predef) => CelInput::Root.wrapped(predef.r#type()),
+        None => CelInput::Root,
+    };
 
-    if field_options.has_extension(extension) {
-        let value = field_options.get_extension(extension);
-        let predef = value
-            .as_message()
-            .context("expected message")?
-            .transcode_to::<tinc_pb_prost::PredefinedConstraints>()
-            .context("invalid predefined constraint")?;
-        match predef.r#type() {
-            tinc_pb_prost::predefined_constraints::Type::Unspecified => {}
-            tinc_pb_prost::predefined_constraints::Type::CustomExpression => {}
-            tinc_pb_prost::predefined_constraints::Type::WrapperMapKey => {
-                input = CelInput::MapKey;
-            }
-            tinc_pb_prost::predefined_constraints::Type::WrapperMapValue => {
-                input = CelInput::MapValue;
-            }
-            tinc_pb_prost::predefined_constraints::Type::WrapperRepeatedItem => {
-                input = CelInput::RepeatedItem;
-            }
-        }
-    }
+    let mut results = BTreeMap::new();
 
     for (ext, value) in field_options.extensions() {
-        if &ext == extension {
-            continue;
-        }
-
-        if let Some(message) = value.as_message() {
+        if &ext != extension
+            && let Some(message) = value.as_message()
+        {
             explore_fields(extension, input, message, &mut results)?;
         }
     }
 
+    let mut take = |input| results.remove(&input).unwrap_or_default();
+
     Ok(CelExpressions {
-        field: results.remove(&CelInput::Root).unwrap_or_default(),
-        map_key: results.remove(&CelInput::MapKey).unwrap_or_default(),
-        map_value: results.remove(&CelInput::MapValue).unwrap_or_default(),
-        repeated_item: results.remove(&CelInput::RepeatedItem).unwrap_or_default(),
+        field: take(CelInput::Root),
+        map_key: take(CelInput::MapKey),
+        map_value: take(CelInput::MapValue),
+        repeated_item: take(CelInput::RepeatedItem),
     })
 }
 
+/// Collects the constraints set in the fields of `value`, with each field's value as `this`.
 fn explore_fields(
-    extension: &prost_reflect::ExtensionDescriptor,
+    extension: &ExtensionDescriptor,
     input: CelInput,
-    value: &prost_reflect::DynamicMessage,
+    value: &DynamicMessage,
     results: &mut BTreeMap<CelInput, Vec<CelExpression>>,
 ) -> anyhow::Result<()> {
     for (field, value) in value.fields() {
-        let options = field.options();
         let mut input = input;
-        if options.has_extension(extension) {
-            let message = options.get_extension(extension);
-            let predef = message
-                .as_message()
-                .unwrap()
-                .transcode_to::<tinc_pb_prost::PredefinedConstraints>()
-                .unwrap();
-            match predef.r#type() {
-                tinc_pb_prost::predefined_constraints::Type::Unspecified => {}
-                tinc_pb_prost::predefined_constraints::Type::CustomExpression => {
-                    if let Some(list) = value.as_list() {
-                        results.entry(input).or_default().extend(
-                            list.iter()
-                                .filter_map(|item| item.as_message())
-                                .filter_map(|msg| {
-                                    msg.transcode_to::<tinc_pb_prost::CelExpression>().ok()
-                                })
-                                .map(|expr| CelExpression {
-                                    expression: expr.expression,
-                                    jsonschemas: expr.jsonschemas,
-                                    message: expr.message,
-                                    this: None,
-                                }),
-                        );
-                    }
-                    continue;
-                }
-                tinc_pb_prost::predefined_constraints::Type::WrapperMapKey => {
-                    input = CelInput::MapKey;
-                }
-                tinc_pb_prost::predefined_constraints::Type::WrapperMapValue => {
-                    input = CelInput::MapValue;
-                }
-                tinc_pb_prost::predefined_constraints::Type::WrapperRepeatedItem => {
-                    input = CelInput::RepeatedItem;
-                }
+
+        if let Some(predef) = predefined(extension, &field.options())? {
+            if predef.r#type() == crate::pb::predefined_constraints::Type::CustomExpression {
+                let custom = value.as_list().into_iter().flatten().filter_map(|item| {
+                    item.as_message()?
+                        .transcode_to::<crate::pb::CelExpression>()
+                        .ok()
+                });
+
+                results
+                    .entry(input)
+                    .or_default()
+                    .extend(custom.map(|expr| cel_expression(expr, None)));
+                continue;
             }
 
-            results
-                .entry(input)
-                .or_default()
-                .extend(predef.cel.into_iter().map(|expr| CelExpression {
-                    expression: expr.expression,
-                    jsonschemas: expr.jsonschemas,
-                    message: expr.message,
-                    this: Some(prost_to_cel(value, &field.kind())),
-                }));
+            input = input.wrapped(predef.r#type());
+            let this = prost_to_cel(value, &field.kind());
+
+            results.entry(input).or_default().extend(
+                predef
+                    .cel
+                    .into_iter()
+                    .map(|expr| cel_expression(expr, Some(this.clone()))),
+            );
         }
 
-        let Some(message) = value.as_message() else {
-            continue;
-        };
-
-        explore_fields(extension, input, message, results)?;
+        if let Some(message) = value.as_message() {
+            explore_fields(extension, input, message, results)?;
+        }
     }
 
     Ok(())
@@ -838,31 +704,19 @@ fn prost_to_cel(value: &prost_reflect::Value, kind: &Kind) -> tinc_cel::CelValue
     }
 }
 
-fn location_to_comments(location: &Location) -> Comments {
-    Comments {
-        leading: location.leading_comments.as_deref().map(Into::into),
-        detached: location
-            .leading_detached_comments
-            .iter()
-            .map(|s| s.as_str().into())
-            .collect(),
-        trailing: location.trailing_comments.as_deref().map(Into::into),
-    }
-}
-
 impl ProtoFieldSerdeOmittable {
-    pub(crate) fn from_prost_pb(value: tinc_pb_prost::JsonOmittable, nullable: bool) -> Self {
+    pub(crate) fn from_prost_pb(value: crate::pb::JsonOmittable, nullable: bool) -> Self {
         match value {
-            tinc_pb_prost::JsonOmittable::Unspecified => {
+            crate::pb::JsonOmittable::Unspecified => {
                 if nullable {
                     Self::TrueButStillSerialize
                 } else {
                     Self::False
                 }
             }
-            tinc_pb_prost::JsonOmittable::True => Self::True,
-            tinc_pb_prost::JsonOmittable::False => Self::False,
-            tinc_pb_prost::JsonOmittable::TrueButStillSerialize => Self::TrueButStillSerialize,
+            crate::pb::JsonOmittable::True => Self::True,
+            crate::pb::JsonOmittable::False => Self::False,
+            crate::pb::JsonOmittable::TrueButStillSerialize => Self::TrueButStillSerialize,
         }
     }
 }

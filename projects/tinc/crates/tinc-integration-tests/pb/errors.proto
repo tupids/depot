@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package errors;
+
+import "tinc/annotations.proto";
+
+// An accounts API for the error handling examples in the docs.
+service Accounts {
+  rpc CreateAccount(CreateAccountRequest) returns (Account) {
+    option (tinc.method).endpoint = {post: "/accounts"};
+  }
+
+  rpc GetAccount(GetAccountRequest) returns (Account) {
+    option (tinc.method).endpoint = {get: "/accounts/{id}"};
+  }
+}
+
+message CreateAccountRequest {
+  option (tinc.message).cel = {
+    message: "a username cannot be its own email"
+    expression: "input.username != input.email"
+  };
+
+  string username = 1 [(tinc.field).constraint.string = {
+    min_len: 3
+    max_len: 20
+  }];
+  string email = 2 [(tinc.field).constraint.string = {email: true}];
+  uint32 age = 3 [(tinc.field).constraint.uint32 = {gte: 18}];
+  Address address = 4;
+  repeated string tags = 5 [(tinc.field).constraint.repeated = {
+    max_len: 3
+    item: {
+      string: {min_len: 1}
+    }
+  }];
+  map<string, int32> limits = 6 [(tinc.field).constraint.map = {
+    value: {
+      int32: {gte: 0}
+    }
+  }];
+}
+
+message Address {
+  string city = 1 [(tinc.field).constraint.string = {min_len: 1}];
+  string country = 2 [(tinc.field).constraint.string = {len: 2}];
+}
+
+message GetAccountRequest {
+  string id = 1 [(tinc.field).constraint.string = {uuid: true}];
+}
+
+message Account {
+  string id = 1;
+  string username = 2;
+}

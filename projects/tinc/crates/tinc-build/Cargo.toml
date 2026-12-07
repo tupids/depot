@@ -11,46 +11,45 @@ repository.workspace = true
 description = "A build script that generates code for tinc protobuf annotations"
 
 [features]
-default = ["prost"]
-## Enables prost codegen
-prost = ["dep:prost", "dep:prost-reflect", "dep:prost-build", "dep:prost-types", "dep:protox"]
 ## Enables documentation of feature flags
 docs = ["dep:document-features"]
 
 [dependencies]
 anyhow = "1"
-base64 = "0.22"
+base64 = "0.23"
 bytes = "1"
-cel-parser = { version = "0.8" }
-convert_case = "0.8"
+# 0.10 has a different AST that always expands macros into comprehensions, so it needs a port of
+# the CEL front end in `codegen/cel/resolve.rs`.
+cel-parser = "0.8"
+convert_case = "0.12"
 document-features = { optional = true, version = "0.2" }
-fmtools = "0.1"
 heck = "0.5"
 indexmap = "2"
-num-traits = "0.2"
 openapiv3_1 = { features = ["debug"], version = "0.1" }
-prettyplease = "0.2"
+prettyplease = "0.3"
 proc-macro2 = "1"
-prost = { optional = true, version = "0.14" }
-prost-build = { optional = true, version = "0.14" }
-prost-reflect = { optional = true, version = "0.16" }
-prost-types = { optional = true, version = "0.14" }
-protox = { optional = true, version = "0.10" }
+prost = "0.14"
+prost-build = "0.14"
+prost-reflect = "0.16"
+prost-types = "0.14"
+protox = "0.10"
 quote = "1"
 regex = "1"
 runtime-format = "0.1"
 serde = "1"
 serde_derive = "1"
 serde_json = "1"
-syn = "2"
+syn = "3"
 thiserror = "2"
 tinc-cel = { path = "../tinc-cel", version = "0.2" }
-tinc-pb-prost = { path = "../tinc-pb-prost", version = "0.2" }
 tonic-build = { default-features = false, version = "0.14" }
+
+[build-dependencies]
+prost-build = "0.14"
+protox = "0.10"
 
 [dev-dependencies]
 insta = "1"
-postcompile = "0.3"
 
 [package.metadata.docs.rs]
 all-features = true

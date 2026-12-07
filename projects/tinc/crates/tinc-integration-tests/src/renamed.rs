@@ -27,22 +27,17 @@ macro_rules! create_rename_test {
 fn test_screaming_snake_case() {
     let (state, value, tracker) =
         create_rename_test!(pb::ScreamingSnakeCaseMessage, "MY_CUSTOM_FIELD");
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(value, @r#"
     ScreamingSnakeCaseMessage {
         my_custom_field: "SOME VALUE!!!",
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         ScreamingSnakeCaseMessageTracker {
             my_custom_field: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
         },
     )
@@ -57,22 +52,17 @@ fn test_screaming_snake_case() {
 #[test]
 fn test_lower_case() {
     let (state, value, tracker) = create_rename_test!(pb::LowerCaseMessage, "my_custom_field");
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(value, @r#"
     LowerCaseMessage {
         my_custom_field: "SOME VALUE!!!",
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         LowerCaseMessageTracker {
             my_custom_field: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
         },
     )
@@ -87,22 +77,17 @@ fn test_lower_case() {
 #[test]
 fn test_upper_case() {
     let (state, value, tracker) = create_rename_test!(pb::UpperCaseMessage, "MYCUSTOMFIELD");
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(value, @r#"
     UpperCaseMessage {
         my_custom_field: "SOME VALUE!!!",
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         UpperCaseMessageTracker {
             my_custom_field: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
         },
     )
@@ -117,22 +102,17 @@ fn test_upper_case() {
 #[test]
 fn test_pascal_case() {
     let (state, value, tracker) = create_rename_test!(pb::PascalCaseMessage, "MyCustomField");
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(value, @r#"
     PascalCaseMessage {
         my_custom_field: "SOME VALUE!!!",
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         PascalCaseMessageTracker {
             my_custom_field: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
         },
     )
@@ -147,22 +127,17 @@ fn test_pascal_case() {
 #[test]
 fn test_camel_case() {
     let (state, value, tracker) = create_rename_test!(pb::CamelCaseMessage, "myCustomField");
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(value, @r#"
     CamelCaseMessage {
         my_custom_field: "SOME VALUE!!!",
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         CamelCaseMessageTracker {
             my_custom_field: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
         },
     )
@@ -177,22 +152,17 @@ fn test_camel_case() {
 #[test]
 fn test_kebab_case() {
     let (state, value, tracker) = create_rename_test!(pb::KebabCaseMessage, "my-custom-field");
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(value, @r#"
     KebabCaseMessage {
         my_custom_field: "SOME VALUE!!!",
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         KebabCaseMessageTracker {
             my_custom_field: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
         },
     )
@@ -208,22 +178,17 @@ fn test_kebab_case() {
 fn test_screaming_kebab_case() {
     let (state, value, tracker) =
         create_rename_test!(pb::ScreamingKebabCaseMessage, "MY-CUSTOM-FIELD");
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(value, @r#"
     ScreamingKebabCaseMessage {
         my_custom_field: "SOME VALUE!!!",
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         ScreamingKebabCaseMessageTracker {
             my_custom_field: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
         },
     )
@@ -253,12 +218,7 @@ fn test_rename_with_override() {
         TincValidate::validate(&target, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(target, @r#"
     RenameAllWithOverrideMessage {
         my_custom_field: "SOME VALUE!!!",
@@ -267,20 +227,20 @@ fn test_rename_with_override() {
         my_custom_field4: "SOME VALUE 4!!!",
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         RenameAllWithOverrideMessageTracker {
             my_custom_field: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             my_custom_field2: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             my_custom_field3: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             my_custom_field4: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
         },
     )

@@ -1,70 +1,184 @@
+//! A deserializer wrapper that finishes reading every map and sequence, even after the inner
+//! visitor returns early. Recoverable errors are reported to the tracker state, and the input
+//! must still be consumed so deserialization can carry on with the next field.
+
 use std::fmt;
 
-struct DeserializeWrapper<T>(T);
+use serde::de::{self, IgnoredAny, Visitor};
 
-impl<'de, T> serde::de::DeserializeSeed<'de> for DeserializeWrapper<T>
-where
-    T: serde::de::DeserializeSeed<'de>,
-{
-    type Value = T::Value;
-
-    fn deserialize<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        self.0.deserialize(DeserializerWrapper::new(deserializer))
-    }
-}
-
-pub struct DeserializerWrapper<D> {
-    deserializer: D,
-}
+pub struct DeserializerWrapper<D>(D);
 
 impl<D> DeserializerWrapper<D> {
     pub fn new(deserializer: D) -> Self {
-        Self { deserializer }
+        Self(deserializer)
     }
 }
 
-struct WrappedVisitor<V> {
-    visitor: V,
-}
+struct DeserializeWrapper<T>(T);
 
-impl<V> WrappedVisitor<V> {
-    fn new(visitor: V) -> Self {
-        Self { visitor }
+impl<'de, T: de::DeserializeSeed<'de>> de::DeserializeSeed<'de> for DeserializeWrapper<T> {
+    type Value = T::Value;
+
+    fn deserialize<D: de::Deserializer<'de>>(self, deserializer: D) -> Result<T::Value, D::Error> {
+        self.0.deserialize(DeserializerWrapper(deserializer))
     }
 }
 
-struct SeqAccessWrapper<A> {
-    access: A,
+struct WrappedVisitor<V>(V);
+
+macro_rules! forward_deserialize {
+    ($($method:ident($($arg:ident: $ty:ty),*)),* $(,)?) => {$(
+        fn $method<V: Visitor<'de>>(self, $($arg: $ty,)* visitor: V) -> Result<V::Value, D::Error> {
+            self.0.$method($($arg,)* WrappedVisitor(visitor))
+        }
+    )*};
 }
 
-impl<'de, A> serde::de::SeqAccess<'de> for SeqAccessWrapper<A>
-where
-    A: serde::de::SeqAccess<'de>,
-{
+impl<'de, D: de::Deserializer<'de>> de::Deserializer<'de> for DeserializerWrapper<D> {
+    type Error = D::Error;
+
+    forward_deserialize!(
+        deserialize_any(),
+        deserialize_bool(),
+        deserialize_i8(),
+        deserialize_i16(),
+        deserialize_i32(),
+        deserialize_i64(),
+        deserialize_i128(),
+        deserialize_u8(),
+        deserialize_u16(),
+        deserialize_u32(),
+        deserialize_u64(),
+        deserialize_u128(),
+        deserialize_f32(),
+        deserialize_f64(),
+        deserialize_char(),
+        deserialize_str(),
+        deserialize_string(),
+        deserialize_bytes(),
+        deserialize_byte_buf(),
+        deserialize_option(),
+        deserialize_unit(),
+        deserialize_unit_struct(name: &'static str),
+        deserialize_newtype_struct(name: &'static str),
+        deserialize_seq(),
+        deserialize_tuple(len: usize),
+        deserialize_tuple_struct(name: &'static str, len: usize),
+        deserialize_map(),
+        deserialize_struct(name: &'static str, fields: &'static [&'static str]),
+        deserialize_enum(name: &'static str, variants: &'static [&'static str]),
+        deserialize_identifier(),
+        deserialize_ignored_any(),
+    );
+
+    fn is_human_readable(&self) -> bool {
+        self.0.is_human_readable()
+    }
+}
+
+macro_rules! forward_visit {
+    ($($method:ident($($ty:ty)?)),* $(,)?) => {$(
+        fn $method<E: de::Error>(self $(, v: $ty)?) -> Result<V::Value, E> {
+            self.0.$method($(forward_visit!(@arg v $ty))?)
+        }
+    )*};
+    (@arg $v:ident $ty:ty) => { $v };
+}
+
+impl<'de, V: Visitor<'de>> Visitor<'de> for WrappedVisitor<V> {
+    type Value = V::Value;
+
+    forward_visit!(
+        visit_bool(bool),
+        visit_i8(i8),
+        visit_i16(i16),
+        visit_i32(i32),
+        visit_i64(i64),
+        visit_i128(i128),
+        visit_u8(u8),
+        visit_u16(u16),
+        visit_u32(u32),
+        visit_u64(u64),
+        visit_u128(u128),
+        visit_f32(f32),
+        visit_f64(f64),
+        visit_char(char),
+        visit_str(&str),
+        visit_borrowed_str(&'de str),
+        visit_string(String),
+        visit_bytes(&[u8]),
+        visit_borrowed_bytes(&'de [u8]),
+        visit_byte_buf(Vec<u8>),
+        visit_none(),
+        visit_unit(),
+    );
+
+    fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+        self.0.expecting(formatter)
+    }
+
+    fn visit_some<D: de::Deserializer<'de>>(self, deserializer: D) -> Result<V::Value, D::Error> {
+        self.0.visit_some(DeserializerWrapper(deserializer))
+    }
+
+    fn visit_newtype_struct<D: de::Deserializer<'de>>(
+        self,
+        deserializer: D,
+    ) -> Result<V::Value, D::Error> {
+        self.0
+            .visit_newtype_struct(DeserializerWrapper(deserializer))
+    }
+
+    fn visit_enum<A: de::EnumAccess<'de>>(self, data: A) -> Result<V::Value, A::Error> {
+        self.0.visit_enum(EnumAccessWrapper(data))
+    }
+
+    fn visit_seq<A: de::SeqAccess<'de>>(self, seq: A) -> Result<V::Value, A::Error> {
+        let mut seq = SeqAccessWrapper(seq);
+        let result = self.0.visit_seq(&mut seq);
+
+        IgnoredAny.visit_seq(seq.0).ok();
+        result
+    }
+
+    fn visit_map<A: de::MapAccess<'de>>(self, access: A) -> Result<V::Value, A::Error> {
+        let mut access = MapAccessWrapper {
+            access,
+            state: MapState::Key,
+        };
+
+        let result = self.0.visit_map(&mut access);
+
+        // A visitor that stopped between a key and its value leaves the value to skip first.
+        if matches!(access.state, MapState::Value)
+            && access.access.next_value::<IgnoredAny>().is_err()
+        {
+            return result;
+        }
+
+        IgnoredAny.visit_map(access.access).ok();
+        result
+    }
+}
+
+struct SeqAccessWrapper<A>(A);
+
+impl<'de, A: de::SeqAccess<'de>> de::SeqAccess<'de> for SeqAccessWrapper<A> {
     type Error = A::Error;
 
-    fn next_element_seed<T>(&mut self, seed: T) -> Result<Option<T::Value>, Self::Error>
-    where
-        T: serde::de::DeserializeSeed<'de>,
-    {
-        self.access.next_element_seed(DeserializeWrapper(seed))
+    fn next_element_seed<T: de::DeserializeSeed<'de>>(
+        &mut self,
+        seed: T,
+    ) -> Result<Option<T::Value>, A::Error> {
+        self.0.next_element_seed(DeserializeWrapper(seed))
     }
 
     fn size_hint(&self) -> Option<usize> {
-        self.access.size_hint()
+        self.0.size_hint()
     }
 }
 
-impl<A> SeqAccessWrapper<A> {
-    fn new(access: A) -> Self {
-        Self { access }
-    }
-}
-
-enum State {
+enum MapState {
     Key,
     Value,
     Finished,
@@ -72,610 +186,63 @@ enum State {
 
 struct MapAccessWrapper<A> {
     access: A,
-    state: State,
+    state: MapState,
 }
 
-impl<'de, A> serde::de::MapAccess<'de> for &mut MapAccessWrapper<A>
-where
-    A: serde::de::MapAccess<'de>,
-{
+impl<'de, A: de::MapAccess<'de>> de::MapAccess<'de> for &mut MapAccessWrapper<A> {
     type Error = A::Error;
 
-    #[inline]
-    fn next_key_seed<K>(&mut self, seed: K) -> Result<Option<K::Value>, Self::Error>
-    where
-        K: serde::de::DeserializeSeed<'de>,
-    {
+    fn next_key_seed<K: de::DeserializeSeed<'de>>(
+        &mut self,
+        seed: K,
+    ) -> Result<Option<K::Value>, A::Error> {
         match self.state {
-            State::Key => {
-                let value = self.access.next_key_seed(DeserializeWrapper(seed));
-                if value.as_ref().is_ok_and(|v| v.is_none()) {
-                    self.state = State::Finished;
+            MapState::Key => {
+                let key = self.access.next_key_seed(DeserializeWrapper(seed));
+
+                self.state = if matches!(key, Ok(None)) {
+                    MapState::Finished
                 } else {
-                    self.state = State::Value;
-                }
-                value
+                    MapState::Value
+                };
+
+                key
             }
-            State::Value => Err(serde::de::Error::custom("invalid call to next_key_seed")),
-            State::Finished => Ok(None),
+            MapState::Value => Err(de::Error::custom("invalid call to next_key_seed")),
+            MapState::Finished => Ok(None),
         }
     }
 
-    #[inline]
-    fn next_value_seed<V>(&mut self, seed: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::DeserializeSeed<'de>,
-    {
+    fn next_value_seed<V: de::DeserializeSeed<'de>>(
+        &mut self,
+        seed: V,
+    ) -> Result<V::Value, A::Error> {
         match self.state {
-            State::Key | State::Finished => {
-                Err(serde::de::Error::custom("invalid call to next_value_seed"))
-            }
-            State::Value => {
-                self.state = State::Key;
+            MapState::Value => {
+                self.state = MapState::Key;
                 self.access.next_value_seed(DeserializeWrapper(seed))
             }
+            MapState::Key | MapState::Finished => {
+                Err(de::Error::custom("invalid call to next_value_seed"))
+            }
         }
     }
 
-    #[inline]
     fn size_hint(&self) -> Option<usize> {
         self.access.size_hint()
     }
 }
 
-impl<A> MapAccessWrapper<A> {
-    #[inline]
-    fn new(access: A) -> Self {
-        Self {
-            access,
-            state: State::Key,
-        }
-    }
-}
+struct EnumAccessWrapper<A>(A);
 
-impl<'de, V> serde::de::Visitor<'de> for WrappedVisitor<V>
-where
-    V: serde::de::Visitor<'de>,
-{
-    type Value = V::Value;
-
-    #[inline]
-    fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
-        self.visitor.expecting(formatter)
-    }
-
-    fn visit_map<A>(self, access: A) -> Result<Self::Value, A::Error>
-    where
-        A: serde::de::MapAccess<'de>,
-    {
-        let mut access = MapAccessWrapper::new(access);
-        let result = self.visitor.visit_map(&mut access);
-        if matches!(access.state, State::Value)
-            && access.access.next_value::<serde::de::IgnoredAny>().is_err()
-        {
-            return result;
-        }
-
-        serde::de::IgnoredAny.visit_map(access.access).ok();
-
-        result
-    }
-
-    #[inline]
-    fn visit_bool<E>(self, v: bool) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_bool(v)
-    }
-
-    #[inline]
-    fn visit_borrowed_bytes<E>(self, v: &'de [u8]) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_borrowed_bytes(v)
-    }
-
-    #[inline]
-    fn visit_borrowed_str<E>(self, v: &'de str) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_borrowed_str(v)
-    }
-
-    #[inline]
-    fn visit_byte_buf<E>(self, v: Vec<u8>) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_byte_buf(v)
-    }
-
-    #[inline]
-    fn visit_bytes<E>(self, v: &[u8]) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_bytes(v)
-    }
-
-    #[inline]
-    fn visit_char<E>(self, v: char) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_char(v)
-    }
-
-    fn visit_enum<A>(self, data: A) -> Result<Self::Value, A::Error>
-    where
-        A: serde::de::EnumAccess<'de>,
-    {
-        self.visitor.visit_enum(EnumAccessWrapper::new(data))
-    }
-
-    #[inline]
-    fn visit_f32<E>(self, v: f32) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_f32(v)
-    }
-
-    #[inline]
-    fn visit_f64<E>(self, v: f64) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_f64(v)
-    }
-
-    #[inline]
-    fn visit_i128<E>(self, v: i128) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_i128(v)
-    }
-
-    #[inline]
-    fn visit_i16<E>(self, v: i16) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_i16(v)
-    }
-
-    #[inline]
-    fn visit_i32<E>(self, v: i32) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_i32(v)
-    }
-
-    #[inline]
-    fn visit_i64<E>(self, v: i64) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_i64(v)
-    }
-
-    #[inline]
-    fn visit_i8<E>(self, v: i8) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_i8(v)
-    }
-
-    #[inline]
-    fn visit_newtype_struct<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        self.visitor
-            .visit_newtype_struct(DeserializerWrapper::new(deserializer))
-    }
-
-    #[inline]
-    fn visit_none<E>(self) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_none()
-    }
-
-    fn visit_seq<A>(self, seq: A) -> Result<Self::Value, A::Error>
-    where
-        A: serde::de::SeqAccess<'de>,
-    {
-        let mut seq = SeqAccessWrapper::new(seq);
-        let result = self.visitor.visit_seq(&mut seq);
-        serde::de::IgnoredAny.visit_seq(seq.access).ok();
-        result
-    }
-
-    #[inline]
-    fn visit_some<D>(self, deserializer: D) -> Result<Self::Value, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        self.visitor
-            .visit_some(DeserializerWrapper::new(deserializer))
-    }
-
-    #[inline]
-    fn visit_str<E>(self, v: &str) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_str(v)
-    }
-
-    #[inline]
-    fn visit_string<E>(self, v: String) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_string(v)
-    }
-
-    #[inline]
-    fn visit_u128<E>(self, v: u128) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_u128(v)
-    }
-
-    #[inline]
-    fn visit_u16<E>(self, v: u16) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_u16(v)
-    }
-
-    #[inline]
-    fn visit_u32<E>(self, v: u32) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_u32(v)
-    }
-
-    #[inline]
-    fn visit_u64<E>(self, v: u64) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_u64(v)
-    }
-
-    #[inline]
-    fn visit_u8<E>(self, v: u8) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_u8(v)
-    }
-
-    #[inline]
-    fn visit_unit<E>(self) -> Result<Self::Value, E>
-    where
-        E: serde::de::Error,
-    {
-        self.visitor.visit_unit()
-    }
-}
-
-struct EnumAccessWrapper<A> {
-    access: A,
-}
-
-impl<A> EnumAccessWrapper<A> {
-    fn new(access: A) -> Self {
-        Self { access }
-    }
-}
-
-impl<'de, A> serde::de::EnumAccess<'de> for EnumAccessWrapper<A>
-where
-    A: serde::de::EnumAccess<'de>,
-{
+impl<'de, A: de::EnumAccess<'de>> de::EnumAccess<'de> for EnumAccessWrapper<A> {
     type Error = A::Error;
     type Variant = A::Variant;
 
-    fn variant_seed<V>(self, seed: V) -> Result<(V::Value, Self::Variant), Self::Error>
-    where
-        V: serde::de::DeserializeSeed<'de>,
-    {
-        self.access.variant_seed(DeserializeWrapper(seed))
-    }
-}
-
-impl<'de, D> serde::Deserializer<'de> for DeserializerWrapper<D>
-where
-    D: serde::Deserializer<'de>,
-{
-    type Error = D::Error;
-
-    fn deserialize_any<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_any(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_bool<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_bool(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_byte_buf<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_byte_buf(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_bytes<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_bytes(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_char<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_char(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_enum<V>(
+    fn variant_seed<V: de::DeserializeSeed<'de>>(
         self,
-        name: &'static str,
-        variants: &'static [&'static str],
-        visitor: V,
-    ) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_enum(name, variants, WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_f32<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_f32(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_f64<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_f64(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_i128<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_i128(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_i16<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_i16(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_i32<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_i32(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_i64<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_i64(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_i8<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_i8(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_identifier<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_identifier(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_ignored_any<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_ignored_any(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_map<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_map(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_newtype_struct<V>(
-        self,
-        name: &'static str,
-        visitor: V,
-    ) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_newtype_struct(name, WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_option<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_option(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_seq<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_seq(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_str<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_str(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_string<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_string(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_struct<V>(
-        self,
-        name: &'static str,
-        fields: &'static [&'static str],
-        visitor: V,
-    ) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_struct(name, fields, WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_tuple<V>(self, len: usize, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_tuple(len, WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_tuple_struct<V>(
-        self,
-        name: &'static str,
-        len: usize,
-        visitor: V,
-    ) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_tuple_struct(name, len, WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_u128<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_u128(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_u16<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_u16(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_u32<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_u32(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_u64<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_u64(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_u8<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_u8(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_unit<V>(self, visitor: V) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_unit(WrappedVisitor::new(visitor))
-    }
-
-    fn deserialize_unit_struct<V>(
-        self,
-        name: &'static str,
-        visitor: V,
-    ) -> Result<V::Value, Self::Error>
-    where
-        V: serde::de::Visitor<'de>,
-    {
-        self.deserializer
-            .deserialize_unit_struct(name, WrappedVisitor::new(visitor))
-    }
-
-    fn is_human_readable(&self) -> bool {
-        self.deserializer.is_human_readable()
+        seed: V,
+    ) -> Result<(V::Value, A::Variant), A::Error> {
+        self.0.variant_seed(DeserializeWrapper(seed))
     }
 }

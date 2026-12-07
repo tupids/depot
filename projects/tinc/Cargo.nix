@@ -12,7 +12,6 @@ cargo-nix.mkWorkspace {
     tinc-build = "tinc-build-0.2.3";
     tinc-cel = "tinc-cel-0.2.3";
     tinc-integration-tests = "tinc-integration-tests-0.0.0";
-    tinc-pb-prost = "tinc-pb-prost-0.2.3";
     tinc-proc-macro = "tinc-proc-macro-0.2.3";
   };
   packages = {
@@ -567,6 +566,38 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "base64-0.23.1" = {
+      name = "base64";
+      version = "0.23.1";
+      source = {
+        sha256 = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5";
+        type = "crates-io";
+      };
+      edition = "2021";
+      authors = "Marshall Pierce <marshall@mpierce.org>";
+      description = "encodes and decodes base64 as bytes or utf8";
+      repository = "https://github.com/marshallpierce/rust-base64";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "base64";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = {
+        alloc = [];
+        default = ["std" "simd-unsafe"];
+        simd-unsafe = [];
+        std = ["alloc"];
+      };
+      dependencies = [
+      ];
+    };
     "bit-set-0.8.0" = {
       name = "bit-set";
       version = "0.8.0";
@@ -931,192 +962,6 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "camino-1.2.6" = {
-      name = "camino";
-      version = "1.2.6";
-      source = {
-        sha256 = "bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "Without Boats <saoirse@without.boats>:Ashley Williams <ashley666ashley@gmail.com>:Steve Klabnik <steve@steveklabnik.com>:Rain <rain@sunshowers.io>";
-      description = "UTF-8 paths";
-      repository = "https://github.com/camino-rs/camino";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.61.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "camino";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        proptest1 = ["dep:proptest"];
-        serde1 = ["dep:serde_core"];
-      };
-      dependencies = [
-        {
-          name = "proptest";
-          optional = true;
-        }
-        {
-          name = "serde_core";
-          package = "serde_core-1.0.229";
-          optional = true;
-        }
-      ];
-    };
-    "cargo-manifest-0.19.1" = {
-      name = "cargo-manifest";
-      version = "0.19.1";
-      source = {
-        sha256 = "a1d8af896b707212cd0e99c112a78c9497dd32994192a463ed2f7419d29bd8c6";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "Kornel <kornel@geekhood.net>:Luca Palmieri <rust@lpalmieri.com>";
-      description = "Helper crate to parse and manipulate manifests - `Cargo.toml` files.";
-      repository = "https://github.com/LukeMathWalker/cargo-manifest";
-      license = "Apache-2.0 OR MIT";
-      readme = "README.md";
-      targets = [
-        {
-          name = "cargo_manifest";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {};
-      dependencies = [
-        {
-          name = "serde";
-          package = "serde-1.0.229";
-          features = ["derive"];
-        }
-        {
-          name = "thiserror";
-          package = "thiserror-2.0.21";
-        }
-        {
-          name = "toml";
-          package = "toml-0.8.23";
-          uses_default_features = false;
-          features = ["parse" "preserve_order"];
-        }
-      ];
-    };
-    "cargo-platform-0.3.3" = {
-      name = "cargo-platform";
-      version = "0.3.3";
-      source = {
-        sha256 = "dd0061da739915fae12ea00e16397555ed4371a6bb285431aab930f61b0aa4ba";
-        type = "crates-io";
-      };
-      edition = "2024";
-      description = "Cargo's representation of a target platform.";
-      repository = "https://github.com/rust-lang/cargo";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.91.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "cargo_platform";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2024";
-        }
-      ];
-      features = {};
-      dependencies = [
-        {
-          name = "serde_core";
-          package = "serde_core-1.0.229";
-        }
-        {
-          name = "serde";
-          package = "serde-1.0.229";
-          target = cfg: false;
-        }
-      ];
-    };
-    "cargo_metadata-0.23.1" = {
-      name = "cargo_metadata";
-      version = "0.23.1";
-      source = {
-        sha256 = "ef987d17b0a113becdd19d3d0022d04d7ef41f9efe4f3fb63ac44ba61df3ade9";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "Oliver Schneider <git-spam-no-reply9815368754983@oli-obk.de>";
-      description = "structured access to the output of `cargo metadata`";
-      repository = "https://github.com/oli-obk/cargo_metadata";
-      license = "MIT";
-      rust_version = "1.86.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "cargo_metadata";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        builder = ["derive_builder"];
-        default = [];
-        derive_builder = ["dep:derive_builder"];
-        unstable = [];
-      };
-      dependencies = [
-        {
-          name = "camino";
-          package = "camino-1.2.6";
-          features = ["serde1"];
-        }
-        {
-          name = "cargo-platform";
-          package = "cargo-platform-0.3.3";
-        }
-        {
-          name = "derive_builder";
-          optional = true;
-        }
-        {
-          name = "semver";
-          package = "semver-1.0.28";
-          features = ["serde"];
-        }
-        {
-          name = "serde";
-          package = "serde-1.0.229";
-          features = ["derive"];
-        }
-        {
-          name = "serde_json";
-          package = "serde_json-1.0.157";
-          features = ["unbounded_depth"];
-        }
-        {
-          name = "thiserror";
-          package = "thiserror-2.0.21";
-        }
-      ];
-    };
     "cc-1.13.0" = {
       name = "cc";
       version = "1.13.0";
@@ -1251,6 +1096,65 @@ cargo-nix.mkWorkspace {
           name = "rustc-std-workspace-core";
           rename = "core";
           optional = true;
+        }
+      ];
+    };
+    "chacha20-0.10.2" = {
+      name = "chacha20";
+      version = "0.10.2";
+      source = {
+        sha256 = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06";
+        type = "crates-io";
+      };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "The ChaCha20 stream cipher (RFC 8439) implemented in pure Rust using traits\nfrom the RustCrypto `cipher` crate, with optional architecture-specific\nhardware acceleration (AVX2, SSE2). Additionally provides the ChaCha8, ChaCha12,\nXChaCha20, XChaCha12 and XChaCha8 stream ciphers, and also optional\nrand_core-compatible RNGs based on those ciphers.\n";
+      repository = "https://github.com/RustCrypto/stream-ciphers";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "chacha20";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = {
+        cipher = ["dep:cipher"];
+        default = ["cipher"];
+        legacy = ["cipher"];
+        rng = ["dep:rand_core"];
+        xchacha = ["cipher"];
+        zeroize = ["dep:zeroize"];
+      };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "cipher";
+          optional = true;
+          features = ["stream-wrapper"];
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.10.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zeroize";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "cpufeatures";
+          package = "cpufeatures-0.3.1";
+          target = cfg: (builtins.elem "x86_64" (cfg.values."target_arch" or []) || builtins.elem "x86" (cfg.values."target_arch" or []));
         }
       ];
     };
@@ -1413,6 +1317,36 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "convert_case-0.12.0" = {
+      name = "convert_case";
+      version = "0.12.0";
+      source = {
+        sha256 = "1af709f1f33454bf52eadfc8c78b3b9ef9cb26fb54d16dc9cd9a7299f899fd1b";
+        type = "crates-io";
+      };
+      edition = "2021";
+      authors = "rutrum <dave@rutrum.net>";
+      description = "Convert strings into any case";
+      repository = "https://github.com/rutrum/convert-case";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "convert_case";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = {};
+      dependencies = [
+        {
+          name = "unicode-segmentation";
+          package = "unicode-segmentation-1.13.3";
+        }
+      ];
+    };
     "convert_case-0.8.0" = {
       name = "convert_case";
       version = "0.8.0";
@@ -1510,6 +1444,57 @@ cargo-nix.mkWorkspace {
           package = "libc-0.2.191";
           uses_default_features = false;
           target = cfg: cfg.triple == "aarch64-linux-android";
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or []) && builtins.elem "linux" (cfg.values."target_os" or []));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or []) && builtins.elem "apple" (cfg.values."target_vendor" or []));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "loongarch64" (cfg.values."target_arch" or []) && builtins.elem "linux" (cfg.values."target_os" or []));
+        }
+      ];
+    };
+    "cpufeatures-0.3.1" = {
+      name = "cpufeatures";
+      version = "0.3.1";
+      source = {
+        sha256 = "5ca28b0ae3115b884660db4118d803791fd6756b6e88f39c0f3f7859060d7566";
+        type = "crates-io";
+      };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "Lightweight runtime CPU feature detection for aarch64, loongarch64, and x86/x86_64 targets,\nwith no_std support and support for mobile targets including Android and iOS\n";
+      repository = "https://github.com/RustCrypto/utils";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cpufeatures";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = {};
+      dependencies = [
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or []) && builtins.elem "android" (cfg.values."target_os" or []));
         }
         {
           name = "libc";
@@ -2754,119 +2739,6 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "getrandom-0.3.4" = {
-      name = "getrandom";
-      version = "0.3.4";
-      source = {
-        sha256 = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "The Rand Project Developers";
-      description = "A small cross-platform library for retrieving random data from system source";
-      repository = "https://github.com/rust-random/getrandom";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.63.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "getrandom";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        std = [];
-        wasm_js = ["dep:wasm-bindgen" "dep:js-sys"];
-      };
-      dependencies = [
-        {
-          name = "cfg-if";
-          package = "cfg-if-1.0.5";
-        }
-        {
-          name = "libc";
-          package = "libc-0.2.191";
-          uses_default_features = false;
-          target = cfg: ((builtins.elem "linux" (cfg.values."target_os" or []) || builtins.elem "android" (cfg.values."target_os" or [])) && !(((builtins.elem "linux" (cfg.values."target_os" or []) && builtins.elem "" (cfg.values."target_env" or [])) || builtins.elem "custom" (cfg.values."getrandom_backend" or []) || builtins.elem "linux_raw" (cfg.values."getrandom_backend" or []) || builtins.elem "rdrand" (cfg.values."getrandom_backend" or []) || builtins.elem "rndr" (cfg.values."getrandom_backend" or []))));
-        }
-        {
-          name = "wasm-bindgen";
-          optional = true;
-          uses_default_features = false;
-          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or []) && (builtins.elem "unknown" (cfg.values."target_os" or []) || builtins.elem "none" (cfg.values."target_os" or [])));
-        }
-        {
-          name = "js-sys";
-          optional = true;
-          uses_default_features = false;
-          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or []) && (builtins.elem "unknown" (cfg.values."target_os" or []) || builtins.elem "none" (cfg.values."target_os" or [])) && builtins.elem "atomics" (cfg.values."target_feature" or []));
-        }
-        {
-          name = "wasip2";
-          package = "wasip2-1.0.4+wasi-0.2.12";
-          uses_default_features = false;
-          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or []) && builtins.elem "wasi" (cfg.values."target_os" or []) && builtins.elem "p2" (cfg.values."target_env" or []));
-        }
-        {
-          name = "r-efi";
-          package = "r-efi-5.3.0";
-          uses_default_features = false;
-          target = cfg: (builtins.elem "uefi" (cfg.values."target_os" or []) && builtins.elem "efi_rng" (cfg.values."getrandom_backend" or []));
-        }
-        {
-          name = "libc";
-          package = "libc-0.2.191";
-          uses_default_features = false;
-          target = cfg: (builtins.elem "dragonfly" (cfg.values."target_os" or []) || builtins.elem "freebsd" (cfg.values."target_os" or []) || builtins.elem "hurd" (cfg.values."target_os" or []) || builtins.elem "illumos" (cfg.values."target_os" or []) || builtins.elem "cygwin" (cfg.values."target_os" or []) || (builtins.elem "horizon" (cfg.values."target_os" or []) && builtins.elem "arm" (cfg.values."target_arch" or [])));
-        }
-        {
-          name = "libc";
-          package = "libc-0.2.191";
-          uses_default_features = false;
-          target = cfg: (builtins.elem "haiku" (cfg.values."target_os" or []) || builtins.elem "redox" (cfg.values."target_os" or []) || builtins.elem "nto" (cfg.values."target_os" or []) || builtins.elem "aix" (cfg.values."target_os" or []));
-        }
-        {
-          name = "libc";
-          package = "libc-0.2.191";
-          uses_default_features = false;
-          target = cfg: (builtins.elem "ios" (cfg.values."target_os" or []) || builtins.elem "visionos" (cfg.values."target_os" or []) || builtins.elem "watchos" (cfg.values."target_os" or []) || builtins.elem "tvos" (cfg.values."target_os" or []));
-        }
-        {
-          name = "libc";
-          package = "libc-0.2.191";
-          uses_default_features = false;
-          target = cfg: (builtins.elem "macos" (cfg.values."target_os" or []) || builtins.elem "openbsd" (cfg.values."target_os" or []) || builtins.elem "vita" (cfg.values."target_os" or []) || builtins.elem "emscripten" (cfg.values."target_os" or []));
-        }
-        {
-          name = "libc";
-          package = "libc-0.2.191";
-          uses_default_features = false;
-          target = cfg: builtins.elem "netbsd" (cfg.values."target_os" or []);
-        }
-        {
-          name = "libc";
-          package = "libc-0.2.191";
-          uses_default_features = false;
-          target = cfg: builtins.elem "solaris" (cfg.values."target_os" or []);
-        }
-        {
-          name = "libc";
-          package = "libc-0.2.191";
-          uses_default_features = false;
-          target = cfg: builtins.elem "vxworks" (cfg.values."target_os" or []);
-        }
-      ];
-    };
     "getrandom-0.4.4" = {
       name = "getrandom";
       version = "0.4.4";
@@ -2909,6 +2781,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "rand_core";
+          package = "rand_core-0.10.1";
           optional = true;
         }
         {
@@ -5201,89 +5074,6 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "linkme-0.3.38" = {
-      name = "linkme";
-      version = "0.3.38";
-      source = {
-        sha256 = "10a4e12fd3f6b22d5bc28beccac0f53bb35db4a897c6ddb709c4a0161f72eb6e";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "David Tolnay <dtolnay@gmail.com>";
-      description = "Safe cross-platform linker shenanigans";
-      repository = "https://github.com/dtolnay/linkme";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.71.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "linkme";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2021";
-        }
-      ];
-      features = {used_linker = ["linkme-impl/used_linker"];};
-      dependencies = [
-        {
-          name = "linkme-impl";
-          package = "linkme-impl-0.3.38";
-        }
-      ];
-    };
-    "linkme-impl-0.3.38" = {
-      name = "linkme-impl";
-      version = "0.3.38";
-      source = {
-        sha256 = "22cd04c256b1cd686a45898c8fd150c79b801d96a3eb7bae1075f9eb3b4b85c1";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "David Tolnay <dtolnay@gmail.com>";
-      description = "Implementation detail of the linkme crate";
-      repository = "https://github.com/dtolnay/linkme";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.71.0";
-      targets = [
-        {
-          name = "linkme_impl";
-          kind = "lib";
-          crate_types = ["proc-macro"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2021";
-        }
-      ];
-      features = {used_linker = [];};
-      dependencies = [
-        {
-          name = "proc-macro2";
-          package = "proc-macro2-1.0.107";
-        }
-        {
-          name = "quote";
-          package = "quote-1.0.47";
-        }
-        {
-          name = "syn";
-          package = "syn-3.0.10";
-        }
-      ];
-    };
     "linux-raw-sys-0.12.1" = {
       name = "linux-raw-sys";
       version = "0.12.1";
@@ -5722,11 +5512,11 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
-    "mediatype-0.20.0" = {
+    "mediatype-0.23.0" = {
       name = "mediatype";
-      version = "0.20.0";
+      version = "0.23.0";
       source = {
-        sha256 = "f490ea2ae935dd8ac89c472d4df28c7f6b87cc20767e1b21fd5ed6a16e7f61e4";
+        sha256 = "0695a693e38d35838dd34bc3ab19911395f6837ccf55c7271189cfb12cb8b57f";
         type = "crates-io";
       };
       edition = "2021";
@@ -6842,91 +6632,6 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
-    "postcompile-0.3.6" = {
-      name = "postcompile";
-      version = "0.3.6";
-      source = {
-        sha256 = "17ed9e2175e74353283007f13d52fdaa4ea652ef7e1953ebee2e0e46d32ee8f2";
-        type = "crates-io";
-      };
-      edition = "2024";
-      authors = "Troy Benson <me@troymoder.dev>";
-      description = "Helper crate for post-compiling Rust code.";
-      repository = "https://github.com/troymoder/crates";
-      license = "MIT OR Apache-2.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "postcompile";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2024";
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2024";
-        }
-      ];
-      features = {docs = ["dep:embed-changelog" "dep:document-features"];};
-      dependencies = [
-        {
-          name = "cargo-manifest";
-          package = "cargo-manifest-0.19.1";
-        }
-        {
-          name = "cargo_metadata";
-          package = "cargo_metadata-0.23.1";
-        }
-        {
-          name = "document-features";
-          optional = true;
-        }
-        {
-          name = "embed-changelog";
-          optional = true;
-        }
-        {
-          name = "prettyplease";
-          package = "prettyplease-0.2.37";
-        }
-        {
-          name = "regex";
-          package = "regex-1.13.2";
-        }
-        {
-          name = "serde";
-          package = "serde-1.0.229";
-        }
-        {
-          name = "serde_derive";
-          package = "serde_derive-1.0.229";
-        }
-        {
-          name = "serde_json";
-          package = "serde_json-1.0.157";
-        }
-        {
-          name = "syn";
-          package = "syn-2.0.119";
-        }
-        {
-          name = "target-triple";
-          package = "target-triple-0.1.4";
-        }
-        {
-          name = "toml";
-          package = "toml-0.9.12+spec-1.1.0";
-        }
-        {
-          name = "workspace-hack";
-          package = "workspace-hack-0.1.0";
-        }
-      ];
-    };
     "potential_utf-0.1.6" = {
       name = "potential_utf";
       version = "0.1.6";
@@ -6980,42 +6685,6 @@ cargo-nix.mkWorkspace {
           package = "zerovec-0.11.9";
           optional = true;
           uses_default_features = false;
-        }
-      ];
-    };
-    "ppv-lite86-0.2.21" = {
-      name = "ppv-lite86";
-      version = "0.2.21";
-      source = {
-        sha256 = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "The CryptoCorrosion Contributors";
-      description = "Cross-platform cryptography-oriented low-level SIMD library.";
-      repository = "https://github.com/cryptocorrosion/cryptocorrosion";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.61.0";
-      targets = [
-        {
-          name = "ppv_lite86";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        default = ["std"];
-        no_simd = [];
-        simd = [];
-        std = [];
-      };
-      dependencies = [
-        {
-          name = "zerocopy";
-          package = "zerocopy-0.8.66";
-          features = ["simd"];
         }
       ];
     };
@@ -7626,44 +7295,6 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "r-efi-5.3.0" = {
-      name = "r-efi";
-      version = "5.3.0";
-      source = {
-        sha256 = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f";
-        type = "crates-io";
-      };
-      edition = "2018";
-      description = "UEFI Reference Specification Protocol Constants and Definitions";
-      homepage = "https://github.com/r-efi/r-efi/wiki";
-      repository = "https://github.com/r-efi/r-efi";
-      license = "MIT OR Apache-2.0 OR LGPL-2.1-or-later";
-      rust_version = "1.68.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "r_efi";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2018";
-        }
-      ];
-      features = {
-        core = ["dep:core"];
-        efiapi = [];
-        examples = ["native"];
-        native = [];
-        rustc-dep-of-std = ["core"];
-      };
-      dependencies = [
-        {
-          name = "rustc-std-workspace-core";
-          rename = "core";
-          optional = true;
-        }
-      ];
-    };
     "r-efi-7.2.0" = {
       name = "r-efi";
       version = "7.2.0";
@@ -7697,6 +7328,68 @@ cargo-nix.mkWorkspace {
           name = "rustc-std-workspace-core";
           rename = "core";
           optional = true;
+        }
+      ];
+    };
+    "rand-0.10.4" = {
+      name = "rand";
+      version = "0.10.4";
+      source = {
+        sha256 = "8f6fa277c67e6ea590466f04c3fe82cb509f0864fe470643e5570de9514a9b11";
+        type = "crates-io";
+      };
+      edition = "2024";
+      authors = "The Rand Project Developers:The Rust Project Developers";
+      description = "Random number generators and other randomness functionality.\n";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = {
+        alloc = [];
+        chacha = ["dep:chacha20"];
+        default = ["std" "std_rng" "sys_rng" "thread_rng"];
+        log = [];
+        serde = ["dep:serde"];
+        simd_support = [];
+        std = ["alloc" "getrandom?/std"];
+        std_rng = ["dep:chacha20"];
+        sys_rng = ["dep:getrandom" "getrandom/sys_rng"];
+        thread_rng = ["std" "std_rng" "sys_rng"];
+        unbiased = [];
+      };
+      dependencies = [
+        {
+          name = "chacha20";
+          package = "chacha20-0.10.2";
+          optional = true;
+          uses_default_features = false;
+          features = ["rng"];
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          optional = true;
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.10.1";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = ["derive"];
         }
       ];
     };
@@ -7762,109 +7455,32 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "rand-0.9.5" = {
-      name = "rand";
-      version = "0.9.5";
+    "rand_core-0.10.1" = {
+      name = "rand_core";
+      version = "0.10.1";
       source = {
-        sha256 = "b9ef1d0d795eb7d84685bca4f72f3649f064e6641543d3a8c415898726a57b41";
+        sha256 = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69";
         type = "crates-io";
       };
-      edition = "2021";
-      authors = "The Rand Project Developers:The Rust Project Developers";
-      description = "Random number generators and other randomness functionality.\n";
+      edition = "2024";
+      authors = "The Rand Project Developers";
+      description = "Core random number generation traits and tools for implementation.";
       homepage = "https://rust-random.github.io/book";
-      repository = "https://github.com/rust-random/rand";
+      repository = "https://github.com/rust-random/rand_core";
       license = "MIT OR Apache-2.0";
-      rust_version = "1.63.0";
+      rust_version = "1.85.0";
       readme = "README.md";
       targets = [
         {
-          name = "rand";
+          name = "rand_core";
           kind = "lib";
           crate_types = ["lib"];
           src_path = "src/lib.rs";
-          edition = "2021";
+          edition = "2024";
         }
       ];
-      features = {
-        alloc = [];
-        default = ["std" "std_rng" "os_rng" "small_rng" "thread_rng"];
-        log = [];
-        nightly = [];
-        os_rng = ["rand_core/os_rng"];
-        serde = ["dep:serde" "rand_core/serde"];
-        simd_support = [];
-        small_rng = [];
-        std = ["rand_core/std" "rand_chacha?/std" "alloc"];
-        std_rng = ["dep:rand_chacha"];
-        thread_rng = ["std" "std_rng" "os_rng"];
-        unbiased = [];
-      };
+      features = {};
       dependencies = [
-        {
-          name = "rand_chacha";
-          package = "rand_chacha-0.9.0";
-          optional = true;
-          uses_default_features = false;
-        }
-        {
-          name = "rand_core";
-          package = "rand_core-0.9.5";
-          uses_default_features = false;
-        }
-        {
-          name = "serde";
-          optional = true;
-          features = ["derive"];
-        }
-      ];
-    };
-    "rand_chacha-0.9.0" = {
-      name = "rand_chacha";
-      version = "0.9.0";
-      source = {
-        sha256 = "d3022b5f1df60f26e1ffddd6c66e8aa15de382ae63b3a0c1bfc0e4d3e3f325cb";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "The Rand Project Developers:The Rust Project Developers:The CryptoCorrosion Contributors";
-      description = "ChaCha random number generator\n";
-      homepage = "https://rust-random.github.io/book";
-      repository = "https://github.com/rust-random/rand";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.63.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "rand_chacha";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        default = ["std"];
-        os_rng = ["rand_core/os_rng"];
-        serde = ["dep:serde"];
-        std = ["ppv-lite86/std" "rand_core/std"];
-      };
-      dependencies = [
-        {
-          name = "ppv-lite86";
-          package = "ppv-lite86-0.2.21";
-          uses_default_features = false;
-          features = ["simd"];
-        }
-        {
-          name = "rand_core";
-          package = "rand_core-0.9.5";
-        }
-        {
-          name = "serde";
-          optional = true;
-          features = ["derive"];
-        }
       ];
     };
     "rand_core-0.6.4" = {
@@ -7905,48 +7521,6 @@ cargo-nix.mkWorkspace {
         {
           name = "serde";
           package = "serde-1.0.229";
-          optional = true;
-          features = ["derive"];
-        }
-      ];
-    };
-    "rand_core-0.9.5" = {
-      name = "rand_core";
-      version = "0.9.5";
-      source = {
-        sha256 = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "The Rand Project Developers:The Rust Project Developers";
-      description = "Core random number generator traits and tools for implementation.\n";
-      homepage = "https://rust-random.github.io/book";
-      repository = "https://github.com/rust-random/rand";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.63.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "rand_core";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        os_rng = ["dep:getrandom"];
-        serde = ["dep:serde"];
-        std = ["getrandom?/std"];
-      };
-      dependencies = [
-        {
-          name = "getrandom";
-          package = "getrandom-0.3.4";
-          optional = true;
-        }
-        {
-          name = "serde";
           optional = true;
           features = ["derive"];
         }
@@ -8529,13 +8103,11 @@ cargo-nix.mkWorkspace {
         {
           name = "serde_core";
           rename = "serde";
-          package = "serde_core-1.0.229";
           optional = true;
           uses_default_features = false;
         }
         {
           name = "serde";
-          package = "serde-1.0.229";
           optional = true;
           uses_default_features = false;
           target = cfg: false;
@@ -8812,19 +8384,19 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "serde_qs-0.15.0" = {
+    "serde_qs-1.1.3" = {
       name = "serde_qs";
-      version = "0.15.0";
+      version = "1.1.3";
       source = {
-        sha256 = "f3faaf9e727533a19351a43cc5a8de957372163c7d35cc48c90b75cdda13c352";
+        sha256 = "475b9310e272827d34113bf8679b6dfb7fa0023ee049764ba003f8f984e8b5d1";
         type = "crates-io";
       };
-      edition = "2018";
+      edition = "2024";
       authors = "Sam Scott <sam@osohq.com>";
       description = "Querystrings for Serde";
       repository = "https://github.com/samscott89/serde_qs";
       license = "MIT/Apache-2.0";
-      rust_version = "1.66.0";
+      rust_version = "1.85.0";
       readme = "README.md";
       targets = [
         {
@@ -8832,7 +8404,7 @@ cargo-nix.mkWorkspace {
           kind = "lib";
           crate_types = ["lib"];
           src_path = "src/lib.rs";
-          edition = "2018";
+          edition = "2024";
         }
       ];
       features = {
@@ -8840,15 +8412,18 @@ cargo-nix.mkWorkspace {
         actix-web3 = ["dep:actix-web3"];
         actix-web4 = ["dep:actix-web4"];
         actix2 = [];
-        actix3 = ["actix-web3" "futures"];
-        actix4 = ["actix-web4" "futures"];
-        axum = ["axum-framework" "futures"];
+        actix3 = ["actix-web3" "dep:futures-util"];
+        actix4 = ["actix-web4" "dep:futures-util"];
+        axum = ["axum-framework"];
         axum-framework = ["dep:axum-framework"];
+        benchmarks = ["dep:criterion"];
+        debug_parsed = [];
         default = [];
-        futures = ["dep:futures"];
+        default_to_form_encoding = [];
+        futures = [];
         indexmap = ["dep:indexmap"];
         tracing = ["dep:tracing"];
-        warp = ["futures" "tracing" "warp-framework"];
+        warp = ["tracing" "warp-framework"];
         warp-framework = ["dep:warp-framework"];
       };
       dependencies = [
@@ -8871,8 +8446,14 @@ cargo-nix.mkWorkspace {
           uses_default_features = false;
         }
         {
-          name = "futures";
+          name = "criterion";
           optional = true;
+          features = ["html_reports"];
+        }
+        {
+          name = "futures-util";
+          optional = true;
+          uses_default_features = false;
         }
         {
           name = "indexmap";
@@ -8880,17 +8461,20 @@ cargo-nix.mkWorkspace {
           features = ["serde"];
         }
         {
+          name = "itoa";
+          package = "itoa-1.0.19";
+        }
+        {
           name = "percent-encoding";
           package = "percent-encoding-2.3.2";
         }
         {
-          name = "serde";
-          package = "serde-1.0.229";
-          features = ["derive"];
+          name = "ryu";
+          package = "ryu-1.0.23";
         }
         {
-          name = "thiserror";
-          package = "thiserror-2.0.21";
+          name = "serde";
+          package = "serde-1.0.229";
         }
         {
           name = "tracing";
@@ -8940,74 +8524,6 @@ cargo-nix.mkWorkspace {
         {
           name = "syn";
           package = "syn-3.0.10";
-        }
-      ];
-    };
-    "serde_spanned-0.6.9" = {
-      name = "serde_spanned";
-      version = "0.6.9";
-      source = {
-        sha256 = "bf41e0cfaf7226dca15e8197172c295a782857fcb97fad1808a166870dee75a3";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "Serde-compatible spanned Value";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.66.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "serde_spanned";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {serde = ["dep:serde"];};
-      dependencies = [
-        {
-          name = "serde";
-          package = "serde-1.0.229";
-          optional = true;
-        }
-      ];
-    };
-    "serde_spanned-1.1.3" = {
-      name = "serde_spanned";
-      version = "1.1.3";
-      source = {
-        sha256 = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782";
-        type = "crates-io";
-      };
-      edition = "2024";
-      description = "Serde-compatible spanned Value";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.85.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "serde_spanned";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2024";
-        }
-      ];
-      features = {
-        alloc = ["serde_core?/alloc"];
-        default = ["std" "serde"];
-        serde = ["dep:serde_core"];
-        std = ["alloc" "serde_core?/std"];
-      };
-      dependencies = [
-        {
-          name = "serde_core";
-          package = "serde_core-1.0.229";
-          optional = true;
-          uses_default_features = false;
         }
       ];
     };
@@ -9774,40 +9290,6 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "target-triple-0.1.4" = {
-      name = "target-triple";
-      version = "0.1.4";
-      source = {
-        sha256 = "1ac9aa371f599d22256307c24a9d748c041e548cbf599f35d890f9d365361790";
-        type = "crates-io";
-      };
-      edition = "2021";
-      authors = "David Tolnay <dtolnay@gmail.com>";
-      description = "TARGET and HOST triples";
-      repository = "https://github.com/dtolnay/target-triple";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.58.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "target_triple";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2021";
-        }
-      ];
-      features = {};
-      dependencies = [
-      ];
-    };
     "tempfile-3.27.0" = {
       name = "tempfile";
       version = "3.27.0";
@@ -10086,12 +9568,7 @@ cargo-nix.mkWorkspace {
           bench = true;
         }
       ];
-      features = {
-        default = ["prost" "tonic"];
-        docs = ["dep:embed-changelog" "dep:document-features"];
-        prost = ["dep:prost" "dep:prost-types" "dep:tonic-prost"];
-        tonic = ["dep:tonic" "dep:tonic-types"];
-      };
+      features = {docs = ["dep:embed-changelog" "dep:document-features"];};
       dependencies = [
         {
           name = "axum";
@@ -10099,7 +9576,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "base64";
-          package = "base64-0.22.1";
+          package = "base64-0.23.1";
         }
         {
           name = "bytes";
@@ -10137,12 +9614,8 @@ cargo-nix.mkWorkspace {
           package = "linear-map-1.2.0";
         }
         {
-          name = "linkme";
-          package = "linkme-0.3.38";
-        }
-        {
           name = "mediatype";
-          package = "mediatype-0.20.0";
+          package = "mediatype-0.23.0";
         }
         {
           name = "num-traits";
@@ -10155,12 +9628,10 @@ cargo-nix.mkWorkspace {
         {
           name = "prost";
           package = "prost-0.14.6";
-          optional = true;
         }
         {
           name = "prost-types";
           package = "prost-types-0.14.6";
-          optional = true;
         }
         {
           name = "regex";
@@ -10180,7 +9651,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "serde_qs";
-          package = "serde_qs-0.15.0";
+          package = "serde_qs-1.1.3";
         }
         {
           name = "serde_repr";
@@ -10193,7 +9664,6 @@ cargo-nix.mkWorkspace {
         {
           name = "tinc-cel";
           package = "tinc-cel-0.2.3";
-          features = ["runtime"];
         }
         {
           name = "tinc-proc-macro";
@@ -10202,17 +9672,14 @@ cargo-nix.mkWorkspace {
         {
           name = "tonic";
           package = "tonic-0.14.9";
-          optional = true;
         }
         {
           name = "tonic-prost";
           package = "tonic-prost-0.14.9";
-          optional = true;
         }
         {
           name = "tonic-types";
           package = "tonic-types-0.14.9";
-          optional = true;
         }
       ];
       metadata = {
@@ -10231,7 +9698,6 @@ cargo-nix.mkWorkspace {
           features = ["docs"];
           rustdoc-mappings = {
             Annotations = "./annotations.proto";
-            CEL = "./CEL.md";
             changelog = "./CHANGELOG.md";
           };
         };
@@ -10265,12 +9731,21 @@ cargo-nix.mkWorkspace {
           harness = true;
           bench = true;
         }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = ["bin"];
+          src_path = "build.rs";
+          edition = "2024";
+          required_features = [];
+          doctest = false;
+          test = false;
+          doc = false;
+          harness = true;
+          bench = false;
+        }
       ];
-      features = {
-        default = ["prost"];
-        docs = ["dep:document-features"];
-        prost = ["dep:prost" "dep:prost-reflect" "dep:prost-build" "dep:prost-types" "dep:protox"];
-      };
+      features = {docs = ["dep:document-features"];};
       dependencies = [
         {
           name = "anyhow";
@@ -10278,7 +9753,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "base64";
-          package = "base64-0.22.1";
+          package = "base64-0.23.1";
         }
         {
           name = "bytes";
@@ -10290,16 +9765,12 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "convert_case";
-          package = "convert_case-0.8.0";
+          package = "convert_case-0.12.0";
         }
         {
           name = "document-features";
           package = "document-features-0.2.12";
           optional = true;
-        }
-        {
-          name = "fmtools";
-          package = "fmtools-0.1.2";
         }
         {
           name = "heck";
@@ -10310,17 +9781,13 @@ cargo-nix.mkWorkspace {
           package = "indexmap-2.14.2";
         }
         {
-          name = "num-traits";
-          package = "num-traits-0.2.19";
-        }
-        {
           name = "openapiv3_1";
           package = "openapiv3_1-0.1.5";
           features = ["debug"];
         }
         {
           name = "prettyplease";
-          package = "prettyplease-0.2.37";
+          package = "prettyplease-0.3.0";
         }
         {
           name = "proc-macro2";
@@ -10329,27 +9796,22 @@ cargo-nix.mkWorkspace {
         {
           name = "prost";
           package = "prost-0.14.6";
-          optional = true;
         }
         {
           name = "prost-build";
           package = "prost-build-0.14.6";
-          optional = true;
         }
         {
           name = "prost-reflect";
           package = "prost-reflect-0.16.5";
-          optional = true;
         }
         {
           name = "prost-types";
           package = "prost-types-0.14.6";
-          optional = true;
         }
         {
           name = "protox";
           package = "protox-0.10.0";
-          optional = true;
         }
         {
           name = "quote";
@@ -10377,7 +9839,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "syn";
-          package = "syn-2.0.119";
+          package = "syn-3.0.10";
         }
         {
           name = "thiserror";
@@ -10386,10 +9848,6 @@ cargo-nix.mkWorkspace {
         {
           name = "tinc-cel";
           package = "tinc-cel-0.2.3";
-        }
-        {
-          name = "tinc-pb-prost";
-          package = "tinc-pb-prost-0.2.3";
         }
         {
           name = "tonic-build";
@@ -10402,9 +9860,14 @@ cargo-nix.mkWorkspace {
           kind = "dev";
         }
         {
-          name = "postcompile";
-          package = "postcompile-0.3.6";
-          kind = "dev";
+          name = "prost-build";
+          package = "prost-build-0.14.6";
+          kind = "build";
+        }
+        {
+          name = "protox";
+          package = "protox-0.10.0";
+          kind = "build";
         }
       ];
       metadata = {
@@ -10457,10 +9920,7 @@ cargo-nix.mkWorkspace {
           bench = true;
         }
       ];
-      features = {
-        docs = ["dep:document-features"];
-        runtime = [];
-      };
+      features = {docs = ["dep:document-features"];};
       dependencies = [
         {
           name = "bytes";
@@ -10484,14 +9944,6 @@ cargo-nix.mkWorkspace {
           package = "float-cmp-0.10.0";
         }
         {
-          name = "fmtools";
-          package = "fmtools-0.1.2";
-        }
-        {
-          name = "linkme";
-          package = "linkme-0.3.38";
-        }
-        {
           name = "num-traits";
           package = "num-traits-0.2.19";
         }
@@ -10505,7 +9957,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "ulid";
-          package = "ulid-1.2.1";
+          package = "ulid-3.0.0";
         }
         {
           name = "url";
@@ -10616,7 +10068,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "rand";
-          package = "rand-0.9.5";
+          package = "rand-0.10.4";
           kind = "dev";
         }
         {
@@ -10646,6 +10098,11 @@ cargo-nix.mkWorkspace {
           kind = "dev";
         }
         {
+          name = "tonic-types";
+          package = "tonic-types-0.14.9";
+          kind = "dev";
+        }
+        {
           name = "tower";
           package = "tower-0.5.3";
           kind = "dev";
@@ -10661,105 +10118,6 @@ cargo-nix.mkWorkspace {
           kind = "build";
         }
       ];
-      lints = [];
-    };
-    "tinc-pb-prost-0.2.3" = {
-      name = "tinc-pb-prost";
-      version = "0.2.3";
-      source = {
-        path = "crates/tinc-pb-prost";
-        type = "path";
-      };
-      edition = "2024";
-      authors = "Troy Benson <me@troymoder.dev>";
-      description = "Protobuf generated schama for tinc";
-      repository = "https://github.com/tupids/depot";
-      license = "MIT OR Apache-2.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "tinc_pb_prost";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2024";
-          required_features = [];
-          doctest = true;
-          test = true;
-          doc = true;
-          harness = true;
-          bench = true;
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2024";
-          required_features = [];
-          doctest = false;
-          test = false;
-          doc = false;
-          harness = true;
-          bench = false;
-        }
-      ];
-      features = {docs = ["dep:document-features"];};
-      dependencies = [
-        {
-          name = "document-features";
-          package = "document-features-0.2.12";
-          optional = true;
-        }
-        {
-          name = "prost";
-          package = "prost-0.14.6";
-        }
-        {
-          name = "prost-types";
-          package = "prost-types-0.14.6";
-        }
-        {
-          name = "prost";
-          package = "prost-0.14.6";
-          kind = "build";
-        }
-        {
-          name = "prost-build";
-          package = "prost-build-0.14.6";
-          kind = "build";
-        }
-        {
-          name = "prost-types";
-          package = "prost-types-0.14.6";
-          kind = "build";
-        }
-        {
-          name = "protox";
-          package = "protox-0.10.0";
-          kind = "build";
-        }
-      ];
-      metadata = {
-        docs = {
-          rs = {
-            all-features = true;
-            rustdoc-args = ["--cfg" "docsrs" "--sort-modules-by-appearance" "--generate-link-to-definition"];
-          };
-        };
-        sync-readme = {
-          badges = {
-            crates-io = true;
-            docs-rs = true;
-            license = true;
-          };
-          features = ["docs"];
-          rustdoc-mappings = {
-            Annotations = "./annotations.proto";
-            changelog = "./CHANGELOG.md";
-          };
-        };
-      };
       lints = [];
     };
     "tinc-proc-macro-0.2.3" = {
@@ -10802,7 +10160,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "syn";
-          package = "syn-2.0.119";
+          package = "syn-3.0.10";
         }
       ];
       metadata = {
@@ -11301,371 +10659,6 @@ cargo-nix.mkWorkspace {
           optional = true;
           target = cfg: builtins.elem "unix" cfg.names;
         }
-      ];
-    };
-    "toml-0.8.23" = {
-      name = "toml";
-      version = "0.8.23";
-      source = {
-        sha256 = "dc1beb996b9d83529a9e75c17a1686767d148d70663143c7854d8b4a09ced362";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "A native Rust encoder and decoder of TOML-formatted files and streams. Provides\nimplementations of the standard Serialize/Deserialize traits for TOML data to\nfacilitate deserializing and serializing Rust structures.\n";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.66.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "toml";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        default = ["parse" "display"];
-        display = ["dep:toml_edit" "toml_edit?/display"];
-        indexmap = ["dep:indexmap"];
-        parse = ["dep:toml_edit" "toml_edit?/parse"];
-        preserve_order = ["indexmap"];
-        unbounded = ["toml_edit?/unbounded"];
-      };
-      dependencies = [
-        {
-          name = "indexmap";
-          package = "indexmap-2.14.2";
-          optional = true;
-        }
-        {
-          name = "serde";
-          package = "serde-1.0.229";
-        }
-        {
-          name = "serde_spanned";
-          package = "serde_spanned-0.6.9";
-          features = ["serde"];
-        }
-        {
-          name = "toml_datetime";
-          package = "toml_datetime-0.6.11";
-          features = ["serde"];
-        }
-        {
-          name = "toml_edit";
-          package = "toml_edit-0.22.27";
-          optional = true;
-          uses_default_features = false;
-          features = ["serde"];
-        }
-      ];
-    };
-    "toml-0.9.12+spec-1.1.0" = {
-      name = "toml";
-      version = "0.9.12+spec-1.1.0";
-      source = {
-        sha256 = "cf92845e79fc2e2def6a5d828f0801e29a2f8acc037becc5ab08595c7d5e9863";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "A native Rust encoder and decoder of TOML-formatted files and streams. Provides\nimplementations of the standard Serialize/Deserialize traits for TOML data to\nfacilitate deserializing and serializing Rust structures.\n";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.76.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "toml";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        debug = ["std" "toml_parser?/debug" "dep:anstream" "dep:anstyle"];
-        default = ["std" "serde" "parse" "display"];
-        display = ["dep:toml_writer"];
-        fast_hash = ["preserve_order" "dep:foldhash"];
-        parse = ["dep:toml_parser" "dep:winnow"];
-        preserve_order = ["dep:indexmap" "std"];
-        serde = ["dep:serde_core" "toml_datetime/serde" "serde_spanned/serde"];
-        std = ["indexmap?/std" "serde_core?/std" "toml_parser?/std" "toml_writer?/std" "toml_datetime/std" "serde_spanned/std"];
-        unbounded = [];
-      };
-      dependencies = [
-        {
-          name = "anstream";
-          optional = true;
-        }
-        {
-          name = "anstyle";
-          optional = true;
-        }
-        {
-          name = "foldhash";
-          optional = true;
-          uses_default_features = false;
-        }
-        {
-          name = "indexmap";
-          package = "indexmap-2.14.2";
-          optional = true;
-          uses_default_features = false;
-        }
-        {
-          name = "serde_core";
-          package = "serde_core-1.0.229";
-          optional = true;
-          uses_default_features = false;
-          features = ["alloc"];
-        }
-        {
-          name = "serde_spanned";
-          package = "serde_spanned-1.1.3";
-          uses_default_features = false;
-          features = ["alloc"];
-        }
-        {
-          name = "toml_datetime";
-          package = "toml_datetime-0.7.5+spec-1.1.0";
-          uses_default_features = false;
-          features = ["alloc"];
-        }
-        {
-          name = "toml_parser";
-          package = "toml_parser-1.1.7+spec-1.1.0";
-          optional = true;
-          uses_default_features = false;
-          features = ["alloc"];
-        }
-        {
-          name = "toml_writer";
-          package = "toml_writer-1.2.0+spec-1.1.0";
-          optional = true;
-          uses_default_features = false;
-          features = ["alloc"];
-        }
-        {
-          name = "winnow";
-          package = "winnow-0.7.15";
-          optional = true;
-          uses_default_features = false;
-        }
-      ];
-    };
-    "toml_datetime-0.6.11" = {
-      name = "toml_datetime";
-      version = "0.6.11";
-      source = {
-        sha256 = "22cddaf88f4fbc13c51aebbf5f8eceb5c7c5a9da2ac40a13519eb5b0a0e8f11c";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "A TOML-compatible datetime type";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.66.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "toml_datetime";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {serde = ["dep:serde"];};
-      dependencies = [
-        {
-          name = "serde";
-          package = "serde-1.0.229";
-          optional = true;
-        }
-      ];
-    };
-    "toml_datetime-0.7.5+spec-1.1.0" = {
-      name = "toml_datetime";
-      version = "0.7.5+spec-1.1.0";
-      source = {
-        sha256 = "92e1cfed4a3038bc5a127e35a2d360f145e1f4b971b551a2ba5fd7aedf7e1347";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "A TOML-compatible datetime type";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.76.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "toml_datetime";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        alloc = ["serde_core?/alloc"];
-        default = ["std"];
-        serde = ["dep:serde_core"];
-        std = ["alloc" "serde_core?/std"];
-      };
-      dependencies = [
-        {
-          name = "serde_core";
-          package = "serde_core-1.0.229";
-          optional = true;
-          uses_default_features = false;
-        }
-      ];
-    };
-    "toml_edit-0.22.27" = {
-      name = "toml_edit";
-      version = "0.22.27";
-      source = {
-        sha256 = "41fe8c660ae4257887cf66394862d21dbca4a6ddd26f04a3560410406a2f819a";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "Yet another format-preserving TOML parser.";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.66.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "toml_edit";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        default = ["parse" "display"];
-        display = ["dep:toml_write"];
-        parse = ["dep:winnow"];
-        perf = ["dep:kstring"];
-        serde = ["dep:serde" "toml_datetime/serde" "dep:serde_spanned"];
-        unbounded = [];
-        unstable-debug = ["winnow?/debug"];
-      };
-      dependencies = [
-        {
-          name = "indexmap";
-          package = "indexmap-2.14.2";
-          features = ["std"];
-        }
-        {
-          name = "kstring";
-          optional = true;
-          features = ["max_inline"];
-        }
-        {
-          name = "serde";
-          package = "serde-1.0.229";
-          optional = true;
-        }
-        {
-          name = "serde_spanned";
-          package = "serde_spanned-0.6.9";
-          optional = true;
-          features = ["serde"];
-        }
-        {
-          name = "toml_datetime";
-          package = "toml_datetime-0.6.11";
-        }
-        {
-          name = "toml_write";
-          optional = true;
-        }
-        {
-          name = "winnow";
-          package = "winnow-0.7.15";
-          optional = true;
-        }
-      ];
-    };
-    "toml_parser-1.1.7+spec-1.1.0" = {
-      name = "toml_parser";
-      version = "1.1.7+spec-1.1.0";
-      source = {
-        sha256 = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a";
-        type = "crates-io";
-      };
-      edition = "2024";
-      description = "Yet another format-preserving TOML parser.";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.85.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "toml_parser";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2024";
-        }
-      ];
-      features = {
-        alloc = [];
-        debug = ["std" "dep:anstream" "dep:anstyle"];
-        default = ["std"];
-        simd = ["winnow/simd"];
-        std = ["alloc"];
-        unsafe = [];
-      };
-      dependencies = [
-        {
-          name = "anstream";
-          optional = true;
-        }
-        {
-          name = "anstyle";
-          optional = true;
-        }
-        {
-          name = "winnow";
-          package = "winnow-1.0.5";
-          uses_default_features = false;
-        }
-      ];
-    };
-    "toml_writer-1.2.0+spec-1.1.0" = {
-      name = "toml_writer";
-      version = "1.2.0+spec-1.1.0";
-      source = {
-        sha256 = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a";
-        type = "crates-io";
-      };
-      edition = "2024";
-      description = "A low-level interface for writing out TOML\n";
-      repository = "https://github.com/toml-rs/toml";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.85.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "toml_writer";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2024";
-        }
-      ];
-      features = {
-        alloc = [];
-        default = ["std"];
-        std = ["alloc"];
-      };
-      dependencies = [
       ];
     };
     "tonic-0.14.9" = {
@@ -12361,11 +11354,11 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "ulid-1.2.1" = {
+    "ulid-3.0.0" = {
       name = "ulid";
-      version = "1.2.1";
+      version = "3.0.0";
       source = {
-        sha256 = "470dbf6591da1b39d43c14523b2b469c86879a53e8b758c8e090a470fe7b1fbe";
+        sha256 = "947dde63b6d514cc5e044edad4e0ca7261afd1099d16c83d942cb2b2f348689c";
         type = "crates-io";
       };
       edition = "2018";
@@ -12386,10 +11379,10 @@ cargo-nix.mkWorkspace {
       features = {
         default = ["std"];
         postgres = ["dep:postgres-types" "dep:bytes"];
-        rand = ["dep:rand"];
         rkyv = ["dep:rkyv"];
         serde = ["dep:serde"];
-        std = ["rand"];
+        std = ["dep:rand"];
+        testing = [];
         uuid = ["dep:uuid"];
       };
       dependencies = [
@@ -12403,7 +11396,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "rand";
-          package = "rand-0.9.5";
+          package = "rand-0.10.4";
           optional = true;
         }
         {
@@ -12937,54 +11930,6 @@ cargo-nix.mkWorkspace {
         {
           name = "rustc-std-workspace-alloc";
           optional = true;
-        }
-      ];
-    };
-    "wasip2-1.0.4+wasi-0.2.12" = {
-      name = "wasip2";
-      version = "1.0.4+wasi-0.2.12";
-      source = {
-        sha256 = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "WASIp2 API bindings for Rust";
-      repository = "https://github.com/bytecodealliance/wasi-rs";
-      license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT";
-      rust_version = "1.87.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "wasip2";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        alloc = ["dep:alloc"];
-        bitflags = ["wit-bindgen/bitflags"];
-        core = ["dep:core"];
-        default = ["std" "bitflags"];
-        rustc-dep-of-std = ["core" "alloc" "wit-bindgen/rustc-dep-of-std"];
-        std = [];
-      };
-      dependencies = [
-        {
-          name = "rustc-std-workspace-alloc";
-          rename = "alloc";
-          optional = true;
-        }
-        {
-          name = "rustc-std-workspace-core";
-          rename = "core";
-          optional = true;
-        }
-        {
-          name = "wit-bindgen";
-          package = "wit-bindgen-0.57.1";
-          uses_default_features = false;
         }
       ];
     };
@@ -13800,190 +12745,6 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "winnow-0.7.15" = {
-      name = "winnow";
-      version = "0.7.15";
-      source = {
-        sha256 = "df79d97927682d2fd8adb29682d1140b343be4ac0f08fd68b7765d9c059d3945";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "A byte-oriented, zero-copy, parser combinators library";
-      repository = "https://github.com/winnow-rs/winnow";
-      license = "MIT";
-      rust_version = "1.65.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "winnow";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        alloc = [];
-        debug = ["std" "dep:anstream" "dep:anstyle" "dep:is_terminal_polyfill" "dep:terminal_size"];
-        default = ["std"];
-        simd = ["dep:memchr"];
-        std = ["alloc" "memchr?/std"];
-        unstable-doc = ["alloc" "std" "simd" "unstable-recover"];
-        unstable-recover = [];
-      };
-      dependencies = [
-        {
-          name = "anstream";
-          optional = true;
-        }
-        {
-          name = "anstyle";
-          optional = true;
-        }
-        {
-          name = "is_terminal_polyfill";
-          optional = true;
-        }
-        {
-          name = "memchr";
-          package = "memchr-2.8.4";
-          optional = true;
-          uses_default_features = false;
-        }
-        {
-          name = "terminal_size";
-          optional = true;
-        }
-      ];
-    };
-    "winnow-1.0.5" = {
-      name = "winnow";
-      version = "1.0.5";
-      source = {
-        sha256 = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "A byte-oriented, zero-copy, parser combinators library";
-      repository = "https://github.com/winnow-rs/winnow";
-      license = "MIT";
-      rust_version = "1.65.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "winnow";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        alloc = [];
-        ascii = ["parser"];
-        binary = ["parser"];
-        debug = ["std" "dep:anstream" "dep:anstyle" "dep:is_terminal_polyfill" "dep:terminal_size"];
-        default = ["std" "ascii" "binary"];
-        parser = [];
-        simd = ["dep:memchr"];
-        std = ["alloc" "memchr?/std"];
-        unstable-doc = ["alloc" "std" "ascii" "binary" "simd" "unstable-recover"];
-        unstable-recover = ["parser"];
-      };
-      dependencies = [
-        {
-          name = "anstream";
-          optional = true;
-        }
-        {
-          name = "anstyle";
-          optional = true;
-        }
-        {
-          name = "is_terminal_polyfill";
-          optional = true;
-        }
-        {
-          name = "memchr";
-          optional = true;
-          uses_default_features = false;
-        }
-        {
-          name = "terminal_size";
-          optional = true;
-        }
-      ];
-    };
-    "wit-bindgen-0.57.1" = {
-      name = "wit-bindgen";
-      version = "0.57.1";
-      source = {
-        sha256 = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e";
-        type = "crates-io";
-      };
-      edition = "2024";
-      authors = "Alex Crichton <alex@alexcrichton.com>";
-      description = "Rust bindings generator and runtime support for WIT and the component model.\nUsed when compiling Rust programs to the component model.\n";
-      homepage = "https://github.com/bytecodealliance/wit-bindgen";
-      repository = "https://github.com/bytecodealliance/wit-bindgen";
-      license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT";
-      rust_version = "1.85.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "wit_bindgen";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2024";
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2024";
-        }
-      ];
-      features = {
-        async = [];
-        async-spawn = ["async" "dep:futures" "std"];
-        bitflags = ["dep:bitflags"];
-        default = ["macros" "realloc" "async" "std" "bitflags" "macro-string"];
-        futures-stream = ["async" "dep:futures"];
-        inter-task-wakeup = ["async"];
-        macro-string = ["wit-bindgen-rust-macro?/macro-string"];
-        macros = ["dep:wit-bindgen-rust-macro"];
-        realloc = [];
-        rustc-dep-of-std = ["dep:core" "dep:alloc"];
-        std = [];
-      };
-      dependencies = [
-        {
-          name = "rustc-std-workspace-alloc";
-          rename = "alloc";
-          optional = true;
-        }
-        {
-          name = "bitflags";
-          optional = true;
-        }
-        {
-          name = "rustc-std-workspace-core";
-          rename = "core";
-          optional = true;
-        }
-        {
-          name = "futures";
-          optional = true;
-        }
-        {
-          name = "wit-bindgen-rust-macro";
-          optional = true;
-          uses_default_features = false;
-        }
-      ];
-    };
     "workspace-hack-0.1.0" = {
       name = "workspace-hack";
       version = "0.1.0";
@@ -14136,94 +12897,6 @@ cargo-nix.mkWorkspace {
         {
           name = "synstructure";
           package = "synstructure-0.14.0";
-        }
-      ];
-    };
-    "zerocopy-0.8.66" = {
-      name = "zerocopy";
-      version = "0.8.66";
-      source = {
-        sha256 = "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "Zerocopy makes zero-cost memory manipulation effortless. We write \"unsafe\" so you don't have to.";
-      repository = "https://github.com/google/zerocopy";
-      license = "BSD-2-Clause OR Apache-2.0 OR MIT";
-      rust_version = "1.56.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "zerocopy";
-          kind = "lib";
-          crate_types = ["lib"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-        {
-          name = "build-script-build";
-          kind = "custom-build";
-          crate_types = ["bin"];
-          src_path = "build.rs";
-          edition = "2021";
-        }
-      ];
-      features = {
-        __internal_use_only_features_that_work_on_stable = ["alloc" "derive" "simd" "std"];
-        alloc = [];
-        derive = ["zerocopy-derive"];
-        float-nightly = [];
-        simd = [];
-        simd-nightly = ["simd"];
-        std = ["alloc"];
-        zerocopy-derive = ["dep:zerocopy-derive"];
-      };
-      dependencies = [
-        {
-          name = "zerocopy-derive";
-          optional = true;
-        }
-        {
-          name = "zerocopy-derive";
-          package = "zerocopy-derive-0.8.66";
-          target = cfg: false;
-        }
-      ];
-    };
-    "zerocopy-derive-0.8.66" = {
-      name = "zerocopy-derive";
-      version = "0.8.66";
-      source = {
-        sha256 = "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94";
-        type = "crates-io";
-      };
-      edition = "2021";
-      description = "Custom derive for traits from the zerocopy crate";
-      repository = "https://github.com/google/zerocopy";
-      license = "BSD-2-Clause OR Apache-2.0 OR MIT";
-      targets = [
-        {
-          name = "zerocopy_derive";
-          kind = "lib";
-          crate_types = ["proc-macro"];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = {};
-      dependencies = [
-        {
-          name = "proc-macro2";
-          package = "proc-macro2-1.0.107";
-        }
-        {
-          name = "quote";
-          package = "quote-1.0.47";
-        }
-        {
-          name = "syn";
-          package = "syn-2.0.119";
-          features = ["full"];
         }
       ];
     };
