@@ -22,7 +22,6 @@
 //! You can choose between one of them if you use this work.
 //!
 //! `SPDX-License-Identifier: MIT OR Apache-2.0`
-#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
 #![cfg_attr(docsrs, feature(doc_cfg))]
 #![deny(missing_docs)]
 #![deny(unsafe_code)]
@@ -110,7 +109,7 @@ impl Config {
     }
 
     /// Disable tinc auto-include. By default tinc will add its own
-    /// annotations into the include path of protoc.
+    /// annotations into the include path of the proto compiler.
     pub fn disable_tinc_include(&mut self) -> &mut Self {
         self.disable_tinc_include = true;
         self
@@ -175,11 +174,6 @@ impl Config {
         protos: &[impl AsRef<Path>],
         includes: &[impl AsRef<Path>],
     ) -> anyhow::Result<()> {
-        let fd_path = self.out_dir.join("tinc.fd.bin");
-
-        let mut config = prost_build::Config::new();
-        config.file_descriptor_set_path(&fd_path);
-
         let mut includes = includes.iter().map(|i| i.as_ref()).collect::<Vec<_>>();
 
         {
@@ -193,11 +187,16 @@ impl Config {
             includes.push(&self.out_dir);
         }
 
-        config
-            .load_fds(protos, &includes)
-            .context("failed to generate tonic fds")?;
-        let fds_bytes = std::fs::read(fd_path).context("failed to read tonic fds")?;
-        self.load_fds_prost(fds_bytes.as_slice())
+        // Encoded by protox itself, since prost-types drops the extension options that hold tinc's
+        // annotations.
+        let mut compiler = protox::Compiler::new(includes).context("failed to compile protos")?;
+        compiler
+            .include_source_info(true)
+            .include_imports(true)
+            .open_files(protos)
+            .context("failed to compile protos")?;
+        let fds = compiler.encode_file_descriptor_set();
+        self.load_fds_prost(fds.as_slice())
     }
 
     #[cfg(feature = "prost")]

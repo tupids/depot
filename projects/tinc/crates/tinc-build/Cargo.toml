@@ -10,13 +10,10 @@ readme = "README.md"
 repository.workspace = true
 description = "A build script that generates code for tinc protobuf annotations"
 
-[lints]
-workspace = true
-
 [features]
 default = ["prost"]
 ## Enables prost codegen
-prost = ["dep:prost", "dep:prost-reflect", "dep:prost-build", "dep:prost-types"]
+prost = ["dep:prost", "dep:prost-reflect", "dep:prost-build", "dep:prost-types", "dep:protox"]
 ## Enables documentation of feature flags
 docs = ["dep:document-features"]
 
@@ -31,13 +28,14 @@ fmtools = "0.1"
 heck = "0.5"
 indexmap = "2"
 num-traits = "0.2"
-openapiv3_1 = { path = "../openapiv3_1", features = ["debug"], version = "0.1" }
+openapiv3_1 = { features = ["debug"], version = "0.1" }
 prettyplease = "0.2"
 proc-macro2 = "1"
 prost = { optional = true, version = "0.14" }
 prost-build = { optional = true, version = "0.14" }
 prost-reflect = { optional = true, version = "0.16" }
 prost-types = { optional = true, version = "0.14" }
+protox = { optional = true, version = "0.10" }
 quote = "1"
 regex = "1"
 runtime-format = "0.1"
@@ -49,11 +47,10 @@ thiserror = "2"
 tinc-cel = { path = "../tinc-cel", version = "0.2" }
 tinc-pb-prost = { path = "../tinc-pb-prost", version = "0.2" }
 tonic-build = { default-features = false, version = "0.14" }
-workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 insta = "1"
-postcompile = { path = "../postcompile" }
+postcompile = "0.3"
 
 [package.metadata.docs.rs]
 all-features = true
@@ -75,4 +72,3 @@ Annotations = "./annotations.proto"
 docs-rs = true
 crates-io = true
 license = true
-codecov.component = "tinc"

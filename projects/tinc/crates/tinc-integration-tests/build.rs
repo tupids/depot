@@ -1,6 +1,3 @@
-#![cfg_attr(coverage_nightly, feature(coverage_attribute))]
-#![cfg_attr(coverage_nightly, coverage(off))]
-
 fn main() {
     let mut config = tinc_build::Config::prost();
     config

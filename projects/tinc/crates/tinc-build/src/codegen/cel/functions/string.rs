@@ -143,7 +143,6 @@ impl Function for String {
 
 #[cfg(test)]
 #[cfg(feature = "prost")]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use syn::parse_quote;
     use tinc_cel::CelValue;
@@ -199,7 +198,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_string_runtime() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,

@@ -76,7 +76,6 @@ impl Function for Matches {
 
 #[cfg(test)]
 #[cfg(feature = "prost")]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use quote::quote;
     use syn::parse_quote;
@@ -142,7 +141,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_matches_runtime_string() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,

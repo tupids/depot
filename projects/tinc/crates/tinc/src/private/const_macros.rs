@@ -43,7 +43,6 @@ macro_rules! __private_const_concat_str_array {
 }
 
 #[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use super::*;
 

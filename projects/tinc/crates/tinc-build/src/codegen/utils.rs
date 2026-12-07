@@ -41,7 +41,6 @@ pub(crate) fn get_common_import_path(package: &str, end: &str) -> syn::Path {
 }
 
 #[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use quote::ToTokens;
 

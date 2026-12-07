@@ -57,7 +57,6 @@ fn suffixes(fq_path: &str) -> impl Iterator<Item = &str> {
 }
 
 #[cfg(test)]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use crate::PathSet;
     use crate::types::ProtoPath;

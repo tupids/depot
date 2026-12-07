@@ -81,7 +81,6 @@ impl Function for Enum {
 
 #[cfg(test)]
 #[cfg(feature = "prost")]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use syn::parse_quote;
 
@@ -140,7 +139,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_enum_runtime() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,

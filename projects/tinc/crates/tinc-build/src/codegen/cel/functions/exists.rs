@@ -162,7 +162,6 @@ impl Function for Exists {
 
 #[cfg(test)]
 #[cfg(feature = "prost")]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use quote::quote;
     use syn::parse_quote;
@@ -246,7 +245,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_exists_runtime_map() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,
@@ -310,7 +309,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_exists_runtime_repeated() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,
@@ -361,7 +360,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_exists_runtime_cel_value() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,
@@ -418,7 +417,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_exists_const_requires_runtime() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,

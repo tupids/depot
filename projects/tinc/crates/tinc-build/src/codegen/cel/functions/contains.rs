@@ -89,7 +89,6 @@ impl Function for Contains {
 
 #[cfg(test)]
 #[cfg(feature = "prost")]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use quote::quote;
     use syn::parse_quote;
@@ -144,7 +143,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_contains_runtime_string() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,
@@ -188,7 +187,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_contains_runtime_map() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,
@@ -249,7 +248,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_contains_runtime_repeated() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,

@@ -10,9 +10,6 @@ readme = "README.md"
 repository.workspace = true
 description = "A CEL Type used by tinc-build and tinc for validating protobuf messages"
 
-[lints]
-workspace = true
-
 [features]
 ## Enables runtime enum type indexing
 runtime = []
@@ -33,7 +30,6 @@ thiserror = "2"
 ulid = "1"
 url = "2"
 uuid = "1"
-workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 insta = "1"
@@ -58,4 +54,3 @@ Annotations = "./annotations.proto"
 docs-rs = true
 crates-io = true
 license = true
-codecov.component = "tinc"

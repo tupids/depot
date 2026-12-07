@@ -8,7 +8,6 @@
 //! You can choose between one of them if you use this work.
 //!
 //! `SPDX-License-Identifier: MIT OR Apache-2.0`
-#![cfg_attr(coverage_nightly, feature(coverage_attribute))]
 #![deny(missing_docs)]
 #![deny(unsafe_code)]
 #![deny(unreachable_pub)]
@@ -1821,7 +1820,6 @@ impl EnumVtable {
 pub static TINC_CEL_ENUM_VTABLE: [EnumVtable];
 
 #[cfg(test)]
-#[cfg_attr(all(test, coverage_nightly), coverage(off))]
 mod tests {
     use std::borrow::Cow;
     use std::cmp::Ordering;

@@ -59,7 +59,6 @@ impl Function for Size {
 
 #[cfg(test)]
 #[cfg(feature = "prost")]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use syn::parse_quote;
     use tinc_cel::CelValue;
@@ -115,7 +114,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_size_runtime() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,
@@ -154,7 +153,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_size_runtime_map() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,
@@ -209,7 +208,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(valgrind))]
+    #[ignore = "postcompile compiles it with cargo, and it moves to cargo.uiTest"]
     fn test_size_runtime_repeated() {
         let registry = ProtoTypeRegistry::new(
             crate::Mode::Prost,

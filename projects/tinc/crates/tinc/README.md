@@ -12,7 +12,6 @@
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-purple.svg?style=flat-square)
 ![Crates.io Size](https://img.shields.io/crates/size/tinc/0.2.3.svg?style=flat-square)
 ![Crates.io Downloads](https://img.shields.io/crates/dv/tinc/0.2.3.svg?&label=downloads&style=flat-square)
-[![Codecov](https://img.shields.io/codecov/c/github/troymoder/crates.svg?label=codecov&logo=codecov&style=flat-square&component=tinc)](https://app.codecov.io/gh/troymoder/crates)
 <!-- sync-readme ]] -->
 
 ---
@@ -224,14 +223,14 @@ Typically when using serde we stop on the first error. We believe that makes err
 
 ### Alternatives to this
 
-#### 1. [GRPc-Gateway](https://grpc-ecosystem.github.io/grpc-gateway/)
+#### 1\. [GRPc-Gateway](https://grpc-ecosystem.github.io/grpc-gateway/)
 
 GRPc-Gateway is the most popular way of converting from GRPc endpoint to rest endpoints using google’s protoschema for doing so. The reason I dont like grpc-gateway stems from 2 things:
 
 1. grpc gateway requires a reverse proxy or external service which does the transcoding and then forwards you http requests.
 1. You do not have any control over how the json is structured. It uses protobuf-json schema encoding.
 
-#### 2. [GRPc-Web](https://github.com/grpc/grpc-web)
+#### 2\. [GRPc-Web](https://github.com/grpc/grpc-web)
 
 GRPc-Web is a browser compatible version of the grpc spec. This is good for maintaining a single api across browsers / servers, but if you still want a rest API for your service it does not help with that.
 

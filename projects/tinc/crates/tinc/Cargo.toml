@@ -10,9 +10,6 @@ readme = "README.md"
 repository.workspace = true
 description = "GRPc to REST transcoding library"
 
-[lints]
-workspace = true
-
 [features]
 default = ["prost", "tonic"]
 ## Enables prost support
@@ -51,11 +48,10 @@ serde_qs = "0.15.0"
 thiserror = "2"
 
 document-features = { optional = true, version = "0.2" }
-embed-changelog = { optional = true, path = "../embed-changelog", version = "0.1" }
-openapiv3_1 = { path = "../openapiv3_1", version = "0.1" }
+embed-changelog = { optional = true, version = "0.1" }
+openapiv3_1 = "0.1"
 tinc-cel = { path = "../tinc-cel", features = ["runtime"], version = "0.2" }
 tinc-proc-macro = { path = "../tinc-proc-macro", version = "0.2" }
-workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [package.metadata.docs.rs]
 all-features = true
@@ -78,4 +74,3 @@ CEL = "./CEL.md"
 docs-rs = true
 crates-io = true
 license = true
-codecov.component = "tinc"

@@ -1,6 +1,4 @@
 #![cfg(test)]
-#![cfg_attr(all(coverage_nightly, test), feature(coverage_attribute))]
-#![cfg_attr(coverage_nightly, coverage(off))]
 
 mod advanced_service;
 mod bool_expressions;

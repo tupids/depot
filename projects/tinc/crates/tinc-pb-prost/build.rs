@@ -15,9 +15,17 @@ fn main() {
 
         std::fs::write(descriptor_out, data).unwrap();
     } else {
+        let mut compiler = protox::Compiler::new(["."])
+            .unwrap_or_else(|e| panic!("Failed to compile annotations.proto: {e}"));
+        compiler
+            .include_source_info(true)
+            .include_imports(true)
+            .open_file("annotations.proto")
+            .unwrap_or_else(|e| panic!("Failed to compile annotations.proto: {e}"));
+        // Encoded by protox itself, since prost-types drops extension options.
+        std::fs::write(descriptor_out, compiler.encode_file_descriptor_set()).unwrap();
         prost_build::Config::new()
-            .file_descriptor_set_path(descriptor_out)
-            .compile_protos(&["./annotations.proto"], &["."])
+            .compile_fds(compiler.file_descriptor_set())
             .unwrap_or_else(|e| panic!("Failed to compile annotations.proto: {e}"));
     }
 }

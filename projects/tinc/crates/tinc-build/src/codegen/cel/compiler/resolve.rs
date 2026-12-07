@@ -619,7 +619,6 @@ fn resolve_unary(
 
 #[cfg(test)]
 #[cfg(feature = "prost")]
-#[cfg_attr(coverage_nightly, coverage(off))]
 mod tests {
     use cel_parser::parse as parse_cel;
 

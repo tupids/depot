@@ -12,6 +12,7 @@ sparse-exclude = [
     "projects/openapiv3_1",
     "projects/technorino",
     "projects/tether",
+    "projects/tinc",
     "users/fijxu",
     "users/lennart",
     "users/notohh",
