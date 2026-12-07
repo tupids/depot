@@ -90,6 +90,7 @@ impl Link {
                 }
             }
             Value::Emulator { name, settings } => self.put_settings(name, settings),
+            Value::Signing(signing) => self.server.signing().set(Some(signing)),
         }
     }
 

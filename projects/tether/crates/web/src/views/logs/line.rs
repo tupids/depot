@@ -1,6 +1,6 @@
 use crate::util::clock;
 
-#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
+#[derive(Clone, Copy, Debug, PartialEq, PartialOrd, serde::Serialize, serde::Deserialize)]
 pub(super) enum Level {
     Verbose,
     Debug,
@@ -26,7 +26,7 @@ impl Level {
 /// A line in an unknown form is all message.
 #[derive(Debug, PartialEq)]
 pub(super) struct Line<'a> {
-    /// The time of day as `HH:MM:SS.mmm`.
+    /// The time of day as `HH:MM:SS.mmm`, or `HH:MM:SS` from an iPhone.
     pub(super) time: Option<String>,
     pub(super) level: Option<Level>,
     /// None for an emulator's own output, and for a note from logcat.
@@ -35,8 +35,9 @@ pub(super) struct Line<'a> {
     pub(super) message: &'a str,
 }
 
-/// Parses a line as `adb logcat -v time` prints it:
-/// `11-20 01:47:12.345 W/ActivityManager(  668): Slow operation`.
+/// Parses a line as `adb logcat -v time` prints it,
+/// `11-20 01:47:12.345 W/ActivityManager(  668): Slow operation`, or as an
+/// iPhone's syslog relay sends it (`syslog_line`).
 pub(super) fn device_line(line: &str) -> Line<'_> {
     let parsed = (|| {
         let (date, rest) = line.split_once(' ')?;
@@ -67,12 +68,42 @@ pub(super) fn device_line(line: &str) -> Line<'_> {
         })
     })();
 
-    parsed.unwrap_or(Line {
+    parsed.or_else(|| syslog_line(line)).unwrap_or(Line {
         time: None,
         level: None,
         tag: None,
         pid: None,
         message: line,
+    })
+}
+
+/// `Dec  6 12:34:56 iPhone SpringBoard(FrontBoard)[58] <Notice>: message`.
+/// The phone's name may have spaces, so the process is the last word before
+/// its pid. The relay gives no milliseconds.
+fn syslog_line(line: &str) -> Option<Line<'_>> {
+    let (_month, rest) = line.split_once(' ')?;
+    let (_day, rest) = rest.trim_start().split_once(' ')?;
+    let (time, rest) = rest.split_once(' ')?;
+    let (head, message) = rest.split_once(">: ")?;
+    let (who, level) = head.rsplit_once(" <")?;
+    let (who, pid) = who.strip_suffix(']')?.rsplit_once('[')?;
+    let tag = who.rsplit_once(' ').map_or(who, |(_, tag)| tag);
+    // Notice is iOS's default level, the one Android logs at as Info. Info
+    // and Debug are below it.
+    let level = match level {
+        "Debug" => Level::Verbose,
+        "Info" => Level::Debug,
+        "Warning" => Level::Warning,
+        "Error" | "Fault" | "Critical" | "Alert" | "Emergency" => Level::Error,
+        _ => Level::Info,
+    };
+
+    (time.len() == 8).then(|| Line {
+        time: Some(time.to_owned()),
+        level: Some(level),
+        tag: Some(tag),
+        pid: pid.parse().ok(),
+        message,
     })
 }
 
@@ -123,6 +154,24 @@ mod tests {
                 tag: Some("ActivityManager"),
                 pid: Some(668),
                 message: "Slow operation",
+            }
+        );
+    }
+
+    #[test]
+    fn parses_an_iphone_line() {
+        let line = device_line(
+            "Dec  6 12:34:56 Troy's iPhone SpringBoard(FrontBoard)[58] <Notice>: Hello",
+        );
+
+        assert_eq!(
+            line,
+            Line {
+                time: Some("12:34:56".to_owned()),
+                level: Some(Level::Info),
+                tag: Some("SpringBoard(FrontBoard)"),
+                pid: Some(58),
+                message: "Hello",
             }
         );
     }

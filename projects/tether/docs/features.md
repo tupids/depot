@@ -3,7 +3,8 @@
 ## Adding devices
 
 - **By cable to tetherd's machine.** Android phones and iPhones show up by themselves.
-- **By cable to the browser's machine.** Android only, through WebUSB, so Chromium browsers only.
+- **By cable to the browser's machine.** Through WebUSB, so Chromium browsers only. An iPhone is put
+  in QuickTime mode while the page holds it, as tetherd does, so its sound plays in the page.
 - **Over Wi-Fi.** Android only: by address, a pairing code, or a QR code the phone scans.
 - **As an emulator.** tetherd creates Android emulators and can start them when it starts.
 
@@ -36,18 +37,28 @@ The device's screen sits beside every view, with touch, keyboard, sound, screens
 
 ## By kind of device
 
-| Feature                               | Android phone            | Emulator | iPhone                       |
-| ------------------------------------- | ------------------------ | -------- | ---------------------------- |
-| Screen, sound, screenshots, recording | yes                      | yes      | yes                          |
-| Input                                 | yes                      | yes      | one finger, buttons and keys |
-| Apps, Logs, Crashes, Shell            | yes                      | yes      | no                           |
-| Files, Database                       | no app data without root | yes      | no                           |
-| Media, Clipboard, Location            | yes                      | yes      | no                           |
-| Camera                                | mirrors its own cameras  | fed      | no                           |
-| Preferences                           | no language without root | yes      | no                           |
+| Feature                               | Android phone            | Emulator | iPhone                                  |
+| ------------------------------------- | ------------------------ | -------- | --------------------------------------- |
+| Screen, sound, screenshots, recording | yes                      | yes      | yes                                     |
+| Input                                 | yes                      | yes      | one finger, scrolling, buttons and keys |
+| Rotation                              | yes                      | yes      | turns, no follow                        |
+| Logs, Crashes                         | yes                      | yes      | yes                                     |
+| Apps                                  | yes                      | yes      | list, open, stop, uninstall             |
+| Shell                                 | yes                      | yes      | no                                      |
+| Files                                 | no app data without root | yes      | media folder only                       |
+| Database                              | no app data without root | yes      | development builds only                 |
+| Location                              | yes                      | yes      | set, not read                           |
+| Media                                 | yes                      | yes      | camera roll, view only                  |
+| Clipboard                             | yes                      | yes      | no                                      |
+| Camera                                | mirrors its own cameras  | fed      | no                                      |
+| Preferences                           | no language without root | yes      | no                                      |
 
 ## Not built yet
 
 - Linking more than one tetherd. The page has the controls, and they only say so.
-- iOS apps, iPhone simulators and iPhones over WebUSB.
+- iOS apps and iPhone simulators.
+- An iPhone over WebUSB needs tetherd running to install the developer disk image that Instruments
+  (opening and stopping apps, Location) needs. WebUSB can only claim an iPhone that nothing else
+  holds: not on macOS, where usbmuxd always holds it, and on Linux only while usbmuxd is not
+  running.
 - Builds other than APKs in the registry.

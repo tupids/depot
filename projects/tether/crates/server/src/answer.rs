@@ -94,6 +94,13 @@ pub(crate) async fn answer(
         ArchivedRequest::ForgetPlace { name } => places::forget(app, name).await,
         ArchivedRequest::TakeCamera { emulator } => camera::take(app, emulator, client),
         ArchivedRequest::StopRemote { emulator } => Ok(camera::stop_remote(app, emulator)),
+        ArchivedRequest::SignIn { email, password } => app.signing.sign_in(email, password),
+        ArchivedRequest::SigningCode { code } => app.signing.code(code),
+        ArchivedRequest::ResendCode { phone } => app
+            .signing
+            .resend(phone.as_ref().map(|phone| phone.to_native())),
+        ArchivedRequest::PickTeam { team } => app.signing.pick_team(team).await,
+        ArchivedRequest::SignOut => app.signing.sign_out().await,
     }
 }
 
@@ -150,6 +157,11 @@ fn acted_on(app: &App, request: &ArchivedRequest) -> Option<DeviceId> {
         | ArchivedRequest::ForgetApp { .. }
         | ArchivedRequest::KeepPlace(_)
         | ArchivedRequest::ForgetPlace { .. }
-        | ArchivedRequest::AppIcon { .. } => None,
+        | ArchivedRequest::AppIcon { .. }
+        | ArchivedRequest::SignIn { .. }
+        | ArchivedRequest::SigningCode { .. }
+        | ArchivedRequest::ResendCode { .. }
+        | ArchivedRequest::PickTeam { .. }
+        | ArchivedRequest::SignOut => None,
     }
 }

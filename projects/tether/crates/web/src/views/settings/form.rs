@@ -83,10 +83,15 @@ pub(crate) fn EmulatorForm(
         }
     };
 
+    // The box shows what tetherd holds, and goes over once tetherd sends the
+    // change, so a refused change leaves it as it was.
     let start_with = move |event: ev::Event| {
+        let before = settings.get_untracked();
+
+        event_target::<web_sys::HtmlInputElement>(&event).set_checked(before.autostart);
         save(EmulatorSettings {
-            autostart: event_target_checked(&event),
-            ..settings.get_untracked()
+            autostart: !before.autostart,
+            ..before
         });
     };
 

@@ -28,12 +28,9 @@ pub(crate) fn Popup(
     #[prop(optional, into)] disabled: Signal<bool>,
     #[prop(optional)] right: bool,
     #[prop(optional)] as_wide: bool,
-    /// The open state, passed in when the content needs to close the box.
-    #[prop(optional)]
-    open: Option<RwSignal<bool>>,
     children: ChildrenFn,
 ) -> impl IntoView {
-    let open = open.unwrap_or_else(|| RwSignal::new(false));
+    let open = RwSignal::new(false);
     let whole = NodeRef::<html::Span>::new();
     let trigger = NodeRef::<html::Button>::new();
     let boxed = NodeRef::<html::Div>::new();

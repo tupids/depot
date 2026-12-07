@@ -26,6 +26,7 @@ mod relay;
 mod remote;
 mod rtc;
 mod settings;
+mod signing;
 mod task;
 mod topics;
 mod trust;
@@ -54,6 +55,11 @@ async fn main() -> Result<()> {
     }
 
     let mut settings = Settings::read(&flags)?;
+
+    // isideload's clients build rustls configs without naming a provider
+    // (signing.rs). Its hooks add the cause to its HTTP errors.
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = isideload::init();
     // str0m warns about the data it drops as channels close, which is normal
     // here. Only its errors are shown unless the filter names `str0m`.
     let filter = format!("str0m=error,{}", settings.log.as_deref().unwrap_or("info"));

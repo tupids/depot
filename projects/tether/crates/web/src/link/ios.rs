@@ -3,7 +3,11 @@
 //! crate reads as a pipe.
 
 use futures_util::StreamExt;
-use ios::pipe::{Pipe, pipe};
+use ios::idevice::ReadWrite;
+use ios::perform::{Done, perform};
+use ios::phone::Phone;
+use futures_channel::mpsc;
+use ios::pipe::{carry, pipe};
 use leptos::task::spawn_local;
 use protocol::{DeviceId, IosOperation, Media, access, own};
 
@@ -12,8 +16,26 @@ use super::Link;
 type Answer = Result<Vec<u8>, String>;
 
 impl Link {
-    /// tetherd has already done any TLS on the stream.
-    pub(crate) async fn ios_open(self, device: DeviceId, service: &str) -> Result<Pipe, String> {
+    /// Any TLS on the stream is already done. A phone on this browser's
+    /// WebUSB is reached through its own usbmux, any other through tetherd.
+    pub(crate) async fn ios_open(
+        self,
+        device: DeviceId,
+        service: &str,
+    ) -> Result<Box<dyn ReadWrite>, String> {
+        if let Some(held) = self.held_iphone(&device.serial()) {
+            let phone = Phone::new(held.mux, held.record);
+            let operation = IosOperation::Open {
+                service: service.to_owned(),
+            };
+
+            return match perform(&phone, &operation).await {
+                Ok(Done::Stream(stream)) => Ok(stream),
+                Ok(_) => Err("ios failed: no stream".to_owned()),
+                Err(error) => Err(format!("{error:#}")),
+            };
+        }
+
         let operation = IosOperation::Open {
             service: service.to_owned(),
         };
@@ -51,6 +73,34 @@ impl Link {
             }
         });
 
-        Ok(pipe)
+        Ok(Box::new(pipe))
+    }
+
+    /// Installs the developer disk image on an iPhone this browser holds,
+    /// which its developer services such as Instruments need. Only tetherd
+    /// reaches Apple's signing server and keeps the image, so the page
+    /// carries the phone's CoreDeviceProxy service to it (`Media::Mount`).
+    /// tetherd logs how it went.
+    pub(crate) async fn mount_ddi(self, device: DeviceId) {
+        let Ok(tunnel) = self.ios_open(device.clone(), ios::input::TUNNEL).await else {
+            return;
+        };
+        let Some(lane) = self.lane(&Media::Mount { device }) else {
+            return;
+        };
+        let (outgoing, mut sent) = mpsc::unbounded::<Vec<u8>>();
+        let sending = async {
+            while let Some(data) = sent.next().await {
+                if !lane.send(&data) {
+                    break;
+                }
+            }
+        };
+
+        futures_util::future::select(
+            std::pin::pin!(carry(tunnel, outgoing, lane.heard())),
+            std::pin::pin!(sending),
+        )
+        .await;
     }
 }

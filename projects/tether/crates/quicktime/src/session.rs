@@ -3,19 +3,21 @@
 //! and its sound as it plays.
 
 use std::collections::VecDeque;
-use std::time::{Duration, Instant};
 
 use anyhow::{Result, anyhow, bail};
+use web_time::Instant;
 
 use crate::video::Avcc;
 use crate::wire;
 
-pub(crate) trait Inward {
-    fn read(&mut self) -> impl Future<Output = Result<Vec<u8>>> + Send;
+/// The QuickTime interface's bulk IN endpoint.
+pub trait Inward {
+    fn read(&mut self) -> impl Future<Output = Result<Vec<u8>>>;
 }
 
-pub(crate) trait Outward {
-    fn write(&mut self, data: Vec<u8>) -> impl Future<Output = Result<()>> + Send;
+/// The QuickTime interface's bulk OUT endpoint.
+pub trait Outward {
+    fn write(&mut self, data: Vec<u8>) -> impl Future<Output = Result<()>>;
 }
 
 /// The names of this host's clocks, as offsets from the phone's: qvh's
@@ -31,8 +33,12 @@ const TIME_CLOCK: u64 = 0x10000;
 /// of it.
 const RATE: f64 = 48_000.0;
 
+/// The largest message taken from the phone. A key frame in the fixtures is
+/// about 90 KB, and a length past this means the stream lost its place.
+const MOST: usize = 16 * 1024 * 1024;
+
 #[derive(Debug, PartialEq)]
-pub(crate) enum Sample {
+pub enum Sample {
     /// As WebCodecs names it.
     Codec(String),
     /// `time` is in seconds on the phone's video clock.
@@ -45,7 +51,7 @@ pub(crate) enum Sample {
     Sound { time: Option<f64>, data: Vec<u8> },
 }
 
-pub(crate) struct Session<I, O> {
+pub struct Session<I, O> {
     inward: I,
     outward: O,
     received: Vec<u8>,
@@ -61,7 +67,7 @@ pub(crate) struct Session<I, O> {
 }
 
 impl<I: Inward, O: Outward> Session<I, O> {
-    pub(crate) fn new(inward: I, outward: O) -> Self {
+    pub fn new(inward: I, outward: O) -> Self {
         Self {
             inward,
             outward,
@@ -77,14 +83,14 @@ impl<I: Inward, O: Outward> Session<I, O> {
         }
     }
 
-    pub(crate) fn black(&mut self) -> Option<Vec<u8>> {
+    pub fn black(&mut self) -> Option<Vec<u8>> {
         self.video.black()
     }
 
     /// Waits for the phone's sound clock (CWPA) or its video (CVRP). A
     /// locked phone sets up the sound at once and the video only when its
     /// screen wakes (iOS 27.3).
-    pub(crate) async fn opened(&mut self) -> Result<()> {
+    pub async fn opened(&mut self) -> Result<()> {
         while self.need.is_none() && self.audio_clock == 0 {
             let message = self.message().await?;
 
@@ -94,7 +100,7 @@ impl<I: Inward, O: Outward> Session<I, O> {
         Ok(())
     }
 
-    pub(crate) async fn next(&mut self) -> Result<Sample> {
+    pub async fn next(&mut self) -> Result<Sample> {
         loop {
             if let Some(sample) = self.waiting.pop_front() {
                 return Ok(sample);
@@ -111,7 +117,8 @@ impl<I: Inward, O: Outward> Session<I, O> {
     /// been quiet for `quiet`, so that nothing it sends is left waiting on
     /// its side when the interface is let go. Bound it with a timeout,
     /// because a phone that is gone never answers.
-    pub(crate) async fn stop(mut self, quiet: Duration) -> Result<()> {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    pub(crate) async fn stop(mut self, quiet: std::time::Duration) -> Result<()> {
         self.running = false;
         self.released = 0;
 
@@ -138,7 +145,7 @@ impl<I: Inward, O: Outward> Session<I, O> {
     /// HPA0 and HPD0 end a session an earlier host left open whatever its
     /// clocks, and the phone answers by releasing them. Bound it with a
     /// timeout.
-    pub(crate) async fn end_leftover(mut self) -> Result<()> {
+    pub async fn end_leftover(mut self) -> Result<()> {
         self.running = false;
         self.send(wire::hpa0(0)).await?;
         self.send(wire::hpd0()).await?;
@@ -161,7 +168,7 @@ impl<I: Inward, O: Outward> Session<I, O> {
             if let Some(length) = self.received.get(..4) {
                 let length = u32::from_le_bytes(length.try_into()?) as usize;
 
-                if length < 4 {
+                if !(4..=MOST).contains(&length) {
                     bail!("quicktime failed: a message of {length} bytes");
                 }
 

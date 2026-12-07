@@ -56,6 +56,13 @@ pub(crate) struct Flags {
     #[arg(long, value_name = "FILE")]
     #[serde(skip_serializing_if = "Option::is_none")]
     vcam: Option<PathBuf>,
+    /// The anisette v3 server that vouches for this machine when it signs in
+    /// to Apple, as a URL. Without it, iloader's public one
+    /// (isideload's `DEFAULT_ANISETTE_V3_URL`). docs/signing.md shows how to run
+    /// your own.
+    #[arg(long, value_name = "URL")]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    anisette_server: Option<String>,
     /// ffmpeg, which decodes the video a camera is fed and captures this
     /// machine's webcams. Without it, the one on the PATH.
     #[arg(long, value_name = "FILE")]
@@ -98,6 +105,7 @@ pub(crate) struct Settings {
     pub(crate) xwayland_satellite: Option<PathBuf>,
     pub(crate) vcam: Option<PathBuf>,
     pub(crate) ffmpeg: Option<PathBuf>,
+    pub(crate) anisette_server: Option<String>,
     pub(crate) stun: Option<String>,
     #[serde(default)]
     pub(crate) origins: Vec<String>,

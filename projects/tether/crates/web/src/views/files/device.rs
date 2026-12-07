@@ -5,6 +5,11 @@ use crate::device::unsupported;
 
 #[async_trait(?Send)]
 pub(crate) trait Files {
+    /// The folder the Files view opens at.
+    fn home(&self) -> &'static str {
+        "/"
+    }
+
     /// The folders to start from, as (path, label).
     async fn places(&self) -> Result<Vec<(String, String)>, String> {
         Err(unsupported("places"))

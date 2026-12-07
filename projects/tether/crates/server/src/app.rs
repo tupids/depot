@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use anyhow::{Context, Result, ensure};
 use protocol::{
-    At, ClientId, Device, DeviceId, Means, Route, ToClient, Topic, UsbPhone, Way, mention,
+    At, ClientId, Device, DeviceId, Means, Platform, Route, ToClient, Topic, UsbPhone, Way, mention,
 };
 use tokio::sync::Notify;
 
@@ -47,6 +47,7 @@ pub(crate) struct App {
     pub(crate) browsers: Mutex<HashMap<Peer, Held>>,
     pub(crate) reported: Notify,
     pub(crate) looking: tokio::sync::Mutex<()>,
+    pub(crate) signing: Arc<crate::signing::Signing>,
 }
 
 pub(crate) struct Held {
@@ -107,6 +108,11 @@ impl App {
             nonces: Mutex::default(),
             remotes: media::Remotes::default(),
             streams: media::Streams::default(),
+            signing: crate::signing::Signing::new(
+                data.join("apple"),
+                settings.anisette_server,
+                topics.clone(),
+            ),
             topics,
             browsers: Mutex::default(),
             reported: Notify::new(),
@@ -188,7 +194,10 @@ impl App {
                     name: phone.name.clone(),
                     described: phone.described.clone(),
                     ..Sighting::route(
-                        DeviceId::Android(phone.id.clone()),
+                        match phone.platform {
+                            Platform::Ios => DeviceId::Iphone(phone.id.clone()),
+                            Platform::Android => DeviceId::Android(phone.id.clone()),
+                        },
                         Route {
                             way: Way {
                                 means: Means::Usb,

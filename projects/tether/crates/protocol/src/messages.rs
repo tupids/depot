@@ -2,7 +2,7 @@ use rkyv::{Archive, Deserialize, Serialize};
 
 use crate::{
     Access, App, Described, Device, DeviceId, DeviceState, EmulatorSettings, EventPage, EventQuery,
-    Feeder, Framing, InstanceId, Lens, Place, RemoteFeed, Way,
+    Feeder, Framing, InstanceId, Lens, Place, Platform, RemoteFeed, Signing, Way,
 };
 
 #[derive(Clone, Debug, PartialEq, Archive, Serialize, Deserialize)]
@@ -77,6 +77,7 @@ pub enum Topic {
     Events(EventQuery),
     /// By its AVD name.
     Emulator(String),
+    Signing,
 }
 
 #[derive(Clone, Debug, PartialEq, Archive, Serialize, Deserialize)]
@@ -93,6 +94,7 @@ pub enum Value {
         name: String,
         settings: Option<EmulatorSettings>,
     },
+    Signing(Signing),
 }
 
 /// A phone the page holds, or one it was granted before and could claim.
@@ -100,8 +102,9 @@ pub enum Value {
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "ts", derive(tsify::Tsify))]
 pub struct UsbPhone {
-    /// The serial number.
+    /// The serial number, which is an iPhone's UDID.
     pub id: String,
+    pub platform: Platform,
     pub name: String,
     /// None while the page could claim it and does not hold it.
     pub held: Option<DeviceState>,
@@ -237,6 +240,27 @@ pub enum Request {
     StopRemote {
         emulator: String,
     },
+    /// Starts signing in to Apple, and replies once it has started. The
+    /// [`Topic::Signing`] value follows it, and asks for a code when Apple
+    /// does. The password is used for this sign-in and not kept.
+    SignIn {
+        email: String,
+        password: String,
+    },
+    /// The code Apple sent, while [`Signing::Code`].
+    SigningCode {
+        code: String,
+    },
+    /// Asks Apple for a new code, by text to one of [`Signing::Code`]'s
+    /// phones, or to the account's devices without one.
+    ResendCode {
+        phone: Option<u32>,
+    },
+    PickTeam {
+        team: String,
+    },
+    /// Forgets the session, and stops a sign-in that has not finished.
+    SignOut,
 }
 
 /// Sent as the page's first message on a media channel. Every message on the
@@ -267,6 +291,11 @@ pub enum Media {
         device: DeviceId,
         operation: IosOperation,
     },
+    /// The page holds this iPhone over WebUSB and carries the phone's
+    /// CoreDeviceProxy service on the channel, both ways. tetherd installs
+    /// the developer disk image through it, since Apple's signing server and
+    /// the image are only in tetherd's reach, then closes the channel.
+    Mount { device: DeviceId },
     /// Streams a device tetherd holds as H.264 and Opus to the page's WebRTC
     /// tracks with these mids, which the page added with a
     /// [`ToServer::Offer`]. tetherd captures the device once however many

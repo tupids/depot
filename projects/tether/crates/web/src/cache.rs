@@ -137,6 +137,12 @@ async fn lookup<K: Key>(key: &K) -> Option<Vec<u8>> {
         .ok()?
         .dyn_into()
         .ok()?;
+    // `write` creates the file before its bytes go in, so a write that failed
+    // or was cut off by a reload leaves it empty. That is a miss, not a hit.
+    if buffer.byte_length() == 0 {
+        return None;
+    }
+
     let data = Uint8Array::new(&buffer).to_vec();
 
     leptos::task::spawn_local(used(K::KIND, name, data.len() as u64));

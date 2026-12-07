@@ -9,7 +9,10 @@ use std::task::{Context, Poll};
 
 use futures_channel::mpsc;
 use futures_util::StreamExt;
-use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
+use futures_util::future;
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite, AsyncWriteExt, ReadBuf};
+
+const CHUNK: usize = 64 * 1024;
 
 pub struct Pipe {
     // Behind a mutex only so the stream is `Sync`, which idevice asks.
@@ -34,6 +37,35 @@ pub fn pipe() -> (Pipe, Far) {
     };
 
     (pipe, Far { incoming, outgoing })
+}
+
+/// The other way round from [`pipe`]: carries a stream's bytes out on
+/// `outgoing` and writes those from `incoming` into it, until either side
+/// ends.
+pub async fn carry(
+    stream: impl AsyncRead + AsyncWrite,
+    outgoing: mpsc::UnboundedSender<Vec<u8>>,
+    mut incoming: mpsc::UnboundedReceiver<Vec<u8>>,
+) {
+    let (mut reading, mut writing) = tokio::io::split(stream);
+    let out = async {
+        let mut buffer = vec![0; CHUNK];
+
+        while let Ok(read) = reading.read(&mut buffer).await {
+            if read == 0 || outgoing.unbounded_send(buffer[..read].to_vec()).is_err() {
+                break;
+            }
+        }
+    };
+    let into = async {
+        while let Some(data) = incoming.next().await {
+            if writing.write_all(&data).await.is_err() {
+                break;
+            }
+        }
+    };
+
+    future::select(std::pin::pin!(out), std::pin::pin!(into)).await;
 }
 
 impl std::fmt::Debug for Pipe {

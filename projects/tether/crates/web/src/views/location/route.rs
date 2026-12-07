@@ -6,12 +6,25 @@ pub(super) fn on_earth(latitude: f64, longitude: f64) -> bool {
 /// file. GPX has each as `<trkpt lat="…" lon="…">`, as `<rtept …>` in a
 /// planned route, or as `<wpt …>` in a file of loose places. The first of
 /// those kinds that a file has is used. KML has them between
-/// `<coordinates>` as `longitude,latitude,height` with spaces between.
+/// `<coordinates>` as `longitude,latitude,height` with spaces between. Only
+/// those of its `<LineString>`s are used where it has any, since a file of
+/// directions also pins its start and end as `<Point>`s.
 pub(super) fn points(file: &str) -> Vec<(f64, f64)> {
     let valid = |(latitude, longitude): &(f64, f64)| on_earth(*latitude, *longitude);
 
     if file.contains("<coordinates") {
-        return file
+        let lines: String = file
+            .split("<LineString")
+            .skip(1)
+            .filter_map(|rest| rest.split("</LineString").next())
+            .collect();
+        let kml = if lines.contains("<coordinates") {
+            lines.as_str()
+        } else {
+            file
+        };
+
+        return kml
             .split("<coordinates")
             .skip(1)
             .filter_map(|rest| rest.split_once('>')?.1.split("</coordinates").next())
@@ -120,6 +133,18 @@ mod tests {
             </coordinates></LineString>";
 
         assert_eq!(points(kml), [(-33.9249, 18.4241), (-33.92, 18.43)]);
+
+        let pinned = format!(
+            "<Placemark><Point><coordinates>1,2</coordinates></Point></Placemark>\
+             <Placemark>{kml}</Placemark>\
+             <Placemark><Point><coordinates>3,4</coordinates></Point></Placemark>"
+        );
+
+        assert_eq!(points(&pinned), [(-33.9249, 18.4241), (-33.92, 18.43)]);
+        assert_eq!(
+            points("<Point><coordinates>18.4241,-33.9249</coordinates></Point>"),
+            [(-33.9249, 18.4241)]
+        );
 
         assert!(points("not a route").is_empty());
     }

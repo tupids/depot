@@ -65,10 +65,15 @@ impl Decoder {
 
     // shortcut: what the page sends waits unbounded meanwhile. The page drops
     // frames once its channel backs up, which keeps the wait short.
-    pub(crate) async fn give(&mut self, video: &[u8]) {
+    /// False once ffmpeg has gone, so the caller starts another.
+    pub(crate) async fn give(&mut self, video: &[u8]) -> bool {
         if let Err(error) = self.input.write_all(video).await {
             tracing::error!("camera failed: ffmpeg: {error}");
+
+            return false;
         }
+
+        true
     }
 }
 
@@ -102,7 +107,7 @@ mod tests {
         assert!(decoder.feeds(&fed, (64, 48)));
         assert!(!decoder.feeds(&fed, (32, 24)));
 
-        decoder.give(&made.stdout).await;
+        assert!(decoder.give(&made.stdout).await);
         tokio::time::timeout(Duration::from_secs(10), frames.changed())
             .await
             .unwrap()

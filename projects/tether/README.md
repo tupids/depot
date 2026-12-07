@@ -90,6 +90,7 @@ just dev up web
 
 - [Features](docs/features.md): what it does, and for which devices.
 - [Architecture](docs/architecture.md): the parts and how they talk.
+- [iOS signing](docs/signing.md): the Apple ID, and running your own anisette server.
 - [Development](docs/development.md): the dev loop, tests and builds.
 - [Conventions](AGENTS.md): code style, comments, docs and commits.
 

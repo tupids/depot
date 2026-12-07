@@ -1,7 +1,7 @@
 import type { Client } from "./protocol";
 import { YOU, access } from "./builders";
 import { type Tether, expect, test } from "./fixtures";
-import { connect, ok } from "./helpers";
+import { connect, ignoreTopic, ok } from "./helpers";
 
 function client(name: string): Client {
 	return { print: `SHA256:${name}`, name, kind: "Browser", at: 0 };
@@ -152,6 +152,7 @@ test("forget takes back the phone its row shows after another was forgotten", as
 
 		usb.prototype.getDevices = async () => [...phones];
 	});
+	ignoreTopic(tetherd, "Signing");
 	await tether.open("/settings");
 	await connect(tetherd);
 	await tether.ready();
@@ -168,4 +169,56 @@ test("forget takes back the phone its row shows after another was forgotten", as
 	expect(
 		await tether.page.evaluate(() => (window as unknown as { forgot: string[] }).forgot),
 	).toEqual(["Alpha", "Beta"]);
+});
+
+test("signing in passes the password and the code on to tetherd", async ({ tetherd, tether }) => {
+	// The page shows the sign-in form until tetherd says otherwise, and asks
+	// again for the topic whenever the view is rebuilt.
+	ignoreTopic(tetherd, "Signing");
+	await tether.open("/settings");
+	await connect(tetherd);
+	await tether.ready();
+
+	await tether.page.getByRole("button", { name: "Set up" }).click();
+	await tether.page.getByLabel("Apple ID").fill("me@example.com");
+	await tether.page.getByLabel("Password").fill("hunter2");
+	await tether.page.getByRole("button", { name: "Sign in" }).click();
+	(
+		await tetherd.next("Call", {
+			request: { SignIn: { email: "me@example.com", password: "hunter2" } },
+		})
+	).reply(ok("Signing in to Apple"));
+
+	tetherd.send({
+		Value: {
+			Signing: {
+				Code: {
+					email: "me@example.com",
+					pending: true,
+					texted: undefined,
+					phones: [{ id: 1, number: "+1 (•••) •••-••12" }],
+					error: undefined,
+				},
+			},
+		},
+	});
+	await tether.page.getByLabel("Code").fill("123456");
+	await tether.page.getByRole("button", { name: "Check" }).click();
+	(await tetherd.next("Call", { request: { SigningCode: { code: "123456" } } })).reply(
+		ok("Checking the code"),
+	);
+
+	tetherd.send({
+		Value: {
+			Signing: {
+				SignedIn: {
+					email: "me@example.com",
+					teams: [{ id: "T1", name: "Personal" }],
+					team: "T1",
+				},
+			},
+		},
+	});
+	await expect(tether.page.getByText("Signed in as me@example.com.")).toBeVisible();
+	await expect(tether.page.getByText("me@example.com · Personal")).toBeVisible();
 });

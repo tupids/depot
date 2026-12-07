@@ -291,8 +291,9 @@ impl Installed {
     }
 
     pub(crate) fn clear(self, id: String, name: &str) {
+        // The view may have closed while the user was asked to confirm.
         self.take
-            .run((Taken::Data(id), format!("Cleared the data of {name}")));
+            .try_run((Taken::Data(id), format!("Cleared the data of {name}")));
     }
 
     pub(crate) fn uninstall(self, id: String, name: &str) {

@@ -266,6 +266,11 @@ dialog.form {
 	}
 }
 
+.error {
+	color: var(--bad);
+	font-size: $text-small;
+}
+
 input.mono {
 	font: 13px $mono;
 }

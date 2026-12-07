@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use stylance::classes;
 
+use super::apple::{AppleId, summary};
 use super::style;
 use crate::app::{Global, Theme};
 use crate::cache;
@@ -33,13 +34,13 @@ fn Signing(open: RwSignal<bool>) -> impl IntoView {
                 open=with
                 on_open=move |to| with.set(to)
             />
-            <form on:submit=move |event| {
-                event.prevent_default();
-                link.unimplemented("iOS signing");
-            }>
-                {move || match with.get() {
+            {move || match with.get() {
                     With::Key => {
                         view! {
+                            <form on:submit=move |event| {
+                                event.prevent_default();
+                                link.unimplemented("iOS signing");
+                            }>
                             <span class=ui::style::hint>
                                 "From App Store Connect › Users and Access › Integrations."
                             </span>
@@ -62,31 +63,12 @@ fn Signing(open: RwSignal<bool>) -> impl IntoView {
                                     "Save"
                                 </Button>
                             </div>
+                            </form>
                         }
                             .into_any()
                     }
-                    With::AppleId => {
-                        view! {
-                            <span class=ui::style::hint>
-                                "Apps signed with a free account run for 7 days."
-                            </span>
-                            <label class=ui::style::field>
-                                "Apple ID" <input type="email" autocomplete="username" />
-                            </label>
-                            <label class=ui::style::field>
-                                "Password" <input type="password" autocomplete="current-password" />
-                            </label>
-                            <div class=style::foot>
-                                <Button on:click=move |_| open.set(false)>"Cancel"</Button>
-                                <Button submit=true tone=Tone::Blue>
-                                    "Sign in"
-                                </Button>
-                            </div>
-                        }
-                            .into_any()
-                    }
+                    With::AppleId => view! { <AppleId open /> }.into_any(),
                 }}
-            </form>
         </Dialog>
     }
 }
@@ -130,6 +112,7 @@ fn UsbRow(name: String, id: String, asked: Trigger) -> impl IntoView {
 pub(crate) fn Settings() -> impl IntoView {
     let Global { link, ui, .. } = expect_context::<Global>();
     let signing = RwSignal::new(false);
+    let signed = summary();
     let asked = Trigger::new();
     // The browser keeps the WebUSB permission itself, so the phones are asked
     // for again whenever one comes or goes and after one is forgotten.
@@ -186,9 +169,7 @@ pub(crate) fn Settings() -> impl IntoView {
                     <div>
                         <span>
                             <span>"iOS signing"</span>
-                            <span class=ui::style::hint>
-                                "Not set up. Needed to install on iPhones."
-                            </span>
+                            <span class=ui::style::hint>{signed}</span>
                         </span>
                         <Button class=style::set_up on:click=move |_| signing.set(true)>
                             "Set up"

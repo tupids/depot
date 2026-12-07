@@ -9,8 +9,6 @@ use super::{Ui, Wanted};
 use crate::device::{self, Views};
 use crate::link::{Link, ServerStoreFields};
 
-const START: &str = "/sdcard";
-
 /// `/` is encoded, since it parts the address.
 const PART: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'-')
@@ -69,9 +67,11 @@ impl Page {
         Page::Registry { app: None }
     }
 
+    /// The device's own start folder (`Files::home`), which the address
+    /// leaves out.
     pub(crate) fn files() -> Self {
         Page::Files {
-            folder: START.to_owned(),
+            folder: String::new(),
         }
     }
 
@@ -138,6 +138,7 @@ impl Page {
             Page::Devices { emulator: at } | Page::Registry { app: at } => at.as_deref().map(part),
             // The folder's own slashes part it in the address too, without
             // the one it starts with.
+            Page::Files { folder } if folder.is_empty() => None,
             Page::Files { folder } => {
                 Some(utf8_percent_encode(folder.trim_start_matches('/'), PATH).to_string())
             }

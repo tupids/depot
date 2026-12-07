@@ -175,13 +175,18 @@ fn kind(request: &ArchivedRequest) -> Option<&'static str> {
         ArchivedRequest::ForgetApp { .. } => "forget",
         ArchivedRequest::AutoInstall { .. } => "apps",
         ArchivedRequest::TakeCamera { .. } | ArchivedRequest::StopRemote { .. } => "camera",
+        ArchivedRequest::SignIn { .. }
+        | ArchivedRequest::PickTeam { .. }
+        | ArchivedRequest::SignOut => "apple",
         // GeoFix is left out because a route sends it every second. Each
         // variant is named so that a new request needs a decision here.
         ArchivedRequest::EmulatorLog { .. }
         | ArchivedRequest::GeoFix { .. }
         | ArchivedRequest::KeepPlace(_)
         | ArchivedRequest::ForgetPlace { .. }
-        | ArchivedRequest::AppIcon { .. } => return None,
+        | ArchivedRequest::AppIcon { .. }
+        | ArchivedRequest::SigningCode { .. }
+        | ArchivedRequest::ResendCode { .. } => return None,
     })
 }
 
