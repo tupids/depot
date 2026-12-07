@@ -86,6 +86,20 @@ in
     override = lib.foldl' (drv: change: drv.overrideAttrs change);
     lints = package.lints or [];
 
+    # The hashes below take the profile as the flags it gives the library,
+    # as compile-env.nix works them out. Settings that only reach a linked
+    # target, such as `lto`, would otherwise split one library build in two.
+    libraryTypes =
+      if target == null
+      then []
+      else target.crate_types;
+    libraryProfile = profiles.flagsFor {
+      settings = libSettings.profile;
+      linked = lib.elem "cdylib" libraryTypes;
+      canLto = libraryTypes != [] && lib.all (type: lib.elem type ["bin" "cdylib" "dylib" "staticlib"]) libraryTypes;
+      inherit canAbort;
+    };
+
     # Identifies this exact build of the crate to rustc. Nothing about the
     # workspace goes in, so another workspace resolving the crate the same
     # way gets the same derivation.
@@ -95,10 +109,34 @@ in
           inherit (package) name version;
           source = removeAttrs package.source ["path"];
           inherit features;
-          inherit (libSettings) profile rustflags;
+          profile = libraryProfile;
+          inherit (libSettings) rustflags;
           inherit (toolchain) triple;
           toolchainFlags = toolchain.rustflags;
           deps = map (extern: extern.crate.metadata) (libSettings.deps ++ buildDeps);
+        }
+      )
+    );
+
+    # The build script is compiled for the build machine, with its own
+    # profile, against its build-dependencies only. So it leaves out the
+    # platform the package is built for, and a package built for both sides
+    # with the same features compiles its script once, as under cargo.
+    scriptMetadata = lib.substring 0 16 (
+      builtins.hashString "sha256" (
+        builtins.toJSON {
+          inherit (package) name version;
+          source = removeAttrs package.source ["path"];
+          inherit features;
+          profile = profiles.flagsFor {
+            settings = buildScriptProfile;
+            linked = false;
+            canLto = false;
+            canAbort = false;
+          };
+          inherit (toolchain.host) triple;
+          toolchainFlags = toolchain.host.rustflags;
+          deps = map (extern: extern.crate.metadata) buildDeps;
         }
       )
     );
@@ -181,10 +219,10 @@ in
               inherit
                 package
                 features
-                metadata
                 isMember
                 ;
               inherit remapPath;
+              metadata = scriptMetadata;
               toolchain = toolchain.host;
               profile = buildScriptProfile;
               target = scriptTarget;
