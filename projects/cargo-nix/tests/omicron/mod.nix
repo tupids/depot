@@ -13,7 +13,7 @@
         build = cargo.build {workspace = true;};
         check = cargo.check {workspace = true;};
         clippy = cargo.clippy {
-          workspace = {};
+          workspace = true;
           config = "${src}/clippy.toml";
         };
         is-current = cargo.cargoNixCheck;

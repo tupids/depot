@@ -7,3 +7,6 @@ All notable changes to cargo-nix are recorded here. The format follows
 ## Unreleased
 
 ### Added
+
+- The `methods` workspace option, which adds methods that are given the workspace, so a tool can
+  ship a module that extends `cargo`.

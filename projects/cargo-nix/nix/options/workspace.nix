@@ -46,6 +46,24 @@ in {
       };
       description = "The compiler and the platforms the workspace builds for.";
     };
+    methods = mkOption {
+      type = types.lazyAttrsOf types.raw;
+      default = {};
+      example = literalExpression ''
+        {
+          # `cargo.docJson { package = "server"; }`
+          docJson = cargo: args: cargo.doc (args // { noDeps = true; json = true; });
+        }
+      '';
+      description = ''
+        More methods for the workspace, by name. Each is a function that takes the
+        workspace and returns the method, so it can use the workspace's commands,
+        `data` and `config`. On `cargo.toolchain.<name>` it takes that target's
+        workspace. A module of a tool sets this to add its method, such as
+        cargo-sync-readme2's `syncReadme`. A name the workspace already has is
+        refused.
+      '';
+    };
     crates = mkOption {
       type = types.deferredModule;
       default = {};
