@@ -4,6 +4,7 @@ sparse-exclude = [
     "infrastructure",
     "projects/awakened-poe-flake",
     "projects/cargo-nix",
+    "projects/cargo-sync-readme2",
     "projects/dioxus-material-icons",
     "projects/git-ws",
     "projects/helix-onedarkpro",
