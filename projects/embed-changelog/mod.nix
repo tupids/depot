@@ -11,6 +11,9 @@
     src,
     ...
   }: {
+    # The crate's files, which another project builds in place of the crates.io release.
+    flake.lib.src = src;
+
     perSystem = {
       config,
       pkgs,
