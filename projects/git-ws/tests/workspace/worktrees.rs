@@ -171,3 +171,18 @@ fn a_commit_without_the_hooks_is_only_read_where_it_was_made() {
     assert_eq!(t.read("main.txt"), "b\n");
     assert_eq!(t.git("status --porcelain"), "");
 }
+
+#[test]
+fn a_push_works_after_the_worktree_that_last_wrote_the_hooks_is_removed() {
+    let t = Test::two_workspaces();
+    let other = t.add_worktree("other", "topic");
+
+    // The switch writes the hooks again, from the git directory of the linked worktree.
+    t.git_at(&other, "ws switch projects/c");
+    t.git(&format!("worktree remove {}", other.display()));
+    t.write("main.txt", "b2\n");
+    t.commit("change");
+    t.git("push -q origin main");
+
+    assert_eq!(t.pushed("projects/b/main.txt"), "b2");
+}
