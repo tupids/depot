@@ -57,7 +57,8 @@
 
       checks = {
         clippy = cargo.clippy {allTargets = true;};
-        tests = cargo.test {};
+        # It has no tests that run yet, which nextest otherwise reports as a failure.
+        tests = cargo.nextest {flags = ["--no-tests=pass"];};
         doc = cargo.doc {noDeps = true;};
         is-current = cargo.cargoNixCheck;
         readme = cargo.syncReadme {};
