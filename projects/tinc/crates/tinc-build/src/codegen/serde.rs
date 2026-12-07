@@ -4,13 +4,29 @@ use syn::parse_quote;
 
 use super::Package;
 use super::cel::compiler::{CompiledExpr, Compiler};
-use super::cel::types::CelType;
-use super::cel::{CelExpression, eval_message_fmt, functions};
+use super::cel::{CelExpression, CelType, eval_message_fmt};
 use crate::types::{
     ProtoEnumType, ProtoFieldOptions, ProtoFieldSerdeOmittable, ProtoMessageField,
-    ProtoMessageType, ProtoModifiedValueType, ProtoOneOfType, ProtoType, ProtoTypeRegistry,
-    ProtoValueType, ProtoVisibility, Tagged,
+    ProtoMessageType, ProtoModifiedValueType, ProtoOneOfType, ProtoPath, ProtoType,
+    ProtoTypeRegistry, ProtoValueType, ProtoVisibility, Tagged,
 };
+
+/// The derives every generated `Identifier` enum needs.
+fn identifier_derives() -> proc_macro2::TokenStream {
+    quote! {
+        #[derive(
+            ::std::fmt::Debug,
+            ::std::clone::Clone,
+            ::core::marker::Copy,
+            ::core::cmp::PartialEq,
+            ::core::cmp::Eq,
+            ::core::hash::Hash,
+            ::core::cmp::Ord,
+            ::core::cmp::PartialOrd,
+        )]
+        #[allow(non_camel_case_types)]
+    }
+}
 
 fn handle_oneof(
     package: &mut Package,
@@ -19,10 +35,11 @@ fn handle_oneof(
     registry: &ProtoTypeRegistry,
     visibility: ProtoVisibility,
 ) -> anyhow::Result<()> {
-    let message_config = package.message_config(&oneof.message);
+    let mut message_config = package.attributes.message_config(&oneof.message);
+
     message_config.field_attribute(field_name, parse_quote!(#[tinc(oneof)]));
 
-    let oneof_config = message_config.oneof_config(field_name);
+    let mut oneof_config = message_config.oneof_config(field_name);
 
     if visibility.has_output() {
         oneof_config.attribute(parse_quote!(#[derive(::tinc::reexports::serde_derive::Serialize)]));
@@ -40,22 +57,13 @@ fn handle_oneof(
     let mut deserializer_impl_fn = Vec::new();
     let mut validate_message_impl = Vec::new();
 
+    let identifier_derives = identifier_derives();
     let tagged_impl = if let Some(Tagged { tag, content }) = &oneof.options.tagged {
         oneof_config.attribute(parse_quote!(#[serde(tag = #tag, content = #content)]));
         oneof_config.attribute(parse_quote!(#[tinc(tagged)]));
         oneof_identifier_for_ident = quote::format_ident!("___tagged_identifier");
         quote! {
-            #[derive(
-                ::std::fmt::Debug,
-                ::std::clone::Clone,
-                ::core::marker::Copy,
-                ::core::cmp::PartialEq,
-                ::core::cmp::Eq,
-                ::core::hash::Hash,
-                ::core::cmp::Ord,
-                ::core::cmp::PartialOrd,
-            )]
-            #[allow(non_camel_case_types)]
+            #identifier_derives
             pub enum #oneof_identifier_for_ident {
                 ___tag,
                 ___content,
@@ -111,13 +119,17 @@ fn handle_oneof(
             variant_name_fn.push(quote! {
                 #variant_identifier_ident::#ident => #serde_name
             });
+
             variant_from_str_fn.push(quote! {
                 #serde_name => #variant_identifier_ident::#ident
             });
+
             variant_fields.push(quote! {
                 #serde_name
             });
+
             let enum_ident = field.rust_ident();
+
             variant_enum_ident.push(enum_ident.clone());
             deserializer_impl_fn.push(quote! {
                 #variant_identifier_ident::#ident => {
@@ -172,8 +184,13 @@ fn handle_oneof(
                 }
             });
 
+            let package = &registry
+                .get_message(&oneof.message)
+                .expect("message not found")
+                .package;
             let cel_validation_fn = cel_expressions(
                 registry,
+                package,
                 &ProtoType::Value(field.ty.clone()),
                 &field.full_name,
                 &field.options,
@@ -202,53 +219,20 @@ fn handle_oneof(
                         ),
                         ::core::option::Option::None => ::core::option::Option::None,
                     };
+
                     #(#cel_validation_fn)*
                 }
             });
         }
 
-        match &field.ty {
-            ProtoValueType::Enum(path) => {
-                let path_str = registry
-                    .resolve_rust_path(&oneof.message, path)
-                    .expect("enum not found")
-                    .to_token_stream()
-                    .to_string();
-
-                if field.options.visibility.has_output() {
-                    let serialize_with =
-                        format!("::tinc::__private::serialize_enum::<{path_str}, _, _>");
-                    oneof_config.field_attribute(
-                        field_name,
-                        parse_quote!(#[serde(serialize_with = #serialize_with)]),
-                    );
-                }
-
-                oneof_config.field_attribute(field_name, parse_quote!(#[tinc(enum = #path_str)]));
-            }
-            ProtoValueType::WellKnown(_) | ProtoValueType::Bytes => {
-                if field.options.visibility.has_output() {
-                    oneof_config.field_attribute(
-                        field_name,
-                        parse_quote!(#[serde(serialize_with = "::tinc::__private::serialize_well_known")]),
-                    );
-                }
-            }
-            ProtoValueType::Float | ProtoValueType::Double
-                if registry.support_non_finite_vals(&field.full_name) =>
-            {
-                if field.options.visibility.has_output() {
-                    oneof_config.field_attribute(
-                        field_name,
-                        parse_quote!(#[serde(serialize_with = "::tinc::__private::serialize_floats_with_non_finite")]),
-                    );
-                }
-                if field.options.visibility.has_input() {
-                    oneof_config
-                        .field_attribute(field_name, parse_quote!(#[tinc(with_non_finite_values)]));
-                }
-            }
-            _ => {}
+        for attribute in leaf_attributes(
+            registry,
+            &field.ty,
+            &field.full_name,
+            &oneof.message,
+            field.options.visibility,
+        ) {
+            oneof_config.field_attribute(field_name, attribute);
         }
     }
 
@@ -267,17 +251,7 @@ fn handle_oneof(
         const _: () = {
             #tagged_impl
 
-            #[derive(
-                ::std::fmt::Debug,
-                ::std::clone::Clone,
-                ::core::marker::Copy,
-                ::core::cmp::PartialEq,
-                ::core::cmp::Eq,
-                ::core::hash::Hash,
-                ::core::cmp::Ord,
-                ::core::cmp::PartialOrd,
-            )]
-            #[allow(non_camel_case_types)]
+            #identifier_derives
             pub enum #variant_identifier_ident {
                 #(#variant_idents),*
             }
@@ -354,6 +328,7 @@ fn handle_oneof(
             impl ::tinc::__private::TincValidate for #oneof_path {
                 fn validate(&self, tracker: Option<&<#oneof_path as ::tinc::__private::TrackerFor>::Tracker>) -> ::core::result::Result<(), ::tinc::__private::ValidationError> {
                     let tracker = tracker.and_then(|t| t.as_ref());
+
                     match self {
                         #(#validate_message_impl,)*
                         _ => #bug_message,
@@ -388,7 +363,7 @@ fn handle_message_field(
 ) -> anyhow::Result<()> {
     let serde_name = &field.options.serde_name;
 
-    let message_config = package.message_config(&field.message);
+    let mut message_config = package.attributes.message_config(&field.message);
 
     message_config.field_attribute(field_name, parse_quote!(#[serde(rename = #serde_name)]));
 
@@ -397,6 +372,7 @@ fn handle_message_field(
         .expect("message not found");
 
     let ident = quote::format_ident!("__field_{field_name}");
+
     if field.options.flatten {
         let flattened_ty_path = match &field.ty {
             ProtoType::Modified(ProtoModifiedValueType::Optional(ProtoValueType::Message(
@@ -423,12 +399,15 @@ fn handle_message_field(
             field_builder.deserializer_fields.push(quote! {
                 <#flattened_identifier as ::tinc::__private::Identifier>::OPTIONS
             });
+
             field_builder.field_enum_variants.push(quote! {
                 #ident(#flattened_identifier)
             });
+
             field_builder.field_enum_name_fn.push(quote! {
                 #field_enum_ident::#ident(flatten) => ::tinc::__private::Identifier::name(flatten)
             });
+
             field_builder.field_enum_from_str_flattened_fn.push(quote! {
                 #ident
             });
@@ -437,12 +416,15 @@ fn handle_message_field(
         field_builder.deserializer_fields.push(quote! {
             &[#serde_name]
         });
+
         field_builder.field_enum_variants.push(quote! {
             #ident
         });
+
         field_builder.field_enum_name_fn.push(quote! {
             #field_enum_ident::#ident => #serde_name
         });
+
         field_builder.field_enum_from_str_fn.push(quote! {
             #serde_name => #field_enum_ident::#ident
         });
@@ -462,48 +444,18 @@ fn handle_message_field(
         message_config.field_attribute(field_name, parse_quote!(#[serde(skip_serializing)]));
     }
 
-    match field.ty.value_type() {
-        Some(ProtoValueType::Enum(path)) => {
-            let path_str = registry
-                .resolve_rust_path(message.full_name.trim_last_segment(), path)
-                .expect("enum not found")
-                .to_token_stream()
-                .to_string();
+    if let Some(ty) = field.ty.value_type() {
+        let package = message.full_name.trim_last_segment();
 
-            if field.options.visibility.has_output() {
-                let serialize_with =
-                    format!("::tinc::__private::serialize_enum::<{path_str}, _, _>");
-                message_config.field_attribute(
-                    field_name,
-                    parse_quote!(#[serde(serialize_with = #serialize_with)]),
-                );
-            }
-
-            message_config.field_attribute(field_name, parse_quote!(#[tinc(enum = #path_str)]));
+        for attribute in leaf_attributes(
+            registry,
+            ty,
+            &field.full_name,
+            package,
+            field.options.visibility,
+        ) {
+            message_config.field_attribute(field_name, attribute);
         }
-        Some(ProtoValueType::WellKnown(_) | ProtoValueType::Bytes) => {
-            if field.options.visibility.has_output() {
-                message_config.field_attribute(
-                    field_name,
-                    parse_quote!(#[serde(serialize_with = "::tinc::__private::serialize_well_known")]),
-                );
-            }
-        }
-        Some(ProtoValueType::Float | ProtoValueType::Double)
-            if registry.support_non_finite_vals(&field.full_name) =>
-        {
-            if field.options.visibility.has_output() {
-                message_config.field_attribute(
-                    field_name,
-                    parse_quote!(#[serde(serialize_with = "::tinc::__private::serialize_floats_with_non_finite")]),
-                );
-            }
-            if field.options.visibility.has_input() {
-                message_config
-                    .field_attribute(field_name, parse_quote!(#[tinc(with_non_finite_values)]));
-            }
-        }
-        _ => {}
     }
 
     if let ProtoType::Modified(ProtoModifiedValueType::OneOf(oneof)) = &field.ty {
@@ -604,6 +556,7 @@ fn handle_message_field(
     };
 
     let mut tracker_access = quote!(tracker.and_then(|t| t.#field_ident.as_ref()));
+
     if matches!(
         field.ty,
         ProtoType::Modified(ProtoModifiedValueType::Optional(_))
@@ -614,6 +567,7 @@ fn handle_message_field(
     if field.options.visibility.has_input() {
         let cel_validation_fn = cel_expressions(
             registry,
+            &message.package,
             &field.ty,
             &field.full_name,
             &field.options,
@@ -623,6 +577,7 @@ fn handle_message_field(
 
         field_builder.cel_validation_fn.push(quote!({
             let _token = ::tinc::__private::ProtoPathToken::push_field(#field_name);
+
             #push_field_token
 
             // TODO: this seems wrong. I feel as if we should validate it even if omittable is true.
@@ -637,112 +592,159 @@ fn handle_message_field(
     Ok(())
 }
 
+/// The serde and tracker attributes of a field whose leaves are enums, well-known types, bytes
+/// or floats that may be non-finite. `package` is where the field's type is declared.
+fn leaf_attributes(
+    registry: &ProtoTypeRegistry,
+    ty: &ProtoValueType,
+    full_name: &ProtoPath,
+    package: &str,
+    visibility: ProtoVisibility,
+) -> Vec<syn::Attribute> {
+    let serialize_as = |kind: String| {
+        let path = format!("::tinc::__private::serialize_as::<{kind}, _, _>");
+
+        parse_quote!(#[serde(serialize_with = #path)])
+    };
+
+    let mut attributes = Vec::new();
+
+    match ty {
+        ProtoValueType::Enum(path) => {
+            let path = registry
+                .resolve_rust_path(package, path)
+                .expect("enum not found")
+                .to_token_stream()
+                .to_string();
+            if visibility.has_output() {
+                attributes.push(serialize_as(format!("::tinc::__private::Enum<{path}>")));
+            }
+
+            attributes.push(parse_quote!(#[tinc(enum = #path)]));
+        }
+        ProtoValueType::WellKnown(_) | ProtoValueType::Bytes if visibility.has_output() => {
+            attributes.push(serialize_as("::tinc::__private::WellKnown".to_owned()));
+        }
+
+        ProtoValueType::Float | ProtoValueType::Double
+            if registry.support_non_finite_vals(full_name) =>
+        {
+            if visibility.has_output() {
+                attributes.push(serialize_as("::tinc::__private::NonFinite".to_owned()));
+            }
+
+            if visibility.has_input() {
+                attributes.push(parse_quote!(#[tinc(with_non_finite_values)]));
+            }
+        }
+        _ => {}
+    }
+
+    attributes
+}
+
+/// Code that reports `expr.message` when `expr` is false. `field` names the field in
+/// expression errors and is empty for message-level expressions.
+fn compile_cel_check(
+    ctx: &Compiler,
+    expr: &CelExpression,
+    field: &str,
+    message_field: &str,
+) -> anyhow::Result<proc_macro2::TokenStream> {
+    let mut ctx = ctx.child();
+
+    if let Some(this) = expr.this.clone() {
+        ctx.add_variable("this", CompiledExpr::constant(this));
+    }
+
+    let parsed = cel_parser::parse(&expr.expression).context("expression parse")?;
+    let resolved = ctx.resolve(&parsed).context("cel expression")?;
+    let message = eval_message_fmt(message_field, &expr.message, &ctx).context("message")?;
+    let expression = &expr.expression;
+
+    Ok(quote! {
+        if !::tinc::__private::cel::to_bool({
+            (|| ::core::result::Result::Ok::<_, ::tinc::__private::cel::CelError>(#resolved))().map_err(|err| {
+                ::tinc::__private::ValidationError::Expression {
+                    error: err.to_string().into_boxed_str(),
+                    field: #field,
+                    expression: #expression,
+                }
+            })?
+        }) {
+            ::tinc::__private::report_tracked_error(::tinc::__private::TrackedError::invalid_field(#message))?;
+        }
+    })
+}
+
 fn cel_expressions(
     registry: &ProtoTypeRegistry,
+    package: &str,
     ty: &ProtoType,
     field_full_name: &str,
     options: &ProtoFieldOptions,
     value_accessor: proc_macro2::TokenStream,
     tracker_accessor: proc_macro2::TokenStream,
 ) -> anyhow::Result<Vec<proc_macro2::TokenStream>> {
-    let compiler = Compiler::new(registry);
-    let mut cel_validation_fn = Vec::new();
+    let compiler = Compiler::new(registry, package);
+    let checks = |ty: ProtoType, input: syn::Expr, exprs: &[CelExpression]| {
+        let mut ctx = compiler.child();
 
-    let evaluate_expr = |ctx: &Compiler, expr: &CelExpression| {
-        let mut ctx = ctx.child();
-        if let Some(this) = expr.this.clone() {
-            ctx.add_variable("this", CompiledExpr::constant(this));
+        if let Some(value_ty) = ty.value_type() {
+            ctx.hint_enum(value_ty);
         }
-        let parsed = cel_parser::parse(&expr.expression).context("expression parse")?;
-        let resolved = ctx.resolve(&parsed).context("cel expression")?;
-        let expr_str = &expr.expression;
-        let message = eval_message_fmt(field_full_name, &expr.message, &ctx).context("message")?;
 
-        anyhow::Ok(quote! {
-            if !::tinc::__private::cel::to_bool({
-                (|| {
-                    ::core::result::Result::Ok::<_, ::tinc::__private::cel::CelError>(#resolved)
-                })().map_err(|err| {
-                    ::tinc::__private::ValidationError::Expression {
-                        error: err.to_string().into_boxed_str(),
-                        field: #field_full_name,
-                        expression: #expr_str,
-                    }
-                })?
-            }) {
-                ::tinc::__private::report_tracked_error(
-                    ::tinc::__private::TrackedError::invalid_field(#message)
-                )?;
-            }
-        })
+        ctx.add_variable("input", CompiledExpr::runtime(CelType::Proto(ty), input));
+        exprs
+            .iter()
+            .map(|expr| compile_cel_check(&ctx, expr, field_full_name, field_full_name))
+            .collect::<anyhow::Result<Vec<_>>>()
     };
 
-    {
-        let mut compiler = compiler.child();
-        let (value_match, field_type) = match ty {
-            ProtoType::Modified(ProtoModifiedValueType::Optional(ty)) => {
-                (quote!(Some(value)), ProtoType::Value(ty.clone()))
+    let mut cel_validation_fn = Vec::new();
+    let (value_match, field_type) = match ty {
+        ProtoType::Modified(ProtoModifiedValueType::Optional(ty)) => {
+            (quote!(Some(value)), ProtoType::Value(ty.clone()))
+        }
+        ty @ ProtoType::Modified(ProtoModifiedValueType::OneOf(_)) => {
+            (quote!(Some(value)), ty.clone())
+        }
+        _ => (quote!(value), ty.clone()),
+    };
+
+    let recursive_validate = matches!(
+        field_type,
+        ProtoType::Value(ProtoValueType::Message(_))
+            | ProtoType::Modified(ProtoModifiedValueType::OneOf(_))
+    );
+    let mut exprs = checks(field_type, parse_quote!(value), &options.cel_exprs.field)?;
+
+    if recursive_validate {
+        exprs.push(quote!(::tinc::__private::TincValidate::validate(value, #tracker_accessor)?;));
+    }
+
+    if !exprs.is_empty() {
+        cel_validation_fn.push(quote! {{
+            #[allow(irrefutable_let_patterns)]
+            if let #value_match = &#value_accessor {
+                #(#exprs)*
             }
-            ty @ ProtoType::Modified(ProtoModifiedValueType::OneOf(_)) => {
-                (quote!(Some(value)), ty.clone())
-            }
-            _ => (quote!(value), ty.clone()),
-        };
+        }});
+    }
 
-        if let ProtoType::Value(ProtoValueType::Enum(path))
-        | ProtoType::Modified(ProtoModifiedValueType::Optional(ProtoValueType::Enum(path))) = ty
-        {
-            compiler.register_function(functions::Enum(Some(path.clone())));
-        }
-
-        let recursive_validate = matches!(
-            field_type,
-            ProtoType::Value(ProtoValueType::Message(_))
-                | ProtoType::Modified(ProtoModifiedValueType::OneOf(_))
-        );
-
-        compiler.add_variable(
-            "input",
-            CompiledExpr::runtime(CelType::Proto(field_type), parse_quote!(value)),
-        );
-        let mut exprs = options
-            .cel_exprs
-            .field
-            .iter()
-            .map(|expr| evaluate_expr(&compiler, expr))
-            .collect::<anyhow::Result<Vec<_>>>()?;
-
-        if recursive_validate {
-            exprs.push(quote! {
-                ::tinc::__private::TincValidate::validate(value, #tracker_accessor)?;
-            })
-        }
-
-        if !exprs.is_empty() {
-            cel_validation_fn.push(quote! {{
-                #[allow(irrefutable_let_patterns)]
-                if let #value_match = &#value_accessor {
-                    #(#exprs)*
-                }
-            }});
-        }
-
-        if !options.nullable
-            && matches!(
-                &ty,
-                ProtoType::Modified(
-                    ProtoModifiedValueType::Optional(_) | ProtoModifiedValueType::OneOf(_)
-                )
+    if !options.nullable
+        && matches!(
+            ty,
+            ProtoType::Modified(
+                ProtoModifiedValueType::Optional(_) | ProtoModifiedValueType::OneOf(_)
             )
-        {
-            cel_validation_fn.push(quote! {{
-                if #value_accessor.is_none() {
-                    ::tinc::__private::report_tracked_error(
-                        ::tinc::__private::TrackedError::missing_field()
-                    )?;
-                }
-            }})
-        }
+        )
+    {
+        cel_validation_fn.push(quote! {{
+            if #value_accessor.is_none() {
+                ::tinc::__private::report_tracked_error(::tinc::__private::TrackedError::missing_field())?;
+            }
+        }})
     }
 
     match ty {
@@ -751,99 +753,48 @@ fn cel_expressions(
                 || !options.cel_exprs.map_value.is_empty()
                 || matches!(value, ProtoValueType::Message(_)) =>
         {
-            let key_exprs = {
-                let mut compiler = compiler.child();
-
-                if let ProtoValueType::Enum(path) = key {
-                    compiler.register_function(functions::Enum(Some(path.clone())));
-                }
-
-                compiler.add_variable(
-                    "input",
-                    CompiledExpr::runtime(
-                        CelType::Proto(ProtoType::Value(key.clone())),
-                        parse_quote!(key),
-                    ),
-                );
-                options
-                    .cel_exprs
-                    .map_key
-                    .iter()
-                    .map(|expr| evaluate_expr(&compiler, expr))
-                    .collect::<anyhow::Result<Vec<_>>>()?
-            };
-
-            let is_message = matches!(value, ProtoValueType::Message(_));
-
-            let mut value_exprs = {
-                let mut compiler = compiler.child();
-                if let ProtoValueType::Enum(path) = value {
-                    compiler.register_function(functions::Enum(Some(path.clone())));
-                }
-                compiler.add_variable(
-                    "input",
-                    CompiledExpr::runtime(
-                        CelType::Proto(ProtoType::Value(value.clone())),
-                        parse_quote!(value),
-                    ),
-                );
-                options
-                    .cel_exprs
-                    .map_value
-                    .iter()
-                    .map(|expr| evaluate_expr(&compiler, expr))
-                    .collect::<anyhow::Result<Vec<_>>>()?
-            };
-
-            if is_message {
+            let key_exprs = checks(
+                ProtoType::Value(key.clone()),
+                parse_quote!(key),
+                &options.cel_exprs.map_key,
+            )?;
+            let mut value_exprs = checks(
+                ProtoType::Value(value.clone()),
+                parse_quote!(value),
+                &options.cel_exprs.map_value,
+            )?;
+            if matches!(value, ProtoValueType::Message(_)) {
                 value_exprs.push(quote!({
-                    let tracker = match #tracker_accessor {
-                        ::core::option::Option::Some(t) => Some(t.get(key).expect("map tracker state missing item, this is a bug report it.")),
-                        ::core::option::Option::None => None
-                    };
+                    let tracker = #tracker_accessor.map(|t| t.get(key).expect("map tracker state missing item, this is a bug report it."));
+
                     ::tinc::__private::TincValidate::validate(value, tracker)?;
                 }));
             }
 
             cel_validation_fn.push(quote! {{
                 for (key, value) in &#value_accessor {
-                    let _token = ::tinc::__private::ProtoPathToken::push_field(key);
-                    let _token = ::tinc::__private::SerdePathToken::push_field(key);
+                    let _token = ::tinc::__private::ProtoPathToken::push_key(key);
+                    let _token = ::tinc::__private::SerdePathToken::push_key(key);
+
                     #(#key_exprs)*
                     #(#value_exprs)*
                 }
             }});
         }
+
         ProtoType::Modified(ProtoModifiedValueType::Repeated(item))
             if !options.cel_exprs.repeated_item.is_empty()
                 || matches!(item, ProtoValueType::Message(_)) =>
         {
-            let is_message = matches!(item, ProtoValueType::Message(_));
-            let mut compiler = compiler.child();
-            if let ProtoValueType::Enum(path) = item {
-                compiler.register_function(functions::Enum(Some(path.clone())));
-            }
-            compiler.add_variable(
-                "input",
-                CompiledExpr::runtime(
-                    CelType::Proto(ProtoType::Value(item.clone())),
-                    parse_quote!(item),
-                ),
-            );
-
-            let mut exprs = options
-                .cel_exprs
-                .repeated_item
-                .iter()
-                .map(|expr| evaluate_expr(&compiler, expr))
-                .collect::<anyhow::Result<Vec<_>>>()?;
-
-            if is_message {
+            let mut exprs = checks(
+                ProtoType::Value(item.clone()),
+                parse_quote!(item),
+                &options.cel_exprs.repeated_item,
+            )?;
+            if matches!(item, ProtoValueType::Message(_)) {
                 exprs.push(quote!({
-                    let tracker = match #tracker_accessor {
-                        ::core::option::Option::Some(t) => Some(t.get(idx).expect("repeated tracker state missing item, this is a bug report it.")),
-                        ::core::option::Option::None => None
-                    };
+                    let tracker = #tracker_accessor.map(|t| t.get(idx).expect("repeated tracker state missing item, this is a bug report it."));
+
                     ::tinc::__private::TincValidate::validate(item, tracker)?;
                 }));
             }
@@ -852,6 +803,7 @@ fn cel_expressions(
                 for (idx, item) in #value_accessor.iter().enumerate() {
                     let _token = ::tinc::__private::ProtoPathToken::push_index(idx);
                     let _token = ::tinc::__private::SerdePathToken::push_index(idx);
+
                     #(#exprs)*
                 }
             }});
@@ -867,7 +819,7 @@ pub(super) fn handle_message(
     package: &mut Package,
     registry: &ProtoTypeRegistry,
 ) -> anyhow::Result<()> {
-    let message_config = package.message_config(&message.full_name);
+    let mut message_config = package.attributes.message_config(&message.full_name);
 
     message_config.attribute(parse_quote!(#[derive(::tinc::reexports::serde_derive::Serialize)]));
     message_config.attribute(parse_quote!(#[serde(crate = "::tinc::reexports::serde")]));
@@ -902,57 +854,29 @@ pub(super) fn handle_message(
         )?;
     }
 
-    // Handle message-level CEL expressions
     if !message.options.cel.is_empty() {
-        let compiler = Compiler::new(registry);
+        let compiler = Compiler::new(registry, &message.package);
         let mut ctx = compiler.child();
+
         ctx.add_variable(
             "input",
             CompiledExpr::runtime(
-                CelType::Proto(ProtoType::Value(ProtoValueType::Message(
-                    message.full_name.clone(),
-                ))),
+                CelType::value(ProtoValueType::Message(message.full_name.clone())),
                 parse_quote!(___input),
             ),
         );
-
-        let mut message_cel_exprs = Vec::new();
-        for expr in &message.options.cel {
-            let mut expr_ctx = ctx.child();
-            if let Some(this) = expr.this.clone() {
-                expr_ctx.add_variable("this", CompiledExpr::constant(this));
-            }
-            let parsed = cel_parser::parse(&expr.expression)
-                .context("message-level cel expression parse")?;
-            let resolved = expr_ctx
-                .resolve(&parsed)
-                .context("message-level cel expression")?;
-            let expr_str = &expr.expression;
-            let message_str = eval_message_fmt(&message.full_name, &expr.message, &expr_ctx)
-                .context("message-level cel message")?;
-
-            message_cel_exprs.push(quote! {
-                if !::tinc::__private::cel::to_bool({
-                    (|| {
-                        ::core::result::Result::Ok::<_, ::tinc::__private::cel::CelError>(#resolved)
-                    })().map_err(|err| {
-                        ::tinc::__private::ValidationError::Expression {
-                            error: err.to_string().into_boxed_str(),
-                            field: "",
-                            expression: #expr_str,
-                        }
-                    })?
-                }) {
-                    ::tinc::__private::report_tracked_error(
-                        ::tinc::__private::TrackedError::invalid_field(#message_str)
-                    )?;
-                }
-            });
-        }
+        let checks = message
+            .options
+            .cel
+            .iter()
+            .map(|expr| compile_cel_check(&ctx, expr, "", &message.full_name))
+            .collect::<anyhow::Result<Vec<_>>>()
+            .context("message-level cel expression")?;
 
         cel_validation_fn.push(quote! {{
             let ___input = self;
-            #(#message_cel_exprs)*
+
+            #(#checks)*
         }});
     }
 
@@ -964,21 +888,12 @@ pub(super) fn handle_message(
         .resolve_rust_path(&message.package, &message.full_name)
         .expect("message not found");
     let message_ident = message_path.segments.last().unwrap().ident.clone();
+    let identifier_derives = identifier_derives();
 
     package.push_item(parse_quote! {
         #[allow(clippy::all, dead_code, unused_imports, unused_variables, unused_parens, unreachable_patterns, unreachable_code)]
         const _: () = {
-            #[derive(
-                ::std::fmt::Debug,
-                ::std::clone::Clone,
-                ::core::marker::Copy,
-                ::core::cmp::PartialEq,
-                ::core::cmp::Eq,
-                ::core::hash::Hash,
-                ::core::cmp::Ord,
-                ::core::cmp::PartialOrd,
-            )]
-            #[allow(non_camel_case_types)]
+            #identifier_derives
             pub enum #field_enum_ident {
                 #(#field_enum_variants),*
             }
@@ -1038,6 +953,7 @@ pub(super) fn handle_message(
             impl ::tinc::__private::TincValidate for #message_path {
                 fn validate(&self, tracker: Option<&<#message_path as ::tinc::__private::TrackerFor>::Tracker>) -> ::core::result::Result<(), ::tinc::__private::ValidationError> {
                     let tracker = tracker.map(|t| &**t);
+
                     #(#cel_validation_fn)*
                     ::core::result::Result::Ok(())
                 }
@@ -1057,7 +973,7 @@ pub(super) fn handle_enum(
         .resolve_rust_path(&enum_.package, &enum_.full_name)
         .expect("enum not found");
     let enum_ident = enum_path.segments.last().unwrap().ident.clone();
-    let enum_config = package.enum_config(&enum_.full_name);
+    let mut enum_config = package.attributes.enum_config(&enum_.full_name);
 
     if enum_.options.repr_enum {
         enum_config
@@ -1072,78 +988,31 @@ pub(super) fn handle_enum(
 
     enum_config.attribute(parse_quote!(#[serde(crate = "::tinc::reexports::serde")]));
 
-    let mut to_serde_matchers = if !enum_.options.repr_enum {
-        Vec::new()
-    } else {
-        vec![quote! {
-            item => ::tinc::__private::cel::CelValueConv::conv(item as i32)
-        }]
-    };
-
     for (name, variant) in &enum_.variants {
         if !enum_.options.repr_enum {
             let serde_name = &variant.options.serde_name;
-            enum_config.variant_attribute(name, parse_quote!(#[serde(rename = #serde_name)]));
-            let ident = &variant.rust_ident;
-            to_serde_matchers.push(quote! {
-                #enum_path::#ident => ::tinc::__private::cel::CelValueConv::conv(#serde_name)
-            })
+
+            enum_config.field_attribute(name, parse_quote!(#[serde(rename = #serde_name)]));
         }
 
-        match variant.options.visibility {
-            ProtoVisibility::InputOnly => {
-                enum_config.variant_attribute(name, parse_quote!(#[serde(skip_serializing)]));
-            }
-            ProtoVisibility::OutputOnly => {
-                enum_config.variant_attribute(name, parse_quote!(#[serde(skip_deserializing)]));
-            }
-            ProtoVisibility::Skip => {
-                enum_config.variant_attribute(name, parse_quote!(#[serde(skip)]));
-            }
-            _ => {}
+        let skip: Option<syn::Attribute> = match variant.options.visibility {
+            ProtoVisibility::InputOnly => Some(parse_quote!(#[serde(skip_serializing)])),
+            ProtoVisibility::OutputOnly => Some(parse_quote!(#[serde(skip_deserializing)])),
+            ProtoVisibility::Skip => Some(parse_quote!(#[serde(skip)])),
+            ProtoVisibility::Default => None,
+        };
+
+        if let Some(skip) = skip {
+            enum_config.field_attribute(name, skip);
         }
     }
 
-    let proto_path = enum_.full_name.as_ref();
-    let bug_message = quote::quote!(::core::unreachable!(
-        "enum has no variants, this should never happen, please report this as a bug in tinc"
-    ));
-
     package.push_item(parse_quote! {
-        #[allow(clippy::all, dead_code, unused_imports, unused_variables, unused_parens, unreachable_patterns, unreachable_code)]
-        const _: () = {
-            impl ::tinc::__private::Expected for #enum_path {
-                fn expecting(formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
-                    write!(formatter, "an enum of `")?;
-                    write!(formatter, stringify!(#enum_ident))?;
-                    write!(formatter, "`")
-                }
+        impl ::tinc::__private::Expected for #enum_path {
+            fn expecting(formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
+                write!(formatter, concat!("an enum of `", stringify!(#enum_ident), "`"))
             }
-
-            #[::tinc::reexports::linkme::distributed_slice(::tinc::__private::cel::TINC_CEL_ENUM_VTABLE)]
-            #[linkme(crate = ::tinc::reexports::linkme)]
-            static ENUM_VTABLE: ::tinc::__private::cel::EnumVtable = ::tinc::__private::cel::EnumVtable {
-                proto_path: #proto_path,
-                is_valid: |tag| {
-                    <#enum_path as std::convert::TryFrom<i32>>::try_from(tag).is_ok()
-                },
-                to_serde: |tag| {
-                    match <#enum_path as std::convert::TryFrom<i32>>::try_from(tag) {
-                        Ok(value) => match value {
-                            #(#to_serde_matchers,)*
-                            _ => #bug_message,
-                        }
-                        Err(_) => ::tinc::__private::cel::CelValue::Null,
-                    }
-                },
-                to_proto: |tag| {
-                    match <#enum_path as std::convert::TryFrom<i32>>::try_from(tag) {
-                        Ok(value) => ::tinc::__private::cel::CelValue::String(::tinc::__private::cel::CelString::Borrowed(value.as_str_name())),
-                        Err(_) => ::tinc::__private::cel::CelValue::Null,
-                    }
-                }
-            };
-        };
+        }
     });
 
     Ok(())

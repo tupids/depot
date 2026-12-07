@@ -2,9 +2,11 @@ use anyhow::Context;
 use indexmap::IndexMap;
 use openapi::{BodyMethod, GeneratedBody, GeneratedParams, InputGenerator, OutputGenerator};
 use openapiv3_1::HttpMethod;
+use proc_macro2::TokenStream;
 use quote::{format_ident, quote};
 use syn::{Ident, parse_quote};
-use tinc_pb_prost::http_endpoint_options;
+
+use crate::pb::http_endpoint_options;
 
 use super::Package;
 use super::utils::{field_ident_from_str, type_ident_from_str};
@@ -15,221 +17,181 @@ use crate::types::{
 
 mod openapi;
 
+/// The axum handler of one endpoint, and its route and OpenAPI operation.
 struct GeneratedMethod {
-    function_body: proc_macro2::TokenStream,
-    openapi: openapiv3_1::path::PathItem,
-    http_method: Ident,
+    handler: proc_macro2::TokenStream,
+    route: proc_macro2::TokenStream,
     path: String,
+    openapi: openapiv3_1::path::PathItem,
 }
 
-impl GeneratedMethod {
-    #[allow(clippy::too_many_arguments)]
-    fn new(
-        name: &str,
-        package: &str,
-        service_name: &str,
-        service: &ProtoService,
-        method: &ProtoServiceMethod,
-        endpoint: &ProtoServiceMethodEndpoint,
-        types: &ProtoTypeRegistry,
-        components: &mut openapiv3_1::Components,
-    ) -> anyhow::Result<GeneratedMethod> {
-        let (http_method_oa, path) = match &endpoint.method {
-            tinc_pb_prost::http_endpoint_options::Method::Get(path) => {
-                (openapiv3_1::HttpMethod::Get, path)
-            }
-            tinc_pb_prost::http_endpoint_options::Method::Post(path) => {
-                (openapiv3_1::HttpMethod::Post, path)
-            }
-            tinc_pb_prost::http_endpoint_options::Method::Put(path) => {
-                (openapiv3_1::HttpMethod::Put, path)
-            }
-            tinc_pb_prost::http_endpoint_options::Method::Delete(path) => {
-                (openapiv3_1::HttpMethod::Delete, path)
-            }
-            tinc_pb_prost::http_endpoint_options::Method::Patch(path) => {
-                (openapiv3_1::HttpMethod::Patch, path)
-            }
-        };
+/// Names shared by the items generated for one service.
+struct ServiceNames<'a> {
+    name: &'a str,
+    package: &'a str,
+    server_module: Ident,
+    service_trait: Ident,
+    tinc_struct: Ident,
+}
 
-        let full_path = match (
-            path.trim_matches('/'),
-            service
-                .options
-                .prefix
-                .as_deref()
-                .map(|p| p.trim_matches('/')),
-        ) {
-            ("", Some(prefix)) => format!("/{prefix}"),
-            (path, None | Some("")) => format!("/{path}"),
-            (path, Some(prefix)) => format!("/{prefix}/{path}"),
-        };
+fn generate_method(
+    names: &ServiceNames,
+    function_name: &Ident,
+    service: &ProtoService,
+    (method_name, method): (&str, &ProtoServiceMethod),
+    endpoint: &ProtoServiceMethodEndpoint,
+    types: &ProtoTypeRegistry,
+    components: &mut openapiv3_1::Components,
+) -> anyhow::Result<GeneratedMethod> {
+    use http_endpoint_options::Method;
+    use http_endpoint_options::{request as req, response as res};
 
-        let http_method = quote::format_ident!("{http_method_oa}");
-        let tracker_ident = quote::format_ident!("tracker");
-        let target_ident = quote::format_ident!("target");
-        let state_ident = quote::format_ident!("state");
-        let mut openapi = openapiv3_1::path::Operation::new();
-        let mut generator = InputGenerator::new(
-            types,
-            components,
-            package,
-            method.input.value_type().clone(),
-            tracker_ident.clone(),
-            target_ident.clone(),
-            state_ident.clone(),
-        );
+    let (http_method, path) = match &endpoint.method {
+        Method::Get(path) => (HttpMethod::Get, path),
+        Method::Post(path) => (HttpMethod::Post, path),
+        Method::Put(path) => (HttpMethod::Put, path),
+        Method::Delete(path) => (HttpMethod::Delete, path),
+        Method::Patch(path) => (HttpMethod::Patch, path),
+    };
 
-        openapi.tag(service_name);
+    let prefix = service
+        .options
+        .prefix
+        .as_deref()
+        .map(|p| p.trim_matches('/'));
+    let full_path = match (path.trim_matches('/'), prefix) {
+        ("", Some(prefix)) => format!("/{prefix}"),
+        (path, None | Some("")) => format!("/{path}"),
+        (path, Some(prefix)) => format!("/{prefix}/{path}"),
+    };
 
-        let GeneratedParams {
-            tokens: path_tokens,
-            params,
-        } = generator.generate_path_parameter(full_path.trim_end_matches("/"))?;
-        openapi.parameters(params);
+    let mut openapi = openapiv3_1::path::Operation::new();
 
-        let is_get_or_delete = matches!(http_method_oa, HttpMethod::Get | HttpMethod::Delete);
-        let request = endpoint
-            .request
-            .as_ref()
-            .and_then(|req| req.mode.clone())
-            .unwrap_or_else(|| {
-                if is_get_or_delete {
-                    http_endpoint_options::request::Mode::Query(
-                        http_endpoint_options::request::QueryParams::default(),
-                    )
-                } else {
-                    http_endpoint_options::request::Mode::Json(
-                        http_endpoint_options::request::JsonBody::default(),
-                    )
-                }
-            });
+    openapi.tag(names.name);
 
-        let request_tokens = match request {
-            http_endpoint_options::request::Mode::Query(
-                http_endpoint_options::request::QueryParams { field },
-            ) => {
-                let GeneratedParams { tokens, params } =
-                    generator.generate_query_parameter(field.as_deref())?;
-                openapi.parameters(params);
-                tokens
-            }
-            http_endpoint_options::request::Mode::Binary(
-                http_endpoint_options::request::BinaryBody {
-                    field,
-                    content_type_accepts,
-                    content_type_field,
-                },
-            ) => {
-                let GeneratedBody { tokens, body } = generator.generate_body(
-                    &method.cel,
-                    BodyMethod::Binary(content_type_accepts.as_deref()),
-                    field.as_deref(),
-                    content_type_field.as_deref(),
-                )?;
-                openapi.request_body = Some(body);
-                tokens
-            }
-            http_endpoint_options::request::Mode::Json(
-                http_endpoint_options::request::JsonBody { field },
-            ) => {
-                let GeneratedBody { tokens, body } = generator.generate_body(
-                    &method.cel,
-                    BodyMethod::Json,
-                    field.as_deref(),
-                    None,
-                )?;
-                openapi.request_body = Some(body);
-                tokens
-            }
-            http_endpoint_options::request::Mode::Text(
-                http_endpoint_options::request::TextBody { field },
-            ) => {
-                let GeneratedBody { tokens, body } = generator.generate_body(
-                    &method.cel,
-                    BodyMethod::Text,
-                    field.as_deref(),
-                    None,
-                )?;
-                openapi.request_body = Some(body);
-                tokens
-            }
-        };
+    let mut input = InputGenerator::new(
+        types,
+        components,
+        names.package,
+        method.input.value_type().clone(),
+    );
+    let GeneratedParams {
+        tokens: path_tokens,
+        params,
+    } = input.generate_path_parameter(full_path.trim_end_matches('/'))?;
+    openapi.parameters(params);
 
-        let input_path = match &method.input {
-            ProtoServiceMethodIo::Single(input) => {
-                types.resolve_rust_path(package, input.proto_path())
-            }
-            ProtoServiceMethodIo::Stream(_) => {
-                anyhow::bail!("currently streaming is not supported by tinc methods.")
-            }
-        };
+    let request = endpoint
+        .request
+        .as_ref()
+        .and_then(|req| req.mode.clone())
+        .unwrap_or_else(|| match http_method {
+            HttpMethod::Get | HttpMethod::Delete => req::Mode::Query(req::QueryParams::default()),
+            _ => req::Mode::Json(req::JsonBody::default()),
+        });
 
-        let service_method_name = field_ident_from_str(name);
+    let (body_method, field, content_type_field) = match request {
+        req::Mode::Query(req::QueryParams { field }) => {
+            let GeneratedParams { tokens, params } =
+                input.generate_query_parameter(field.as_deref())?;
+            openapi.parameters(params);
+            (None, tokens, None)
+        }
 
-        let response = endpoint
-            .response
-            .as_ref()
-            .and_then(|resp| resp.mode.clone())
-            .unwrap_or_else(|| {
-                http_endpoint_options::response::Mode::Json(
-                    http_endpoint_options::response::Json::default(),
-                )
-            });
+        req::Mode::Binary(req::BinaryBody {
+            field,
+            content_type_accepts,
+            content_type_field,
+        }) => (
+            Some((BodyMethod::Binary(content_type_accepts), field)),
+            TokenStream::new(),
+            content_type_field,
+        ),
+        req::Mode::Json(req::JsonBody { field }) => {
+            (Some((BodyMethod::Json, field)), TokenStream::new(), None)
+        }
+        req::Mode::Text(req::TextBody { field }) => {
+            (Some((BodyMethod::Text, field)), TokenStream::new(), None)
+        }
+    };
 
-        let response_ident = quote::format_ident!("response");
-        let builder_ident = quote::format_ident!("builder");
-        let mut generator = OutputGenerator::new(
-            types,
-            components,
-            method.output.value_type().clone(),
-            response_ident.clone(),
-            builder_ident.clone(),
-        );
-
-        let GeneratedBody {
-            body: response,
-            tokens: response_tokens,
-        } = match response {
-            http_endpoint_options::response::Mode::Binary(
-                http_endpoint_options::response::Binary {
-                    field,
-                    content_type_accepts,
-                    content_type_field,
-                },
-            ) => generator.generate_body(
-                BodyMethod::Binary(content_type_accepts.as_deref()),
+    let request_tokens = match body_method {
+        Some((body_method, field)) => {
+            let GeneratedBody { tokens, body } = input.generate_body(
+                &method.cel,
+                body_method,
                 field.as_deref(),
                 content_type_field.as_deref(),
-            )?,
-            http_endpoint_options::response::Mode::Json(
-                http_endpoint_options::response::Json { field },
-            ) => generator.generate_body(BodyMethod::Json, field.as_deref(), None)?,
-            http_endpoint_options::response::Mode::Text(
-                http_endpoint_options::response::Text { field },
-            ) => generator.generate_body(BodyMethod::Text, field.as_deref(), None)?,
-        };
+            )?;
+            openapi.request_body = Some(body);
+            tokens
+        }
+        None => field,
+    };
 
-        openapi.response("200", response);
+    let ProtoServiceMethodIo::Single(input_ty) = &method.input else {
+        anyhow::bail!("currently streaming is not supported by tinc methods.")
+    };
 
-        let validate = if matches!(method.input.value_type(), ProtoValueType::Message(_)) {
-            quote! {
-                if let Err(err) = ::tinc::__private::TincValidate::validate_http(&#target_ident, #state_ident, &#tracker_ident) {
-                    return err;
-                }
+    let input_path = types.resolve_rust_path(names.package, input_ty.proto_path());
+
+    let response = endpoint
+        .response
+        .as_ref()
+        .and_then(|resp| resp.mode.clone())
+        .unwrap_or_else(|| res::Mode::Json(res::Json::default()));
+    let (body_method, field, content_type_field) = match response {
+        res::Mode::Binary(res::Binary {
+            field,
+            content_type_accepts,
+            content_type_field,
+        }) => (
+            BodyMethod::Binary(content_type_accepts),
+            field,
+            content_type_field,
+        ),
+        res::Mode::Json(res::Json { field }) => (BodyMethod::Json, field, None),
+        res::Mode::Text(res::Text { field }) => (BodyMethod::Text, field, None),
+    };
+
+    let mut output = OutputGenerator::new(types, components, method.output.value_type().clone());
+    let GeneratedBody {
+        body: response,
+        tokens: response_tokens,
+    } = output.generate_body(body_method, field.as_deref(), content_type_field.as_deref())?;
+    openapi.response("200", response);
+
+    let validate = matches!(method.input.value_type(), ProtoValueType::Message(_)).then(|| {
+        quote! {
+            if let Err(err) = ::tinc::__private::TincValidate::validate_http(&target, state, &tracker) {
+                return err;
             }
-        } else {
-            quote!()
-        };
+        }
+    });
 
-        let function_impl = quote! {
-            let mut #state_ident = ::tinc::__private::TrackerSharedState::default();
-            let mut #tracker_ident = <<#input_path as ::tinc::__private::TrackerFor>::Tracker as ::core::default::Default>::default();
-            let mut #target_ident = <#input_path as ::core::default::Default>::default();
+    let ServiceNames {
+        server_module,
+        service_trait,
+        tinc_struct,
+        ..
+    } = names;
+    let service_method = field_ident_from_str(method_name);
+    let handler = quote! {
+        #[allow(non_snake_case, unused_mut, dead_code, unused_variables, unused_parens)]
+        async fn #function_name<T>(
+            ::tinc::reexports::axum::extract::State(service): ::tinc::reexports::axum::extract::State<#tinc_struct<T>>,
+            request: ::tinc::reexports::axum::extract::Request,
+        ) -> ::tinc::reexports::axum::response::Response
+        where
+            T: super::#server_module::#service_trait,
+        {
+            let (mut parts, body) = ::tinc::reexports::axum::RequestExt::with_limited_body(request).into_parts();
+            let mut state = ::tinc::__private::TrackerSharedState::default();
+            let mut tracker = <<#input_path as ::tinc::__private::TrackerFor>::Tracker as ::core::default::Default>::default();
+            let mut target = <#input_path as ::core::default::Default>::default();
 
             #path_tokens
             #request_tokens
-
             #validate
 
             let request = ::tinc::reexports::tonic::Request::from_parts(
@@ -238,13 +200,14 @@ impl GeneratedMethod {
                 target,
             );
 
-            let (metadata, #response_ident, extensions) = match service.inner.#service_method_name(request).await {
+            let (metadata, response, extensions) = match service.inner.#service_method(request).await {
                 ::core::result::Result::Ok(response) => response.into_parts(),
                 ::core::result::Result::Err(status) => return ::tinc::__private::handle_tonic_status(&status),
             };
 
             let mut response = {
-                let mut #builder_ident = ::tinc::reexports::http::Response::builder();
+                let mut builder = ::tinc::reexports::http::Response::builder();
+
                 match #response_tokens {
                     ::core::result::Result::Ok(v) => v,
                     ::core::result::Result::Err(err) => return ::tinc::__private::handle_response_build_error(err),
@@ -253,68 +216,28 @@ impl GeneratedMethod {
 
             response.headers_mut().extend(metadata.into_headers());
             *response.extensions_mut() = extensions;
-
             response
-        };
-
-        Ok(GeneratedMethod {
-            function_body: function_impl,
-            http_method,
-            openapi: openapiv3_1::PathItem::new(http_method_oa, openapi),
-            path: full_path,
-        })
-    }
-
-    pub(crate) fn method_handler(
-        &self,
-        function_name: &Ident,
-        server_module_name: &Ident,
-        service_trait: &Ident,
-        tinc_struct_name: &Ident,
-    ) -> proc_macro2::TokenStream {
-        let function_impl = &self.function_body;
-
-        quote! {
-            #[allow(non_snake_case, unused_mut, dead_code, unused_variables, unused_parens)]
-            async fn #function_name<T>(
-                ::tinc::reexports::axum::extract::State(service): ::tinc::reexports::axum::extract::State<#tinc_struct_name<T>>,
-                request: ::tinc::reexports::axum::extract::Request,
-            ) -> ::tinc::reexports::axum::response::Response
-            where
-                T: super::#server_module_name::#service_trait,
-            {
-                let (mut parts, body) = ::tinc::reexports::axum::RequestExt::with_limited_body(request).into_parts();
-                #function_impl
-            }
         }
-    }
+    };
 
-    pub(crate) fn route(&self, function_name: &Ident) -> proc_macro2::TokenStream {
-        let path = &self.path;
-        let http_method = &self.http_method;
+    let axum_method = quote::format_ident!("{http_method}");
 
-        quote! {
-            .route(#path, ::tinc::reexports::axum::routing::#http_method(#function_name::<T>))
-        }
-    }
+    Ok(GeneratedMethod {
+        handler,
+        route: quote!(.route(#full_path, ::tinc::reexports::axum::routing::#axum_method(#function_name::<T>))),
+        path: full_path,
+        openapi: openapiv3_1::PathItem::new(http_method, openapi),
+    })
 }
 
+/// The parts of a service that the tonic client and server generation uses.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ProcessedService {
+    pub name: String,
     pub full_name: ProtoPath,
     pub package: ProtoPath,
     pub comments: Comments,
-    pub openapi: openapiv3_1::OpenApi,
     pub methods: IndexMap<String, ProcessedServiceMethod>,
-}
-
-impl ProcessedService {
-    pub(crate) fn name(&self) -> &str {
-        self.full_name
-            .strip_prefix(&*self.package)
-            .unwrap_or(&self.full_name)
-            .trim_matches('.')
-    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -345,36 +268,35 @@ pub(super) fn handle_service(
     let tinc_module_name = quote::format_ident!("{snake_name}_tinc");
     let server_module_name = quote::format_ident!("{snake_name}_server");
     let tinc_struct_name = quote::format_ident!("{pascal_name}Tinc");
+    let package_name = format!("{}.{tinc_module_name}", service.package);
+    let names = ServiceNames {
+        name,
+        package: &package_name,
+        server_module: server_module_name.clone(),
+        service_trait: pascal_name.clone(),
+        tinc_struct: tinc_struct_name.clone(),
+    };
 
     let mut method_tokens = Vec::new();
     let mut route_tokens = Vec::new();
     let mut method_codecs = Vec::new();
     let mut methods = IndexMap::new();
 
-    let package_name = format!("{}.{tinc_module_name}", service.package);
-
     for (method_name, method) in service.methods.iter() {
         for (idx, endpoint) in method.endpoints.iter().enumerate() {
-            let gen_method = GeneratedMethod::new(
-                method_name,
-                &package_name,
-                name,
+            let function_name = quote::format_ident!("{method_name}_{idx}");
+            let generated = generate_method(
+                &names,
+                &function_name,
                 service,
-                method,
+                (method_name, method),
                 endpoint,
                 registry,
                 &mut components,
             )?;
-            let function_name = quote::format_ident!("{method_name}_{idx}");
-
-            method_tokens.push(gen_method.method_handler(
-                &function_name,
-                &server_module_name,
-                &pascal_name,
-                &tinc_struct_name,
-            ));
-            route_tokens.push(gen_method.route(&function_name));
-            paths = paths.path(gen_method.path, gen_method.openapi);
+            method_tokens.push(generated.handler);
+            route_tokens.push(generated.route);
+            paths = paths.path(generated.path, generated.openapi);
         }
 
         let codec_path = if matches!(method.input.value_type(), ProtoValueType::Message(_)) {
@@ -383,6 +305,7 @@ pub(super) fn handle_service(
             let output_path =
                 registry.resolve_rust_path(&package_name, method.output.value_type().proto_path());
             let codec_ident = format_ident!("{method_name}Codec");
+
             method_codecs.push(quote! {
                 #[derive(Debug, Clone, Default)]
                 #[doc(hidden)]
@@ -440,6 +363,7 @@ pub(super) fn handle_service(
                     }
                 };
             });
+
             Some(ProtoPath::new(format!("{package_name}.{codec_ident}")))
         } else {
             None
@@ -535,10 +459,10 @@ pub(super) fn handle_service(
     });
 
     package.services.push(ProcessedService {
+        name: name.to_owned(),
         full_name: service.full_name.clone(),
         package: service.package.clone(),
         comments: service.comments.clone(),
-        openapi,
         methods,
     });
 

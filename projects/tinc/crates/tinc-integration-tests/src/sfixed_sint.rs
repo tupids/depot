@@ -1,4 +1,4 @@
-use tinc::__private::{TincValidate, TrackerFor, TrackerSharedState, deserialize_tracker_target};
+use tinc::__private::{TincValidate, TrackerSharedState};
 
 mod pb {
     #![allow(clippy::all)]
@@ -19,12 +19,7 @@ fn test_sfixed_sint_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -106,12 +101,7 @@ fn test_sfixed_sint_boundary_values() {
 
     state.in_scope(|| boundary.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -124,12 +114,7 @@ fn test_repeated_fixed_types_valid() {
 
     state.in_scope(|| valid.validate(None)).unwrap();
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -193,11 +178,7 @@ fn test_repeated_fixed_types_empty_list() {
 
 #[test]
 fn test_sfixed_sint_deserialize() {
-    let mut message = pb::SFixedSIntExpressions::default();
-    let mut tracker = <pb::SFixedSIntExpressions as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::SFixedSIntExpressions>(
         r#"{
         "sfixed32_field": -50,
         "sfixed64_field": 999,
@@ -208,17 +189,7 @@ fn test_sfixed_sint_deserialize() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r"
     SFixedSIntExpressions {
         sfixed32_field: -50,

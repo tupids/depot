@@ -7,11 +7,7 @@ mod pb {
 
 #[test]
 fn test_simple_single_pass() {
-    let mut message = pb::SimpleMessage::default();
-    let mut tracker = <pb::SimpleMessage as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, tracker) = crate::deserialize::<pb::SimpleMessage>(
         r#"{
         "name": "test",
         "values": ["value1", "value2"],
@@ -22,17 +18,7 @@ fn test_simple_single_pass() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     SimpleMessage {
         name: "test",
@@ -50,20 +36,18 @@ fn test_simple_single_pass() {
     StructTracker(
         SimpleMessageTracker {
             name: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        PrimitiveTracker<alloc::string::String>,
-                        PrimitiveTracker<alloc::string::String>,
-                    ],
-                ),
+                [
+                    LeafTracker<alloc::string::String>,
+                    LeafTracker<alloc::string::String>,
+                ],
             ),
             key_values: Some(
                 {
-                    "key1": PrimitiveTracker<alloc::string::String>,
-                    "key2": PrimitiveTracker<alloc::string::String>,
+                    "key1": LeafTracker<alloc::string::String>,
+                    "key2": LeafTracker<alloc::string::String>,
                 },
             ),
         },
@@ -101,12 +85,12 @@ fn test_simple_multiple_passes() {
     StructTracker(
         SimpleMessageTracker {
             name: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             values: None,
             key_values: Some(
                 {
-                    "key1": PrimitiveTracker<alloc::string::String>,
+                    "key1": LeafTracker<alloc::string::String>,
                 },
             ),
         },
@@ -144,32 +128,25 @@ fn test_simple_multiple_passes() {
     StructTracker(
         SimpleMessageTracker {
             name: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        PrimitiveTracker<alloc::string::String>,
-                        PrimitiveTracker<alloc::string::String>,
-                    ],
-                ),
+                [
+                    LeafTracker<alloc::string::String>,
+                    LeafTracker<alloc::string::String>,
+                ],
             ),
             key_values: Some(
                 {
-                    "key1": PrimitiveTracker<alloc::string::String>,
-                    "key2": PrimitiveTracker<alloc::string::String>,
+                    "key1": LeafTracker<alloc::string::String>,
+                    "key2": LeafTracker<alloc::string::String>,
                 },
             ),
         },
     )
     "#);
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
@@ -235,16 +212,14 @@ fn test_simple_missing_fields() {
         SimpleMessageTracker {
             name: None,
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        PrimitiveTracker<alloc::string::String>,
-                        PrimitiveTracker<alloc::string::String>,
-                    ],
-                ),
+                [
+                    LeafTracker<alloc::string::String>,
+                    LeafTracker<alloc::string::String>,
+                ],
             ),
             key_values: Some(
                 {
-                    "key2": PrimitiveTracker<alloc::string::String>,
+                    "key2": LeafTracker<alloc::string::String>,
                 },
             ),
         },
@@ -304,20 +279,18 @@ fn test_simple_duplicate_fields() {
     StructTracker(
         SimpleMessageTracker {
             name: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        PrimitiveTracker<alloc::string::String>,
-                        PrimitiveTracker<alloc::string::String>,
-                    ],
-                ),
+                [
+                    LeafTracker<alloc::string::String>,
+                    LeafTracker<alloc::string::String>,
+                ],
             ),
             key_values: Some(
                 {
-                    "key1": PrimitiveTracker<alloc::string::String>,
-                    "key2": PrimitiveTracker<alloc::string::String>,
+                    "key1": LeafTracker<alloc::string::String>,
+                    "key2": LeafTracker<alloc::string::String>,
                 },
             ),
         },
@@ -356,20 +329,18 @@ fn test_simple_duplicate_fields() {
     StructTracker(
         SimpleMessageTracker {
             name: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        PrimitiveTracker<alloc::string::String>,
-                        PrimitiveTracker<alloc::string::String>,
-                    ],
-                ),
+                [
+                    LeafTracker<alloc::string::String>,
+                    LeafTracker<alloc::string::String>,
+                ],
             ),
             key_values: Some(
                 {
-                    "key1": PrimitiveTracker<alloc::string::String>,
-                    "key2": PrimitiveTracker<alloc::string::String>,
+                    "key1": LeafTracker<alloc::string::String>,
+                    "key2": LeafTracker<alloc::string::String>,
                 },
             ),
         },
@@ -429,16 +400,14 @@ fn test_simple_invalid_type() {
         key_values: {},
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         SimpleMessageTracker {
             name: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [],
-                ),
+                [],
             ),
             key_values: Some(
                 {},
@@ -479,11 +448,7 @@ fn test_simple_invalid_type() {
 
 #[test]
 fn test_simple_renamed_field() {
-    let mut message = pb::SimpleMessageRenamed::default();
-    let mut tracker = <pb::SimpleMessageRenamed as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, tracker) = crate::deserialize::<pb::SimpleMessageRenamed>(
         r#"{
         "name": "test",
         "values": ["value1", "value2"],
@@ -494,17 +459,7 @@ fn test_simple_renamed_field() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     SimpleMessageRenamed {
         name: "test",
@@ -522,20 +477,18 @@ fn test_simple_renamed_field() {
     StructTracker(
         SimpleMessageRenamedTracker {
             name: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        PrimitiveTracker<alloc::string::String>,
-                        PrimitiveTracker<alloc::string::String>,
-                    ],
-                ),
+                [
+                    LeafTracker<alloc::string::String>,
+                    LeafTracker<alloc::string::String>,
+                ],
             ),
             key_values: Some(
                 {
-                    "key1": PrimitiveTracker<alloc::string::String>,
-                    "key2": PrimitiveTracker<alloc::string::String>,
+                    "key1": LeafTracker<alloc::string::String>,
+                    "key2": LeafTracker<alloc::string::String>,
                 },
             ),
         },

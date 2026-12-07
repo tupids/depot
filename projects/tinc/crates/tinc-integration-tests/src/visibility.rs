@@ -79,14 +79,14 @@ fn test_visibility() {
         VisibilityMessageTracker {
             output_only: None,
             input_only: Some(
-                PrimitiveTracker<alloc::string::String>,
+                LeafTracker<alloc::string::String>,
             ),
             input_outputs: Some(
                 {
-                    "UNSPECIFIED": EnumTracker<tinc_integration_tests::visibility::pb::VisibilityEnum>,
-                    "INPUT_ONLY": EnumTracker<tinc_integration_tests::visibility::pb::VisibilityEnum>,
-                    "OUTPUT_ONLY": EnumTracker<tinc_integration_tests::visibility::pb::VisibilityEnum>,
-                    "INPUT_OUTPUT": EnumTracker<tinc_integration_tests::visibility::pb::VisibilityEnum>,
+                    "UNSPECIFIED": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::visibility::pb::VisibilityEnum>>,
+                    "INPUT_ONLY": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::visibility::pb::VisibilityEnum>>,
+                    "OUTPUT_ONLY": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::visibility::pb::VisibilityEnum>>,
+                    "INPUT_OUTPUT": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::visibility::pb::VisibilityEnum>>,
                 },
             ),
             nothing: None,

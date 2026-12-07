@@ -68,63 +68,57 @@ fn test_flattened() {
         ),
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         FlattenedMessageTracker {
             some_other: Some(
-                OptionalTracker(
-                    Some(
-                        StructTracker(
-                            SomeOtherMessageTracker {
-                                name: Some(
-                                    PrimitiveTracker<alloc::string::String>,
-                                ),
-                                id: Some(
-                                    PrimitiveTracker<i32>,
-                                ),
-                                age: Some(
-                                    PrimitiveTracker<i32>,
-                                ),
-                                nested: Some(
-                                    OptionalTracker(
-                                        Some(
-                                            StructTracker(
-                                                NestedMessageTracker {
-                                                    depth: Some(
-                                                        PrimitiveTracker<i32>,
-                                                    ),
-                                                },
+                Some(
+                    StructTracker(
+                        SomeOtherMessageTracker {
+                            name: Some(
+                                LeafTracker<alloc::string::String>,
+                            ),
+                            id: Some(
+                                LeafTracker<i32>,
+                            ),
+                            age: Some(
+                                LeafTracker<i32>,
+                            ),
+                            nested: Some(
+                                Some(
+                                    StructTracker(
+                                        NestedMessageTracker {
+                                            depth: Some(
+                                                LeafTracker<i32>,
                                             ),
-                                        ),
+                                        },
                                     ),
                                 ),
-                                address: Some(
-                                    OptionalTracker(
-                                        Some(
-                                            StructTracker(
-                                                SomeOtherMessage2Tracker {
-                                                    house_number: Some(
-                                                        PrimitiveTracker<alloc::string::String>,
-                                                    ),
-                                                    street: Some(
-                                                        PrimitiveTracker<alloc::string::String>,
-                                                    ),
-                                                    city: Some(
-                                                        PrimitiveTracker<alloc::string::String>,
-                                                    ),
-                                                    state: Some(
-                                                        PrimitiveTracker<alloc::string::String>,
-                                                    ),
-                                                    zip_code: Some(
-                                                        PrimitiveTracker<alloc::string::String>,
-                                                    ),
-                                                },
+                            ),
+                            address: Some(
+                                Some(
+                                    StructTracker(
+                                        SomeOtherMessage2Tracker {
+                                            house_number: Some(
+                                                LeafTracker<alloc::string::String>,
                                             ),
-                                        ),
+                                            street: Some(
+                                                LeafTracker<alloc::string::String>,
+                                            ),
+                                            city: Some(
+                                                LeafTracker<alloc::string::String>,
+                                            ),
+                                            state: Some(
+                                                LeafTracker<alloc::string::String>,
+                                            ),
+                                            zip_code: Some(
+                                                LeafTracker<alloc::string::String>,
+                                            ),
+                                        },
                                     ),
                                 ),
-                            },
-                        ),
+                            ),
+                        },
                     ),
                 ),
             ),

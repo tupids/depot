@@ -25,8 +25,6 @@ See the [changelog](./CHANGELOG.md) for a full release history.
 
 ### Feature flags
 
-* **`prost`** *(enabled by default)* —  Enables prost support
-* **`tonic`** *(enabled by default)* —  Enables tonic support
 * **`docs`** —  Enables changelog and documentation of feature flags
 
 ### Examples
@@ -131,7 +129,7 @@ returns this:
 
 ````json
 {
-  "code": 3,
+  "code": "400",
   "details": {
     "request": {
       "violations": [
@@ -179,7 +177,7 @@ message TestRequest {
 
 ````json
 {
-  "code": 3,
+  "code": "400",
   "details": {
     "request": {
       "violations": [

@@ -1,5 +1,3 @@
-use tinc::__private::{TincValidate, TrackerFor, TrackerSharedState, deserialize_tracker_target};
-
 mod pb {
     #![allow(clippy::all)]
     tinc::include_proto!("optional_fields");
@@ -7,11 +5,7 @@ mod pb {
 
 #[test]
 fn test_optional_primitives_all_some() {
-    let mut message = pb::OptionalPrimitives::default();
-    let mut tracker = <pb::OptionalPrimitives as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::OptionalPrimitives>(
         r#"{
         "opt_string": "hello",
         "opt_int32": 42,
@@ -25,99 +19,54 @@ fn test_optional_primitives_all_some() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state);
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_json_snapshot!(message);
 }
 
 #[test]
 fn test_optional_primitives_all_none() {
-    let mut message = pb::OptionalPrimitives::default();
-    let mut tracker = <pb::OptionalPrimitives as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
+    let (state, message, _tracker) = crate::deserialize::<pb::OptionalPrimitives>(r#"{}"#);
 
-    let mut de = serde_json::Deserializer::from_str(r#"{}"#);
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state);
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_json_snapshot!(message);
 }
 
 #[test]
 fn test_optional_primitives_invalid_string() {
-    let mut message = pb::OptionalPrimitives::default();
-    let mut tracker = <pb::OptionalPrimitives as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalPrimitives>(
         r#"{
         "opt_string": ""
     }"#,
     );
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
 
     insta::assert_debug_snapshot!(state);
 }
 
 #[test]
 fn test_optional_primitives_invalid_int32() {
-    let mut message = pb::OptionalPrimitives::default();
-    let mut tracker = <pb::OptionalPrimitives as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalPrimitives>(
         r#"{
         "opt_int32": -5
     }"#,
     );
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
 
     insta::assert_debug_snapshot!(state);
 }
 
 #[test]
 fn test_optional_primitives_invalid_float() {
-    let mut message = pb::OptionalPrimitives::default();
-    let mut tracker = <pb::OptionalPrimitives as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalPrimitives>(
         r#"{
         "opt_float": 1.5
     }"#,
     );
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
 
     insta::assert_debug_snapshot!(state);
 }
 
 #[test]
 fn test_wrapper_types_all_set() {
-    let mut message = pb::WrapperTypes::default();
-    let mut tracker = <pb::WrapperTypes as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::WrapperTypes>(
         r#"{
         "string_value": "wrapped",
         "int32_value": 42,
@@ -131,27 +80,13 @@ fn test_wrapper_types_all_set() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state);
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_json_snapshot!(message);
 }
 
 #[test]
 fn test_wrapper_types_all_omitted() {
-    let mut message = pb::WrapperTypes::default();
-    let mut tracker = <pb::WrapperTypes as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(r#"{}"#);
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
+    let (state, message, _tracker) = crate::deserialize::<pb::WrapperTypes>(r#"{}"#);
 
     insta::assert_debug_snapshot!(state);
     insta::assert_json_snapshot!(message);
@@ -159,27 +94,14 @@ fn test_wrapper_types_all_omitted() {
 
 #[test]
 fn test_json_omittable_required_field_missing() {
-    let mut message = pb::JsonOmittableOptions::default();
-    let mut tracker = <pb::JsonOmittableOptions as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(r#"{}"#);
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
+    let (state, _message, _tracker) = crate::deserialize::<pb::JsonOmittableOptions>(r#"{}"#);
 
     insta::assert_debug_snapshot!(state);
 }
 
 #[test]
 fn test_json_omittable_all_provided() {
-    let mut message = pb::JsonOmittableOptions::default();
-    let mut tracker = <pb::JsonOmittableOptions as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::JsonOmittableOptions>(
         r#"{
         "required_field": "required",
         "omittable_true": "value1",
@@ -190,12 +112,7 @@ fn test_json_omittable_all_provided() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state);
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_json_snapshot!(message);
 }
 
@@ -215,11 +132,7 @@ fn test_json_omittable_serialization() {
 
 #[test]
 fn test_nested_optional_with_inner() {
-    let mut message = pb::NestedOptional::default();
-    let mut tracker = <pb::NestedOptional as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::NestedOptional>(
         r#"{
         "inner": {
             "name": "test",
@@ -228,22 +141,13 @@ fn test_nested_optional_with_inner() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
     insta::assert_debug_snapshot!(state);
     insta::assert_json_snapshot!(message);
 }
 
 #[test]
 fn test_nested_optional_inner_invalid() {
-    let mut message = pb::NestedOptional::default();
-    let mut tracker = <pb::NestedOptional as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::NestedOptional>(
         r#"{
         "inner": {
             "name": ""
@@ -251,21 +155,12 @@ fn test_nested_optional_inner_invalid() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
-
     insta::assert_debug_snapshot!(state);
 }
 
 #[test]
 fn test_nested_optional_repeated() {
-    let mut message = pb::NestedOptional::default();
-    let mut tracker = <pb::NestedOptional as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::NestedOptional>(
         r#"{
         "items": [
             {"name": "first"},
@@ -274,22 +169,13 @@ fn test_nested_optional_repeated() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
     insta::assert_debug_snapshot!(state);
     insta::assert_json_snapshot!(message);
 }
 
 #[test]
 fn test_nested_optional_map() {
-    let mut message = pb::NestedOptional::default();
-    let mut tracker = <pb::NestedOptional as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, _tracker) = crate::deserialize::<pb::NestedOptional>(
         r#"{
         "map_items": {
             "key1": {"name": "value1"},
@@ -298,171 +184,94 @@ fn test_nested_optional_map() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
     insta::assert_debug_snapshot!(state);
     insta::assert_json_snapshot!(message);
 }
 
 #[test]
 fn test_optional_with_constraints_valid_email() {
-    let mut message = pb::OptionalWithConstraints::default();
-    let mut tracker = <pb::OptionalWithConstraints as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalWithConstraints>(
         r#"{
         "email": "test@example.com"
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state);
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
 fn test_optional_with_constraints_invalid_email() {
-    let mut message = pb::OptionalWithConstraints::default();
-    let mut tracker = <pb::OptionalWithConstraints as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalWithConstraints>(
         r#"{
         "email": "not-an-email"
     }"#,
     );
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
 
     insta::assert_debug_snapshot!(state);
 }
 
 #[test]
 fn test_optional_with_constraints_valid_uuid() {
-    let mut message = pb::OptionalWithConstraints::default();
-    let mut tracker = <pb::OptionalWithConstraints as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalWithConstraints>(
         r#"{
         "uuid": "550e8400-e29b-41d4-a716-446655440000"
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state);
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
 fn test_optional_with_constraints_invalid_uuid() {
-    let mut message = pb::OptionalWithConstraints::default();
-    let mut tracker = <pb::OptionalWithConstraints as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalWithConstraints>(
         r#"{
         "uuid": "not-a-uuid"
     }"#,
     );
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
 
     insta::assert_debug_snapshot!(state);
 }
 
 #[test]
 fn test_optional_with_constraints_valid_ipv4() {
-    let mut message = pb::OptionalWithConstraints::default();
-    let mut tracker = <pb::OptionalWithConstraints as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalWithConstraints>(
         r#"{
         "ipv4": "192.168.1.1"
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state);
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
 fn test_optional_with_constraints_invalid_ipv4() {
-    let mut message = pb::OptionalWithConstraints::default();
-    let mut tracker = <pb::OptionalWithConstraints as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalWithConstraints>(
         r#"{
         "ipv4": "999.999.999.999"
     }"#,
     );
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
 
     insta::assert_debug_snapshot!(state);
 }
 
 #[test]
 fn test_optional_with_constraints_percentage_valid() {
-    let mut message = pb::OptionalWithConstraints::default();
-    let mut tracker = <pb::OptionalWithConstraints as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalWithConstraints>(
         r#"{
         "percentage": 50.5
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        message.validate(Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state);
+    assert!(state.errors.is_empty(), "{state:#?}");
 }
 
 #[test]
 fn test_optional_with_constraints_percentage_invalid() {
-    let mut message = pb::OptionalWithConstraints::default();
-    let mut tracker = <pb::OptionalWithConstraints as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, _message, _tracker) = crate::deserialize::<pb::OptionalWithConstraints>(
         r#"{
         "percentage": 150.0
     }"#,
     );
-
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        let _ = message.validate(Some(&tracker));
-    });
 
     insta::assert_debug_snapshot!(state);
 }

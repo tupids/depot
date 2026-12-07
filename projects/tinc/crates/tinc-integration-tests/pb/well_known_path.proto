@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package well_known_path;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "tinc/annotations.proto";
+
+// Path parameters of well-known types.
+service WaitService {
+  rpc Wait(WaitRequest) returns (WaitResponse) {
+    option (tinc.method).endpoint = {get: "/wait/{wait}/{at}"};
+  }
+}
+
+message WaitRequest {
+  google.protobuf.Duration wait = 1;
+  google.protobuf.Timestamp at = 2;
+}
+
+message WaitResponse {
+  string result = 1;
+}

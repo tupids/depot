@@ -2,368 +2,210 @@ use proc_macro2::TokenStream;
 use quote::quote;
 use syn::spanned::Spanned;
 
-struct TincContainerOptions {
-    pub crate_path: syn::Path,
-    pub tagged: bool,
-    pub with_non_finite_values: bool,
-}
-
-impl TincContainerOptions {
-    fn from_attributes<'a>(
-        attrs: impl IntoIterator<Item = &'a syn::Attribute>,
-    ) -> syn::Result<Self> {
-        let mut crate_ = None;
-        let mut tagged = false;
-        let mut with_non_finite_values = false;
-
-        for attr in attrs {
-            let syn::Meta::List(list) = &attr.meta else {
-                continue;
-            };
-
-            if list.path.is_ident("tinc") {
-                list.parse_nested_meta(|meta| {
-                    if meta.path.is_ident("crate") {
-                        if crate_.is_some() {
-                            return Err(meta.error("crate option already set"));
-                        }
-
-                        let _: syn::token::Eq = meta.input.parse()?;
-                        let path: syn::LitStr = meta.input.parse()?;
-                        crate_ = Some(syn::parse_str(&path.value())?);
-                    } else if meta.path.is_ident("tagged") {
-                        tagged = true;
-                    } else if meta.path.is_ident("with_non_finite_values") {
-                        with_non_finite_values = true;
-                    } else {
-                        return Err(meta.error("unsupported attribute"));
-                    }
-
-                    Ok(())
-                })?;
-            }
-        }
-
-        let mut options = TincContainerOptions::default();
-        if let Some(crate_) = crate_ {
-            options.crate_path = crate_;
-        }
-
-        if tagged {
-            options.tagged = true;
-        }
-        if with_non_finite_values {
-            options.with_non_finite_values = true;
-        }
-
-        Ok(options)
-    }
-}
-
-impl Default for TincContainerOptions {
-    fn default() -> Self {
-        Self {
-            crate_path: syn::parse_str("::tinc").unwrap(),
-            tagged: false,
-            with_non_finite_values: false,
-        }
-    }
-}
-
+/// The `#[tinc(...)]` options of a container, field or variant.
 #[derive(Default)]
-struct TincFieldOptions {
-    pub enum_path: Option<syn::Path>,
-    pub oneof: bool,
-    pub with_non_finite_values: bool,
+struct Options {
+    crate_path: Option<syn::Path>,
+    tagged: bool,
+    enum_path: Option<syn::Path>,
+    oneof: bool,
+    with_non_finite_values: bool,
 }
 
-impl TincFieldOptions {
-    fn from_attributes<'a>(
-        attrs: impl IntoIterator<Item = &'a syn::Attribute>,
-    ) -> syn::Result<Self> {
-        let mut enum_ = None;
-        let mut oneof = false;
-        let mut with_non_finite_values = false;
+impl Options {
+    fn parse<'a>(attrs: impl IntoIterator<Item = &'a syn::Attribute>) -> syn::Result<Self> {
+        let mut options = Self::default();
 
-        for attr in attrs {
-            let syn::Meta::List(list) = &attr.meta else {
-                continue;
-            };
-
-            if list.path.is_ident("tinc") {
-                list.parse_nested_meta(|meta| {
-                    if meta.path.is_ident("enum") {
-                        if enum_.is_some() {
-                            return Err(meta.error("enum option already set"));
-                        }
-
-                        let _: syn::token::Eq = meta.input.parse()?;
-                        let path: syn::LitStr = meta.input.parse()?;
-                        enum_ = Some(syn::parse_str(&path.value())?);
-                    } else if meta.path.is_ident("oneof") {
-                        oneof = true;
-                    } else if meta.path.is_ident("with_non_finite_values") {
-                        with_non_finite_values = true;
-                    } else {
-                        return Err(meta.error("unsupported attribute"));
+        for attr in attrs
+            .into_iter()
+            .filter(|attr| attr.path().is_ident("tinc"))
+        {
+            attr.parse_nested_meta(|meta| {
+                let path_value = |slot: &mut Option<syn::Path>| {
+                    if slot.is_some() {
+                        return Err(meta.error("option already set"));
                     }
 
+                    let value: syn::LitStr = meta.value()?.parse()?;
+
+                    *slot = Some(value.parse()?);
                     Ok(())
-                })?;
-            }
-        }
+                };
 
-        let mut options = TincFieldOptions::default();
-        if let Some(enum_) = enum_ {
-            options.enum_path = Some(enum_);
-        }
-
-        if oneof {
-            options.oneof = true;
-        }
-        if with_non_finite_values {
-            options.with_non_finite_values = true;
+                if meta.path.is_ident("crate") {
+                    path_value(&mut options.crate_path)
+                } else if meta.path.is_ident("enum") {
+                    path_value(&mut options.enum_path)
+                } else if meta.path.is_ident("tagged") {
+                    options.tagged = true;
+                    Ok(())
+                } else if meta.path.is_ident("oneof") {
+                    options.oneof = true;
+                    Ok(())
+                } else if meta.path.is_ident("with_non_finite_values") {
+                    options.with_non_finite_values = true;
+                    Ok(())
+                } else {
+                    Err(meta.error("unsupported attribute"))
+                }
+            })?;
         }
 
         Ok(options)
+    }
+
+    /// The tracker type of a field of type `ty`, after the field's options.
+    fn field_tracker(
+        &self,
+        span: proc_macro2::Span,
+        crate_path: &syn::Path,
+        ty: &syn::Type,
+    ) -> syn::Result<TokenStream> {
+        let private = quote!(#crate_path::__private);
+        let ty = match (&self.enum_path, self.oneof, self.with_non_finite_values) {
+            (None, false, false) => quote!(#ty),
+            (Some(enum_path), false, false) => {
+                quote!(<#ty as #private::AsLeaf<#private::Enum<#enum_path>>>::Target)
+            }
+            (None, true, false) => quote!(<#ty as #private::OneOfHelper>::Target),
+            (None, false, true) => quote!(<#ty as #private::AsLeaf<#private::NonFinite>>::Target),
+            _ => {
+                return Err(syn::Error::new(
+                    span,
+                    "enum, oneof and with_non_finite_values exclude each other",
+                ));
+            }
+        };
+
+        Ok(quote!(<#ty as #private::TrackerFor>::Tracker))
     }
 }
 
 pub(crate) fn derive_message_tracker(input: TokenStream) -> TokenStream {
-    let input = match syn::parse2::<syn::DeriveInput>(input) {
-        Ok(input) => input,
-        Err(e) => return e.to_compile_error(),
-    };
+    derive(input).unwrap_or_else(syn::Error::into_compile_error)
+}
 
-    let opts = match TincContainerOptions::from_attributes(&input.attrs) {
-        Ok(options) => options,
-        Err(e) => return e.to_compile_error(),
-    };
+fn derive(input: TokenStream) -> syn::Result<TokenStream> {
+    let input = syn::parse2::<syn::DeriveInput>(input)?;
+    let opts = Options::parse(&input.attrs)?;
 
-    match &input.data {
-        syn::Data::Struct(data) => derive_message_tracker_struct(input.ident, opts, data),
-        syn::Data::Enum(data) => derive_message_tracker_enum(input.ident, opts, data),
-        _ => syn::Error::new(
+    if opts.with_non_finite_values || opts.oneof || opts.enum_path.is_some() {
+        return Err(syn::Error::new(
             input.span(),
-            "Tracker can only be derived for structs or enums",
-        )
-        .into_compile_error(),
-    }
-}
-
-fn derive_message_tracker_struct(
-    ident: syn::Ident,
-    opts: TincContainerOptions,
-    data: &syn::DataStruct,
-) -> TokenStream {
-    let TincContainerOptions {
-        crate_path,
-        tagged,
-        with_non_finite_values,
-    } = opts;
-    if tagged {
-        return syn::Error::new(ident.span(), "tagged can only be used on enums")
-            .into_compile_error();
-    }
-    if with_non_finite_values {
-        return syn::Error::new(
-            ident.span(),
-            "with_non_finite_values can only be used on floats",
-        )
-        .into_compile_error();
+            "only crate and tagged apply to a container",
+        ));
     }
 
-    let syn::Fields::Named(fields) = &data.fields else {
-        return syn::Error::new(
-            ident.span(),
-            "Tracker can only be derived for structs with named fields",
-        )
-        .into_compile_error();
-    };
-
+    let crate_path = opts
+        .crate_path
+        .clone()
+        .unwrap_or_else(|| syn::parse_quote!(::tinc));
+    let ident = &input.ident;
     let tracker_ident = syn::Ident::new(&format!("{ident}Tracker"), ident.span());
 
-    let struct_fields = fields
-        .named
-        .iter()
-        .map(|f| {
-            let field_ident = f.ident.as_ref().expect("field must have an identifier");
-            let ty = &f.ty;
-
-            let TincFieldOptions {
-                enum_path,
-                oneof,
-                with_non_finite_values,
-            } = TincFieldOptions::from_attributes(&f.attrs)?;
-
-            if enum_path.is_some() && (oneof || with_non_finite_values) {
+    let (definition, allow_duplicates, tracker) = match &input.data {
+        syn::Data::Struct(data) => {
+            if opts.tagged {
                 return Err(syn::Error::new(
-                    f.span(),
-                    "enum cannot be set with oneof or with_non_finite_values",
-                ));
-            }
-            if oneof && with_non_finite_values {
-                return Err(syn::Error::new(
-                    f.span(),
-                    "oneof cannot be set with with_non_finite_values",
+                    ident.span(),
+                    "tagged can only be used on enums",
                 ));
             }
 
-            let ty = match enum_path {
-                Some(enum_path) => {
-                    quote! { <#ty as #crate_path::__private::EnumHelper>::Target<#enum_path> }
-                }
-                None if oneof => quote! { <#ty as #crate_path::__private::OneOfHelper>::Target },
-                None if with_non_finite_values => {
-                    quote! { <#ty as #crate_path::__private::FloatWithNonFinDesHelper>::Target }
-                }
-                None => quote! { #ty },
-            };
-
-            Ok(quote! {
-                pub #field_ident: Option<<#ty as #crate_path::__private::TrackerFor>::Tracker>
-            })
-        })
-        .collect::<syn::Result<Vec<_>>>();
-
-    let struct_fields = match struct_fields {
-        Ok(fields) => fields,
-        Err(e) => return e.to_compile_error(),
-    };
-
-    quote! {
-        #[allow(clippy::all, dead_code, unused_imports, unused_variables, unused_parens)]
-        const _: () = {
-            #[derive(Debug, Default)]
-            pub struct #tracker_ident {
-                #(#struct_fields),*
-            }
-
-            impl #crate_path::__private::Tracker for #tracker_ident {
-                type Target = #ident;
-
-                #[inline(always)]
-                fn allow_duplicates(&self) -> bool {
-                    true
-                }
-            }
-
-            impl #crate_path::__private::TrackerFor for #ident {
-                type Tracker = #crate_path::__private::StructTracker<#tracker_ident>;
-            }
-        };
-    }
-}
-
-fn derive_message_tracker_enum(
-    ident: syn::Ident,
-    opts: TincContainerOptions,
-    data: &syn::DataEnum,
-) -> TokenStream {
-    let TincContainerOptions {
-        crate_path,
-        tagged,
-        with_non_finite_values,
-    } = opts;
-    let tracker_ident = syn::Ident::new(&format!("{ident}Tracker"), ident.span());
-
-    if with_non_finite_values {
-        return syn::Error::new(
-            ident.span(),
-            "with_non_finite_values can only be used on floats",
-        )
-        .into_compile_error();
-    }
-
-    let variants = data
-        .variants
-        .iter()
-        .map(|v| {
-            let variant_ident = &v.ident;
-            let syn::Fields::Unnamed(unnamed) = &v.fields else {
+            let syn::Fields::Named(fields) = &data.fields else {
                 return Err(syn::Error::new(
-                    v.span(),
-                    "Tracker can only be derived for enums with unnamed variants",
+                    ident.span(),
+                    "Tracker can only be derived for structs with named fields",
                 ));
             };
 
-            if unnamed.unnamed.len() != 1 {
-                return Err(syn::Error::new(
-                    v.span(),
-                    "Tracker can only be derived for enums with a single field variants",
-                ));
-            }
+            let fields = fields
+                .named
+                .iter()
+                .map(|field| {
+                    let name = &field.ident;
+                    let tracker = Options::parse(&field.attrs)?.field_tracker(
+                        field.span(),
+                        &crate_path,
+                        &field.ty,
+                    )?;
+                    Ok(quote!(pub #name: Option<#tracker>))
+                })
+                .collect::<syn::Result<Vec<_>>>()?;
 
-            let field = &unnamed.unnamed[0];
-            let ty = &field.ty;
-
-            let TincFieldOptions {
-                enum_path,
-                oneof,
-                with_non_finite_values,
-            } = TincFieldOptions::from_attributes(v.attrs.iter().chain(field.attrs.iter()))?;
-
-            if oneof {
-                return Err(syn::Error::new(
-                    v.span(),
-                    "oneof can only be used on struct fields, not on enum variants",
-                ));
-            }
-
-            let ty = match enum_path {
-                Some(enum_path) => quote! {
-                    <#ty as #crate_path::__private::EnumHelper>::Target<#enum_path>
-                },
-                None if with_non_finite_values => quote! {
-                    <#ty as #crate_path::__private::FloatWithNonFinDesHelper>::Target
-                },
-                None => quote! {
-                    #ty
-                },
-            };
-
-            Ok((
-                quote! {
-                    #variant_ident(<#ty as #crate_path::__private::TrackerFor>::Tracker)
-                },
-                quote! {
-                    #variant_ident
-                },
-            ))
-        })
-        .collect::<syn::Result<(Vec<_>, Vec<_>)>>();
-
-    let (variants, variant_idents) = match variants {
-        Ok(variants) => variants,
-        Err(e) => return e.to_compile_error(),
-    };
-
-    let tracker = if tagged {
-        quote! {
-            #crate_path::__private::TaggedOneOfTracker<#tracker_ident>
+            (
+                quote!(#[derive(Debug, Default)] pub struct #tracker_ident { #(#fields),* }),
+                quote!(true),
+                quote!(#crate_path::__private::StructTracker<#tracker_ident>),
+            )
         }
-    } else {
-        quote! {
-            #crate_path::__private::OneOfTracker<#tracker_ident>
-        }
-    };
+        syn::Data::Enum(data) => {
+            let variants = data
+                .variants
+                .iter()
+                .map(|variant| {
+                    let syn::Fields::Unnamed(fields) = &variant.fields else {
+                        return Err(syn::Error::new(
+                            variant.span(),
+                            "Tracker variants need one unnamed field",
+                        ));
+                    };
 
-    quote! {
-        #[allow(clippy::all, dead_code, unused_imports, unused_variables, unused_parens)]
-        const _: () = {
-            #[derive(std::fmt::Debug)]
-            pub enum #tracker_ident {
-                #(#variants),*
-            }
+                    let [field] = fields.unnamed.iter().collect::<Vec<_>>()[..] else {
+                        return Err(syn::Error::new(
+                            variant.span(),
+                            "Tracker variants need one unnamed field",
+                        ));
+                    };
 
-            impl #crate_path::__private::Tracker for #tracker_ident {
-                type Target = #ident;
+                    let opts = Options::parse(variant.attrs.iter().chain(&field.attrs))?;
 
-                #[inline(always)]
-                fn allow_duplicates(&self) -> bool {
-                    match self {
-                        #(Self::#variant_idents(v) => v.allow_duplicates()),*
+                    if opts.oneof {
+                        return Err(syn::Error::new(
+                            variant.span(),
+                            "oneof can only be used on struct fields",
+                        ));
                     }
+
+                    let name = &variant.ident;
+                    let tracker = opts.field_tracker(variant.span(), &crate_path, &field.ty)?;
+
+                    Ok((quote!(#name(#tracker)), name))
+                })
+                .collect::<syn::Result<Vec<_>>>()?;
+
+            let (variants, names): (Vec<_>, Vec<_>) = variants.into_iter().unzip();
+            let tracker = if opts.tagged {
+                quote!(#crate_path::__private::TaggedOneOfTracker<#tracker_ident>)
+            } else {
+                quote!(#crate_path::__private::OneOfTracker<#tracker_ident>)
+            };
+
+            (
+                quote!(#[derive(Debug)] pub enum #tracker_ident { #(#variants),* }),
+                quote!(match self { #(Self::#names(v) => v.allow_duplicates()),* }),
+                tracker,
+            )
+        }
+        syn::Data::Union(_) => {
+            return Err(syn::Error::new(
+                input.span(),
+                "Tracker can only be derived for structs or enums",
+            ));
+        }
+    };
+
+    Ok(quote! {
+        #[allow(clippy::all, dead_code, unused_imports, unused_variables, unused_parens)]
+        const _: () = {
+            #definition
+
+            impl #crate_path::__private::Tracker for #tracker_ident {
+                type Target = #ident;
+
+                #[inline(always)]
+                fn allow_duplicates(&self) -> bool {
+                    #allow_duplicates
                 }
             }
 
@@ -371,5 +213,5 @@ fn derive_message_tracker_enum(
                 type Tracker = #tracker;
             }
         };
-    }
+    })
 }

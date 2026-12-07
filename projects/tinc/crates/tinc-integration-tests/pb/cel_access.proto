@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package cel_access;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "tinc/annotations.proto";
+
+message Inner {
+  option (tinc.message).generate = true;
+
+  oneof choice {
+    string name = 1;
+    int32 number = 2;
+  }
+}
+
+// CEL reads the variants of a oneof on the message itself and on a nested message.
+message OneofAccess {
+  option (tinc.message).generate = true;
+  option (tinc.message).cel = {
+    message: "label must be at least 3 long, got {input.pick.label}"
+    expression: "input.pick.label.size() >= 3"
+  };
+
+  oneof pick {
+    string label = 1;
+    int32 count = 2;
+  }
+
+  Inner inner = 3 [(tinc.field).constraint = {
+    cel: {
+      message: "inner number must be positive"
+      expression: "input.choice.number > 0"
+    }
+  }];
+}
+
+// CEL expressions on fields of the well-known types.
+message WellKnownCel {
+  option (tinc.message).generate = true;
+
+  google.protobuf.Timestamp at = 1 [(tinc.field).constraint = {
+    cel: {
+      message: "at must be in 2025, got {input}"
+      expression: "input.string().startsWith('2025') && input.bool()"
+    }
+  }];
+
+  google.protobuf.Duration wait = 2 [(tinc.field).constraint = {
+    cel: {
+      message: "wait must be 1.5 seconds"
+      expression: "input == 1.5"
+    }
+  }];
+
+  google.protobuf.Struct meta = 3 [(tinc.field).constraint = {
+    cel: {
+      message: "meta must name troy"
+      expression: "'name' in input && input.name == 'troy' && input.all(k, k.size() > 2)"
+    }
+  }];
+
+  google.protobuf.Value value = 4 [(tinc.field).constraint = {
+    cel: {
+      message: "value must be hi"
+      expression: "input == 'hi'"
+    }
+  }];
+
+  google.protobuf.ListValue list = 5 [(tinc.field).constraint = {
+    cel: {
+      message: "list must hold true and one other item"
+      expression: "input.size() == 2 && input.exists(v, v == true) && input[1] == 2.0"
+    }
+  }];
+}

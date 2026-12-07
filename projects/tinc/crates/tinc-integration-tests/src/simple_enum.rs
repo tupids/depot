@@ -29,12 +29,7 @@ fn test_simple_enum() {
         TincValidate::validate(&message, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     Simple {
         value: One,
@@ -55,27 +50,23 @@ fn test_simple_enum() {
     StructTracker(
         SimpleTracker {
             value: Some(
-                EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnum>,
+                LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnum>>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnum>,
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnum>,
-                    ],
-                ),
+                [
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnum>>,
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnum>>,
+                ],
             ),
             map: Some(
                 {
-                    "key1": EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnum>,
-                    "key2": EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnum>,
+                    "key1": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnum>>,
+                    "key2": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnum>>,
                 },
             ),
             optional: Some(
-                OptionalTracker(
-                    Some(
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnum>,
-                    ),
+                Some(
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnum>>,
                 ),
             ),
         },
@@ -122,12 +113,7 @@ fn test_simple_enum_renamed() {
         TincValidate::validate(&message, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     SimpleRenamed {
         value: One,
@@ -148,27 +134,23 @@ fn test_simple_enum_renamed() {
     StructTracker(
         SimpleRenamedTracker {
             value: Some(
-                EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>,
+                LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>,
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>,
-                    ],
-                ),
+                [
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>>,
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>>,
+                ],
             ),
             map: Some(
                 {
-                    "key1": EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>,
-                    "key2": EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>,
+                    "key1": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>>,
+                    "key2": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>>,
                 },
             ),
             optional: Some(
-                OptionalTracker(
-                    Some(
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>,
-                    ),
+                Some(
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>>,
                 ),
             ),
         },
@@ -192,11 +174,7 @@ fn test_simple_enum_renamed() {
 
 #[test]
 fn test_simple_enum_repr() {
-    let mut message = pb::SimpleRepr::default();
-    let mut tracker = <pb::SimpleRepr as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, tracker) = crate::deserialize::<pb::SimpleRepr>(
         r#"{
         "value": 1,
         "values": [1, 2],
@@ -208,17 +186,7 @@ fn test_simple_enum_repr() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     SimpleRepr {
         value: One,
@@ -239,27 +207,23 @@ fn test_simple_enum_repr() {
     StructTracker(
         SimpleReprTracker {
             value: Some(
-                EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>,
+                LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>>,
             ),
             values: Some(
-                RepeatedVecTracker(
-                    [
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>,
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>,
-                    ],
-                ),
+                [
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>>,
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>>,
+                ],
             ),
             map: Some(
                 {
-                    "key1": EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>,
-                    "key2": EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>,
+                    "key1": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>>,
+                    "key2": LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>>,
                 },
             ),
             optional: Some(
-                OptionalTracker(
-                    Some(
-                        EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>,
-                    ),
+                Some(
+                    LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>>,
                 ),
             ),
         },
@@ -333,11 +297,11 @@ fn test_simple_enum_invalid() {
         optional: None,
     }
     ");
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         SimpleTracker {
             value: Some(
-                EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnum>,
+                LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnum>>,
             ),
             values: None,
             map: None,
@@ -408,11 +372,11 @@ fn test_simple_enum_renamed_invalid() {
         optional: None,
     }
     ");
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         SimpleRenamedTracker {
             value: Some(
-                EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>,
+                LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRenamed>>,
             ),
             values: None,
             map: None,
@@ -482,11 +446,11 @@ fn test_simple_enum_repr_invalid() {
         optional: None,
     }
     ");
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         SimpleReprTracker {
             value: Some(
-                EnumTracker<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>,
+                LeafTracker<tinc::__private::leaf::Enum<tinc_integration_tests::simple_enum::pb::SimpleEnumRepr>>,
             ),
             values: None,
             map: None,

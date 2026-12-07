@@ -108,7 +108,7 @@
 //!
 //! ```json
 //! {
-//!   "code": 3,
+//!   "code": "400",
 //!   "details": {
 //!     "request": {
 //!       "violations": [
@@ -156,7 +156,7 @@
 //!
 //! ```json
 //! {
-//!   "code": 3,
+//!   "code": "400",
 //!   "details": {
 //!     "request": {
 //!       "violations": [
@@ -227,14 +227,10 @@
 
 #[doc(hidden)]
 pub mod reexports {
-    #[cfg(feature = "tonic")]
-    pub use tonic;
     pub use {
-        axum, bytes, chrono, http, linkme, mediatype, regex, serde, serde_derive, serde_json,
-        serde_repr,
+        axum, bytes, chrono, http, mediatype, prost, prost_types, regex, serde, serde_derive,
+        serde_json, serde_repr, tonic, tonic_prost,
     };
-    #[cfg(feature = "prost")]
-    pub use {prost, prost_types, tonic_prost};
 }
 
 #[doc(hidden)]

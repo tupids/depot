@@ -2,13 +2,13 @@ use std::collections::BTreeMap;
 use std::fmt::Write;
 use std::sync::Arc;
 
+use crate::pb::http_endpoint_options;
 use indexmap::IndexMap;
-use tinc_pb_prost::http_endpoint_options;
 
+use crate::ExternPaths;
 use crate::codegen::cel::{CelExpression, CelExpressions};
 use crate::codegen::utils::{field_ident_from_str, get_common_import_path, type_ident_from_str};
 use crate::path_set::PathSet;
-use crate::{ExternPaths, Mode};
 
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) enum ProtoType {
@@ -60,7 +60,6 @@ pub(crate) enum ProtoWellKnownType {
 }
 
 impl ProtoValueType {
-    #[cfg(feature = "prost")]
     pub(crate) fn from_pb(ty: &prost_reflect::Kind) -> Self {
         match ty {
             prost_reflect::Kind::Double => ProtoValueType::Double,
@@ -71,10 +70,10 @@ impl ProtoValueType {
             prost_reflect::Kind::Uint64 => ProtoValueType::UInt64,
             prost_reflect::Kind::Sint32 => ProtoValueType::Int32,
             prost_reflect::Kind::Sint64 => ProtoValueType::Int64,
-            prost_reflect::Kind::Fixed32 => ProtoValueType::Float,
-            prost_reflect::Kind::Fixed64 => ProtoValueType::Double,
-            prost_reflect::Kind::Sfixed32 => ProtoValueType::Float,
-            prost_reflect::Kind::Sfixed64 => ProtoValueType::Double,
+            prost_reflect::Kind::Fixed32 => ProtoValueType::UInt32,
+            prost_reflect::Kind::Fixed64 => ProtoValueType::UInt64,
+            prost_reflect::Kind::Sfixed32 => ProtoValueType::Int32,
+            prost_reflect::Kind::Sfixed64 => ProtoValueType::Int64,
             prost_reflect::Kind::Bool => ProtoValueType::Bool,
             prost_reflect::Kind::String => ProtoValueType::String,
             prost_reflect::Kind::Bytes => ProtoValueType::Bytes,
@@ -243,12 +242,12 @@ pub(crate) enum ProtoVisibility {
 }
 
 impl ProtoVisibility {
-    pub(crate) fn from_pb(visibility: tinc_pb_prost::Visibility) -> Self {
+    pub(crate) fn from_pb(visibility: crate::pb::Visibility) -> Self {
         match visibility {
-            tinc_pb_prost::Visibility::Skip => ProtoVisibility::Skip,
-            tinc_pb_prost::Visibility::InputOnly => ProtoVisibility::InputOnly,
-            tinc_pb_prost::Visibility::OutputOnly => ProtoVisibility::OutputOnly,
-            tinc_pb_prost::Visibility::Unspecified => ProtoVisibility::Default,
+            crate::pb::Visibility::Skip => ProtoVisibility::Skip,
+            crate::pb::Visibility::InputOnly => ProtoVisibility::InputOnly,
+            crate::pb::Visibility::OutputOnly => ProtoVisibility::OutputOnly,
+            crate::pb::Visibility::Unspecified => ProtoVisibility::Default,
         }
     }
 
@@ -318,6 +317,7 @@ impl ProtoPath {
     pub(crate) fn trim_last_segment(&self) -> &str {
         // remove the last .<segment> from the path
         let (item, _) = self.0.rsplit_once('.').unwrap_or_default();
+
         item
     }
 }
@@ -426,6 +426,7 @@ impl Comments {
 impl std::fmt::Display for Comments {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let mut newline = false;
+
         if let Some(leading) = self.leading.as_ref() {
             leading.trim().fmt(f)?;
             newline = true;
@@ -435,6 +436,7 @@ impl std::fmt::Display for Comments {
             if newline {
                 f.write_char('\n')?;
             }
+
             newline = true;
             detached.trim().fmt(f)?;
         }
@@ -443,6 +445,7 @@ impl std::fmt::Display for Comments {
             if newline {
                 f.write_char('\n')?;
             }
+
             detached.trim().fmt(f)?;
         }
 
@@ -464,22 +467,16 @@ pub(crate) struct ProtoTypeRegistry {
     services: BTreeMap<ProtoPath, ProtoService>,
     extern_paths: ExternPaths,
     floats_with_non_finite_vals: PathSet,
-    _mode: Mode,
 }
 
 impl ProtoTypeRegistry {
-    pub(crate) fn new(
-        mode: Mode,
-        extern_paths: ExternPaths,
-        floats_with_non_finite_vals: PathSet,
-    ) -> Self {
+    pub(crate) fn new(extern_paths: ExternPaths, floats_with_non_finite_vals: PathSet) -> Self {
         Self {
             messages: BTreeMap::new(),
             enums: BTreeMap::new(),
             services: BTreeMap::new(),
             extern_paths,
             floats_with_non_finite_vals,
-            _mode: mode,
         }
     }
 
@@ -533,4 +530,9 @@ impl ProtoTypeRegistry {
     pub(crate) fn support_non_finite_vals(&self, path: &ProtoPath) -> bool {
         self.floats_with_non_finite_vals.contains(path)
     }
+}
+
+#[cfg(test)]
+pub(crate) fn test_registry() -> ProtoTypeRegistry {
+    ProtoTypeRegistry::new(ExternPaths::new(), PathSet::default())
 }

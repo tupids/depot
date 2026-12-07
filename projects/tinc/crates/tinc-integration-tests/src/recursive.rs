@@ -1,5 +1,3 @@
-use tinc::__private::{TincValidate, TrackerFor, TrackerSharedState, deserialize_tracker_target};
-
 mod pb {
     #![allow(clippy::all)]
     tinc::include_proto!("recursive");
@@ -7,11 +5,7 @@ mod pb {
 
 #[test]
 fn test_recursive() {
-    let mut message = pb::RecursiveMessage::default();
-    let mut tracker = <pb::RecursiveMessage as TrackerFor>::Tracker::default();
-    let mut state = TrackerSharedState::default();
-
-    let mut de = serde_json::Deserializer::from_str(
+    let (state, message, tracker) = crate::deserialize::<pb::RecursiveMessage>(
         r#"{
         "anothers": [
             {
@@ -39,17 +33,7 @@ fn test_recursive() {
     }"#,
     );
 
-    deserialize_tracker_target(&mut state, &mut de, &mut tracker, &mut message).unwrap();
-    state.in_scope(|| {
-        TincValidate::validate(&message, Some(&tracker)).unwrap();
-    });
-
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     RecursiveMessage {
         anothers: [
@@ -83,76 +67,56 @@ fn test_recursive() {
     StructTracker(
         RecursiveMessageTracker {
             anothers: Some(
-                RepeatedVecTracker(
-                    [
-                        StructTracker(
-                            AnotherMessageTracker {
-                                another: Some(
-                                    OptionalTracker(
-                                        None,
-                                    ),
-                                ),
-                                nested: Some(
-                                    OptionalTracker(
-                                        None,
-                                    ),
-                                ),
-                            },
-                        ),
-                    ],
-                ),
+                [
+                    StructTracker(
+                        AnotherMessageTracker {
+                            another: Some(
+                                None,
+                            ),
+                            nested: Some(
+                                None,
+                            ),
+                        },
+                    ),
+                ],
             ),
             another_optional: Some(
-                OptionalTracker(
-                    None,
-                ),
+                None,
             ),
             another_map: Some(
                 {
                     "key1": StructTracker(
                         AnotherMessageTracker {
                             another: Some(
-                                OptionalTracker(
-                                    None,
-                                ),
+                                None,
                             ),
                             nested: Some(
-                                OptionalTracker(
-                                    None,
-                                ),
+                                None,
                             ),
                         },
                     ),
                     "key2": StructTracker(
                         AnotherMessageTracker {
                             another: Some(
-                                OptionalTracker(
-                                    None,
-                                ),
+                                None,
                             ),
                             nested: Some(
-                                OptionalTracker(
-                                    Some(
-                                        StructTracker(
-                                            RecursiveMessageTracker {
-                                                anothers: Some(
-                                                    RepeatedVecTracker(
-                                                        [],
-                                                    ),
-                                                ),
-                                                another_optional: Some(
-                                                    OptionalTracker(
-                                                        None,
-                                                    ),
-                                                ),
-                                                another_map: Some(
-                                                    {},
-                                                ),
-                                                depth: Some(
-                                                    PrimitiveTracker<i32>,
-                                                ),
-                                            },
-                                        ),
+                                Some(
+                                    StructTracker(
+                                        RecursiveMessageTracker {
+                                            anothers: Some(
+                                                [],
+                                            ),
+                                            another_optional: Some(
+                                                None,
+                                            ),
+                                            another_map: Some(
+                                                {},
+                                            ),
+                                            depth: Some(
+                                                LeafTracker<i32>,
+                                            ),
+                                        },
                                     ),
                                 ),
                             ),
@@ -161,7 +125,7 @@ fn test_recursive() {
                 },
             ),
             depth: Some(
-                PrimitiveTracker<i32>,
+                LeafTracker<i32>,
             ),
         },
     )

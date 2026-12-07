@@ -45,12 +45,7 @@ fn test_well_known() {
         TincValidate::validate(&message, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     WellKnownMessage {
         empty: Some(
@@ -185,53 +180,41 @@ fn test_well_known() {
         ],
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         WellKnownMessageTracker {
             empty: Some(
-                OptionalTracker(
-                    Some(
-                        WellKnownTracker<()>,
-                    ),
+                Some(
+                    LeafTracker<()>,
                 ),
             ),
             struct: Some(
-                OptionalTracker(
-                    Some(
-                        WellKnownTracker<prost_types::protobuf::Struct>,
-                    ),
+                Some(
+                    LeafTracker<prost_types::protobuf::Struct>,
                 ),
             ),
             timestamp: Some(
-                OptionalTracker(
-                    Some(
-                        WellKnownTracker<prost_types::protobuf::Timestamp>,
-                    ),
+                Some(
+                    LeafTracker<prost_types::protobuf::Timestamp>,
                 ),
             ),
             duration: Some(
-                OptionalTracker(
-                    Some(
-                        WellKnownTracker<prost_types::protobuf::Duration>,
-                    ),
+                Some(
+                    LeafTracker<prost_types::protobuf::Duration>,
                 ),
             ),
             value: Some(
-                OptionalTracker(
-                    Some(
-                        WellKnownTracker<prost_types::protobuf::Value>,
-                    ),
+                Some(
+                    LeafTracker<prost_types::protobuf::Value>,
                 ),
             ),
             list_value: Some(
-                OptionalTracker(
-                    Some(
-                        WellKnownTracker<prost_types::protobuf::ListValue>,
-                    ),
+                Some(
+                    LeafTracker<prost_types::protobuf::ListValue>,
                 ),
             ),
             bytes_value: Some(
-                BytesTracker<alloc::vec::Vec<u8>>,
+                LeafTracker<alloc::vec::Vec<u8>>,
             ),
         },
     )
@@ -764,56 +747,56 @@ fn test_well_known_map() {
         WellKnownMapMessageTracker {
             empty: Some(
                 {
-                    "null": WellKnownTracker<()>,
-                    "empty_map": WellKnownTracker<()>,
-                    "empty_array": WellKnownTracker<()>,
-                    "empty_string": WellKnownTracker<()>,
-                    "non_empty_string": WellKnownTracker<()>,
-                    "non_empty_array": WellKnownTracker<()>,
-                    "non_empty_map": WellKnownTracker<()>,
+                    "null": LeafTracker<()>,
+                    "empty_map": LeafTracker<()>,
+                    "empty_array": LeafTracker<()>,
+                    "empty_string": LeafTracker<()>,
+                    "non_empty_string": LeafTracker<()>,
+                    "non_empty_array": LeafTracker<()>,
+                    "non_empty_map": LeafTracker<()>,
                 },
             ),
             struct: Some(
                 {
-                    "first": WellKnownTracker<prost_types::protobuf::Struct>,
-                    "second": WellKnownTracker<prost_types::protobuf::Struct>,
+                    "first": LeafTracker<prost_types::protobuf::Struct>,
+                    "second": LeafTracker<prost_types::protobuf::Struct>,
                 },
             ),
             timestamp: Some(
                 {
-                    "first": WellKnownTracker<prost_types::protobuf::Timestamp>,
-                    "second": WellKnownTracker<prost_types::protobuf::Timestamp>,
+                    "first": LeafTracker<prost_types::protobuf::Timestamp>,
+                    "second": LeafTracker<prost_types::protobuf::Timestamp>,
                 },
             ),
             duration: Some(
                 {
-                    "first": WellKnownTracker<prost_types::protobuf::Duration>,
-                    "second": WellKnownTracker<prost_types::protobuf::Duration>,
-                    "third": WellKnownTracker<prost_types::protobuf::Duration>,
+                    "first": LeafTracker<prost_types::protobuf::Duration>,
+                    "second": LeafTracker<prost_types::protobuf::Duration>,
+                    "third": LeafTracker<prost_types::protobuf::Duration>,
                 },
             ),
             value: Some(
                 {
-                    "first": WellKnownTracker<prost_types::protobuf::Value>,
-                    "second": WellKnownTracker<prost_types::protobuf::Value>,
-                    "third": WellKnownTracker<prost_types::protobuf::Value>,
-                    "fourth": WellKnownTracker<prost_types::protobuf::Value>,
-                    "fifth": WellKnownTracker<prost_types::protobuf::Value>,
+                    "first": LeafTracker<prost_types::protobuf::Value>,
+                    "second": LeafTracker<prost_types::protobuf::Value>,
+                    "third": LeafTracker<prost_types::protobuf::Value>,
+                    "fourth": LeafTracker<prost_types::protobuf::Value>,
+                    "fifth": LeafTracker<prost_types::protobuf::Value>,
                 },
             ),
             list_value: Some(
                 {
-                    "first": WellKnownTracker<prost_types::protobuf::ListValue>,
-                    "second": WellKnownTracker<prost_types::protobuf::ListValue>,
+                    "first": LeafTracker<prost_types::protobuf::ListValue>,
+                    "second": LeafTracker<prost_types::protobuf::ListValue>,
                 },
             ),
             bytes_value: Some(
                 {
-                    "one": BytesTracker<alloc::vec::Vec<u8>>,
-                    "two": BytesTracker<alloc::vec::Vec<u8>>,
-                    "three": BytesTracker<alloc::vec::Vec<u8>>,
-                    "four": BytesTracker<alloc::vec::Vec<u8>>,
-                    "invalid": BytesTracker<alloc::vec::Vec<u8>>,
+                    "one": LeafTracker<alloc::vec::Vec<u8>>,
+                    "two": LeafTracker<alloc::vec::Vec<u8>>,
+                    "three": LeafTracker<alloc::vec::Vec<u8>>,
+                    "four": LeafTracker<alloc::vec::Vec<u8>>,
+                    "invalid": LeafTracker<alloc::vec::Vec<u8>>,
                 },
             ),
         },
@@ -957,12 +940,7 @@ fn test_well_known_repeated() {
         TincValidate::validate(&message, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r#"
     WellKnownRepeatedMessage {
         empty: [
@@ -1342,72 +1320,58 @@ fn test_well_known_repeated() {
         ],
     }
     "#);
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         WellKnownRepeatedMessageTracker {
             empty: Some(
-                RepeatedVecTracker(
-                    [
-                        WellKnownTracker<()>,
-                        WellKnownTracker<()>,
-                        WellKnownTracker<()>,
-                        WellKnownTracker<()>,
-                    ],
-                ),
+                [
+                    LeafTracker<()>,
+                    LeafTracker<()>,
+                    LeafTracker<()>,
+                    LeafTracker<()>,
+                ],
             ),
             struct: Some(
-                RepeatedVecTracker(
-                    [
-                        WellKnownTracker<prost_types::protobuf::Struct>,
-                        WellKnownTracker<prost_types::protobuf::Struct>,
-                    ],
-                ),
+                [
+                    LeafTracker<prost_types::protobuf::Struct>,
+                    LeafTracker<prost_types::protobuf::Struct>,
+                ],
             ),
             timestamp: Some(
-                RepeatedVecTracker(
-                    [
-                        WellKnownTracker<prost_types::protobuf::Timestamp>,
-                        WellKnownTracker<prost_types::protobuf::Timestamp>,
-                    ],
-                ),
+                [
+                    LeafTracker<prost_types::protobuf::Timestamp>,
+                    LeafTracker<prost_types::protobuf::Timestamp>,
+                ],
             ),
             duration: Some(
-                RepeatedVecTracker(
-                    [
-                        WellKnownTracker<prost_types::protobuf::Duration>,
-                        WellKnownTracker<prost_types::protobuf::Duration>,
-                        WellKnownTracker<prost_types::protobuf::Duration>,
-                    ],
-                ),
+                [
+                    LeafTracker<prost_types::protobuf::Duration>,
+                    LeafTracker<prost_types::protobuf::Duration>,
+                    LeafTracker<prost_types::protobuf::Duration>,
+                ],
             ),
             value: Some(
-                RepeatedVecTracker(
-                    [
-                        WellKnownTracker<prost_types::protobuf::Value>,
-                        WellKnownTracker<prost_types::protobuf::Value>,
-                        WellKnownTracker<prost_types::protobuf::Value>,
-                        WellKnownTracker<prost_types::protobuf::Value>,
-                        WellKnownTracker<prost_types::protobuf::Value>,
-                    ],
-                ),
+                [
+                    LeafTracker<prost_types::protobuf::Value>,
+                    LeafTracker<prost_types::protobuf::Value>,
+                    LeafTracker<prost_types::protobuf::Value>,
+                    LeafTracker<prost_types::protobuf::Value>,
+                    LeafTracker<prost_types::protobuf::Value>,
+                ],
             ),
             list_value: Some(
-                RepeatedVecTracker(
-                    [
-                        WellKnownTracker<prost_types::protobuf::ListValue>,
-                        WellKnownTracker<prost_types::protobuf::ListValue>,
-                    ],
-                ),
+                [
+                    LeafTracker<prost_types::protobuf::ListValue>,
+                    LeafTracker<prost_types::protobuf::ListValue>,
+                ],
             ),
             bytes_value: Some(
-                RepeatedVecTracker(
-                    [
-                        BytesTracker<alloc::vec::Vec<u8>>,
-                        BytesTracker<alloc::vec::Vec<u8>>,
-                        BytesTracker<alloc::vec::Vec<u8>>,
-                        BytesTracker<alloc::vec::Vec<u8>>,
-                    ],
-                ),
+                [
+                    LeafTracker<alloc::vec::Vec<u8>>,
+                    LeafTracker<alloc::vec::Vec<u8>>,
+                    LeafTracker<alloc::vec::Vec<u8>>,
+                    LeafTracker<alloc::vec::Vec<u8>>,
+                ],
             ),
         },
     )
@@ -1498,12 +1462,7 @@ fn test_well_known_one_of() {
         TincValidate::validate(&message, Some(&tracker)).unwrap();
     });
 
-    insta::assert_debug_snapshot!(state, @r"
-    TrackerSharedState {
-        fail_fast: false,
-        errors: [],
-    }
-    ");
+    assert!(state.errors.is_empty(), "{state:#?}");
     insta::assert_debug_snapshot!(message, @r"
     WellKnownOneOfMessage {
         well_known: Some(
@@ -1519,14 +1478,14 @@ fn test_well_known_one_of() {
         ),
     }
     ");
-    insta::assert_debug_snapshot!(tracker, @r"
+    insta::assert_debug_snapshot!(tracker, @"
     StructTracker(
         WellKnownOneOfMessageTracker {
             well_known: Some(
                 OneOfTracker(
                     Some(
                         Value(
-                            WellKnownTracker<prost_types::protobuf::Value>,
+                            LeafTracker<prost_types::protobuf::Value>,
                         ),
                     ),
                 ),

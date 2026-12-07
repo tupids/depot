@@ -21,7 +21,6 @@ The code generator for [`tinc`](https://crates.io/crates/tinc).
 
 ### Feature flags
 
-* **`prost`** *(enabled by default)* —  Enables prost codegen
 * **`docs`** —  Enables documentation of feature flags
 
 ### Usage
@@ -30,7 +29,7 @@ In your `build.rs`:
 
 ````rust,no_run
 fn main() {
-    tinc_build::Config::prost()
+    tinc_build::Config::new()
         .compile_protos(&["proto/test.proto"], &["proto"])
         .unwrap();
 }

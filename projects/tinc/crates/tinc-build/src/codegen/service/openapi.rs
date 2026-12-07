@@ -8,12 +8,12 @@ use proc_macro2::TokenStream;
 use quote::quote;
 use tinc_cel::{CelValue, NumberTy};
 
-use crate::codegen::cel::compiler::{CompiledExpr, Compiler, CompilerTarget, ConstantCompiledExpr};
-use crate::codegen::cel::{CelExpression, CelExpressions, functions};
+use crate::codegen::cel::compiler::{CompiledExpr, Compiler};
+use crate::codegen::cel::{CelExpression, CelExpressions};
 use crate::codegen::utils::field_ident_from_str;
 use crate::types::{
     ProtoModifiedValueType, ProtoPath, ProtoType, ProtoTypeRegistry, ProtoValueType,
-    ProtoWellKnownType,
+    ProtoVisibility, ProtoWellKnownType,
 };
 
 fn cel_to_json(
@@ -81,9 +81,10 @@ fn cel_to_json(
 fn parse_resolve(compiler: &Compiler, expr: &str) -> anyhow::Result<CelValue<'static>> {
     let expr = cel_parser::parse(expr).context("parse")?;
     let resolved = compiler.resolve(&expr).context("resolve")?;
+
     match resolved {
-        CompiledExpr::Constant(ConstantCompiledExpr { value }) => Ok(value),
-        CompiledExpr::Runtime(_) => anyhow::bail!("expression needs runtime evaluation"),
+        CompiledExpr::Constant(value) => Ok(value),
+        CompiledExpr::Runtime { .. } => anyhow::bail!("expression needs runtime evaluation"),
     }
 }
 
@@ -92,20 +93,21 @@ fn handle_expr(
     ty: &ProtoType,
     expr: &CelExpression,
 ) -> anyhow::Result<Vec<Schema>> {
-    ctx.set_target(CompilerTarget::Serde);
-
+    ctx.set_serde_target();
     if let Some(this) = expr.this.clone() {
         ctx.add_variable("this", CompiledExpr::constant(this));
     }
 
-    if let Some(ProtoValueType::Enum(path)) = ty.value_type() {
-        ctx.register_function(functions::Enum(Some(path.clone())));
+    if let Some(ty) = ty.value_type() {
+        ctx.hint_enum(ty);
     }
 
     let mut schemas = Vec::new();
+
     for schema in &expr.jsonschemas {
         let value = parse_resolve(&ctx, schema)?;
         let value = cel_to_json(&value, ctx.registry())?;
+
         if !value.is_null() {
             schemas.push(serde_json::from_value(value).context("bad openapi schema")?);
         }
@@ -120,20 +122,56 @@ enum ExcludePaths {
     Child(BTreeMap<String, ExcludePaths>),
 }
 
+/// The paths that other parts of the request already fill, below `field`.
+fn exclude_paths<'a>(
+    used_paths: &'a BTreeMap<String, ExcludePaths>,
+    field: Option<&str>,
+) -> anyhow::Result<Option<&'a BTreeMap<String, ExcludePaths>>> {
+    let Some(field) = field else {
+        return Ok(Some(used_paths));
+    };
+
+    match used_paths.get(field) {
+        Some(ExcludePaths::Child(c)) => Ok(Some(c)),
+        Some(ExcludePaths::True) => anyhow::bail!("{field} is already used by another operation"),
+        None => Ok(None),
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 enum BytesEncoding {
     Base64,
     Binary,
 }
 
-#[derive(Debug, Clone, Copy)]
-pub(super) enum BodyMethod<'a> {
+/// The format of a request or response body. A binary body may name its accepted content type.
+#[derive(Debug, Clone)]
+pub(super) enum BodyMethod {
     Text,
     Json,
-    Binary(Option<&'a str>),
+    Binary(Option<String>),
 }
 
-impl BodyMethod<'_> {
+impl BodyMethod {
+    /// Binary bodies need a bytes field and text bodies a string field, neither nested.
+    fn ensure_field_type(&self, extract: &FieldExtract) -> anyhow::Result<()> {
+        let (expected, name) = match self {
+            BodyMethod::Json => return Ok(()),
+            BodyMethod::Binary(_) => (
+                ProtoValueType::Bytes,
+                "binary bodies must be on bytes fields.",
+            ),
+            BodyMethod::Text => (
+                ProtoValueType::String,
+                "text bodies must be on string fields.",
+            ),
+        };
+
+        anyhow::ensure!(extract.ty.value_type() == Some(&expected), "{name}");
+        anyhow::ensure!(!extract.ty.nested(), "bodies cannot be nested");
+        Ok(())
+    }
+
     fn bytes_encoding(&self) -> BytesEncoding {
         match self {
             BodyMethod::Binary(_) => BytesEncoding::Binary,
@@ -151,7 +189,7 @@ impl BodyMethod<'_> {
 
     fn content_type(&self) -> &str {
         match self {
-            BodyMethod::Binary(ct) => ct.unwrap_or(self.default_content_type()),
+            BodyMethod::Binary(ct) => ct.as_deref().unwrap_or(self.default_content_type()),
             _ => self.default_content_type(),
         }
     }
@@ -171,6 +209,15 @@ enum GenerateDirection {
     Output,
 }
 
+impl GenerateDirection {
+    fn includes(self, visibility: ProtoVisibility) -> bool {
+        match self {
+            Self::Input => visibility.has_input(),
+            Self::Output => visibility.has_output(),
+        }
+    }
+}
+
 struct FieldExtract {
     full_name: ProtoPath,
     tokens: proc_macro2::TokenStream,
@@ -179,126 +226,100 @@ struct FieldExtract {
     is_optional: bool,
 }
 
-fn input_field_getter_gen(
-    registry: &ProtoTypeRegistry,
-    ty: &ProtoValueType,
-    mut mapping: TokenStream,
-    field_str: &str,
-) -> anyhow::Result<FieldExtract> {
-    let ProtoValueType::Message(path) = ty else {
-        anyhow::bail!("cannot extract field on non-message type: {field_str}");
-    };
-
-    let mut next_message = Some(registry.get_message(path).unwrap());
-    let mut is_optional = false;
-    let mut kind = None;
-    let mut cel = None;
-    let mut full_name = None;
-    for part in field_str.split('.') {
-        let Some(field) = next_message.and_then(|message| message.fields.get(part)) else {
-            anyhow::bail!("message does not have field: {field_str}");
-        };
-
-        let field_ident = field_ident_from_str(part);
-
-        let optional_unwrap = is_optional.then(|| {
-            quote! {
-                let mut tracker = tracker.get_or_insert_default();
-                let mut target = target.get_or_insert_default();
-            }
-        });
-
-        full_name = Some(&field.full_name);
-        kind = Some(&field.ty);
-        cel = Some(&field.options.cel_exprs);
-        mapping = quote! {{
-            let (tracker, target) = #mapping;
-            #optional_unwrap
-            let tracker = tracker.#field_ident.get_or_insert_default();
-            let target = &mut target.#field_ident;
-            (tracker, target)
-        }};
-
-        is_optional = matches!(
-            field.ty,
-            ProtoType::Modified(
-                ProtoModifiedValueType::Optional(_) | ProtoModifiedValueType::OneOf(_)
-            )
-        );
-        next_message = match &field.ty {
-            ProtoType::Value(ProtoValueType::Message(path))
-            | ProtoType::Modified(ProtoModifiedValueType::Optional(ProtoValueType::Message(
-                path,
-            ))) => Some(registry.get_message(path).unwrap()),
-            _ => None,
+impl FieldExtract {
+    /// The whole input or output message.
+    fn root(ty: &ProtoValueType, tokens: TokenStream, cel: CelExpressions) -> Self {
+        Self {
+            full_name: ProtoPath::new(ty.proto_path()),
+            tokens,
+            ty: ProtoType::Value(ty.clone()),
+            cel,
+            is_optional: false,
         }
     }
-
-    Ok(FieldExtract {
-        full_name: full_name.unwrap().clone(),
-        tokens: mapping,
-        ty: kind.unwrap().clone(),
-        cel: cel.unwrap().clone(),
-        is_optional,
-    })
 }
 
-fn output_field_getter_gen(
+/// Reaches the dotted field path `field_str` inside the message `ty`. Input access fills in the
+/// trackers and optional messages on the way, output access only reads.
+fn field_getter_gen(
     registry: &ProtoTypeRegistry,
     ty: &ProtoValueType,
     mut mapping: TokenStream,
     field_str: &str,
+    direction: GenerateDirection,
 ) -> anyhow::Result<FieldExtract> {
     let ProtoValueType::Message(path) = ty else {
         anyhow::bail!("cannot extract field on non-message type: {field_str}");
     };
 
-    let mut next_message = Some(registry.get_message(path).unwrap());
-    let mut was_optional = false;
-    let mut kind = None;
-    let mut cel = None;
-    let mut full_name = None;
+    let mut message = registry.get_message(path);
+    let mut last_field = None;
+    let mut previous_optional = false;
+    let mut any_optional = false;
+
     for part in field_str.split('.') {
-        let Some(field) = next_message.and_then(|message| message.fields.get(part)) else {
+        let Some(field) = message.and_then(|message| message.fields.get(part)) else {
             anyhow::bail!("message does not have field: {field_str}");
         };
 
-        let field_ident = field_ident_from_str(part);
-
-        full_name = Some(&field.full_name);
-        kind = Some(&field.ty);
-        cel = Some(&field.options.cel_exprs);
-        let is_optional = matches!(
+        let ident = field_ident_from_str(part);
+        let optional = matches!(
             field.ty,
             ProtoType::Modified(
                 ProtoModifiedValueType::Optional(_) | ProtoModifiedValueType::OneOf(_)
             )
         );
+        mapping = match direction {
+            GenerateDirection::Input => {
+                let unwrap = previous_optional.then(|| {
+                    quote! {
+                        let mut tracker = tracker.get_or_insert_default();
+                        let mut target = target.get_or_insert_default();
+                    }
+                });
 
-        mapping = match (is_optional, was_optional) {
-            (true, true) => quote!(#mapping.and_then(|m| m.#field_ident.as_ref())),
-            (false, true) => quote!(#mapping.map(|m| &m.#field_ident)),
-            (true, false) => quote!(#mapping.#field_ident.as_ref()),
-            (false, false) => quote!(&#mapping.#field_ident),
+                quote! {{
+                    let (tracker, target) = #mapping;
+
+                    #unwrap
+                    let tracker = tracker.#ident.get_or_insert_default();
+                    let target = &mut target.#ident;
+
+                    (tracker, target)
+                }}
+            }
+            GenerateDirection::Output => match (optional, any_optional) {
+                (true, true) => quote!(#mapping.and_then(|m| m.#ident.as_ref())),
+                (false, true) => quote!(#mapping.map(|m| &m.#ident)),
+                (true, false) => quote!(#mapping.#ident.as_ref()),
+                (false, false) => quote!(&#mapping.#ident),
+            },
         };
 
-        was_optional = was_optional || is_optional;
-
-        next_message = match &field.ty {
+        previous_optional = optional;
+        any_optional |= optional;
+        message = match &field.ty {
             ProtoType::Value(ProtoValueType::Message(path))
             | ProtoType::Modified(ProtoModifiedValueType::Optional(ProtoValueType::Message(
                 path,
-            ))) => Some(registry.get_message(path).unwrap()),
+            ))) => registry.get_message(path),
             _ => None,
-        }
+        };
+
+        last_field = Some(field);
     }
 
+    let field = last_field.context("empty field path")?;
+
     Ok(FieldExtract {
-        full_name: full_name.unwrap().clone(),
-        cel: cel.unwrap().clone(),
-        ty: kind.unwrap().clone(),
-        is_optional: was_optional,
+        full_name: field.full_name.clone(),
         tokens: mapping,
+        ty: field.ty.clone(),
+        cel: field.options.cel_exprs.clone(),
+        is_optional: match direction {
+            GenerateDirection::Input => previous_optional,
+            GenerateDirection::Output => any_optional,
+        },
     })
 }
 
@@ -318,6 +339,7 @@ fn parse_route(route: &str) -> Vec<String> {
         }
 
         let mut param = String::new();
+
         for c in &mut chars {
             if c == '}' {
                 params.push(param);
@@ -383,13 +405,13 @@ fn path_struct(
                 ::std::string::String
             },
             ProtoValueType::WellKnown(ProtoWellKnownType::Duration) => quote! {
-                ::tinc::__private::well_known::Duration
+                ::tinc::well_known::Duration
             },
             ProtoValueType::WellKnown(ProtoWellKnownType::Timestamp) => quote! {
-                ::tinc::__private::well_known::Timestamp
+                ::tinc::well_known::Timestamp
             },
             ProtoValueType::WellKnown(ProtoWellKnownType::Value) => quote! {
-                ::tinc::__private::well_known::Value
+                ::tinc::well_known::Value
             },
             _ => return None,
         })
@@ -406,21 +428,28 @@ fn path_struct(
                     tokens,
                     ty,
                     is_optional,
-                } = input_field_getter_gen(registry, ty, mapping.clone(), field_str)?;
+                } = field_getter_gen(
+                    registry,
+                    ty,
+                    mapping.clone(),
+                    field_str,
+                    GenerateDirection::Input,
+                )?;
 
                 let setter = if is_optional {
                     quote! {
                         tracker.get_or_insert_default();
-                        target.insert(path.#path_field_ident.into());
+                        *target = ::core::option::Option::Some(path.#path_field_ident.0);
                     }
                 } else {
                     quote! {
-                        *target = path.#path_field_ident.into();
+                        *target = path.#path_field_ident.0;
                     }
                 };
 
                 mappings.push(quote! {{
                     let (tracker, target) = #tokens;
+
                     #setter;
                 }});
 
@@ -440,7 +469,7 @@ fn path_struct(
 
                 defs.push(quote! {
                     #[serde(rename = #field_str)]
-                    #path_field_ident: #tokens
+                    #path_field_ident: ::tinc::__private::LeafValue<#tokens>
                 });
             }
         }
@@ -459,12 +488,13 @@ fn path_struct(
 
             mappings.push(quote! {{
                 let (_, target) = #mapping;
-                *target = path.value.into();
+
+                *target = path.value.0;
             }});
 
             defs.push(quote! {
                 #[serde(rename = "value")]
-                value: #ty
+                value: ::tinc::__private::LeafValue<#ty>
             });
         }
     }
@@ -482,9 +512,6 @@ pub(super) struct InputGenerator<'a> {
     components: &'a mut openapiv3_1::Components,
     package: &'a str,
     root_ty: ProtoValueType,
-    tracker_ident: syn::Ident,
-    target_ident: syn::Ident,
-    state_ident: syn::Ident,
 }
 
 #[derive(Default)]
@@ -504,9 +531,6 @@ impl<'a> InputGenerator<'a> {
         components: &'a mut openapiv3_1::Components,
         package: &'a str,
         ty: ProtoValueType,
-        tracker_ident: syn::Ident,
-        target_ident: syn::Ident,
-        state_ident: syn::Ident,
     ) -> Self {
         Self {
             components,
@@ -514,9 +538,6 @@ impl<'a> InputGenerator<'a> {
             used_paths: BTreeMap::new(),
             package,
             root_ty: ty,
-            target_ident,
-            tracker_ident,
-            state_ident,
         }
     }
 }
@@ -525,8 +546,6 @@ pub(super) struct OutputGenerator<'a> {
     types: &'a ProtoTypeRegistry,
     components: &'a mut openapiv3_1::Components,
     root_ty: ProtoValueType,
-    response_ident: syn::Ident,
-    builder_ident: syn::Ident,
 }
 
 impl<'a> OutputGenerator<'a> {
@@ -534,15 +553,11 @@ impl<'a> OutputGenerator<'a> {
         types: &'a ProtoTypeRegistry,
         components: &'a mut openapiv3_1::Components,
         ty: ProtoValueType,
-        response_ident: syn::Ident,
-        builder_ident: syn::Ident,
     ) -> Self {
         Self {
             components,
             types,
             root_ty: ty,
-            response_ident,
-            builder_ident,
         }
     }
 }
@@ -587,9 +602,7 @@ impl InputGenerator<'_> {
     }
 
     fn base_extract(&self) -> TokenStream {
-        let tracker = &self.tracker_ident;
-        let target = &self.target_ident;
-        quote!((&mut #tracker, &mut #target))
+        quote!((&mut tracker, &mut target))
     }
 
     pub(super) fn generate_query_parameter(
@@ -599,30 +612,22 @@ impl InputGenerator<'_> {
         let mut params = Vec::new();
 
         let extract = if let Some(field) = field {
-            input_field_getter_gen(self.types, &self.root_ty, self.base_extract(), field)?
+            field_getter_gen(
+                self.types,
+                &self.root_ty,
+                self.base_extract(),
+                field,
+                GenerateDirection::Input,
+            )?
         } else {
-            FieldExtract {
-                // openapi cannot have cross-field expressions on parameters. so it doesnt matter
-                // if we keep the cel exprs.
-                full_name: ProtoPath::new(self.root_ty.proto_path()),
-                cel: CelExpressions::default(),
-                tokens: self.base_extract(),
-                is_optional: false,
-                ty: ProtoType::Value(self.root_ty.clone()),
-            }
+            FieldExtract::root(
+                &self.root_ty,
+                self.base_extract(),
+                CelExpressions::default(),
+            )
         };
 
-        let exclude_paths = if let Some(field) = field {
-            match self.used_paths.get(field) {
-                Some(ExcludePaths::Child(c)) => Some(c),
-                Some(ExcludePaths::True) => {
-                    anyhow::bail!("{field} is already used by another operation")
-                }
-                None => None,
-            }
-        } else {
-            Some(&self.used_paths)
-        };
+        let exclude_paths = exclude_paths(&self.used_paths, field)?;
 
         if extract.ty.nested() {
             anyhow::bail!("query string cannot be used on nested types.")
@@ -667,17 +672,17 @@ impl InputGenerator<'_> {
         }
 
         let extract = &extract.tokens;
-        let state_ident = &self.state_ident;
 
         Ok(GeneratedParams {
             params,
             tokens: quote!({
                 let (mut tracker, mut target) = #extract;
+
                 if let Err(err) = ::tinc::__private::deserialize_query_string(
                     &parts,
                     tracker,
                     target,
-                    &mut #state_ident,
+                    &mut state,
                 ) {
                     return err;
                 }
@@ -690,6 +695,7 @@ impl InputGenerator<'_> {
         path: &str,
     ) -> anyhow::Result<GeneratedParams> {
         let params = parse_route(path);
+
         if params.is_empty() {
             return Ok(GeneratedParams::default());
         }
@@ -735,7 +741,8 @@ impl InputGenerator<'_> {
         Ok(GeneratedParams {
             params,
             tokens: quote!({
-                #[derive(::tinc::reexports::serde::Deserialize)]
+                #[derive(::tinc::reexports::serde_derive::Deserialize)]
+                #[serde(crate = "::tinc::reexports::serde")]
                 #[allow(non_snake_case, dead_code)]
                 struct ____PathContent {
                     #(#defs),*
@@ -760,11 +767,12 @@ impl InputGenerator<'_> {
     ) -> anyhow::Result<GeneratedBody<openapiv3_1::request_body::RequestBody>> {
         let content_type = if let Some(content_type_field) = content_type_field {
             self.consume_field(content_type_field)?;
-            let extract = input_field_getter_gen(
+            let extract = field_getter_gen(
                 self.types,
                 &self.root_ty,
                 self.base_extract(),
                 content_type_field,
+                GenerateDirection::Input,
             )?;
 
             anyhow::ensure!(
@@ -777,11 +785,12 @@ impl InputGenerator<'_> {
             let modifier = if extract.is_optional {
                 quote! {
                     tracker.get_or_insert_default();
-                    target.insert(ct.into());
+                    *target = ::core::option::Option::Some(ct.into());
                 }
             } else {
                 quote! {
                     let _ = tracker;
+
                     *target = ct.into();
                 }
             };
@@ -791,6 +800,7 @@ impl InputGenerator<'_> {
             quote! {
                 if let Some(ct) = parts.headers.get(::tinc::reexports::http::header::CONTENT_TYPE).and_then(|h| h.to_str().ok()) {
                     let (mut tracker, mut target) = #extract;
+
                     #modifier
                 }
             }
@@ -798,62 +808,38 @@ impl InputGenerator<'_> {
             TokenStream::new()
         };
 
-        let exclude_paths = if let Some(field) = field {
-            match self.used_paths.get(field) {
-                Some(ExcludePaths::Child(c)) => Some(c),
-                Some(ExcludePaths::True) => {
-                    anyhow::bail!("{field} is already used by another operation")
-                }
-                None => None,
-            }
-        } else {
-            Some(&self.used_paths)
-        };
+        let exclude_paths = exclude_paths(&self.used_paths, field)?;
 
         let extract = if let Some(field) = field {
-            input_field_getter_gen(self.types, &self.root_ty, self.base_extract(), field)?
+            field_getter_gen(
+                self.types,
+                &self.root_ty,
+                self.base_extract(),
+                field,
+                GenerateDirection::Input,
+            )?
         } else {
-            FieldExtract {
-                full_name: ProtoPath::new(self.root_ty.proto_path()),
-                cel: CelExpressions {
+            FieldExtract::root(
+                &self.root_ty,
+                self.base_extract(),
+                CelExpressions {
                     field: cel.to_vec(),
                     ..Default::default()
                 },
-                is_optional: false,
-                tokens: self.base_extract(),
-                ty: ProtoType::Value(self.root_ty.clone()),
-            }
+            )
         };
 
-        match body_method {
-            BodyMethod::Json => {}
-            BodyMethod::Binary(_) => {
-                anyhow::ensure!(
-                    matches!(extract.ty.value_type(), Some(ProtoValueType::Bytes)),
-                    "binary bodies must be on bytes fields."
-                );
-
-                anyhow::ensure!(!extract.ty.nested(), "binary bodies cannot be nested");
-            }
-            BodyMethod::Text => {
-                anyhow::ensure!(
-                    matches!(extract.ty.value_type(), Some(ProtoValueType::String)),
-                    "text bodies must be on string fields."
-                );
-
-                anyhow::ensure!(!extract.ty.nested(), "text bodies cannot be nested");
-            }
-        }
+        body_method.ensure_field_type(&extract)?;
 
         let func = body_method.deserialize_method();
         let tokens = &extract.tokens;
-        let state_ident = &self.state_ident;
 
         Ok(GeneratedBody {
             tokens: quote! {{
                 #content_type
                 let (tracker, target) = #tokens;
-                if let Err(err) = ::tinc::__private::#func(&parts, body, tracker, target, &mut #state_ident).await {
+
+                if let Err(err) = ::tinc::__private::#func(&parts, body, tracker, target, &mut state).await {
                     return err;
                 }
             }},
@@ -880,8 +866,7 @@ impl InputGenerator<'_> {
 
 impl OutputGenerator<'_> {
     fn base_extract(&self) -> TokenStream {
-        let response_ident = &self.response_ident;
-        quote!((&#response_ident))
+        quote!((&response))
     }
 
     pub(super) fn generate_body(
@@ -890,14 +875,13 @@ impl OutputGenerator<'_> {
         field: Option<&str>,
         content_type_field: Option<&str>,
     ) -> anyhow::Result<GeneratedBody<openapiv3_1::response::Response>> {
-        let builder_ident = &self.builder_ident;
-
         let content_type = if let Some(content_type_field) = content_type_field {
-            let extract = output_field_getter_gen(
+            let extract = field_getter_gen(
                 self.types,
                 &self.root_ty,
                 self.base_extract(),
                 content_type_field,
+                GenerateDirection::Output,
             )?;
 
             anyhow::ensure!(
@@ -918,32 +902,36 @@ impl OutputGenerator<'_> {
 
             quote! {
                 if let #modifier = #extract {
-                    #builder_ident.header(::tinc::reexports::http::header::CONTENT_TYPE, ct)
+                    builder.header(::tinc::reexports::http::header::CONTENT_TYPE, ct)
                 } else {
-                    #builder_ident.header(::tinc::reexports::http::header::CONTENT_TYPE, #default_ct)
+                    builder.header(::tinc::reexports::http::header::CONTENT_TYPE, #default_ct)
                 }
             }
         } else {
             let default_ct = body_method.default_content_type();
+
             quote! {
-                #builder_ident.header(::tinc::reexports::http::header::CONTENT_TYPE, #default_ct)
+                builder.header(::tinc::reexports::http::header::CONTENT_TYPE, #default_ct)
             }
         };
 
         let extract = if let Some(field) = field {
-            output_field_getter_gen(self.types, &self.root_ty, self.base_extract(), field)?
+            field_getter_gen(
+                self.types,
+                &self.root_ty,
+                self.base_extract(),
+                field,
+                GenerateDirection::Output,
+            )?
         } else {
-            FieldExtract {
-                full_name: ProtoPath::new(self.root_ty.proto_path()),
-                cel: CelExpressions::default(),
-                is_optional: false,
-                tokens: self.base_extract(),
-                ty: ProtoType::Value(self.root_ty.clone()),
-            }
+            FieldExtract::root(
+                &self.root_ty,
+                self.base_extract(),
+                CelExpressions::default(),
+            )
         };
 
-        let tokens = extract.tokens;
-
+        let tokens = &extract.tokens;
         let tokens = match body_method {
             BodyMethod::Json => quote!({
                 let mut writer = ::tinc::reexports::bytes::BufMut::writer(
@@ -953,50 +941,22 @@ impl OutputGenerator<'_> {
                     ::core::result::Result::Ok(()) => {},
                     ::core::result::Result::Err(err) => return ::tinc::__private::handle_response_build_error(err),
                 }
+
                 (#content_type)
                     .body(::tinc::reexports::axum::body::Body::from(writer.into_inner().freeze()))
             }),
-            BodyMethod::Binary(_) => {
-                anyhow::ensure!(
-                    matches!(extract.ty.value_type(), Some(ProtoValueType::Bytes)),
-                    "binary bodies must be on bytes fields."
-                );
-
-                anyhow::ensure!(!extract.ty.nested(), "binary bodies cannot be nested");
-
+            BodyMethod::Binary(_) | BodyMethod::Text => {
+                body_method.ensure_field_type(&extract)?;
                 let matcher = if extract.is_optional {
-                    quote!(Some(bytes))
+                    quote!(Some(body))
                 } else {
-                    quote!(bytes)
+                    quote!(body)
                 };
 
                 quote!({
                     (#content_type)
                         .body(if let #matcher = #tokens {
-                            ::tinc::reexports::axum::body::Body::from(bytes.clone())
-                        } else {
-                            ::tinc::reexports::axum::body::Body::empty()
-                        })
-                })
-            }
-            BodyMethod::Text => {
-                anyhow::ensure!(
-                    matches!(extract.ty.value_type(), Some(ProtoValueType::String)),
-                    "text bodies must be on string fields."
-                );
-
-                anyhow::ensure!(!extract.ty.nested(), "text bodies cannot be nested");
-
-                let matcher = if extract.is_optional {
-                    quote!(Some(text))
-                } else {
-                    quote!(text)
-                };
-
-                quote!({
-                    (#content_type)
-                        .body(if let #matcher = #tokens {
-                            ::tinc::reexports::axum::body::Body::from(text.clone())
+                            ::tinc::reexports::axum::body::Body::from(body.clone())
                         } else {
                             ::tinc::reexports::axum::body::Body::empty()
                         })
@@ -1055,7 +1015,8 @@ fn generate(
         let cel = field_info.cel;
         let full_field_name = field_info.full_name;
 
-        let compiler = Compiler::new(types);
+        let compiler = Compiler::new(types, "");
+
         if !matches!(ty, ProtoType::Modified(ProtoModifiedValueType::Optional(_))) {
             for expr in &cel.field {
                 schemas.extend(handle_expr(compiler.child(), &ty, expr)?);
@@ -1099,6 +1060,7 @@ fn generate(
                     })
                     .additional_properties({
                         let mut schemas = Vec::with_capacity(1 + cel.map_value.len());
+
                         for expr in &cel.map_value {
                             schemas.extend(handle_expr(
                                 compiler.child(),
@@ -1145,14 +1107,11 @@ fn generate(
                 Object::builder()
                     .schema_type(Type::Object)
                     .title(oneof.full_name.to_string())
-                    .one_ofs(if let Some(tagged) = oneof.options.tagged {
+                    .one_ofs(
                         oneof
                             .fields
                             .into_iter()
-                            .filter(|(_, field)| match direction {
-                                GenerateDirection::Input => field.options.visibility.has_input(),
-                                GenerateDirection::Output => field.options.visibility.has_output(),
-                            })
+                            .filter(|(_, field)| direction.includes(field.options.visibility))
                             .map(|(name, field)| {
                                 let ty = internal_generate(
                                     &FieldInfo {
@@ -1167,70 +1126,36 @@ fn generate(
                                     bytes,
                                 )?;
 
-                                anyhow::Ok(Schema::object(
-                                    Object::builder()
-                                        .schema_type(Type::Object)
-                                        .title(name)
-                                        .description(field.comments.to_string())
-                                        .properties({
-                                            let mut properties = IndexMap::new();
-                                            properties.insert(
-                                                tagged.tag.clone(),
-                                                Schema::object(
-                                                    Object::builder()
-                                                        .schema_type(Type::String)
-                                                        .const_value(
-                                                            field.options.serde_name.clone(),
-                                                        )
-                                                        .build(),
-                                                ),
-                                            );
-                                            properties.insert(tagged.content.clone(), ty);
-                                            properties
-                                        })
-                                        .unevaluated_properties(false)
-                                        .build(),
-                                ))
-                            })
-                            .collect::<anyhow::Result<Vec<_>>>()?
-                    } else {
-                        oneof
-                            .fields
-                            .into_iter()
-                            .filter(|(_, field)| match direction {
-                                GenerateDirection::Input => field.options.visibility.has_input(),
-                                GenerateDirection::Output => field.options.visibility.has_output(),
-                            })
-                            .map(|(name, field)| {
-                                let ty = internal_generate(
-                                    &FieldInfo {
-                                        full_name: &field.full_name,
-                                        ty: &ProtoType::Value(field.ty.clone()),
-                                        cel: &field.options.cel_exprs,
-                                    },
-                                    components,
-                                    types,
-                                    &BTreeMap::new(),
-                                    direction,
-                                    bytes,
-                                )?;
+                                // A tagged oneof names the variant in its tag property and puts
+                                // the value under its content property.
+                                let mut properties = IndexMap::new();
+
+                                match &oneof.options.tagged {
+                                    Some(tagged) => {
+                                        let tag = Object::builder()
+                                            .schema_type(Type::String)
+                                            .const_value(field.options.serde_name.clone())
+                                            .build();
+                                        properties.insert(tagged.tag.clone(), Schema::object(tag));
+                                        properties.insert(tagged.content.clone(), ty);
+                                    }
+                                    None => {
+                                        properties.insert(field.options.serde_name.clone(), ty);
+                                    }
+                                }
 
                                 anyhow::Ok(Schema::object(
                                     Object::builder()
                                         .schema_type(Type::Object)
                                         .title(name)
                                         .description(field.comments.to_string())
-                                        .properties({
-                                            let mut properties = IndexMap::new();
-                                            properties.insert(&field.options.serde_name, ty);
-                                            properties
-                                        })
+                                        .properties(properties)
                                         .unevaluated_properties(false)
                                         .build(),
                                 ))
                             })
-                            .collect::<anyhow::Result<Vec<_>>>()?
-                    })
+                            .collect::<anyhow::Result<Vec<_>>>()?,
+                    )
                     .unevaluated_properties(false)
                     .build(),
             ),
@@ -1308,7 +1233,7 @@ fn generate(
                         enum_path.to_string()
                     };
 
-                if !components.schemas.contains_key(enum_path.as_ref()) {
+                if !components.schemas.contains_key(&schema_name) {
                     components.add_schema(
                         schema_name.clone(),
                         Schema::object(
@@ -1321,14 +1246,7 @@ fn generate(
                                 .enum_values(
                                     ety.variants
                                         .values()
-                                        .filter(|v| match direction {
-                                            GenerateDirection::Input => {
-                                                v.options.visibility.has_input()
-                                            }
-                                            GenerateDirection::Output => {
-                                                v.options.visibility.has_output()
-                                            }
-                                        })
+                                        .filter(|v| direction.includes(v.options.visibility))
                                         .map(|v| {
                                             if ety.options.repr_enum {
                                                 serde_json::Value::from(v.value)
@@ -1369,6 +1287,7 @@ fn generate(
                             .schemas
                             .insert(schema_name.clone(), Schema::Bool(false));
                     }
+
                     let mut properties = IndexMap::new();
                     let mut required = Vec::new();
                     let mut schemas = Vec::with_capacity(1);
@@ -1377,20 +1296,17 @@ fn generate(
                         schemas.extend(handle_expr(compiler.child(), ty, expr)?);
                     }
 
-                    for (name, field) in
-                        message_ty
-                            .fields
-                            .iter()
-                            .filter(|(_, field)| match direction {
-                                GenerateDirection::Input => field.options.visibility.has_input(),
-                                GenerateDirection::Output => field.options.visibility.has_output(),
-                            })
+                    for (name, field) in message_ty
+                        .fields
+                        .iter()
+                        .filter(|(_, field)| direction.includes(field.options.visibility))
                     {
                         let exclude_paths = match used_paths.get(name) {
                             Some(ExcludePaths::True) => continue,
                             Some(ExcludePaths::Child(child)) => Some(child),
                             None => None,
                         };
+
                         if !field.options.serde_omittable.is_true() {
                             required.push(field.options.serde_name.clone());
                         }

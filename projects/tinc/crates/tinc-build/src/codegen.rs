@@ -1,7 +1,8 @@
 use std::collections::BTreeMap;
 
-pub(crate) use config::AttributeConfig;
-use service::{ProcessedService, handle_service};
+pub(crate) use config::{AttributeTarget, Attributes};
+pub(crate) use service::ProcessedService;
+use service::handle_service;
 
 use self::serde::{handle_enum, handle_message};
 use crate::types::{ProtoPath, ProtoTypeRegistry};
@@ -13,9 +14,10 @@ mod serde;
 mod service;
 pub(crate) mod utils;
 
+/// The code generated for one proto package.
 #[derive(Default)]
 pub(crate) struct Package {
-    pub attributes: AttributeConfig,
+    pub attributes: Attributes,
     pub extra_items: Vec<syn::Item>,
     pub services: Vec<ProcessedService>,
 }
@@ -23,20 +25,6 @@ pub(crate) struct Package {
 impl Package {
     pub(crate) fn push_item(&mut self, item: syn::Item) {
         self.extra_items.push(item);
-    }
-}
-
-impl std::ops::Deref for Package {
-    type Target = AttributeConfig;
-
-    fn deref(&self) -> &Self::Target {
-        &self.attributes
-    }
-}
-
-impl std::ops::DerefMut for Package {
-    fn deref_mut(&mut self) -> &mut Self::Target {
-        &mut self.attributes
     }
 }
 
