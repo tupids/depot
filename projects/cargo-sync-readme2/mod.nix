@@ -28,9 +28,11 @@
       workspaceShell,
       ...
     }: let
-      # rust-overlay's toolchains are the upstream builds. The overlay is laid over `pkgs` alone,
-      # since `pkgs.extend` would evaluate a second nixpkgs.
-      rust = (pkgs.lib.fix (final: import inputs.rust-overlay (pkgs // final) pkgs)).rust-bin.fromRustupToolchainFile ./rust-toolchain.toml;
+      # The official Rust builds, cut by cargo-nix to what each use needs.
+      rust = workspace.cargo-nix.lib.rustToolchain {
+        inherit pkgs;
+        toolchain = ./rust-toolchain.toml;
+      };
 
       cargo = workspace.cargo-nix.lib.fromCargoLock {
         imports = [cargoNixModule];
@@ -38,7 +40,7 @@
         cargoNix = ./Cargo.nix;
         toolchain = {
           inherit pkgs;
-          rustc = rust;
+          rustToolchain = ./rust-toolchain.toml;
         };
       };
 
@@ -54,7 +56,7 @@
             zip = inputs."dprint-plugin-exec-${pkgs.stdenv.hostPlatform.system}";
           }
         ];
-        path = [rust];
+        path = [(rust.slice {tools = ["rustfmt"];})];
       };
     in {
       packages.default = cargo.build {};
@@ -90,7 +92,7 @@
       devShells.default = pkgs.mkShell {
         inputsFrom = [workspaceShell];
         packages = [
-          rust
+          rust.full
           dprint
           workspace'.cargo-nix.packages.generate
         ];

@@ -1,7 +1,6 @@
 {
   pkgs,
   cargo-nix,
-  rust-overlay,
   src,
 }: let
   inherit (pkgs) lib;
@@ -10,7 +9,7 @@
   android = import ./android.nix {inherit pkgs;};
   rust-workspace = import ./toolchain.nix {
     inherit pkgs src targets android;
-    inherit cargo-nix rust-overlay;
+    inherit cargo-nix;
   };
 
   android-helper = import ../../crates/android/package.nix {inherit pkgs android;};

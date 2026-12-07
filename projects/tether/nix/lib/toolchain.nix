@@ -3,7 +3,6 @@
 {
   pkgs,
   cargo-nix,
-  rust-overlay,
   # tether's own files. Its folder also holds `.modules/` and `.workspace/` in a workspace, and
   # their manifests are not tether's.
   src,
@@ -13,13 +12,16 @@
   inherit (pkgs) lib;
   fs = lib.fileset;
 
-  # rust-toolchain.toml names every component and target that the builds and the dev shell use. The
-  # overlay is laid over `pkgs` alone, since `pkgs.extend` would evaluate a second nixpkgs.
-  rust = (lib.fix (final: import rust-overlay (pkgs // final) pkgs)).rust-bin.fromRustupToolchainFile ../../rust-toolchain.toml;
+  # rust-toolchain.toml names every component and target that the builds and the dev shell may use.
+  # cargo-nix gives each build only the parts it needs, and the dev shell all of them.
+  release = cargo-nix.rustToolchain {
+    inherit pkgs;
+    toolchain = ../../rust-toolchain.toml;
+  };
 
   toolchain = {
     inherit pkgs;
-    rustc = rust;
+    rustToolchain = ../../rust-toolchain.toml;
     # Its `[build] rustflags` are for dev's cargo, and only web-sys reads
     # them, so `crates` gives the flag to web-sys alone.
     cargoConfig = ../../.cargo/config.toml;
@@ -97,14 +99,9 @@
       }
     );
 in {
-  inherit rust crateFiles;
-
-  # Points at the rust-src component directly and not through the toolchain,
-  # where it is a symlink. nix reads a lockfile from here during evaluation, and
-  # pure evaluation does not follow a symlink from one store path into another.
-  rustSrc = "${rust.passthru.availableComponents.rust-src}/lib/rustlib/src/rust/library";
-
-  llvmTools = "${rust}/lib/rustlib/${pkgs.stdenv.hostPlatform.rust.rustcTarget}/bin";
+  inherit crateFiles;
+  inherit (release) rustSrc llvmTools;
+  rust = release.full;
 
   # The workspace for this machine, and for the browser with Cargo.toml's
   # web-release profile.
