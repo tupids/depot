@@ -8,6 +8,8 @@ All notable changes to cargo-nix are recorded here. The format follows
 
 ### Added
 
+- A crates.io or git package given a `src` of its own, such as another project's copy of it, fails
+  to evaluate when the copy's version is not the one Cargo.lock has.
 - The `rustToolchain` toolchain option and `cargo-nix.lib.rustToolchain`, which build with the
   official Rust release a `rust-toolchain.toml` names. Each derivation gets a toolchain with only
   the parts it uses, and a build that needs a component or target the file does not list fails to
