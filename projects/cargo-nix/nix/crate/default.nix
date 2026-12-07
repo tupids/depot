@@ -11,6 +11,8 @@
     targetOfKind
     ;
   rustcUnit = import ./rustc-unit.nix {inherit lib;};
+  compileEnv = import ./compile-env.nix {inherit lib;};
+  drivers = import ./drivers {inherit lib;};
   targetFiles = import ./target-files.nix {inherit lib;};
   sources = import ./sources.nix {inherit lib;};
   runBuildScript = import ./build-script.nix {inherit lib;};
@@ -173,8 +175,8 @@ in
             profile
             ;
           src = sourceOf scriptTarget;
-          script =
-            override (rustcUnit {
+          script = let
+            call = drivers.rustc {} (compileEnv.make {
               src = sourceOf scriptTarget;
               inherit
                 package
@@ -187,8 +189,12 @@ in
               profile = buildScriptProfile;
               target = scriptTarget;
               kind = "custom-build";
-              suffix = "-build-script";
               externs = buildDeps;
+            });
+          in
+            override (rustcUnit {
+              name = "${package.name}-${package.version}-build-script${call.nameSuffix}";
+              inherit call;
             })
             scriptOverrides;
           dependencyLinks = lib.listToAttrs (
@@ -199,11 +205,13 @@ in
         })
         buildScriptOverrides;
 
-    unit = args: let
+    # The call a unit makes, from what `unit` takes but its `suffix` and
+    # `binaries`. The driver's own arguments choose it, and the rest make the
+    # environment it runs in.
+    callOf = args: let
       settings = settingsOf args.target;
-      isDoctest = args.doctest or null != null;
-    in
-      override (rustcUnit (
+      driverArguments = ["clippy" "clippyConfig" "check" "doc" "doctest" "metadataOnly"];
+      environment = compileEnv.make (
         {
           inherit
             toolchain
@@ -217,11 +225,43 @@ in
             remapPath
             pipelining
             ;
-          inherit (settings) profile rustflags rustdocflags;
+          inherit (settings) profile rustflags;
         }
-        // args
+        // removeAttrs args (["suffix" "binaries"] ++ driverArguments)
         // {src = sourceOf args.target;}
-      )) (
+      );
+      driver =
+        if args.doc or null != null || args.doctest or null != null
+        then
+          drivers.rustdoc {
+            doc = args.doc or null;
+            doctest = args.doctest or null;
+            inherit (settings) rustdocflags;
+          }
+        else if args.clippy or null != null
+        then
+          drivers.clippy {
+            flags = args.clippy;
+            config = args.clippyConfig or null;
+          }
+        else
+          drivers.rustc {
+            check = args.check or false;
+            metadataOnly = args.metadataOnly or false;
+          };
+    in
+      driver environment;
+
+    unit = args: let
+      settings = settingsOf args.target;
+      isDoctest = args.doctest or null != null;
+      call = callOf args;
+    in
+      override (rustcUnit {
+        name = "${package.name}-${package.version}${args.suffix or ""}${call.nameSuffix}";
+        inherit call;
+        binaries = args.binaries or {};
+      }) (
         unitOverrides
         ++ settings.changes
         ++ (
@@ -324,49 +364,56 @@ in
 
       # Builds one cargo target of the package. `test` compiles it as a
       # test harness, and `clippy` checks it instead of building it.
-      unit = {
-        target,
-        test ? false,
-        clippy ? null,
-        clippyConfig ? null,
-        check ? false,
-        doc ? null,
-        doctest ? null,
-      }: let
-        inherit (target) kind;
-        isTest = kind == "test" || kind == "bench";
-        isDoctest = doctest != null;
-      in
-        unit ({
-            inherit
-              target
-              kind
-              clippy
-              check
-              doc
-              doctest
-              ;
-            # Doctests link like a test, against the lib and with the
-            # dev-dependencies.
-            test = test || isTest || isDoctest;
-            suffix =
-              if isDoctest
-              then "-doctest"
-              else "${lib.optionalString (test && !isTest) "-test"}-${kind}-${target.name}";
-            externs =
-              (
-                if test || isTest || isDoctest || kind == "example"
-                then withDev (settingsOf target)
-                else (settingsOf target).deps
-              )
-              ++ lib.optionals (kind != "lib" || isDoctest) own;
+      unit = arguments: unit (unitArguments arguments);
 
-            # Integration tests and benches find the package's binaries
-            # through these, as with cargo.
-            binaries = optionalAttrs isTest binaries;
-          }
-          // optionalAttrs (clippyConfig != null) {inherit clippyConfig;});
+      # The call that `unit` with the same arguments makes, without building
+      # anything.
+      call = arguments: callOf (unitArguments arguments);
     };
+
+    # What `unit` is given for one cargo target of the package.
+    unitArguments = {
+      target,
+      test ? false,
+      clippy ? null,
+      clippyConfig ? null,
+      check ? false,
+      doc ? null,
+      doctest ? null,
+    }: let
+      inherit (target) kind;
+      isTest = kind == "test" || kind == "bench";
+      isDoctest = doctest != null;
+    in
+      {
+        inherit
+          target
+          kind
+          clippy
+          check
+          doc
+          doctest
+          ;
+        # Doctests link like a test, against the lib and with the
+        # dev-dependencies.
+        test = test || isTest || isDoctest;
+        suffix =
+          if isDoctest
+          then "-doctest"
+          else "${lib.optionalString (test && !isTest) "-test"}-${kind}-${target.name}";
+        externs =
+          (
+            if test || isTest || isDoctest || kind == "example"
+            then withDev (settingsOf target)
+            else (settingsOf target).deps
+          )
+          ++ lib.optionals (kind != "lib" || isDoctest) own;
+
+        # Integration tests and benches find the package's binaries
+        # through these, as with cargo.
+        binaries = optionalAttrs isTest binaries;
+      }
+      // optionalAttrs (clippyConfig != null) {inherit clippyConfig;};
 
     self =
       if target == null

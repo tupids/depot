@@ -133,7 +133,8 @@
         cargoData = data;
       };
 
-    # A workspace made inside cargo-nix, such as std's, has no options and so no added methods.
+    # A workspace made inside cargo-nix, such as std's, has no options and so
+    # no added methods.
     added =
       if config == null
       then {}

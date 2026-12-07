@@ -1,0 +1,11 @@
+[package]
+name = "shown"
+version = "0.1.0"
+edition = "2021"
+build = "build.rs"
+
+[dependencies]
+helper = { path = "../helper" }
+
+[dev-dependencies]
+dev-helper = { path = "../dev-helper" }

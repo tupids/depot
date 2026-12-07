@@ -10,3 +10,5 @@ All notable changes to cargo-nix are recorded here. The format follows
 
 - The `methods` workspace option, which adds methods that are given the workspace, so a tool can
   ship a module that extends `cargo`.
+- `cargo.compileEnv`, the command line and variables to compile a crate of your own against a
+  package as one of its tests, with the build scripts' output applied by its `setup`.
