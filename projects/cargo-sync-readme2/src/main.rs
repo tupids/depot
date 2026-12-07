@@ -135,7 +135,10 @@ fn main() {
 }
 
 fn load_package(cargo_toml: &Utf8PathBuf, rustdoc_json: Utf8PathBuf) -> anyhow::Result<Package> {
-    let cargo_toml = cargo_toml::Manifest::<ManifestMetadata>::from_path_with_metadata(cargo_toml)
+    // cargo_toml finds the workspace a member inherits from in the folders above the manifest, and
+    // a bare `Cargo.toml` has none.
+    let cargo_toml = cargo_toml.canonicalize_utf8().context("cargo toml path")?;
+    let cargo_toml = cargo_toml::Manifest::<ManifestMetadata>::from_path_with_metadata(&cargo_toml)
         .context("cargo toml")?;
     let pkg = cargo_toml.package();
 
