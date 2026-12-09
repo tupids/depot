@@ -1,7 +1,7 @@
 # Finds the modules of a checkout: the top mod.nix, the folders its `members` name at every level,
 # and in a workspace the modules it depends on, which its .workspace.toml maps into `.modules/`.
 {lib}: let
-  fields = ["workspace" "direnv" "members" "inputs" "module"];
+  fields = ["workspace" "direnv" "members" "inputs" "module" "brawl"];
 
   nameOf = location: lib.removePrefix "users/" (lib.removePrefix "projects/" location);
 

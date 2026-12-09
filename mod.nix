@@ -65,4 +65,49 @@
       };
     };
   };
+
+  # Stand-in rules, to see what brawl makes of the monorepo.
+  brawl = _: {
+    # The app id and the stored key are made up.
+    secrets = {ghApp, ...}: {
+      ghToken = ghApp {
+        appId = 123456;
+        secretArgs.privateKey = "ci/github-app";
+        owners = ["team:admins"];
+      };
+    };
+
+    # A pull request gets one comment with the coverage of every project it changes.
+    jobs.pr-coverage = {
+      coverage,
+      types,
+      actions,
+      ...
+    }: {
+      inputs = {
+        pr = types.int;
+        base = types.string;
+        head = types.string;
+      };
+
+      on.pullRequest.inputs = {event}: {
+        pr = event.number;
+        inherit (event) base head;
+      };
+
+      steps = {inputs, ...}: rec {
+        report = coverage {against = inputs.base;};
+
+        comment = actions.ghComment {
+          secretArgs = {ghToken, ...}: {
+            token = ghToken {pull_requests = "write";};
+          };
+          inherit (inputs) pr;
+          name = "coverage";
+          create = report.hasChanges;
+          body = "Coverage for ${inputs.head}:\n${report.markdown}";
+        };
+      };
+    };
+  };
 }

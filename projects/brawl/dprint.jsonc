@@ -1,0 +1,21 @@
+{
+	"lineWidth": 100,
+	"exec": {
+		"cwd": "${configDir}",
+		"commands": [
+			{
+				"command": "nixpkgs-fmt",
+				"exts": ["nix"]
+			}
+		]
+	},
+	"markdown": {
+		"textWrap": "always"
+	},
+	"excludes": [
+		// In a workspace these are the depot's shared files, which their own formatter owns.
+		".workspace/",
+		"flake.nix",
+		"flake.lock"
+	]
+}

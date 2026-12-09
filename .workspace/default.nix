@@ -127,7 +127,7 @@
             };
         };
 
-      imported = lib.concatMap (field: evaluated.options.${field}.files) ["workspace" "direnv" "members" "inputs" "module"];
+      imported = lib.concatMap (field: evaluated.options.${field}.files) ["workspace" "direnv" "members" "inputs" "module" "brawl"];
     in
       lib.throwIf (imported != []) "${file} loads ${toString (lib.unique imported)} with flake-parts' `imports`, which would merge that mod.nix into this one. List its folder in `members` instead."
       evaluated.config.flake)
@@ -300,6 +300,44 @@
       ''
       // {modules = map hooksIdOf hooked;};
 
+    # The module that turns rules into a plan. The monorepo has it as a member, and a workspace has
+    # it when its project is that module or depends on it.
+    brawl = lib.findFirst (m: m.name == "brawl") null (lib.attrValues byLocation);
+
+    # What brawl reads: the `brawl` rules of every module as plain data, for one system.
+    brawlPlan = system: let
+      # A module's outputs as its rules read them, with `packages.<name>` for this system.
+      view = lib.mapAttrs (output: value:
+        if lib.elem output perSystemOutputs
+        then value.${system} or {}
+        else value);
+
+      project = m: {
+        module =
+          view outputs.${m.location}
+          // {
+            inputs = pins;
+            # The folder `git ws clone` takes, for a step that checks the project out.
+            workspace = m.location;
+          };
+        rules = args: {brawl = (m.value.brawl or (_: {})) (args // {workspace = lib.mapAttrs (_: view) (workspaceOf m);});};
+      };
+
+      engine = view outputs.${brawl.location};
+    in
+      engine.lib.plan {
+        brawl = engine;
+        # A workspace has no monorepo root, so the secrets the root declares are not there.
+        root =
+          if byLocation ? ""
+          then project byLocation.""
+          else {
+            module = {};
+            rules = _: {brawl = {};};
+          };
+        projects = lib.listToAttrs (map (m: lib.nameValuePair m.name (project m)) (lib.filter (m: m.location != "" && m.value ? brawl) (lib.attrValues byLocation)));
+      };
+
     flakeSchemas = (import "${pins.flake-schemas}/flake.nix").outputs {self = flakeSchemas;};
 
     topOutputs = outputs.${members.top.location};
@@ -359,7 +397,8 @@
                   output);
             };
           };
-      };
+      }
+      // lib.optionalAttrs (brawl != null) {brawl = lib.genAttrs systems brawlPlan;};
   };
 
   unset = nixpkgs == null || builtins.pathExists "${nixpkgs}/npins-unset";
