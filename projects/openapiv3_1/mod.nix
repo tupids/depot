@@ -63,8 +63,9 @@
           allTargets = true;
           allFeatures = true;
         };
-        # Some tests need the `debug` feature.
-        tests = cargo.nextest {
+        # Some tests need the `debug` feature. They are compiled for coverage, so that brawl can
+        # read `tests.coverage`.
+        tests = (cargo.extend {coverage = true;}).nextest {
           allFeatures = true;
           # insta otherwise asks cargo for the workspace root, and the tests
           # run in the package's directory, without cargo.
@@ -102,6 +103,12 @@
           workspace'.cargo-nix.packages.generate
         ];
       };
+    };
+  };
+
+  brawl = {module, ...}: {
+    coverage = _: {
+      reports.unit = "${module.checks.tests.coverage}/lcov.info";
     };
   };
 }
