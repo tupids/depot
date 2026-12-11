@@ -252,6 +252,19 @@
       "hash": "sha256-HIHMxAUR4bjmFLoltJeIAVSulVQ6kVuIT2Ku+lwAx/4=",
       "frozen": true
     },
+    "helium-browser": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "oxcl",
+        "repo": "nix-flake-helium-browser"
+      },
+      "branch": "main",
+      "submodules": false,
+      "revision": "8d7d83c3a3f3ba0b810a211f33664d6e49f4d412",
+      "url": "https://github.com/oxcl/nix-flake-helium-browser/archive/8d7d83c3a3f3ba0b810a211f33664d6e49f4d412.tar.gz",
+      "hash": "sha256-2NkKnliVpp60sgF4/u5adZOU20A3Jfz0x4WuoxfxR7w="
+    },
     "home-manager": {
       "type": "Git",
       "repository": {

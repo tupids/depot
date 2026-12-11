@@ -23,6 +23,7 @@
       determinate
       nix-darwin
       deploy-rs
+      helium-browser
       ;
 
     nixosSystem = args:
@@ -153,6 +154,7 @@
               };
               home-manager.sharedModules = [
                 "${nix-index-database}/home-manager-module.nix"
+                "${helium-browser}/modules/home-manager"
                 ./home/modules
               ];
 
