@@ -7,8 +7,7 @@
   ...
 }: let
   cfg = config.modules.desktop-apps;
-  # Its desktop file's name: chromium installs chromium-browser.desktop.
-  browser = "chromium-browser";
+  browser = "helium";
   # Kept (they still open their files) but out of the app grid and the
   # launcher: Cabin covers screenshots and night light, and the rest are
   # config tools or viewers only opened through a file.
@@ -36,12 +35,8 @@ in {
   config = lib.mkIf cfg.enable {
     home.packages = with pkgs;
       [
-        (chromium.override {
-          commandLineArgs = "--force-dark-mode";
-          enableWideVine = true;
-        })
         vscode
-        vesktop
+        discord
         pdfcraft
         # Sony's push server leaves out its intermediate cert, so chiaki-ng
         # rebuilds the chain from the CA bundle libcurl reports. nixpkgs curl
@@ -71,6 +66,8 @@ in {
         }))
       ]
       ++ cfg.extraPackages;
+
+    programs.helium.enable = true;
 
     services.gnome-keyring = {
       enable = true;
