@@ -58,6 +58,8 @@ in {
   checks = {
     runs = prints "${hello}/bin/hello" "built with its own std";
     board = (workspace.toolchain.board.build {package = "firmware";}).lib;
-    std-cargo-nix = workspace.stdCargoNixCheck;
   };
+
+  # Generating Cargo.rust-src.nix reads rust-src, which is a build.
+  ifdChecks.std-cargo-nix = workspace.stdCargoNixCheck;
 }

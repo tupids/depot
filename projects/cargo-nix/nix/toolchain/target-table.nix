@@ -56,6 +56,19 @@
 in {
   inherit table file;
 
+  # A check that nix/toolchain/targets.nix is what nixpkgs' rustc prints today. cargo-nix-diff
+  # compares the two by meaning, so formatting does not count. Making it reads the table, which is
+  # a build, so it is made by a nix inside a build of its own.
+  isCurrent = cargo-nix-diff:
+    pkgs.runCommand "cfg-table-is-current" {nativeBuildInputs = [pkgs.nix];} ''
+      if ! ${cargo-nix-diff}/bin/cargo-nix-diff ${./targets.nix} ${file}; then
+        echo "nix/toolchain/targets.nix is out of date. Run update-targets in the dev shell." >&2
+        exit 1
+      fi
+
+      touch $out
+    '';
+
   # The table is built when the script runs. Interpolating `file` here would make evaluating the dev
   # shell run rustc for every triple.
   update-targets = pkgs.writeShellApplication {

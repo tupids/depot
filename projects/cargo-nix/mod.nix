@@ -46,6 +46,33 @@
         pins = inputs;
       };
       targetTable = import ./nix/toolchain/target-table.nix {inherit pkgs dir;};
+
+      # What the nix expression `body` gives, built by a nix that runs inside the build. These
+      # checks build something during evaluation on purpose, which is import from derivation, and
+      # the depot turns that off. `recursive-nix` lets a build run nix against the machine's
+      # store. In `body`, `pkgs` is nixpkgs, `src` is cargo-nix's folder and `build` is what
+      # nix/build.nix makes of them, as this file makes it.
+      inBuild = name: body:
+        pkgs.runCommand name {
+          nativeBuildInputs = [pkgs.nix];
+          requiredSystemFeatures = ["recursive-nix"];
+        } ''
+          export HOME=$TMPDIR
+          built=$(nix --extra-experimental-features nix-command build --impure --no-link --print-out-paths \
+            --option allow-import-from-derivation true --file ${pkgs.writeText "${name}.nix" ''
+            let
+              pkgs = import (builtins.storePath "${pkgs.path}") {system = "${system}";};
+              src = builtins.storePath "${src}";
+              build = import (src + "/nix/build.nix") {
+                inherit pkgs;
+                rust-overlay = builtins.storePath "${inputs.rust-overlay}";
+                advisory-db = builtins.storePath "${inputs.advisory-db}";
+              };
+            in
+              ${body}
+          ''})
+          cp -r "$built" $out
+        '';
     in {
       # `targets` is nix/toolchain/targets.nix as nixpkgs' rustc prints it today, which
       # update-targets copies. Building it runs rustc for every triple.
@@ -86,19 +113,16 @@
       checks =
         import ./tests {
           inherit pkgs cargo-nix;
+          inBuild = check: inBuild check ''(import (src + "/tests") {inherit pkgs; cargo-nix = build.lib;})."${check}"'';
         }
         // {
           inherit (tool) clippy tests doc is-current;
 
-          # cargo-nix-diff compares nix/toolchain/targets.nix with what nixpkgs' rustc prints today
-          # by meaning, so formatting does not count.
-          cfg-table-is-current = pkgs.runCommand "cfg-table-is-current" {nativeBuildInputs = [pkgs.nix];} ''
-            if ! ${tool.package.bins.cargo-nix-diff}/bin/cargo-nix-diff ${./nix/toolchain/targets.nix} ${targetTable.file}; then
-              echo "nix/toolchain/targets.nix is out of date. Run update-targets in the dev shell." >&2
-              exit 1
-            fi
-
-            touch $out
+          cfg-table-is-current = inBuild "cfg-table-is-current" ''
+            (import (src + "/nix/toolchain/target-table.nix") {
+              inherit pkgs;
+              dir = ${builtins.toJSON dir};
+            }).isCurrent build.tool.package.bins.cargo-nix-diff
           '';
         };
 

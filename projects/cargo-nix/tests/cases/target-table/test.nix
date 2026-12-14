@@ -72,7 +72,7 @@ in {
 
   # The table and rustcCfg parse rustc's output the same way. rustcCfg runs rustc during
   # evaluation, and as a fact that build would be needed just to list the checks.
-  checks.rustc-cfg-ifd = assert lib.assertMsg (cargo-nix.rustcCfg {
+  ifdChecks.rustc-cfg-ifd = assert lib.assertMsg (cargo-nix.rustcCfg {
       inherit pkgs;
       inherit (pkgs) rustc;
       triple = hostTriple;

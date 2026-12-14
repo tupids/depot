@@ -30,7 +30,7 @@ in {
       }).cargoNixCheck;
   };
 
-  checks = {
+  ifdChecks = {
     ifd = prints "${
       (cargo-nix.fromCargoLock {
         src = source;
