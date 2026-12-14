@@ -18,13 +18,38 @@
     "lib/lua/src" = npins.lua;
     "lib/magic_enum" = npins.magic_enum;
     "lib/miniaudio" = npins.miniaudio;
-    "lib/rapidjson" = npins.rapidjson;
-    "lib/serialize" = npins.serialize;
-    "lib/settings" = npins.settings;
-    "lib/signals" = npins.signals;
     "lib/sol2" = npins.sol2;
     "lib/twitch-eventsub-ws/lib/date" = npins.date;
     "lib/twitch-eventsub-ws/lib/fmt" = npins.fmt;
+  };
+
+  # CMakeLists.txt asks find_package for rapidjson and the pajlada libraries before it reads their
+  # folders in lib/, so these are built once and installed like any other system library.
+  pajlada = name: attrs:
+    pkgs.stdenv.mkDerivation ({
+        pname = "pajlada-${name}";
+        version = "unstable";
+        src = npins.${name};
+        nativeBuildInputs = [pkgs.cmake];
+        checkInputs = [pkgs.gtest];
+        doCheck = true;
+      }
+      // attrs);
+
+  signals = pajlada "signals" {};
+
+  # Its tests stay off, as upstream has them. tests/src/variant.cpp at this pin only compiles with
+  # PAJLADA_SERIALIZE_VERBOSE_TESTS, which is the flag that includes rapidjson/prettywriter.h.
+  serialize = pajlada "serialize" {};
+
+  # Its tests need a debug build. Remove.Invalidated expects an assert to fire, and nix builds
+  # Release, where NDEBUG removes it.
+  settings = pajlada "settings" {
+    buildInputs = [pkgs.rapidjson signals serialize];
+    cmakeFlags = [
+      (lib.cmakeBool "PAJLADA_SETTINGS_BUILD_TESTS" false)
+      (lib.cmakeBool "PAJLADA_SETTINGS_SHARED_LIBS" false)
+    ];
   };
 
   # Nothing in the build depends on the commit, so a new commit does not rebuild it.
@@ -40,6 +65,10 @@
         prev.buildInputs
         ++ [
           pkgs.hunspell
+          pkgs.rapidjson
+          signals
+          serialize
+          settings
         ];
 
       src = lib.fileset.toSource {
