@@ -1,4 +1,8 @@
-{pkgs, ...}: let
+{
+  pkgs,
+  technorino,
+  ...
+}: let
   bunOptions = "--preload=${./no-agent-summary.js}";
 in {
   imports = [
@@ -18,6 +22,7 @@ in {
       slack
       zoom-us
       claude-code
+      technorino.packages.default
     ];
   };
 
