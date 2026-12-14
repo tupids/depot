@@ -49,8 +49,7 @@ in {
       iftop
       iotop
       strace
-      # Test suite fails under the nix sandbox (ptrace); binary builds fine.
-      (ltrace.overrideAttrs (_: {doCheck = false;}))
+      ltrace
       lsof
       ethtool
       pciutils

@@ -7,8 +7,7 @@
 }: let
   cfg = config.modules.git;
 
-  # Test suite aborts with heap corruption in the nix sandbox; binary builds fine.
-  mergiraf = pkgs.mergiraf.overrideAttrs (_: {doCheck = false;});
+  inherit (pkgs) mergiraf;
 in {
   options.modules.git = {
     enable = lib.mkEnableOption "Git configuration";
