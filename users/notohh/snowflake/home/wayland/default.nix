@@ -1,4 +1,4 @@
-{ inputs, pkgs, ... }:
+{ pkgs, ... }:
 {
   imports = [ ../services/greetd.nix ];
   environment = {
@@ -32,7 +32,7 @@
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
-      inputs.hyprland.packages.${system}.xdg-desktop-portal-hyprland
+      xdg-desktop-portal-hyprland
     ];
     config = {
       common = {

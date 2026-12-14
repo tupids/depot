@@ -1,5 +1,4 @@
 {
-  inputs,
   pkgs,
   config,
   lib,
@@ -66,25 +65,20 @@
     };
 
     ### autoexec
-    spawn-at-startup =
-      let
-        inherit (pkgs.stdenv.hostPlatform) system;
-        inherit (inputs.awww.packages.${system}) awww;
-      in
-      [
-        {
-          sh = "chatterino";
-        }
-        {
-          sh = "${awww}/bin/awww-daemon";
-        }
-        {
-          sh = "streamcontroller -b";
-        }
-        {
-          sh = "noctalia";
-        }
-      ];
+    spawn-at-startup = [
+      {
+        sh = "chatterino";
+      }
+      {
+        sh = "${pkgs.awww}/bin/awww-daemon";
+      }
+      {
+        sh = "streamcontroller -b";
+      }
+      {
+        sh = "noctalia";
+      }
+    ];
 
     ### misc settings
     prefer-no-csd = true;

@@ -1,9 +1,4 @@
-{
-  inputs,
-  pkgs,
-  config,
-  ...
-}:
+{ config, ... }:
 {
   # xdg.configFile."yazi/init.lua".source = ./init.lua;
   imports = [
@@ -13,7 +8,6 @@
 
   programs.yazi = {
     enable = true;
-    package = inputs.yazi.packages.${pkgs.stdenv.hostPlatform.system}.default;
     enableNushellIntegration = true;
     shellWrapperName = "y";
     settings = {

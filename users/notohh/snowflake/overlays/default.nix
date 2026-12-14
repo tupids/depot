@@ -1,5 +1,3 @@
 _: {
-  imports = [
-    ./faugus.nix
-  ];
+  imports = [ ];
 }

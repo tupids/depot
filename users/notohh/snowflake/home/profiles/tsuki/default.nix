@@ -18,10 +18,8 @@
     with pkgs;
     let
       inherit (pkgs.stdenv.hostPlatform) system;
-      inherit (inputs.prismlauncher.packages.${system}) prismlauncher;
       inherit (inputs.awakened-poe-flake.packages.${system}) awakened-poe-trade;
       inherit (inputs.awakened-poe-flake.packages.${system}) exiled-exchange-2;
-      inherit (inputs.awww.packages.${system}) awww;
       zen = inputs.zen.packages.${system}.default;
       bibata-hyprcursor = inputs.self.packages.${system}.bibata-hyprcursor;
     in
