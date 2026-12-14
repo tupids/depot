@@ -113,9 +113,9 @@ in {
         # Pinned to the dock in Cabin's overview, in this order.
         "com.system76.CosmicAppList/v1/favorites" = ''
           [
-              "chromium-browser",
+              "helium",
               "code",
-              "vesktop",
+              "com.discord.libdiscord",
               "com.mitchellh.ghostty",
               "dev.troy.Cabin.Files",
           ]
