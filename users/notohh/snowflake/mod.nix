@@ -19,22 +19,16 @@
         noctalia
         nvf
         mnw
-        hyprland
         deploy-rs
         sops-nix
         nix-gaming
         nur
-        yazi
         git-hooks
         nixos-hardware
         flake-parts
-        prismlauncher
         nix-topology
         copyparty
         stylix
-        awww
-        chaotic
-        rust-overlay
         tinted-schemes
         ;
 
@@ -45,7 +39,7 @@
         home-manager.lib = import "${home-manager}/lib" { inherit lib; };
         nix-index-database.homeModules.nix-index = "${nix-index-database}/home-manager-module.nix";
         zen.packages = perSystem (pkgs: import zen-browser { inherit pkgs; });
-        noctalia.homeModules.default = { pkgs, ... }: (import noctalia { inherit pkgs; }).homeModule;
+        noctalia.homeModules.default = "${noctalia}/nix/home-module.nix";
         nvf = flakes.call nvf {
           inherit (flakes) nixpkgs;
           mnw = flakes.call mnw { };
@@ -60,24 +54,6 @@
           };
           modules.nixos.default.nixpkgs.overlays = [ overlays.default ];
         };
-        yazi.packages = perSystem (
-          pkgs:
-          let
-            rust = (lib.fix (final: import rust-overlay (pkgs // final) pkgs)).rust-bin.stable.latest.default;
-          in
-          {
-            default = pkgs.callPackage "${yazi}/nix/yazi.nix" {
-              yazi-unwrapped = pkgs.callPackage "${yazi}/nix/yazi-unwrapped.nix" {
-                version = (lib.importTOML "${yazi}/Cargo.toml").workspace.package.version;
-                rev = builtins.substring 0 7 yazi.revision;
-                rustPlatform = pkgs.makeRustPlatform {
-                  cargo = rust;
-                  rustc = rust;
-                };
-              };
-            };
-          }
-        );
         pre-commit-hooks.flakeModule = "${git-hooks}/flake-module.nix";
         nixos-hardware.nixosModules.lenovo-thinkpad-t480 = "${nixos-hardware}/lenovo/thinkpad/t480";
         flake-parts = flakes.call flake-parts { nixpkgs-lib = flakes.nixpkgs; };
@@ -85,15 +61,7 @@
           flakeModule = "${nix-topology}/flake-module.nix";
           nixosModules.default = "${nix-topology}/nixos/module.nix";
         };
-        copyparty = {
-          nixosModules.default = "${copyparty}/contrib/nixos/modules/copyparty.nix";
-          overlays.default =
-            final: prev:
-            import "${copyparty}/contrib/package/nix/overlay.nix" final prev
-            // {
-              copypartyFlake = flakes.sourceInfo copyparty;
-            };
-        };
+        copyparty.nixosModules.default = "${copyparty}/contrib/nixos/modules/copyparty.nix";
         inherit (workspace) awakened-poe-flake;
         # The base16 schemes as a pin. Reading one out of nixpkgs' base16-schemes would build that
         # package during evaluation, and the depot turns import from derivation off.
@@ -102,33 +70,13 @@
         # its nixpkgs is replaced.
         deploy-rs = flakes.compat deploy-rs;
         stylix = flakes.compat stylix;
-        # awww, nix-gaming and PrismLauncher are built against the workspace's nixpkgs, and their own
-        # flake.lock is not read. Each lock would add another nixpkgs tree to every evaluation.
-        awww = flakes.call awww {
-          inherit (flakes) nixpkgs;
-          inherit rust-overlay;
-        };
+        # nix-gaming is called with the workspace's nixpkgs, and its own flake.lock is not read. The
+        # lock would add another nixpkgs tree to every evaluation.
         nix-gaming = flakes.call nix-gaming {
           inherit (flakes) nixpkgs;
           inherit (inputs) flake-parts;
           git-hooks = inputs.pre-commit-hooks;
         };
-        prismlauncher = flakes.call prismlauncher {
-          inherit (flakes) nixpkgs;
-          # PrismLauncher's flake.lock is the only record of the revision its nbt submodule needs.
-          libnbtplusplus =
-            let
-              inherit ((lib.importJSON "${prismlauncher}/flake.lock").nodes.libnbtplusplus) locked;
-            in
-            fetchTarball {
-              url = "https://github.com/${locked.owner}/${locked.repo}/archive/${locked.rev}.tar.gz";
-              sha256 = locked.narHash;
-            };
-        };
-        # Chaotic's modules read its own locked flakes, and Hyprland builds from a dozen hyprwm flakes
-        # in its flake.lock.
-        chaotic = flakes.compat chaotic;
-        hyprland = flakes.compat hyprland;
       };
     in
     inputs;

@@ -13,20 +13,6 @@
       "url": "https://github.com/rustsec/advisory-db/archive/9af89d8dc6de67777f9d58b78106c8add835ea2b.tar.gz",
       "hash": "sha256-1nBPHXMchNYrQX0EwFAdd0ZdLuZ91HTxK9i4hWu8DMU="
     },
-    "awww": {
-      "type": "Git",
-      "repository": {
-        "type": "Forgejo",
-        "server": "https://codeberg.org/",
-        "owner": "LGFae",
-        "repo": "awww"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "1240df7bd17323d626c94fb50b8ed5a02a185a75",
-      "url": "https://codeberg.org/LGFae/awww/archive/1240df7bd17323d626c94fb50b8ed5a02a185a75.tar.gz",
-      "hash": "sha256-QYZwkbLVTRjnIy6cQh5qznKOgrBsxA1SK5jgq+KaBBc="
-    },
     "certify": {
       "type": "Git",
       "repository": {
@@ -40,19 +26,6 @@
       "url": "https://github.com/Chatterino/certify/archive/a448a3915ddac716ce76e4b8cbf0e7f4153ed1e2.tar.gz",
       "hash": "sha256-yhuIn6W0ZeK1hteBY21vUw/7MiT5Ghpu1L8gokGK9Vc=",
       "frozen": true
-    },
-    "chaotic": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "chaotic-cx",
-        "repo": "nyx"
-      },
-      "branch": "nyxpkgs-unstable",
-      "submodules": false,
-      "revision": "ea6ec36230d01c5d8021eac4674725934b6b3a3f",
-      "url": "https://github.com/chaotic-cx/nyx/archive/ea6ec36230d01c5d8021eac4674725934b6b3a3f.tar.gz",
-      "hash": "sha256-4HSitFR4ogFpuH7rBaMJwCijNMLd9iZqGRz4xM6LNSY="
     },
     "copyparty": {
       "type": "Git",
@@ -264,19 +237,6 @@
       "revision": "e07373d2912055ee814b53067971ab098ac153d6",
       "url": "https://github.com/nix-community/home-manager/archive/e07373d2912055ee814b53067971ab098ac153d6.tar.gz",
       "hash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U="
-    },
-    "hyprland": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "hyprwm",
-        "repo": "Hyprland"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "6cea1c9000165431b756d7c904676863ef6ca60f",
-      "url": "https://github.com/hyprwm/Hyprland/archive/6cea1c9000165431b756d7c904676863ef6ca60f.tar.gz",
-      "hash": "sha256-dKLcRjW5tvcERi01I4iG4ZiR9RGAlizvn4818YDFM/U="
     },
     "kimageformats": {
       "type": "Git",
@@ -504,19 +464,6 @@
       "url": "https://github.com/NotAShelf/nvf/archive/fc1f3024469d5e476c5f7662c93909d6af794e98.tar.gz",
       "hash": "sha256-K4VAJDNUGEFtqrarN0vYoBKJU9Fp058j7nW5qVMdzrY="
     },
-    "prismlauncher": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "PrismLauncher",
-        "repo": "PrismLauncher"
-      },
-      "branch": "develop",
-      "submodules": false,
-      "revision": "2dc9d80eb8054303bc6b96161897448997ab1511",
-      "url": "https://github.com/PrismLauncher/PrismLauncher/archive/2dc9d80eb8054303bc6b96161897448997ab1511.tar.gz",
-      "hash": "sha256-gA2LG8JtRoxyh3Ad+7PvdCEQ0yffNQvtjjLuy8aKHjw="
-    },
     "process-compose-flake": {
       "type": "Git",
       "repository": {
@@ -724,19 +671,6 @@
       "revision": "0b46072347252f83d40439f4a95d9d1fa37d6cf8",
       "url": "https://github.com/kuruczgy/x1e-nixos-config/archive/0b46072347252f83d40439f4a95d9d1fa37d6cf8.tar.gz",
       "hash": "sha256-nRRlnGDNHB4yRqsWK5pYX89nV8J+l1uPMFOoWPjq6LA="
-    },
-    "yazi": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "sxyazi",
-        "repo": "yazi"
-      },
-      "branch": "main",
-      "submodules": false,
-      "revision": "289b5a17f965be9fbe60727342f14be31816d84d",
-      "url": "https://github.com/sxyazi/yazi/archive/289b5a17f965be9fbe60727342f14be31816d84d.tar.gz",
-      "hash": "sha256-wA0ilk34J1a45UZovlnZcV6FnL76IaRJLhLiAV/GhNM="
     },
     "zen-browser": {
       "type": "Git",

@@ -1,18 +1,8 @@
-{
-  inputs,
-  pkgs,
-  lib,
-  ...
-}:
-let
-  inherit (pkgs.stdenv.hostPlatform) system;
-in
+{ lib, ... }:
 {
   programs.hyprland = {
     enable = true;
     withUWSM = true;
-    package = inputs.hyprland.packages.${system}.hyprland;
-    portalPackage = inputs.hyprland.packages.${system}.xdg-desktop-portal-hyprland;
   };
   environment.etc =
     let
