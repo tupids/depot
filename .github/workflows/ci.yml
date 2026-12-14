@@ -61,7 +61,7 @@ jobs:
 
           nix shell --impure --expr '(import (import ./.workspace/npins).nixpkgs {}).nix-fast-build' -c \
             nix-fast-build --no-nom --skip-cached \
-            --eval-workers 4 --eval-max-memory-size 4096 \
+            --eval-workers 6 --eval-max-memory-size 2048 \
             --copy-to "$NIX_CACHE_UPLOAD&secret-key=$key" --push-build-closure \
             --flake '.#' --select "flake: { checks = flake.checks.$SYSTEM; buildJobs = flake.buildJobs.$SYSTEM; }"
 

@@ -24,7 +24,6 @@
       nix-darwin
       deploy-rs
       helium-browser
-      nixpkgs-discord-phoenix
       ;
 
     nixosSystem = args:
@@ -61,14 +60,16 @@
           (final: prev: {
             inherit (workspace) cargo-nix;
 
-            # discord-phoenix from the pull request that adds it to nixpkgs, whose branch the pin
-            # follows (https://github.com/NixOS/nixpkgs/pull/600743). Once the nixpkgs pin has it,
-            # this is prev.discord-phoenix.override and the pin goes.
+            # discord-phoenix from the pull request that adds it to nixpkgs
+            # (https://github.com/NixOS/nixpkgs/pull/600743). pkgs/discord-phoenix is a copy of its
+            # folder at commit 11b9cf58693b, because a pin of that branch downloads all of nixpkgs
+            # on every evaluation. Once the nixpkgs pin has it, this is
+            # prev.discord-phoenix.override and the folder goes.
             #
             # Without the FHS environment, so that /run/opengl-driver/lib can be taken off the
             # runpaths. With it Discord's media engine finds libcuda and libnvidia-encode, probes
             # them on every start, which wakes the dGPU, and ranks NVENC above the iGPU's encoders.
-            discord-phoenix = (final.callPackage "${nixpkgs-discord-phoenix}/pkgs/by-name/di/discord-phoenix/package.nix" {useFHSEnv = false;}).overrideAttrs (old:
+            discord-phoenix = (final.callPackage ./pkgs/discord-phoenix/package.nix {useFHSEnv = false;}).overrideAttrs (old:
               {
                 appendRunpaths = final.lib.remove "/run/opengl-driver/lib" old.appendRunpaths;
               }
