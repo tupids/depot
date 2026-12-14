@@ -41,7 +41,8 @@ jobs:
           extra_nix_config: |
             extra-substituters = https://cache.tupids.dev
             extra-trusted-public-keys = tupids-cache:ictvPKcj2la3pJWzVugj2CgSArJN3bjyw083rKbA/L4=
-            extra-system-features = kvm
+            extra-experimental-features = recursive-nix
+            extra-system-features = kvm recursive-nix
             stalled-download-timeout = 20
             connect-timeout = 10
 
@@ -63,9 +64,9 @@ jobs:
             --copy-to "$NIX_CACHE_UPLOAD&secret-key=$key" --push-build-closure \
             --flake '.#' --select "flake: { checks = flake.checks.$SYSTEM; buildJobs = flake.buildJobs.$SYSTEM; }"
 
-      # Evaluation fetches pinned sources and builds import-from-derivation outputs. Neither is in a
-      # job's build closure, so nix-fast-build never uploads them.
-      - name: Push sources and evaluation-time builds
+      # Evaluation fetches pinned sources, and a check that runs nix inside its build builds paths of
+      # its own. Neither is in a job's build closure, so nix-fast-build never uploads them.
+      - name: Push sources and inner builds
         if: ${{ !cancelled() && steps.build.conclusion != 'skipped' }}
         env:
           NIX_CACHE_UPLOAD: ${{ vars.NIX_CACHE_UPLOAD }}
