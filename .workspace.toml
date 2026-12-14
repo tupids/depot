@@ -3,6 +3,7 @@ generated = "tupids repair"
 sparse-exclude = [
     "infrastructure",
     "projects/awakened-poe-flake",
+    "projects/brawl",
     "projects/cargo-nix",
     "projects/cargo-sync-readme2",
     "projects/dioxus-material-icons",

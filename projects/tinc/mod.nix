@@ -90,7 +90,8 @@
             allTargets = true;
             allFeatures = true;
           };
-          tests = cargo.nextest {
+          # Compiled for coverage, so that brawl can read `tests.coverage`.
+          tests = (cargo.extend {coverage = true;}).nextest {
             workspace = true;
             allFeatures = true;
             # insta otherwise asks cargo for the workspace root, and the tests run without cargo,
@@ -143,6 +144,17 @@
           workspace'.cargo-nix.packages.generate
         ];
       };
+    };
+  };
+
+  brawl = {
+    self,
+    systems,
+    ...
+  }: {
+    coverage = {
+      # The tests run on every system, and each run has a report.
+      reports.unit = map (system: "${self.checks.${system}.tests.coverage}/lcov.info") systems;
     };
   };
 }

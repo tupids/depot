@@ -103,7 +103,8 @@
           allTargets = true;
         };
         cargo-nix = cargo.cargoNixCheck;
-        tests = cargo.nextest {
+        # Compiled for coverage, so that brawl can read `tests.coverage`.
+        tests = (cargo.extend {coverage = true;}).nextest {
           workspace = true;
           run.nativeBuildInputs = [pkgs.git ssh-keygen pkgs.util-linux];
         };
@@ -125,6 +126,41 @@
           pkgs.openssh
           workspace'.cargo-nix.packages.generate
         ];
+      };
+    };
+  };
+
+  # Stand-in rules, to see what brawl makes of the project.
+  brawl = {
+    self,
+    systems,
+    lib,
+    types,
+    github,
+    ...
+  }: {
+    coverage = {
+      # The tests run on every system, and each run has a report.
+      reports.unit = map (system: "${self.checks.${system}.tests.coverage}/lcov.info") systems;
+    };
+
+    # By hand: a GitHub release with the static build.
+    jobs.release = {
+      on.dispatch.fields.version = {
+        type = types.string;
+        pattern = "[0-9]+\\.[0-9]+\\.[0-9]+";
+      };
+
+      steps = {
+        event,
+        secrets,
+      }: {
+        publish = github.release {
+          inherit (event) repo;
+          tag = "git-ws-v${event.version}";
+          artifacts = lib.listToAttrs (map (system: lib.nameValuePair "git-ws-${system}" self.packages.${system}.static) systems);
+          token = secrets.ghToken {contents = "write";};
+        };
       };
     };
   };

@@ -1,7 +1,7 @@
 # Finds the modules of a checkout: the top mod.nix, the folders its `members` name at every level,
 # and in a workspace the modules it depends on, which its .workspace.toml maps into `.modules/`.
 {lib}: let
-  fields = ["workspace" "direnv" "members" "inputs" "module"];
+  fields = ["workspace" "direnv" "members" "inputs" "module" "brawl"];
 
   nameOf = location: lib.removePrefix "users/" (lib.removePrefix "projects/" location);
 
@@ -66,7 +66,7 @@ in {
     topLocation =
       if !builtins.pathExists workspaceFile
       then ""
-      else lib.removePrefix "/" ((builtins.fromTOML (builtins.readFile workspaceFile)).metadata.location or (throw "${toString workspaceFile} has no `metadata.location`. Run `tupids repair` in the monorepo."));
+      else lib.removePrefix "/" ((fromTOML (builtins.readFile workspaceFile)).metadata.location or (throw "${toString workspaceFile} has no `metadata.location`. Run `tupids repair` in the monorepo."));
 
     tree = load top top topLocation;
 

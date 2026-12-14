@@ -1,0 +1,12 @@
+[book]
+title = "brawl"
+description = "A CI system whose rules are written in nix"
+language = "en"
+src = "src"
+
+[preprocessor.mermaid]
+command = "mdbook-mermaid"
+
+[output.html]
+# `mdbook-mermaid install` writes these, in the build and before `mdbook serve`.
+additional-js = ["mermaid.min.js", "mermaid-init.js"]
