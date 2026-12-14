@@ -35,6 +35,7 @@
         awww
         chaotic
         rust-overlay
+        tinted-schemes
         ;
 
       perSystem = f: lib.mapAttrs (_: f) flakes.nixpkgs.legacyPackages;
@@ -94,6 +95,9 @@
             };
         };
         inherit (workspace) awakened-poe-flake;
+        # The base16 schemes as a pin. Reading one out of nixpkgs' base16-schemes would build that
+        # package during evaluation, and the depot turns import from derivation off.
+        inherit tinted-schemes;
         # deploy-rs and stylix need the other inputs in their flake.lock, so the lock is read and only
         # its nixpkgs is replaced.
         deploy-rs = flakes.compat deploy-rs;

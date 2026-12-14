@@ -6,7 +6,7 @@
     autoEnable = false;
     polarity = "dark";
     enableReleaseChecks = false;
-    base16Scheme = "${pkgs.base16-schemes}/share/themes/onedark.yaml";
+    base16Scheme = "${inputs.tinted-schemes}/base16/onedark.yaml";
     fonts = {
       monospace = {
         name = "Agave Nerd Font Mono";
