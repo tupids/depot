@@ -503,20 +503,6 @@
       "url": "https://github.com/Platonic-Systems/process-compose-flake/archive/8e27bc993c0156b5e033ad5889094d65fd27f623.tar.gz",
       "hash": "sha256-ak6baHPCy6SUTskWRfxdlgF5mtEfFx9kIMskKVPpaMY="
     },
-    "rapidjson": {
-      "type": "Git",
-      "repository": {
-        "type": "GitHub",
-        "owner": "Tencent",
-        "repo": "rapidjson"
-      },
-      "branch": "master",
-      "submodules": false,
-      "revision": "24b5e7a8b27f42fa16b96fc70aade9106cf7102f",
-      "url": "https://github.com/Tencent/rapidjson/archive/24b5e7a8b27f42fa16b96fc70aade9106cf7102f.tar.gz",
-      "hash": "sha256-oHHLYRDMb7Y/k0CwsdsxPC5lglr2IChQi0AiOMiFn78=",
-      "frozen": true
-    },
     "runs-on-terraform": {
       "type": "GitRelease",
       "repository": {
@@ -569,9 +555,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "a3103cdf29f66da243c150b0962a3c20e7d059eb",
-      "url": "https://github.com/pajlada/serialize/archive/a3103cdf29f66da243c150b0962a3c20e7d059eb.tar.gz",
-      "hash": "sha256-VAx5ZDszHBU5FEWS/jkvL8O/hx5WAytj0ZRL4MdvCNw=",
+      "revision": "49c983a4f63a133c9b84b7d96492b8b674a2e02f",
+      "url": "https://github.com/pajlada/serialize/archive/49c983a4f63a133c9b84b7d96492b8b674a2e02f.tar.gz",
+      "hash": "sha256-sDIkdoqL+552Ho7p4+3eTcOHlZVfVs0U5oGhlrcszX4=",
       "frozen": true
     },
     "settings": {
