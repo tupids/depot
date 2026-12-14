@@ -36,7 +36,7 @@ in {
     home.packages = with pkgs;
       [
         vscode
-        discord
+        discord-phoenix
         pdfcraft
         # Sony's push server leaves out its intermediate cert, so chiaki-ng
         # rebuilds the chain from the CA bundle libcurl reports. nixpkgs curl

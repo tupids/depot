@@ -24,6 +24,7 @@
       nix-darwin
       deploy-rs
       helium-browser
+      nixpkgs-discord-phoenix
       ;
 
     nixosSystem = args:
@@ -59,6 +60,30 @@
         overlays = [
           (final: prev: {
             inherit (workspace) cargo-nix;
+
+            # discord-phoenix from the pull request that adds it to nixpkgs, whose branch the pin
+            # follows (https://github.com/NixOS/nixpkgs/pull/600743). Once the nixpkgs pin has it,
+            # this is prev.discord-phoenix.override and the pin goes.
+            #
+            # Without the FHS environment, so that /run/opengl-driver/lib can be taken off the
+            # runpaths. With it Discord's media engine finds libcuda and libnvidia-encode, probes
+            # them on every start, which wakes the dGPU, and ranks NVENC above the iGPU's encoders.
+            discord-phoenix = (final.callPackage "${nixpkgs-discord-phoenix}/pkgs/by-name/di/discord-phoenix/package.nix" {useFHSEnv = false;}).overrideAttrs (old:
+              {
+                appendRunpaths = final.lib.remove "/run/opengl-driver/lib" old.appendRunpaths;
+              }
+              # Discord's x86-64 package ships no icon, so nixpkgs' entry has the generic
+              # internet-chat one. The arm64 package has its own.
+              // final.lib.optionalAttrs final.stdenv.hostPlatform.isx86_64 {
+                postInstall = ''
+                  entry=$out/share/applications/com.discord.libdiscord.desktop
+                  sed 's/^Icon=.*/Icon=com.discord.libdiscord/' $entry > entry.desktop
+                  rm $out/share/applications
+                  install -Dm644 entry.desktop $entry
+                  install -Dm644 ${final.papirus-icon-theme}/share/icons/Papirus/64x64/apps/discord.svg \
+                    $out/share/icons/hicolor/scalable/apps/com.discord.libdiscord.svg
+                '';
+              });
 
             # Keep a package but drop its .desktop files (CLI tools that ship launcher entries).
             noDesktopEntry = pkg:

@@ -36,6 +36,7 @@ in {
       which
       gnupg
       devenv
+      miniserve
 
       # Archive tools
       unzip

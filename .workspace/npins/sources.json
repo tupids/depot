@@ -478,6 +478,19 @@
       "url": "https://github.com/NixOS/nixpkgs/archive/e713fda5ec9fad59317d86214b1ee646a11896ea.tar.gz",
       "hash": "sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg="
     },
+    "nixpkgs-discord-phoenix": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "4evy",
+        "repo": "nixpkgs"
+      },
+      "branch": "4evy/push-xrrmtrztuvmu",
+      "submodules": false,
+      "revision": "11b9cf58693bd170ba52d0f7d85fac1e5908307f",
+      "url": "https://github.com/4evy/nixpkgs/archive/11b9cf58693bd170ba52d0f7d85fac1e5908307f.tar.gz",
+      "hash": "sha256-d1BwTvIYiKL31RN4Us8J5LMQzuBpiXR5/m1YEpGEEf8="
+    },
     "noctalia": {
       "type": "Git",
       "repository": {

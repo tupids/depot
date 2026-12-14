@@ -115,7 +115,7 @@ in {
           [
               "helium",
               "code",
-              "vesktop",
+              "com.discord.libdiscord",
               "com.mitchellh.ghostty",
               "dev.troy.Cabin.Files",
           ]
