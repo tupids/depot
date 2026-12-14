@@ -45,6 +45,7 @@ jobs:
             extra-system-features = kvm recursive-nix
             stalled-download-timeout = 20
             connect-timeout = 10
+            allow-import-from-derivation = false
 
       - name: Build every check and build job
         id: build
