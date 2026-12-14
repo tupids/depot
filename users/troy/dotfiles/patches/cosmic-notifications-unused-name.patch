@@ -1,14 +1,14 @@
---- a/src/subscriptions/notifications.rs	2026-11-14 17:03:31.872429184 +0200
-+++ b/src/subscriptions/notifications.rs	2026-11-14 17:03:40.300473518 +0200
-@@ -41,7 +41,10 @@
+--- a/src/subscriptions/notifications.rs	2026-12-14 11:24:17.637532893 +0200
++++ b/src/subscriptions/notifications.rs	2026-12-14 11:24:17.645532811 +0200
+@@ -40,7 +40,10 @@
+ 
          for _ in 0..5 {
-             if let Some(conn) = ConnectionBuilder::session()
-                 .ok()
--                .and_then(|conn| conn.name("org.freedesktop.Notifications").ok())
+             if let Ok(conn) = ConnectionBuilder::session()
+-                .name("org.freedesktop.Notifications")
 +                // cabind is the notification server: this one keeps the panel
 +                // company (cosmic-session restarts the panel if it exits) under a
 +                // name nobody calls.
-+                .and_then(|conn| conn.name("com.system76.CosmicNotifications.Unused").ok())
-                 .and_then(|conn| {
-                     conn.serve_at(
-                         "/org/freedesktop/Notifications",
++                .name("com.system76.CosmicNotifications.Unused")
+                 .serve_at(
+                     "/org/freedesktop/Notifications",
+                     Notifications(tx.clone(), NonZeroU32::new(1).unwrap(), Vec::new()),

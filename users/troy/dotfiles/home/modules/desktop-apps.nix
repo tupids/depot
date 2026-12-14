@@ -47,11 +47,22 @@ in {
         # rebuilds the chain from the CA bundle libcurl reports. nixpkgs curl
         # reports none (it only falls back to OpenSSL's), so PSN remote play
         # failed; give its curl the NixOS bundle path.
-        (chiaki-ng.override {
-          curlFull = curlFull.overrideAttrs (old: {
-            configureFlags = old.configureFlags ++ ["--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt"];
-          });
-        })
+        #
+        # nixpkgs now wraps nanopb_generator.py in a bash script, and
+        # chiaki-ng's lib/protobuf/CMakeLists.txt passes it to python as a
+        # file. Run the wrapper directly.
+        ((chiaki-ng.override {
+            curlFull = curlFull.overrideAttrs (old: {
+              configureFlags = old.configureFlags ++ ["--with-ca-bundle=/etc/ssl/certs/ca-certificates.crt"];
+            });
+          }).overrideAttrs (old: {
+            postPatch =
+              (old.postPatch or "")
+              + ''
+                substituteInPlace lib/protobuf/CMakeLists.txt \
+                  --replace-fail '"''${PYTHON_EXECUTABLE}" "''${NANOPB_GENERATOR_PY}"' '"''${NANOPB_GENERATOR_PY}"'
+              '';
+          }))
         # OBS lists NVENC only if its probe, bin/obs-nvenc-test, succeeds. nixpkgs
         # gives only lib/ the driver runpath, so the probe can't load
         # libnvidia-encode; and it gives up after 2.5s, less than the dGPU takes
