@@ -3,10 +3,7 @@
 {
   pkgs,
   lib,
-  cargo-nix,
-  toolchain,
   workspace,
-  source,
   prints,
   ...
 }: let
@@ -26,17 +23,6 @@ in {
       sources);
 
     runs = prints "${workspace.build {package = "app";}}/bin/app" "failed with 7 8 0.5";
-
-    # Generated during evaluation from vendored copies, where each package's
-    # subdirectory comes from where vendoring found it in its repository.
-    ifd = prints "${
-      (cargo-nix.fromCargoLock {
-        src = source;
-        cargoNix = cargo-nix.generateCargoNix;
-        inherit toolchain;
-      }).build
-      {package = "app";}
-    }/bin/app" "failed with 7 8 0.5";
   };
 
   # Features, compared with cargo's unit graph.

@@ -5,6 +5,8 @@
 # A test.nix returns any of:
 #   facts         evaluation-time booleans, all of which must hold
 #   checks        derivations that build only when what they test holds
+#   ifdChecks     checks that build something during evaluation. Each is built
+#                 by a nix inside a build of its own, through `inBuild`.
 #   crossFacts    facts about compiling for the other architecture, aarch64 on
 #                 x86_64 and x86_64 on aarch64
 #   crossChecks   checks about the same, named `<case>-cross-<check>`
@@ -16,9 +18,13 @@
 #                 members.
 #   mainPackage   the package a selection line without `-p` or `--workspace`
 #                 is about
+# `inBuild <check>` builds the `ifdChecks` entry named `<check>`. Without it, as
+# the nix inside that build calls this file, the result is the `ifdChecks`
+# themselves, and the facts are not evaluated, since some of them fetch.
 {
   pkgs,
   cargo-nix,
+  inBuild ? null,
 }: let
   inherit (pkgs) lib;
 
@@ -222,7 +228,9 @@
       // lib.optionalAttrs (builtins.pathExists (source + "/Cargo.lock")) {
         is-current = workspace.cargoNixCheck;
       }
+      // lib.optionalAttrs (inBuild != null) (lib.mapAttrs (check: _: inBuild "${name}-${check}") (case.ifdChecks or {}))
     );
+    ifdChecks = prefixed (case.ifdChecks or {});
   };
 
   cases = map load (
@@ -231,26 +239,29 @@
   facts = lib.foldl' (all: case: all // case.facts) {} cases;
   failed = lib.attrNames (lib.filterAttrs (_: holds: !holds) facts);
 in
-  assert lib.assertMsg (failed == []) "cargo-nix tests:\n  ${lib.concatStringsSep "\n  " failed}";
-    lib.foldl' (
-      all: case: let
-        clashing = lib.attrNames (lib.intersectAttrs all case.checks);
-      in
-        assert lib.assertMsg (clashing == []) "cargo-nix tests: two checks are named ${lib.head clashing}";
-          all // case.checks
-    ) (
-      lib.mapAttrs' (check: lib.nameValuePair "cargo-nix-${check}") (
-        oracleChecks ../cargo-nix
-        tool
-        [
-          {arguments.packages = ["cargo-nix"];}
-          {
-            arguments = {
-              packages = ["cargo-nix"];
-              tests = true;
-            };
-          }
-        ]
+  if inBuild == null
+  then lib.foldl' (all: case: all // case.ifdChecks) {} cases
+  else
+    assert lib.assertMsg (failed == []) "cargo-nix tests:\n  ${lib.concatStringsSep "\n  " failed}";
+      lib.foldl' (
+        all: case: let
+          clashing = lib.attrNames (lib.intersectAttrs all case.checks);
+        in
+          assert lib.assertMsg (clashing == []) "cargo-nix tests: two checks are named ${lib.head clashing}";
+            all // case.checks
+      ) (
+        lib.mapAttrs' (check: lib.nameValuePair "cargo-nix-${check}") (
+          oracleChecks ../cargo-nix
+          tool
+          [
+            {arguments.packages = ["cargo-nix"];}
+            {
+              arguments = {
+                packages = ["cargo-nix"];
+                tests = true;
+              };
+            }
+          ]
+        )
       )
-    )
-    cases
+      cases

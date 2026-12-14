@@ -685,6 +685,19 @@
       "url": "https://api.github.com/repos/terranix/terranix/tarball/refs/tags/2.9.0",
       "hash": "sha256-Jh0Zk+g0pEbNopADEtqvrnhrl83rlNFHpn3Zhz4s+VM="
     },
+    "tinted-schemes": {
+      "type": "Git",
+      "repository": {
+        "type": "GitHub",
+        "owner": "tinted-theming",
+        "repo": "schemes"
+      },
+      "branch": "spec-0.11",
+      "submodules": false,
+      "revision": "6f92e2d42f1ecff784a7a7b2e1dc9da00a97b8b6",
+      "url": "https://github.com/tinted-theming/schemes/archive/6f92e2d42f1ecff784a7a7b2e1dc9da00a97b8b6.tar.gz",
+      "hash": "sha256-aN2/dKjE+lLJN/2z+igmUU17+df9ayfnqeqQqQsw80E="
+    },
     "wintoast": {
       "type": "Git",
       "repository": {
