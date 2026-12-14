@@ -61,7 +61,7 @@
           built=$(nix --extra-experimental-features nix-command build --impure --no-link --print-out-paths \
             --option allow-import-from-derivation true --file ${pkgs.writeText "${name}.nix" ''
             let
-              pkgs = import (builtins.storePath "${pkgs.path}") {system = "${system}";};
+              pkgs = import (builtins.storePath "${inputs.nixpkgs}") {system = "${system}";};
               src = builtins.storePath "${src}";
               build = import (src + "/nix/build.nix") {
                 inherit pkgs;
