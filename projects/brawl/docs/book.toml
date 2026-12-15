@@ -1,6 +1,6 @@
 [book]
 title = "brawl"
-description = "A CI system whose rules are written in nix"
+description = "a continuous integration system for nix"
 language = "en"
 src = "src"
 
