@@ -4,8 +4,86 @@ cargo-nix.mkWorkspace {
   inherit root;
   formatVersion = 1;
   resolver = "3";
-  members = { brawl = "brawl-0.1.0"; brawl-rules = "brawl-rules-0.1.0"; };
+  members = { brawl = "brawl-0.1.0"; brawl-render = "brawl-render-0.1.0"; brawl-rules = "brawl-rules-0.1.0"; };
   packages = {
+    "ahash-0.8.17" = {
+      name = "ahash";
+      version = "0.8.17";
+      source = { sha256 = "ee2b2e91eb5db869ce567ad25f44ac14e1e3d1017d9866214b4314c108909860"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tom Kaitchuck <Tom.Kaitchuck@gmail.com>";
+      description = "A non-cryptographic hash function using AES-NI for high performance";
+      repository = "https://github.com/tkaitchuck/ahash";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "ahash";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { atomic-polyfill = [ "dep:portable-atomic" "once_cell/critical-section" ]; compile-time-rng = [ "const-random" ]; const-random = [ "dep:const-random" ]; default = [ "std" "runtime-rng" ]; getrandom = [ "dep:getrandom" ]; nightly-arm-aes = [ ]; no-rng = [ ]; runtime-rng = [ "getrandom" ]; serde = [ "serde/derive" ]; std = [ "serde?/std" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "const-random";
+          optional = true;
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          optional = true;
+        }
+        {
+          name = "portable-atomic";
+          optional = true;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zerocopy";
+          package = "zerocopy-0.8.66";
+          uses_default_features = false;
+          features = [ "simd" ];
+        }
+        {
+          name = "version_check";
+          package = "version_check-0.9.5";
+          kind = "build";
+        }
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+          uses_default_features = false;
+          features = [ "alloc" ];
+          target = cfg: !((builtins.elem "arm" (cfg.values."target_arch" or [ ]) && builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          features = [ "wasm_js" ];
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+      ];
+    };
     "aho-corasick-1.1.5" = {
       name = "aho-corasick";
       version = "1.1.5";
@@ -38,6 +116,73 @@ cargo-nix.mkWorkspace {
           package = "memchr-2.8.4";
           optional = true;
           uses_default_features = false;
+        }
+      ];
+    };
+    "allocator-api2-0.2.22" = {
+      name = "allocator-api2";
+      version = "0.2.22";
+      source = { sha256 = "57b212daf2e827b1ccdd778b7eb48ba433e58cb0e4f27b43cd6b7a608425a014"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Zakarum <zaq.dev@icloud.com>";
+      description = "Mirror of Rust's allocator API";
+      homepage = "https://github.com/zakarumych/allocator-api2";
+      repository = "https://github.com/zakarumych/allocator-api2";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "allocator_api2";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; fresh-rust = [ ]; nightly = [ ]; serde = [ "dep:serde" ]; std = [ "alloc" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+        }
+      ];
+    };
+    "annotate-snippets-0.12.18" = {
+      name = "annotate-snippets";
+      version = "0.12.18";
+      source = { sha256 = "0258346f92c78dbc5b336b9a5b27c64447aa10643bc64e651db2edb145361564"; type = "crates-io"; };
+      edition = "2024";
+      description = "Format diagnostic reports, including highlighting snippets of text";
+      repository = "https://github.com/rust-lang/annotate-snippets-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "annotate_snippets";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { default = [ "std" ]; simd = [ "dep:memchr" ]; std = [ "anstyle/std" "memchr?/std" ]; testing-colors = [ ]; };
+      dependencies = [
+        {
+          name = "anstyle";
+          package = "anstyle-1.0.15";
+          uses_default_features = false;
+        }
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "unicode-width";
+          package = "unicode-width-0.2.3";
         }
       ];
     };
@@ -249,6 +394,30 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "autocfg-1.5.2" = {
+      name = "autocfg";
+      version = "1.5.2";
+      source = { sha256 = "107d767ae7f210ff0fc54d5c3a5b82d419af40bac5d038cc0a8a85c1c9720d0c"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Josh Stone <cuviper@gmail.com>";
+      description = "Automatic cfg for Rust compiler features";
+      repository = "https://github.com/cuviper/autocfg";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.0.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "autocfg";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "base64-0.22.1" = {
       name = "base64";
       version = "0.22.1";
@@ -271,6 +440,84 @@ cargo-nix.mkWorkspace {
       ];
       features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
       dependencies = [
+      ];
+    };
+    "bit-set-0.8.0" = {
+      name = "bit-set";
+      version = "0.8.0";
+      source = { sha256 = "08807e080ed7f9d5433fa9b275196cfc35414f66a0c79d864dc51a0d825231a3"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Alexis Beingessner <a.beingessner@gmail.com>";
+      description = "A set of bits";
+      homepage = "https://github.com/contain-rs/bit-set";
+      repository = "https://github.com/contain-rs/bit-set";
+      license = "Apache-2.0 OR MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "bit_set";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde" "bit-vec/serde" ]; std = [ "bit-vec/std" ]; };
+      dependencies = [
+        {
+          name = "bit-vec";
+          package = "bit-vec-0.8.0";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "bit-vec-0.8.0" = {
+      name = "bit-vec";
+      version = "0.8.0";
+      source = { sha256 = "5e764a1d40d510daf35e07be9eb06e75770908c27d411ee6c92109c9840eaaf7"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Alexis Beingessner <a.beingessner@gmail.com>";
+      description = "A vector of bits";
+      homepage = "https://github.com/contain-rs/bit-vec";
+      repository = "https://github.com/contain-rs/bit-vec";
+      license = "Apache-2.0 OR MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "bit_vec";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { borsh = [ "dep:borsh" ]; borsh_std = [ "borsh/std" ]; default = [ "std" ]; miniserde = [ "dep:miniserde" ]; nanoserde = [ "dep:nanoserde" ]; serde = [ "dep:serde" ]; serde_no_std = [ "serde/alloc" ]; serde_std = [ "std" "serde/std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "borsh";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "miniserde";
+          optional = true;
+        }
+        {
+          name = "nanoserde";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
       ];
     };
     "bitflags-2.13.2" = {
@@ -344,6 +591,30 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "borrow-or-share-0.2.4" = {
+      name = "borrow-or-share";
+      version = "0.2.4";
+      source = { sha256 = "dc0b364ead1874514c8c2855ab558056ebfeb775653e7ae45ff72f28f8f3166c"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Scallop Ye <yescallop@gmail.com>";
+      description = "Traits for either borrowing or sharing data.";
+      repository = "https://github.com/yescallop/borrow-or-share";
+      license = "MIT-0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "borrow_or_share";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "alloc" ]; std = [ "alloc" ]; };
+      dependencies = [
+      ];
+    };
     "brawl-0.1.0" = {
       name = "brawl";
       version = "0.1.0";
@@ -368,12 +639,20 @@ cargo-nix.mkWorkspace {
       features = { };
       dependencies = [
         {
+          name = "annotate-snippets";
+          package = "annotate-snippets-0.12.18";
+        }
+        {
           name = "anyhow";
           package = "anyhow-1.0.105";
         }
         {
           name = "base64";
           package = "base64-0.22.1";
+        }
+        {
+          name = "brawl-render";
+          package = "brawl-render-0.1.0";
         }
         {
           name = "brawl-rules";
@@ -389,6 +668,14 @@ cargo-nix.mkWorkspace {
           package = "include_dir-0.7.4";
         }
         {
+          name = "rnix";
+          package = "rnix-0.15.1";
+        }
+        {
+          name = "rowan";
+          package = "rowan-0.17.0";
+        }
+        {
           name = "serde_json";
           package = "serde_json-1.0.157";
         }
@@ -397,7 +684,46 @@ cargo-nix.mkWorkspace {
           package = "sha2-0.11.3";
         }
       ];
-      lints = [ ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "brawl-render-0.1.0" = {
+      name = "brawl-render";
+      version = "0.1.0";
+      source = { path = "crates/brawl-render"; type = "path"; };
+      edition = "2024";
+      description = "How brawl shows step graphs: the diff of two, and a drawing of one";
+      targets = [
+        {
+          name = "brawl_render";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = true;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "brawl-rules";
+          package = "brawl-rules-0.1.0";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
     };
     "brawl-rules-0.1.0" = {
       name = "brawl-rules";
@@ -423,6 +749,11 @@ cargo-nix.mkWorkspace {
       features = { };
       dependencies = [
         {
+          name = "jsonschema";
+          package = "jsonschema-0.66.1";
+          uses_default_features = false;
+        }
+        {
           name = "regex";
           package = "regex-1.13.2";
         }
@@ -443,8 +774,72 @@ cargo-nix.mkWorkspace {
           name = "serde_path_to_error";
           package = "serde_path_to_error-0.1.20";
         }
+        {
+          name = "sha2";
+          package = "sha2-0.11.3";
+        }
+        {
+          name = "strsim";
+          package = "strsim-0.11.1";
+        }
       ];
-      lints = [ ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "bumpalo-3.20.4" = {
+      name = "bumpalo";
+      version = "3.20.4";
+      source = { sha256 = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Nick Fitzgerald <fitzgen@gmail.com>";
+      description = "A fast bump allocation arena for Rust.";
+      repository = "https://github.com/fitzgen/bumpalo";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.1";
+      readme = "README.md";
+      targets = [
+        {
+          name = "bumpalo";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { allocator-api2 = [ "dep:allocator-api2" ]; allocator_api = [ ]; bench_allocator_api = [ "allocator_api" "blink-alloc/nightly" ]; boxed = [ ]; collections = [ ]; default = [ ]; serde = [ "dep:serde" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "allocator-api2";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+        }
+      ];
+    };
+    "bytecount-0.6.9" = {
+      name = "bytecount";
+      version = "0.6.9";
+      source = { sha256 = "175812e0be2bccb6abe50bb8d566126198344f707e304f45c648fd8f2cc0365e"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Andre Bogus <bogusandre@gmail.de>:Joshua Landau <joshua@landau.ws>";
+      description = "count occurrences of a given byte, or the number of UTF-8 code points, in a byte slice, fast";
+      repository = "https://github.com/llogiq/bytecount";
+      license = "Apache-2.0/MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "bytecount";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { generic-simd = [ ]; html_report = [ ]; runtime-dispatch-simd = [ ]; };
+      dependencies = [
+      ];
     };
     "cfg-if-1.0.5" = {
       name = "cfg-if";
@@ -691,6 +1086,41 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "countme-3.0.1" = {
+      name = "countme";
+      version = "3.0.1";
+      source = { sha256 = "7704b5fdd17b18ae31c4c1da5a2e0305a2bf17b5249300a9ee9ed7b72114c636"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Aleksey Kladov <aleksey.kladov@gmail.com>";
+      description = "Counts the number of live instances of types";
+      repository = "https://github.com/matklad/countme";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "countme";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { dashmap = [ "dep:dashmap" ]; enable = [ "dashmap" "once_cell" "rustc-hash" ]; once_cell = [ "dep:once_cell" ]; print_at_exit = [ "enable" ]; rustc-hash = [ "dep:rustc-hash" ]; };
+      dependencies = [
+        {
+          name = "dashmap";
+          optional = true;
+        }
+        {
+          name = "once_cell";
+          optional = true;
+        }
+        {
+          name = "rustc-hash";
+          optional = true;
+        }
+      ];
+    };
     "cpufeatures-0.3.2" = {
       name = "cpufeatures";
       version = "0.3.2";
@@ -783,6 +1213,29 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "data-encoding-2.11.1" = {
+      name = "data-encoding";
+      version = "2.11.1";
+      source = { sha256 = "4583a4551df46e2792f82ceeac45e850d2e2d5debba0b91f102385cda5b11f06"; type = "crates-io"; };
+      edition = "2018";
+      description = "Efficient and customizable data-encoding functions like base64, base32, and hex";
+      repository = "https://github.com/ia0/data-encoding";
+      license = "MIT";
+      rust_version = "1.48.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "data_encoding";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
+      dependencies = [
+      ];
+    };
     "digest-0.11.3" = {
       name = "digest";
       version = "0.11.3";
@@ -859,6 +1312,69 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "email_address-0.2.10" = {
+      name = "email_address";
+      version = "0.2.10";
+      source = { sha256 = "5ab6bbd053d3cdc62ba3de82aae11530a97bbd5b3a572fbdbcd0f0e545e3ff21"; type = "crates-io"; };
+      edition = "2024";
+      description = "A Rust crate providing an implementation of an RFC-compliant `EmailAddress` newtype. ";
+      repository = "https://github.com/johnstonskj/rust-email_address.git";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "email_address";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" "serde_support" ]; serde = [ "dep:serde" ]; serde_support = [ "serde" ]; sqlx = [ "sqlx_support" ]; sqlx_postgres = [ "sqlx" "sqlx/postgres" ]; sqlx_support = [ "dep:sqlx" ]; std = [ "alloc" ]; utoipa = [ "dep:utoipa" ]; utoipa_support = [ "utoipa" ]; zeroize = [ "dep:zeroize" ]; zeroize_support = [ "zeroize" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+        }
+        {
+          name = "sqlx";
+          optional = true;
+        }
+        {
+          name = "utoipa";
+          optional = true;
+        }
+        {
+          name = "zeroize";
+          optional = true;
+          features = [ "zeroize_derive" ];
+        }
+      ];
+    };
+    "equivalent-1.0.3" = {
+      name = "equivalent";
+      version = "1.0.3";
+      source = { sha256 = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"; type = "crates-io"; };
+      edition = "2015";
+      description = "Traits for key comparison in maps.";
+      repository = "https://github.com/indexmap-rs/equivalent";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.6.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "equivalent";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "errno-0.3.15" = {
       name = "errno";
       version = "0.3.15";
@@ -904,6 +1420,358 @@ cargo-nix.mkWorkspace {
           package = "windows-sys-0.61.2";
           features = [ "Win32_Foundation" "Win32_System_Diagnostics_Debug" ];
           target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "fancy-regex-0.21.0" = {
+      name = "fancy-regex";
+      version = "0.21.0";
+      source = { sha256 = "f4c0c707940e9d2a4b631e00c38ca68e562893adadfb411ec81e4dad22e052f2"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Raph Levien <raph@google.com>:Robin Stocker <robin@nibor.org>:Keith Hall <keith.hall@available.systems>";
+      description = "An implementation of regexes, supporting a relatively rich set of features, including backreferences and look-around. Aims to be compatible with Oniguruma syntax when the relevant flag is set.";
+      repository = "https://github.com/fancy-regex/fancy-regex";
+      license = "MIT";
+      rust_version = "1.66.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "fancy_regex";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "unicode" "perf" "std" "variable-lookbehinds" ]; leftmost_longest = [ ]; perf = [ "regex-automata/perf" ]; perf-dfa-full = [ "regex-automata/dfa-build" ]; std = [ "regex-automata/std" "regex-syntax/std" "bit-set/std" ]; track_caller = [ ]; unicode = [ "regex-automata/unicode" "regex-syntax/unicode" ]; variable-lookbehinds = [ "regex-automata/dfa-search" ]; };
+      dependencies = [
+        {
+          name = "bit-set";
+          package = "bit-set-0.8.0";
+          uses_default_features = false;
+        }
+        {
+          name = "regex-automata";
+          package = "regex-automata-0.4.19";
+          uses_default_features = false;
+          features = [ "alloc" "syntax" "meta" "nfa" "dfa-onepass" "dfa-search" "hybrid" ];
+        }
+        {
+          name = "regex-syntax";
+          package = "regex-syntax-0.8.12";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "fluent-uri-0.4.1" = {
+      name = "fluent-uri";
+      version = "0.4.1";
+      source = { sha256 = "bc74ac4d8359ae70623506d512209619e5cf8f347124910440dbc221714b328e"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Scallop Ye <yescallop@gmail.com>";
+      description = "A generic URI/IRI handling library compliant with RFC 3986/3987.";
+      repository = "https://github.com/yescallop/fluent-uri-rs";
+      license = "MIT";
+      rust_version = "1.68.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "fluent_uri";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "borrow-or-share/alloc" "serde?/alloc" ]; default = [ "std" ]; impl-error = [ ]; net = [ ]; serde = [ "dep:serde" ]; std = [ "alloc" "impl-error" ]; };
+      dependencies = [
+        {
+          name = "borrow-or-share";
+          package = "borrow-or-share-0.2.4";
+          uses_default_features = false;
+        }
+        {
+          name = "ref-cast";
+          package = "ref-cast-1.0.27";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "foldhash-0.2.0" = {
+      name = "foldhash";
+      version = "0.2.0";
+      source = { sha256 = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Orson Peters <orsonpeters@gmail.com>";
+      description = "A fast, non-cryptographic, minimally DoS-resistant hashing algorithm.";
+      repository = "https://github.com/orlp/foldhash";
+      license = "Zlib";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "foldhash";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; nightly = [ ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
+    "getrandom-0.4.4" = {
+      name = "getrandom";
+      version = "0.4.4";
+      source = { sha256 = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The Rand Project Developers";
+      description = "A small cross-platform library for retrieving random data from system source";
+      repository = "https://github.com/rust-random/getrandom";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "getrandom";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2024";
+        }
+      ];
+      features = { std = [ ]; sys_rng = [ "dep:rand_core" ]; wasm_js = [ "dep:wasm-bindgen" "dep:js-sys" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "rand_core";
+          optional = true;
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: ((builtins.elem "linux" (cfg.values."target_os" or [ ]) || builtins.elem "android" (cfg.values."target_os" or [ ])) && !(((builtins.elem "linux" (cfg.values."target_os" or [ ]) && builtins.elem "" (cfg.values."target_env" or [ ])) || builtins.elem "custom" (cfg.values."getrandom_backend" or [ ]) || builtins.elem "linux_raw" (cfg.values."getrandom_backend" or [ ]) || builtins.elem "rdrand" (cfg.values."getrandom_backend" or [ ]) || builtins.elem "rndr" (cfg.values."getrandom_backend" or [ ]))));
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])) && builtins.elem "atomics" (cfg.values."target_feature" or [ ]));
+        }
+        {
+          name = "r-efi";
+          package = "r-efi-7.2.0";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "uefi" (cfg.values."target_os" or [ ]) && builtins.elem "efi_rng" (cfg.values."getrandom_backend" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "dragonfly" (cfg.values."target_os" or [ ]) || builtins.elem "freebsd" (cfg.values."target_os" or [ ]) || builtins.elem "hurd" (cfg.values."target_os" or [ ]) || builtins.elem "illumos" (cfg.values."target_os" or [ ]) || builtins.elem "cygwin" (cfg.values."target_os" or [ ]) || builtins.elem "nuttx" (cfg.values."target_os" or [ ]) || (builtins.elem "horizon" (cfg.values."target_os" or [ ]) && builtins.elem "arm" (cfg.values."target_arch" or [ ])));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "haiku" (cfg.values."target_os" or [ ]) || builtins.elem "nto" (cfg.values."target_os" or [ ]) || builtins.elem "aix" (cfg.values."target_os" or [ ]) || builtins.elem "qnx" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "macos" (cfg.values."target_os" or [ ]) || builtins.elem "ios" (cfg.values."target_os" or [ ]) || builtins.elem "visionos" (cfg.values."target_os" or [ ]) || builtins.elem "watchos" (cfg.values."target_os" or [ ]) || builtins.elem "tvos" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "openbsd" (cfg.values."target_os" or [ ]) || builtins.elem "vita" (cfg.values."target_os" or [ ]) || builtins.elem "emscripten" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: builtins.elem "netbsd" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: builtins.elem "redox" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: builtins.elem "solaris" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: builtins.elem "vxworks" (cfg.values."target_os" or [ ]);
+        }
+      ];
+    };
+    "hashbrown-0.14.5" = {
+      name = "hashbrown";
+      version = "0.14.5";
+      source = { sha256 = "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Amanieu d'Antras <amanieu@gmail.com>";
+      description = "A Rust port of Google's SwissTable hash map";
+      repository = "https://github.com/rust-lang/hashbrown";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hashbrown";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { ahash = [ "dep:ahash" ]; alloc = [ "dep:alloc" ]; allocator-api2 = [ "dep:allocator-api2" ]; compiler_builtins = [ "dep:compiler_builtins" ]; core = [ "dep:core" ]; default = [ "ahash" "inline-more" "allocator-api2" ]; equivalent = [ "dep:equivalent" ]; inline-more = [ ]; nightly = [ "allocator-api2?/nightly" "bumpalo/allocator_api" ]; raw = [ ]; rayon = [ "dep:rayon" ]; rkyv = [ "dep:rkyv" ]; rustc-dep-of-std = [ "nightly" "core" "compiler_builtins" "alloc" "rustc-internal-api" ]; rustc-internal-api = [ ]; serde = [ "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "ahash";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rustc-std-workspace-alloc";
+          rename = "alloc";
+          optional = true;
+        }
+        {
+          name = "allocator-api2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "compiler_builtins";
+          optional = true;
+        }
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+        {
+          name = "equivalent";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rayon";
+          optional = true;
+        }
+        {
+          name = "rkyv";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "hashbrown-0.17.2" = {
+      name = "hashbrown";
+      version = "0.17.2";
+      source = { sha256 = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"; type = "crates-io"; };
+      edition = "2024";
+      description = "A Rust port of Google's SwissTable hash map";
+      repository = "https://github.com/rust-lang/hashbrown";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hashbrown";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "dep:alloc" ]; allocator-api2 = [ "dep:allocator-api2" ]; core = [ "dep:core" ]; default = [ "default-hasher" "inline-more" "allocator-api2" "equivalent" "raw-entry" ]; default-hasher = [ "dep:foldhash" ]; equivalent = [ "dep:equivalent" ]; inline-more = [ ]; nightly = [ "foldhash?/nightly" "bumpalo/allocator_api" ]; raw-entry = [ ]; rayon = [ "dep:rayon" ]; rustc-dep-of-std = [ "nightly" "core" "alloc" "rustc-internal-api" ]; rustc-internal-api = [ ]; serde = [ "dep:serde_core" "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "rustc-std-workspace-alloc";
+          rename = "alloc";
+          optional = true;
+        }
+        {
+          name = "allocator-api2";
+          package = "allocator-api2-0.2.22";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+        {
+          name = "equivalent";
+          package = "equivalent-1.0.3";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "foldhash";
+          package = "foldhash-0.2.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rayon";
+          optional = true;
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: false;
         }
       ];
     };
@@ -1108,6 +1976,370 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "js-sys-0.3.107" = {
+      name = "js-sys";
+      version = "0.3.107";
+      source = { sha256 = "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The wasm-bindgen Developers";
+      description = "Bindings for all JS global objects and functions in all JS environments like\nNode.js and browsers, built on `#[wasm_bindgen]` using the `wasm-bindgen` crate.\n";
+      homepage = "https://wasm-bindgen.github.io/wasm-bindgen/";
+      repository = "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.81.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "js_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" "unsafe-eval" ]; futures-core-03-stream = [ "dep:futures-util" "dep:futures-core" ]; std = [ "wasm-bindgen/std" "futures-util/std" ]; temporal = [ ]; unsafe-eval = [ ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "futures-core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures-util";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "jsonschema-0.66.1" = {
+      name = "jsonschema";
+      version = "0.66.1";
+      source = { sha256 = "4c61a58bdc092eb91bc2b8753f82109b0a317b892cc74da6e56141375da9326b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Dmitry Dygalo <dmitry@dygalo.dev>";
+      description = "JSON schema validaton library";
+      repository = "https://github.com/Stranger6667/jsonschema";
+      license = "MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jsonschema";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arbitrary-precision = [ "serde_json/arbitrary_precision" "dep:fraction" "jsonschema-macros?/arbitrary-precision" "jsonschema-value/arbitrary-precision" ]; conformance = [ "jsonschema-value/conformance" ]; default = [ "resolve-http" "resolve-file" "tls-aws-lc-rs" "idna" ]; idna = [ "dep:idna" ]; json-text = [ "jsonschema-value/json-text" ]; jsonb = [ "jsonschema-value/jsonb" ]; macros = [ "dep:jsonschema-macros" "jsonschema-macros/float-roundtrip" "jsonschema-value/macros" ]; magnus = [ "jsonschema-value/magnus" "dep:magnus" ]; pyo3 = [ "jsonschema-value/pyo3" "dep:pyo3" ]; reqwest = [ "dep:reqwest" ]; resolve-async = [ "referencing/retrieve-async" "reqwest" "dep:async-trait" "dep:tokio" ]; resolve-file = [ ]; resolve-http = [ "reqwest" "dep:rustls" ]; tls-aws-lc-rs = [ "rustls/aws-lc-rs" ]; tls-ring = [ "rustls/ring" ]; };
+      dependencies = [
+        {
+          name = "ahash";
+          package = "ahash-0.8.17";
+          features = [ "serde" ];
+        }
+        {
+          name = "async-trait";
+          optional = true;
+        }
+        {
+          name = "bytecount";
+          package = "bytecount-0.6.9";
+          features = [ "runtime-dispatch-simd" ];
+        }
+        {
+          name = "data-encoding";
+          package = "data-encoding-2.11.1";
+        }
+        {
+          name = "email_address";
+          package = "email_address-0.2.10";
+        }
+        {
+          name = "fancy-regex";
+          package = "fancy-regex-0.21.0";
+        }
+        {
+          name = "fraction";
+          optional = true;
+          uses_default_features = false;
+          features = [ "with-bigint" ];
+        }
+        {
+          name = "idna";
+          optional = true;
+        }
+        {
+          name = "itoa";
+          package = "itoa-1.0.19";
+        }
+        {
+          name = "jsonschema-graph";
+          package = "jsonschema-graph-0.66.1";
+        }
+        {
+          name = "jsonschema-macros";
+          optional = true;
+        }
+        {
+          name = "jsonschema-regex";
+          package = "jsonschema-regex-0.66.1";
+        }
+        {
+          name = "jsonschema-value";
+          package = "jsonschema-value-0.66.1";
+        }
+        {
+          name = "magnus";
+          optional = true;
+          features = [ "rb-sys" ];
+        }
+        {
+          name = "num-bigint";
+          package = "num-bigint-0.4.8";
+        }
+        {
+          name = "num-integer";
+          package = "num-integer-0.1.47";
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+        }
+        {
+          name = "pyo3";
+          optional = true;
+        }
+        {
+          name = "referencing";
+          package = "referencing-0.66.1";
+        }
+        {
+          name = "regex";
+          package = "regex-1.13.2";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          features = [ "float_roundtrip" ];
+        }
+        {
+          name = "strum";
+          package = "strum-0.28.0";
+          features = [ "derive" ];
+        }
+        {
+          name = "tokio";
+          optional = true;
+          uses_default_features = false;
+          features = [ "rt" ];
+        }
+        {
+          name = "unicode-general-category";
+          package = "unicode-general-category-1.1.0";
+        }
+        {
+          name = "uuid-simd";
+          package = "uuid-simd-0.8.0";
+          uses_default_features = false;
+          features = [ "std" "detect" ];
+        }
+        {
+          name = "reqwest";
+          optional = true;
+          uses_default_features = false;
+          features = [ "json" ];
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "reqwest";
+          optional = true;
+          uses_default_features = false;
+          features = [ "blocking" "json" "http2" "rustls-no-provider" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "rustls";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "tls12" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+      ];
+    };
+    "jsonschema-graph-0.66.1" = {
+      name = "jsonschema-graph";
+      version = "0.66.1";
+      source = { sha256 = "ad5e5b98294f58c524d65562fed8c6d50c6326f4d85bccebe2407e96a004a393"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Dmitry Dygalo <dmitry@dygalo.dev>";
+      description = "The graph of subschemas and references a JSON Schema applies";
+      repository = "https://github.com/Stranger6667/jsonschema";
+      license = "MIT";
+      rust_version = "1.85.0";
+      targets = [
+        {
+          name = "jsonschema_graph";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "ahash";
+          package = "ahash-0.8.17";
+          features = [ "serde" ];
+        }
+        {
+          name = "jsonschema-value";
+          package = "jsonschema-value-0.66.1";
+          uses_default_features = false;
+        }
+        {
+          name = "referencing";
+          package = "referencing-0.66.1";
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+      ];
+    };
+    "jsonschema-regex-0.66.1" = {
+      name = "jsonschema-regex";
+      version = "0.66.1";
+      source = { sha256 = "f85528c391db0b0197f06b8ebae6e75896619651f94af94d0328488bbda0cad5"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Dmitry Dygalo <dmitry@dygalo.dev>";
+      description = "ECMA 262 regex translation for the jsonschema crate";
+      repository = "https://github.com/Stranger6667/jsonschema";
+      license = "MIT";
+      rust_version = "1.85.0";
+      targets = [
+        {
+          name = "jsonschema_regex";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "regex-syntax";
+          package = "regex-syntax-0.8.12";
+        }
+      ];
+    };
+    "jsonschema-value-0.66.1" = {
+      name = "jsonschema-value";
+      version = "0.66.1";
+      source = { sha256 = "2a339befdd8d68a7f4c4d0a68cd31daf31808a292395a9a48d193c7cd02fa066"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Dmitry Dygalo <dmitry@dygalo.dev>";
+      description = "JSON value representations and semantics shared by the jsonschema validator and its bindings";
+      repository = "https://github.com/Stranger6667/jsonschema";
+      license = "MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jsonschema_value";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arbitrary-precision = [ "serde_json/arbitrary_precision" "dep:num-bigint" "dep:fraction" ]; conformance = [ ]; default = [ "serde_json" ]; json-text = [ "serde_json" ]; jsonb = [ "serde_json" ]; jsonb-testkit = [ "jsonb" ]; macros = [ ]; magnus = [ "dep:magnus" "dep:rb-sys" ]; magnus-tests = [ "magnus" "magnus/embed" ]; pyo3 = [ "dep:pyo3" "dep:pyo3-build-config" ]; pyo3-tests = [ "pyo3" "pyo3/auto-initialize" ]; serde_json = [ "dep:bytecount" ]; };
+      dependencies = [
+        {
+          name = "ahash";
+          package = "ahash-0.8.17";
+          features = [ "serde" ];
+        }
+        {
+          name = "bytecount";
+          package = "bytecount-0.6.9";
+          optional = true;
+          features = [ "runtime-dispatch-simd" ];
+        }
+        {
+          name = "fraction";
+          optional = true;
+          uses_default_features = false;
+          features = [ "with-bigint" ];
+        }
+        {
+          name = "magnus";
+          optional = true;
+          features = [ "rb-sys" ];
+        }
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+        }
+        {
+          name = "num-bigint";
+          optional = true;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+        }
+        {
+          name = "pyo3";
+          optional = true;
+        }
+        {
+          name = "rb-sys";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          features = [ "float_roundtrip" ];
+        }
+        {
+          name = "zmij";
+          package = "zmij-1.0.23";
+        }
+        {
+          name = "pyo3-build-config";
+          kind = "build";
+          optional = true;
+        }
+      ];
+    };
     "libc-0.2.191" = {
       name = "libc";
       version = "0.2.191";
@@ -1171,6 +2403,43 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "lock_api-0.4.14" = {
+      name = "lock_api";
+      version = "0.4.14";
+      source = { sha256 = "224399e74b87b5f3557511d98dff8b14089b3dadafcab6bb93eab67d3aace965"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Amanieu d'Antras <amanieu@gmail.com>";
+      description = "Wrappers to create fully-featured Mutex and RwLock types. Compatible with no_std.";
+      repository = "https://github.com/Amanieu/parking_lot";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      targets = [
+        {
+          name = "lock_api";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arc_lock = [ ]; atomic_usize = [ ]; default = [ "atomic_usize" ]; nightly = [ ]; owning_ref = [ "dep:owning_ref" ]; serde = [ "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "owning_ref";
+          optional = true;
+        }
+        {
+          name = "scopeguard";
+          package = "scopeguard-1.2.0";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
     "memchr-2.8.4" = {
       name = "memchr";
       version = "2.8.4";
@@ -1205,6 +2474,237 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "memoffset-0.9.1" = {
+      name = "memoffset";
+      version = "0.9.1";
+      source = { sha256 = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Gilad Naaman <gilad.naaman@gmail.com>";
+      description = "offset_of functionality for Rust structs.";
+      repository = "https://github.com/Gilnaa/memoffset";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "memoffset";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2015";
+        }
+      ];
+      features = { default = [ ]; unstable_const = [ ]; unstable_offset_of = [ ]; };
+      dependencies = [
+        {
+          name = "autocfg";
+          package = "autocfg-1.5.2";
+          kind = "build";
+        }
+      ];
+    };
+    "micromap-0.3.0" = {
+      name = "micromap";
+      version = "0.3.0";
+      source = { sha256 = "c2a86d3146ed3995b5913c414f6664344b9617457320782e64f0bb44afd49d74"; type = "crates-io"; };
+      edition = "2021";
+      description = "The fastest alternative to HashMap, for maps smaller than 20 keys";
+      homepage = "https://github.com/yegor256/micromap";
+      repository = "https://github.com/yegor256/micromap";
+      license = "MIT";
+      rust_version = "1.79.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "micromap";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ ]; serde = [ "dep:serde" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "num-bigint-0.4.8" = {
+      name = "num-bigint";
+      version = "0.4.8";
+      source = { sha256 = "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rust Project Developers";
+      description = "Big integer implementation for Rust";
+      homepage = "https://github.com/rust-num/num-bigint";
+      repository = "https://github.com/rust-num/num-bigint";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "num_bigint";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arbitrary = [ "dep:arbitrary" ]; default = [ "std" ]; quickcheck = [ "dep:quickcheck" ]; rand = [ "dep:rand" ]; serde = [ "dep:serde" ]; std = [ "num-integer/std" "num-traits/std" ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "num-integer";
+          package = "num-integer-0.1.47";
+          uses_default_features = false;
+          features = [ "i128" ];
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "i128" ];
+        }
+        {
+          name = "quickcheck";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "num-integer-0.1.47" = {
+      name = "num-integer";
+      version = "0.1.47";
+      source = { sha256 = "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Rust Project Developers";
+      description = "Integer traits and functions";
+      homepage = "https://github.com/rust-num/num-integer";
+      repository = "https://github.com/rust-num/num-integer";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.31.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "num_integer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; i128 = [ ]; std = [ "num-traits/std" ]; };
+      dependencies = [
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "i128" ];
+        }
+      ];
+    };
+    "num-traits-0.2.19" = {
+      name = "num-traits";
+      version = "0.2.19";
+      source = { sha256 = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rust Project Developers";
+      description = "Numeric traits for generic mathematics";
+      homepage = "https://github.com/rust-num/num-traits";
+      repository = "https://github.com/rust-num/num-traits";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "num_traits";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; i128 = [ ]; libm = [ "dep:libm" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "libm";
+          optional = true;
+        }
+        {
+          name = "autocfg";
+          package = "autocfg-1.5.2";
+          kind = "build";
+        }
+      ];
+    };
+    "once_cell-1.21.4" = {
+      name = "once_cell";
+      version = "1.21.4";
+      source = { sha256 = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Aleksey Kladov <aleksey.kladov@gmail.com>";
+      description = "Single assignment cells and lazy values.";
+      repository = "https://github.com/matklad/once_cell";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "once_cell";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "race" ]; atomic-polyfill = [ "critical-section" ]; critical-section = [ "dep:critical-section" "portable-atomic" ]; default = [ "std" ]; parking_lot = [ "dep:parking_lot_core" ]; portable-atomic = [ "dep:portable-atomic" ]; race = [ ]; std = [ "alloc" ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "critical-section";
+          optional = true;
+        }
+        {
+          name = "parking_lot_core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "portable-atomic";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
     "once_cell_polyfill-1.70.2" = {
       name = "once_cell_polyfill";
       version = "1.70.2";
@@ -1225,6 +2725,145 @@ cargo-nix.mkWorkspace {
         }
       ];
       features = { default = [ ]; };
+      dependencies = [
+      ];
+    };
+    "outref-0.5.2" = {
+      name = "outref";
+      version = "0.5.2";
+      source = { sha256 = "1a80800c0488c3a21695ea981a54918fbb37abf04f4d0720c453632255e2ff0e"; type = "crates-io"; };
+      edition = "2021";
+      description = "Out reference";
+      repository = "https://github.com/Nugine/outref";
+      license = "MIT";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "outref";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "parking_lot-0.12.5" = {
+      name = "parking_lot";
+      version = "0.12.5";
+      source = { sha256 = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Amanieu d'Antras <amanieu@gmail.com>";
+      description = "More compact and efficient implementations of the standard synchronization primitives.";
+      repository = "https://github.com/Amanieu/parking_lot";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "parking_lot";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arc_lock = [ "lock_api/arc_lock" ]; deadlock_detection = [ "parking_lot_core/deadlock_detection" ]; default = [ ]; hardware-lock-elision = [ ]; nightly = [ "parking_lot_core/nightly" "lock_api/nightly" ]; owning_ref = [ "lock_api/owning_ref" ]; send_guard = [ ]; serde = [ "lock_api/serde" ]; };
+      dependencies = [
+        {
+          name = "lock_api";
+          package = "lock_api-0.4.14";
+        }
+        {
+          name = "parking_lot_core";
+          package = "parking_lot_core-0.9.12";
+        }
+      ];
+    };
+    "parking_lot_core-0.9.12" = {
+      name = "parking_lot_core";
+      version = "0.9.12";
+      source = { sha256 = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Amanieu d'Antras <amanieu@gmail.com>";
+      description = "An advanced API for creating custom synchronization primitives.";
+      repository = "https://github.com/Amanieu/parking_lot";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      targets = [
+        {
+          name = "parking_lot_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { backtrace = [ "dep:backtrace" ]; deadlock_detection = [ "petgraph" "backtrace" ]; nightly = [ ]; petgraph = [ "dep:petgraph" ]; };
+      dependencies = [
+        {
+          name = "backtrace";
+          optional = true;
+        }
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "petgraph";
+          optional = true;
+        }
+        {
+          name = "smallvec";
+          package = "smallvec-1.16.6";
+        }
+        {
+          name = "redox_syscall";
+          package = "redox_syscall-0.5.18";
+          target = cfg: builtins.elem "redox" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+        {
+          name = "windows-link";
+          package = "windows-link-0.2.1";
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "percent-encoding-2.3.2" = {
+      name = "percent-encoding";
+      version = "2.3.2";
+      source = { sha256 = "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The rust-url developers";
+      description = "Percent encoding and decoding";
+      repository = "https://github.com/servo/rust-url/";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.51.0";
+      targets = [
+        {
+          name = "percent_encoding";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
       dependencies = [
       ];
     };
@@ -1299,6 +2938,67 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "r-efi-7.2.0" = {
+      name = "r-efi";
+      version = "7.2.0";
+      source = { sha256 = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"; type = "crates-io"; };
+      edition = "2018";
+      description = "UEFI Reference Specification Protocol Constants and Definitions";
+      homepage = "https://github.com/r-efi/r-efi/wiki";
+      repository = "https://github.com/r-efi/r-efi";
+      license = "MIT OR Apache-2.0 OR LGPL-2.1-or-later";
+      rust_version = "1.68.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "r_efi";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { core = [ "dep:core" ]; native = [ ]; rustc-dep-of-std = [ "core" ]; };
+      dependencies = [
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+      ];
+    };
+    "redox_syscall-0.5.18" = {
+      name = "redox_syscall";
+      version = "0.5.18";
+      source = { sha256 = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jeremy Soller <jackpot51@gmail.com>";
+      description = "A Rust library to access raw Redox system calls";
+      repository = "https://gitlab.redox-os.org/redox-os/syscall";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "syscall";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { core = [ "dep:core" ]; default = [ "userspace" ]; rustc-dep-of-std = [ "core" "bitflags/rustc-dep-of-std" ]; std = [ ]; userspace = [ ]; };
+      dependencies = [
+        {
+          name = "bitflags";
+          package = "bitflags-2.13.2";
+        }
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+      ];
+    };
     "ref-cast-1.0.27" = {
       name = "ref-cast";
       version = "1.0.27";
@@ -1366,6 +3066,73 @@ cargo-nix.mkWorkspace {
         {
           name = "syn";
           package = "syn-3.0.10";
+        }
+      ];
+    };
+    "referencing-0.66.1" = {
+      name = "referencing";
+      version = "0.66.1";
+      source = { sha256 = "cfcf808dd79a497cf7fac45f1035de324b0a5e2b1da251f63bc7aef1590e6fd5"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Dmitry Dygalo <dmitry@dygalo.dev>";
+      description = "An implementation-agnostic JSON reference resolution library for Rust.";
+      repository = "https://github.com/Stranger6667/jsonschema";
+      license = "MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "referencing";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ ]; retrieve-async = [ "dep:async-trait" "dep:futures" ]; };
+      dependencies = [
+        {
+          name = "ahash";
+          package = "ahash-0.8.17";
+          features = [ "serde" ];
+        }
+        {
+          name = "async-trait";
+          optional = true;
+        }
+        {
+          name = "fluent-uri";
+          package = "fluent-uri-0.4.1";
+          features = [ "serde" ];
+        }
+        {
+          name = "futures";
+          optional = true;
+        }
+        {
+          name = "hashbrown";
+          package = "hashbrown-0.17.2";
+          features = [ "equivalent" ];
+        }
+        {
+          name = "itoa";
+          package = "itoa-1.0.19";
+        }
+        {
+          name = "micromap";
+          package = "micromap-0.3.0";
+        }
+        {
+          name = "parking_lot";
+          package = "parking_lot-0.12.5";
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
         }
       ];
     };
@@ -1494,6 +3261,107 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "rnix-0.15.1" = {
+      name = "rnix";
+      version = "0.15.1";
+      source = { sha256 = "f5edd5cea08b6d9bc25a8c097e5564594b7a9e86e8f90ee0e0ca11518cb45e3e"; type = "crates-io"; };
+      edition = "2024";
+      authors = "jD91mZM2 <me@krake.one>";
+      description = "A Nix parser written in Rust";
+      repository = "https://github.com/NixOS/rnix-parser";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rnix";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "rowan";
+          package = "rowan-0.17.0";
+        }
+      ];
+    };
+    "rowan-0.17.0" = {
+      name = "rowan";
+      version = "0.17.0";
+      source = { sha256 = "14b574c58582fa59fa43a2feb6608b8744184659f08a2e0117e4b8224d95ed61"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Aleksey Kladov <aleksey.kladov@gmail.com>";
+      description = "Library for generic lossless syntax trees";
+      repository = "https://github.com/rust-analyzer/rowan";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rowan";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { serde = [ "dep:serde" ]; serde1 = [ "serde" "text-size/serde" ]; };
+      dependencies = [
+        {
+          name = "countme";
+          package = "countme-3.0.1";
+        }
+        {
+          name = "hashbrown";
+          package = "hashbrown-0.14.5";
+          uses_default_features = false;
+          features = [ "inline-more" ];
+        }
+        {
+          name = "memoffset";
+          package = "memoffset-0.9.1";
+        }
+        {
+          name = "rustc-hash";
+          package = "rustc-hash-1.1.0";
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "text-size";
+          package = "text-size-1.1.1";
+        }
+      ];
+    };
+    "rustc-hash-1.1.0" = {
+      name = "rustc-hash";
+      version = "1.1.0";
+      source = { sha256 = "08d43f7aa6b08d49f382cde6a7982047c3426db949b1424bc4b7ec9ae12c6ce2"; type = "crates-io"; };
+      edition = "2015";
+      authors = "The Rust Project Developers";
+      description = "speed, non-cryptographic hash used in rustc";
+      repository = "https://github.com/rust-lang-nursery/rustc-hash";
+      license = "Apache-2.0/MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rustc_hash";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
     "rustix-1.1.6" = {
       name = "rustix";
       version = "1.1.6";
@@ -1592,6 +3460,37 @@ cargo-nix.mkWorkspace {
           features = [ "Win32_Foundation" "Win32_Networking_WinSock" ];
           target = cfg: builtins.elem "windows" cfg.names;
         }
+      ];
+    };
+    "rustversion-1.0.23" = {
+      name = "rustversion";
+      version = "1.0.23";
+      source = { sha256 = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"; type = "crates-io"; };
+      edition = "2018";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Conditional compilation according to rustc compiler version";
+      repository = "https://github.com/dtolnay/rustversion";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.31.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rustversion";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build/build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
       ];
     };
     "schemars-1.2.3" = {
@@ -1767,6 +3666,29 @@ cargo-nix.mkWorkspace {
           name = "syn";
           package = "syn-3.0.10";
         }
+      ];
+    };
+    "scopeguard-1.2.0" = {
+      name = "scopeguard";
+      version = "1.2.0";
+      source = { sha256 = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"; type = "crates-io"; };
+      edition = "2015";
+      authors = "bluss";
+      description = "A RAII scope guard that will run a given closure when it goes out of scope,\neven if the code between panics (assuming unwinding panic).\n\nDefines the macros `defer!`, `defer_on_unwind!`, `defer_on_success!` as\nshorthands for guards with one of the implemented strategies.\n";
+      repository = "https://github.com/bluss/scopeguard";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "scopeguard";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { default = [ "use_std" ]; use_std = [ ]; };
+      dependencies = [
       ];
     };
     "serde-1.0.230" = {
@@ -2073,6 +3995,54 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "smallvec-1.16.6" = {
+      name = "smallvec";
+      version = "1.16.6";
+      source = { sha256 = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Servo Project Developers";
+      description = "'Small vector' optimization: store up to a small number of items on the stack";
+      homepage = "https://smallvec.rs";
+      repository = "https://github.com/smallvec/smallvec";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "smallvec";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { arbitrary = [ "dep:arbitrary" ]; bincode = [ "dep:bincode" ]; const_generics = [ ]; const_new = [ "const_generics" ]; drain_filter = [ ]; drain_keep_rest = [ "drain_filter" ]; impl_bincode = [ "bincode" "unty" ]; malloc_size_of = [ "dep:malloc_size_of" ]; may_dangle = [ ]; serde = [ "dep:serde" ]; specialization = [ ]; union = [ ]; unty = [ "dep:unty" ]; write = [ ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+        }
+        {
+          name = "bincode";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "malloc_size_of";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "unty";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
     "strsim-0.11.1" = {
       name = "strsim";
       version = "0.11.1";
@@ -2096,6 +4066,122 @@ cargo-nix.mkWorkspace {
       ];
       features = { };
       dependencies = [
+      ];
+    };
+    "strum-0.28.0" = {
+      name = "strum";
+      version = "0.28.0";
+      source = { sha256 = "9628de9b8791db39ceda2b119bbe13134770b56c138ec1d3af810d045c04f9bd"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Peter Glotfelty <peter.glotfelty@microsoft.com>";
+      description = "Helpful macros for working with enums and strings";
+      homepage = "https://github.com/Peternator7/strum";
+      repository = "https://github.com/Peternator7/strum";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "strum";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; derive = [ "strum_macros" ]; phf = [ "dep:phf" ]; std = [ ]; strum_macros = [ "dep:strum_macros" ]; };
+      dependencies = [
+        {
+          name = "phf";
+          optional = true;
+          features = [ "macros" ];
+        }
+        {
+          name = "strum_macros";
+          package = "strum_macros-0.28.0";
+          optional = true;
+        }
+      ];
+    };
+    "strum_macros-0.28.0" = {
+      name = "strum_macros";
+      version = "0.28.0";
+      source = { sha256 = "ab85eea0270ee17587ed4156089e10b9e6880ee688791d45a905f5b1ca36f664"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Peter Glotfelty <peter.glotfelty@microsoft.com>";
+      description = "Helpful macros for working with enums and strings";
+      homepage = "https://github.com/Peternator7/strum";
+      repository = "https://github.com/Peternator7/strum";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "strum_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "heck";
+          package = "heck-0.5.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "parsing" ];
+        }
+      ];
+    };
+    "syn-2.0.119" = {
+      name = "syn";
+      version = "2.0.119";
+      source = { sha256 = "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Parser for Rust source code";
+      repository = "https://github.com/dtolnay/syn";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "syn";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { clone-impls = [ ]; default = [ "derive" "parsing" "printing" "clone-impls" "proc-macro" ]; derive = [ ]; extra-traits = [ ]; fold = [ ]; full = [ ]; parsing = [ ]; printing = [ "dep:quote" ]; proc-macro = [ "proc-macro2/proc-macro" "quote?/proc-macro" ]; test = [ "syn-test-suite/all-features" ]; visit = [ ]; visit-mut = [ ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "unicode-ident";
+          package = "unicode-ident-1.0.27";
+        }
       ];
     };
     "syn-3.0.10" = {
@@ -2173,6 +4259,34 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "text-size-1.1.1" = {
+      name = "text-size";
+      version = "1.1.1";
+      source = { sha256 = "f18aa187839b2bdb1ad2fa35ead8c4c2976b64e4363c386d45ac0f7ee85c9233"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Aleksey Kladov <aleksey.kladov@gmail.com>:Christopher Durham (CAD97) <cad97@cad97.com>";
+      description = "Newtypes for text offsets";
+      repository = "https://github.com/rust-analyzer/text-size";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "text_size";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { serde = [ "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
     "typenum-1.20.1" = {
       name = "typenum";
       version = "1.20.1";
@@ -2201,6 +4315,37 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "unicode-general-category-1.1.0" = {
+      name = "unicode-general-category";
+      version = "1.1.0";
+      source = { sha256 = "0b993bddc193ae5bd0d623b49ec06ac3e9312875fdae725a975c51db1cc1677f"; type = "crates-io"; };
+      edition = "2018";
+      authors = "YesLogic Pty. Ltd. <info@yeslogic.com>";
+      description = "Fast lookup of the Unicode General Category property for char";
+      homepage = "https://github.com/yeslogic/unicode-general-category";
+      repository = "https://github.com/yeslogic/unicode-general-category";
+      license = "Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "unicode_general_category";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "unicode-ident-1.0.27" = {
       name = "unicode-ident";
       version = "1.0.27";
@@ -2225,6 +4370,41 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "unicode-width-0.2.3" = {
+      name = "unicode-width";
+      version = "0.2.3";
+      source = { sha256 = "ca718471876992059f251e33aafc334346ada08042b7661dd1fe313a9bced557"; type = "crates-io"; };
+      edition = "2021";
+      authors = "kwantam <kwantam@gmail.com>:Manish Goregaokar <manishsmail@gmail.com>";
+      description = "Determine displayed width of `char` and `str` types\naccording to Unicode Standard Annex #11 rules.\n";
+      homepage = "https://github.com/unicode-rs/unicode-width";
+      repository = "https://github.com/unicode-rs/unicode-width";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.66.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "unicode_width";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { cjk = [ ]; core = [ "dep:core" ]; default = [ "cjk" ]; no_std = [ ]; rustc-dep-of-std = [ "std" "core" ]; std = [ "dep:std" ]; };
+      dependencies = [
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+        {
+          name = "rustc-std-workspace-std";
+          rename = "std";
+          optional = true;
+        }
+      ];
+    };
     "utf8parse-0.2.2" = {
       name = "utf8parse";
       version = "0.2.2";
@@ -2245,6 +4425,259 @@ cargo-nix.mkWorkspace {
       ];
       features = { default = [ ]; nightly = [ ]; };
       dependencies = [
+      ];
+    };
+    "uuid-simd-0.8.0" = {
+      name = "uuid-simd";
+      version = "0.8.0";
+      source = { sha256 = "23b082222b4f6619906941c17eb2297fff4c2fb96cb60164170522942a200bd8"; type = "crates-io"; };
+      edition = "2021";
+      description = "SIMD-accelerated UUID operations";
+      repository = "https://github.com/Nugine/simd";
+      license = "MIT";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "uuid_simd";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "vsimd/alloc" ]; default = [ "std" "detect" "uuid" ]; detect = [ "vsimd/detect" ]; std = [ "alloc" "vsimd/std" ]; unstable = [ "vsimd/unstable" "hex-simd/unstable" ]; uuid = [ "dep:uuid" ]; };
+      dependencies = [
+        {
+          name = "outref";
+          package = "outref-0.5.2";
+        }
+        {
+          name = "uuid";
+          optional = true;
+        }
+        {
+          name = "vsimd";
+          package = "vsimd-0.8.0";
+        }
+      ];
+    };
+    "version_check-0.9.5" = {
+      name = "version_check";
+      version = "0.9.5";
+      source = { sha256 = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Sergio Benitez <sb@sergio.bz>";
+      description = "Tiny crate to check the version of the installed/running rustc.";
+      repository = "https://github.com/SergioBenitez/version_check";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "version_check";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "vsimd-0.8.0" = {
+      name = "vsimd";
+      version = "0.8.0";
+      source = { sha256 = "5c3082ca00d5a5ef149bb8b555a72ae84c9c59f7250f013ac822ac2e49b19c64"; type = "crates-io"; };
+      edition = "2021";
+      description = "SIMD utilities";
+      repository = "https://github.com/Nugine/simd";
+      license = "MIT";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "vsimd";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; detect = [ "std" ]; std = [ "alloc" ]; unstable = [ ]; };
+      dependencies = [
+      ];
+    };
+    "wasm-bindgen-0.2.130" = {
+      name = "wasm-bindgen";
+      version = "0.2.130";
+      source = { sha256 = "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The wasm-bindgen Developers";
+      description = "Easy support for interacting between JS and Rust.\n";
+      homepage = "https://wasm-bindgen.github.io/wasm-bindgen";
+      repository = "https://github.com/wasm-bindgen/wasm-bindgen";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.81.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wasm_bindgen";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; enable-interning = [ "std" ]; gg-alloc = [ ]; msrv = [ ]; rustversion = [ ]; serde = [ "dep:serde" ]; serde-serialize = [ "serde" "serde_json" "std" ]; serde_json = [ "dep:serde_json" ]; spans = [ ]; std = [ ]; strict-macro = [ "wasm-bindgen-macro/strict-macro" ]; xxx_debug_only_print_generated_code = [ ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "serde";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen-macro";
+          package = "wasm-bindgen-macro-0.2.130";
+        }
+        {
+          name = "wasm-bindgen-shared";
+          package = "wasm-bindgen-shared-0.2.130";
+        }
+        {
+          name = "rustversion";
+          rename = "rustversion-compat";
+          package = "rustversion-1.0.23";
+          kind = "build";
+        }
+      ];
+    };
+    "wasm-bindgen-macro-0.2.130" = {
+      name = "wasm-bindgen-macro";
+      version = "0.2.130";
+      source = { sha256 = "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The wasm-bindgen Developers";
+      description = "Definition of the `#[wasm_bindgen]` attribute, an internal dependency\n";
+      homepage = "https://wasm-bindgen.github.io/wasm-bindgen/";
+      repository = "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/macro";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.81.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wasm_bindgen_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { strict-macro = [ "wasm-bindgen-macro-support/strict-macro" ]; };
+      dependencies = [
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "wasm-bindgen-macro-support";
+          package = "wasm-bindgen-macro-support-0.2.130";
+        }
+      ];
+    };
+    "wasm-bindgen-macro-support-0.2.130" = {
+      name = "wasm-bindgen-macro-support";
+      version = "0.2.130";
+      source = { sha256 = "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The wasm-bindgen Developers";
+      description = "Implementation APIs for the `#[wasm_bindgen]` attribute";
+      homepage = "https://wasm-bindgen.github.io/wasm-bindgen/";
+      repository = "https://github.com/wasm-bindgen/wasm-bindgen/tree/main/crates/macro-support";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.81.0";
+      targets = [
+        {
+          name = "wasm_bindgen_macro_support";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { extra-traits = [ "syn/extra-traits" ]; strict-macro = [ ]; };
+      dependencies = [
+        {
+          name = "bumpalo";
+          package = "bumpalo-3.20.4";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "visit" "visit-mut" "full" "extra-traits" ];
+        }
+        {
+          name = "wasm-bindgen-shared";
+          package = "wasm-bindgen-shared-0.2.130";
+        }
+      ];
+    };
+    "wasm-bindgen-shared-0.2.130" = {
+      name = "wasm-bindgen-shared";
+      version = "0.2.130";
+      source = { sha256 = "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e"; type = "crates-io"; };
+      edition = "2021";
+      links = "wasm_bindgen";
+      authors = "The wasm-bindgen Developers";
+      description = "Shared support between wasm-bindgen and wasm-bindgen cli, an internal\ndependency.\n";
+      homepage = "https://wasm-bindgen.github.io/wasm-bindgen/";
+      repository = "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.81.0";
+      targets = [
+        {
+          name = "wasm_bindgen_shared";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "unicode-ident";
+          package = "unicode-ident-1.0.27";
+        }
       ];
     };
     "windows-link-0.101.0" = {
@@ -2346,6 +4779,79 @@ cargo-nix.mkWorkspace {
           name = "windows-link";
           package = "windows-link-0.2.1";
           uses_default_features = false;
+        }
+      ];
+    };
+    "zerocopy-0.8.66" = {
+      name = "zerocopy";
+      version = "0.8.66";
+      source = { sha256 = "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a"; type = "crates-io"; };
+      edition = "2021";
+      description = "Zerocopy makes zero-cost memory manipulation effortless. We write \"unsafe\" so you don't have to.";
+      repository = "https://github.com/google/zerocopy";
+      license = "BSD-2-Clause OR Apache-2.0 OR MIT";
+      rust_version = "1.56.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "zerocopy";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __internal_use_only_features_that_work_on_stable = [ "alloc" "derive" "simd" "std" ]; alloc = [ ]; derive = [ "zerocopy-derive" ]; float-nightly = [ ]; simd = [ ]; simd-nightly = [ "simd" ]; std = [ "alloc" ]; zerocopy-derive = [ "dep:zerocopy-derive" ]; };
+      dependencies = [
+        {
+          name = "zerocopy-derive";
+          optional = true;
+        }
+        {
+          name = "zerocopy-derive";
+          package = "zerocopy-derive-0.8.66";
+          target = cfg: false;
+        }
+      ];
+    };
+    "zerocopy-derive-0.8.66" = {
+      name = "zerocopy-derive";
+      version = "0.8.66";
+      source = { sha256 = "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94"; type = "crates-io"; };
+      edition = "2021";
+      description = "Custom derive for traits from the zerocopy crate";
+      repository = "https://github.com/google/zerocopy";
+      license = "BSD-2-Clause OR Apache-2.0 OR MIT";
+      targets = [
+        {
+          name = "zerocopy_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" ];
         }
       ];
     };
