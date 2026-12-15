@@ -303,12 +303,14 @@
     # The rules of every module that has some, which `brawl plan` reads from the `brawl` output. A
     # module's rules are handed its outputs as `self`, as a flake's are, those of the modules it
     # depends on as `workspace`, and the helpers of brawl.nix. A project is known to brawl by its
-    # path in the monorepo, which is what `git ws clone` takes. The module at the root is `/`. A
-    # workspace does not have that one, so the secrets it declares are not there.
+    # path in the monorepo, which is what `git ws clone` takes. The module at the root is `/`. Every
+    # project declares the secrets of the repository's vault from brawl.nix, under the names a
+    # module's own `secrets` can replace.
     brawlRules = lib.listToAttrs (map (m:
-      lib.nameValuePair "/${m.location}" (args:
-        m.value.brawl (args
-          // import ./brawl.nix (args // {inherit pkgsOf;})
+      lib.nameValuePair "/${m.location}" (args: let
+        helpers = import ./brawl.nix (args // {inherit pkgsOf;});
+        rules = m.value.brawl (args
+          // helpers
           // {
             inherit lib;
             self =
@@ -319,7 +321,9 @@
                 workspace = m.location;
               };
             workspace = workspaceOf m;
-          })))
+          });
+      in
+        rules // {secrets = helpers.repoSecrets // (rules.secrets or {});}))
     (lib.filter (m: m.value ? brawl) (lib.attrValues byLocation)));
 
     flakeSchemas = (import "${pins.flake-schemas}/flake.nix").outputs {self = flakeSchemas;};

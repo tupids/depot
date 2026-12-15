@@ -131,10 +131,10 @@
       };
     };
   in {
-    # The names of the stored roles are made up.
+    # The keys are made up. The roles are in the project's own vault.
     secrets = {
-      tfReadOnly = secret.awsRole "infrastructure/tofu-plan";
-      tfAdmin = secret.awsRole "infrastructure/tofu-apply";
+      tfReadOnly = secret.awsRole {key = "tofu-plan";};
+      tfAdmin = secret.awsRole {key = "tofu-apply";};
     };
 
     jobs = deployment "billing" // deployment "runs-on";

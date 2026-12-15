@@ -1,11 +1,15 @@
-# The helpers the monorepo's brawl rules call. Each one expands into the steps of the job that
-# calls it, and none names a secret: the job hands it one.
+# The helpers the monorepo's brawl rules call, and the secrets of the repository's vault every
+# project declares. Each helper expands into the steps of the job that calls it, and none names a
+# secret: the job hands it one.
 {
   step,
   resource,
   define,
   types,
   toJson,
+  data,
+  secret,
+  vaults,
   pkgsOf,
   ...
 }: let
@@ -17,6 +21,12 @@
       exit 1
     '';
 in {
+  # The key is made up.
+  repoSecrets.ghToken = secret.githubApp {
+    vault = vaults.repo;
+    key = "github-app";
+  };
+
   github = {
     # One comment on a pull request, which is edited when `body` changes.
     comment = define ({
@@ -108,7 +118,8 @@ in {
         out.url = types.string;
         create = {
           run = script "gh-release-up";
-          args = [repo tag (toJson artifacts)];
+          # The files are uploaded and never run, so a new build of them needs no new approval.
+          args = [repo tag (toJson (builtins.mapAttrs (_: data) artifacts))];
           env.GH_TOKEN = token;
           network = true;
         };
