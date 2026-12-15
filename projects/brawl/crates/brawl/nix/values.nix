@@ -110,12 +110,7 @@ in rec {
     else
       concatMap
       (k: let
-        # Nix forgets the place of a field once its value is replaced.
-        now = unsafeGetAttrPos k v;
-        pos =
-          if now == null && v ? ${from}
-          then unsafeGetAttrPos k v.${from}
-          else now;
+        pos = position k v;
       in
         (
           if pos == null || builtins.elem pos.file own
@@ -130,6 +125,15 @@ in rec {
         ++ sources (at ++ [k]) v.${k})
       (attrNames (fields v));
 
+  # The place an attribute was written. Nix forgets it once the attribute's
+  # value is replaced, and the set the author wrote knows it then.
+  position = k: v: let
+    now = unsafeGetAttrPos k v;
+  in
+    if now == null && v ? ${from}
+    then unsafeGetAttrPos k v.${from}
+    else now;
+
   # An attribute brawl made was written in one of these, which is no place
   # for an author to look.
   own = map toString [./values.nix ./plan.nix];
@@ -139,9 +143,12 @@ in rec {
   # A file of a flake is in the store, and is named as it is in the repository.
   place = pos: let
     inStore = builtins.match "/nix/store/[^/]+/(.*)" pos.file;
-  in "${
-    if inStore == null
-    then pos.file
-    else head inStore
-  }:${toString pos.line}:${toString pos.column}";
+  in {
+    path = pos.file;
+    file =
+      if inStore == null
+      then pos.file
+      else head inStore;
+    inherit (pos) line column;
+  };
 }

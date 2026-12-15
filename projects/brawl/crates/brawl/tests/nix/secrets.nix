@@ -24,15 +24,20 @@ in {
     == {
       key = {
         kind = "raw";
-        vault = "k";
+        key = "k";
       };
       app = {
         kind = "githubApp";
-        vault = "a";
+        vault.kind = "repo";
+        key = "a";
       };
       role = {
         kind = "awsRole";
-        vault = "r";
+        vault = {
+          kind = "custom";
+          name = "prod";
+        };
+        key = "r";
       };
     };
   whole = envOf ({secrets, ...}: {T = secrets.key;}) == {T."$secret".name = "key";};
@@ -86,21 +91,58 @@ in {
       };
     })).b.args
     == [{"$ref" = ["steps" "a" "file"];}];
-  # A secret is used by any project of the repository, whichever declares it.
+  # A project is handed only the secrets it declares itself.
   fromAnotherProject =
     (repo {
-      a = {secret, ...}: {secrets.key = secret.raw "k";};
+      a = {secret, ...}: {secrets.key = secret.raw {key = "k";};};
       b = {step, ...}: {
         jobs.j = {
           on.push = {};
           steps = {secrets}: {
             s = step {
               run = "sh";
-              env.T = secrets.key;
+              args = [
+                (
+                  if secrets ? key
+                  then "seen"
+                  else "unseen"
+                )
+              ];
             };
           };
         };
       };
-    }).projects.b.jobs.j.steps.s.env
-    == {T."$secret".name = "key";};
+    }).projects.b.jobs.j.steps.s.args
+    == ["unseen"];
+  # A vault is written with `vaults`, and the project's own when left out.
+  vault =
+    (repo {
+      a = {
+        secret,
+        vaults,
+        ...
+      }: {
+        secrets = {
+          own = secret.raw {key = "o";};
+          shared = secret.raw {
+            vault = vaults.custom "prod";
+            key = "s";
+          };
+        };
+      };
+    }).projects.a.secrets
+    == {
+      own = {
+        kind = "raw";
+        key = "o";
+      };
+      shared = {
+        kind = "raw";
+        vault = {
+          kind = "custom";
+          name = "prod";
+        };
+        key = "s";
+      };
+    };
 }

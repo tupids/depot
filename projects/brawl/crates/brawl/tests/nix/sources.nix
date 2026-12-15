@@ -9,7 +9,8 @@
   at = test: down: place:
     place
     != null
-    && builtins.match ".*tests/nix/sources\\.nix:${toString ((builtins.unsafeGetAttrPos "sources" test).line + down)}:[0-9]+" place != null;
+    && builtins.match ".*tests/nix/sources\\.nix" place.file != null
+    && place.line == (builtins.unsafeGetAttrPos "sources" test).line + down;
   step = "/projects/default/jobs/j/steps/a";
 
   field = {

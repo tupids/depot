@@ -16,6 +16,9 @@ in {
   push = eventOf {push.branches = ["main"];} == ["repo" "sha" "branch"];
   tag = eventOf {tag.names = ["v.*"];} == ["repo" "sha" "tag"];
   schedule = eventOf {schedule.cron = "0 2 * * *";} == ["repo" "sha"];
+  # A misspelt trigger gives the fields of every trigger, so the steps that read one are
+  # still made and `brawl plan` can name the misspelt trigger.
+  misspelt = eventOf {pullReques2t = {};} == ["repo" "sha" "number" "state" "branch" "tag"];
   # The fields of a dispatch are fields of its event.
   dispatch =
     eventOf {dispatch.fields = {types, ...}: {};}

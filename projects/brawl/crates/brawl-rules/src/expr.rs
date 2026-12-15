@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use schemars::JsonSchema;
 use serde::de::Error;
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
 use crate::types::Type;
@@ -20,6 +20,8 @@ pub enum Expr {
     Number(f64),
     String(String),
     List(Vec<Expr>),
+    // A name that starts with `$` is one of brawl's values, as the reader below takes it.
+    #[schemars(extend("propertyNames" = { "not": { "pattern": "^\\$" } }))]
     Map(BTreeMap<String, Expr>),
 }
 
@@ -111,7 +113,7 @@ pub enum Special {
     /// and `part` reads one thing a secret of its kind gives.
     #[serde(rename = "$secret")]
     #[schemars(extend("x-each" = {
-        "in": [["plan", "projects", "*", "secrets"]],
+        "in": [["project", "secrets"]],
         "name": "name",
         "rest": "scope",
         "choose": "part",
@@ -217,7 +219,9 @@ pub enum Special {
 
 /// The repository permissions of a GitHub App, from
 /// https://docs.github.com/en/rest/apps/apps#create-an-installation-access-token-for-an-app
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, JsonSchema)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum Permission {
     Actions,
@@ -245,14 +249,18 @@ pub enum Permission {
 }
 
 /// One thing a secret gives next to itself.
-#[derive(Clone, Copy, Debug, PartialEq, Deserialize, JsonSchema)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
 #[serde(rename_all = "camelCase")]
 pub enum SecretPart {
     /// The variables that hold the short-lived credentials of an AWS role.
     Env,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Deserialize, JsonSchema)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize, Serialize, JsonSchema,
+)]
 #[serde(rename_all = "camelCase")]
 pub enum Access {
     Read,

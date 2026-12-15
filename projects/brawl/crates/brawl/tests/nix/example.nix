@@ -15,6 +15,7 @@ self: {
     toJson,
     data,
     secret,
+    vaults,
     types,
     ...
   }: let
@@ -149,12 +150,18 @@ self: {
     };
   in {
     secrets = {
-      github = secret.githubApp "ci/github-app";
-      deploy = secret.awsRole "ci/deploy";
-      netlify = secret.raw "ci/netlify";
-      database = secret.raw "ci/billing-db";
-      cargo = secret.raw "ci/crates-io";
-      chat = secret.raw "ci/chat-webhook";
+      github = secret.githubApp {
+        vault = vaults.repo;
+        key = "github-app";
+      };
+      deploy = secret.awsRole {
+        vault = vaults.custom "prod-aws";
+        key = "deploy";
+      };
+      netlify = secret.raw {key = "netlify";};
+      database = secret.raw {key = "billing-db";};
+      cargo = secret.raw {key = "crates-io";};
+      chat = secret.raw {key = "chat-webhook";};
     };
 
     # Pull request: a preview, and one comment that follows it

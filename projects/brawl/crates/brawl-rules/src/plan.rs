@@ -37,11 +37,24 @@ pub struct Plan {
     /// the name of the repository.
     #[schemars(extend("x-nix" = "projects"))]
     pub projects: BTreeMap<String, Function<Kit, Project>>,
-    /// The file, line and column each part was written at, by the JSON
-    /// pointer of the part.
+    /// The place each part was written at, by the JSON pointer of the part.
     #[serde(default)]
     #[schemars(extend("x-nix" = "sources"))]
-    pub sources: BTreeMap<String, String>,
+    pub sources: BTreeMap<String, Place>,
+    /// The text of each file a place is in, by its name within the flake.
+    #[serde(default)]
+    #[schemars(extend("x-nix" = "files"))]
+    pub files: BTreeMap<String, String>,
+}
+
+/// Where nix says an attribute was written: the column its name starts at.
+#[derive(Clone, Debug, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct Place {
+    /// The file within the flake.
+    pub file: String,
+    pub line: usize,
+    pub column: usize,
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -63,8 +76,9 @@ pub struct Coverage {
     pub reports: BTreeMap<String, Expr>,
 }
 
-/// A secret of the vault, by the name the vault has it under. Its owners
-/// and everything else about it are set in the panel.
+/// A secret of a vault, by the key the vault has it under. Its value and
+/// everything else about it are set in the panel. The name a project gives
+/// it is its own, and only the jobs of that project can use it.
 #[derive(Debug, Deserialize, JsonSchema)]
 #[serde(
     tag = "kind",
@@ -74,15 +88,74 @@ pub struct Coverage {
 )]
 pub enum Secret {
     /// A value that is handed over as it is.
-    #[schemars(extend("x-params" = ["vault"]))]
-    Raw { vault: String },
+    Raw {
+        #[serde(default)]
+        vault: Vault,
+        key: String,
+    },
     /// A GitHub App, which gives out a token of one scope at a time.
-    #[schemars(extend("x-params" = ["vault"]))]
-    GithubApp { vault: String },
+    GithubApp {
+        #[serde(default)]
+        vault: Vault,
+        key: String,
+    },
     /// An AWS role. brawl takes it on for each step, and `env` has the
     /// short-lived credentials.
-    #[schemars(extend("x-params" = ["vault"]))]
-    AwsRole { vault: String },
+    AwsRole {
+        #[serde(default)]
+        vault: Vault,
+        key: String,
+    },
+}
+
+impl Secret {
+    pub fn vault(&self) -> &Vault {
+        match self {
+            Secret::Raw { vault, .. }
+            | Secret::GithubApp { vault, .. }
+            | Secret::AwsRole { vault, .. } => vault,
+        }
+    }
+
+    /// The kind, as the plan writes it.
+    pub fn kind(&self) -> &'static str {
+        match self {
+            Secret::Raw { .. } => "raw",
+            Secret::GithubApp { .. } => "githubApp",
+            Secret::AwsRole { .. } => "awsRole",
+        }
+    }
+
+    pub fn key(&self) -> &str {
+        match self {
+            Secret::Raw { key, .. }
+            | Secret::GithubApp { key, .. }
+            | Secret::AwsRole { key, .. } => key,
+        }
+    }
+}
+
+/// Where a secret is kept, which also says who approves the code it is
+/// handed to.
+#[derive(
+    Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Deserialize, serde::Serialize, JsonSchema,
+)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    deny_unknown_fields
+)]
+pub enum Vault {
+    /// The vault each project has of its own.
+    #[default]
+    Project,
+    /// The vault every project of the repository shares.
+    Repo,
+    /// A vault made in the panel, which grants the repositories and projects
+    /// that can use it.
+    #[schemars(extend("x-params" = ["name"]))]
+    Custom { name: String },
 }
 
 #[derive(Debug, Deserialize, JsonSchema)]
@@ -275,7 +348,7 @@ pub struct Step {
     pub run: PerSystem<Expr>,
     pub args: Option<Expr>,
     pub env: Option<Expr>,
-    pub network: Option<Expr>,
+    pub network: Option<bool>,
     /// What the program writes as JSON to the file `$BRAWL_OUTPUT` names.
     #[serde(default)]
     #[schemars(extend("x-view" = "flat"))]
@@ -303,7 +376,7 @@ pub struct Command {
     pub run: PerSystem<Expr>,
     pub args: Option<Expr>,
     pub env: Option<Expr>,
-    pub network: Option<Expr>,
+    pub network: Option<bool>,
     /// The command runs only while this holds.
     pub when: Option<Expr>,
 }
@@ -319,7 +392,7 @@ pub struct TogetherCommand {
     pub run: PerSystem<Expr>,
     pub args: Option<Expr>,
     pub env: Option<Expr>,
-    pub network: Option<Expr>,
+    pub network: Option<bool>,
     /// The command runs only while this holds. A command that is skipped
     /// skips every command that reads it.
     pub when: Option<Expr>,

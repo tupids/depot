@@ -3,7 +3,7 @@
 # `schema.json` is the format, which `brawl` writes next to this file from the
 # types in `crates/brawl-rules`. This file names nothing of the plan. It follows the
 # `x-` keywords of the schema, which `crates/brawl-rules/src/lib.rs` explains.
-# Nothing is checked here, since `brawl check` reads the plan.
+# Nothing is checked here, since `brawl plan` checks what this writes.
 #
 # Each project is its rules, a function of what rules are written with and
 # of `systems`, the systems CI runs steps on. A function of one system is
@@ -534,10 +534,20 @@ let
         }
       else {};
     always = merge (shape scope (s."x-fields" or {})) (shape scope (of."x-fields" or {}));
+    # A misspelt name leaves out the fields its part gives, and a function that reads one
+    # would fail in nix. So a part with a name the schema does not know is read as if it had
+    # every field, and `brawl plan` names the misspelt one.
+    unknown = filter (name: !(props ? ${name})) (attrNames (values.fields v));
+    every = listToAttrs (map (name: {
+      inherit name;
+      value = {};
+    }) (attrNames props));
   in
     # A value that is passed on is read the way it was.
     if isAttrs v && v ? _shape
     then v._shape
+    else if written v && (of.additionalProperties or true) == false && unknown != []
+    then view scope s0 every
     else if props != {} || s ? "x-fields"
     then foldl' merge always (map shown (attrNames (keep (p: p ? "x-view") props)))
     # The items of a list that have the field `x-named` names, by it.
@@ -669,9 +679,16 @@ in
     };
 
     plan = walk {} schema (own schema {projects = mapAttrs (_: rules) projects;});
+    placed = values.sources [] plan;
   in
     values.write plan
     // own schema {
-      sources = listToAttrs (values.sources [] plan);
+      sources = listToAttrs (map (found: found // {value = removeAttrs found.value ["path"];}) placed);
+      # A flake's files may only exist inside evaluation, so the text of each is written out.
+      files = listToAttrs (map (found: {
+          name = found.value.file;
+          value = builtins.readFile found.value.path;
+        })
+        placed);
       systems = builtins.sort builtins.lessThan systems;
     }

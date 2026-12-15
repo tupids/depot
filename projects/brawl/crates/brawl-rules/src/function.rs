@@ -15,7 +15,7 @@ use serde::{Deserialize, Deserializer};
 
 use crate::builtin::State;
 use crate::expr::Special;
-use crate::plan::{Node, Secret};
+use crate::plan::{Node, Secret, Vault};
 use crate::types::Type;
 
 /// What a function that is handed `A` returns.
@@ -152,6 +152,9 @@ impl JsonSchema for Kit {
                 },
                 "secret": {
                     "x-make": [generator.subschema_for::<Secret>()],
+                },
+                "vaults": {
+                    "x-make": [generator.subschema_for::<Vault>()],
                 },
             },
         })

@@ -82,7 +82,7 @@
         cargo-nix = cargo.cargoNixCheck;
         # A plan the nix library writes is one `brawl` reads.
         sample = pkgs.runCommand "brawl-sample" {} ''
-          ${config.packages.default}/bin/brawl check ${inBuild "brawl-sample.json" ''
+          ${config.packages.default}/bin/brawl lower ${inBuild "brawl-sample.json" ''
             pkgs.writeText "plan.json" (builtins.toJSON (import (tests + "/fixtures.nix") {
               inherit plan;
               inherit (pkgs) hello;

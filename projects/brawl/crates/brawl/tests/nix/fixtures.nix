@@ -42,9 +42,15 @@
   # a job are handed.
   job = steps: kit: {
     secrets = {
-      key = kit.secret.raw "k";
-      app = kit.secret.githubApp "a";
-      role = kit.secret.awsRole "r";
+      key = kit.secret.raw {key = "k";};
+      app = kit.secret.githubApp {
+        vault = kit.vaults.repo;
+        key = "a";
+      };
+      role = kit.secret.awsRole {
+        vault = kit.vaults.custom "prod";
+        key = "r";
+      };
     };
 
     jobs.j = {
