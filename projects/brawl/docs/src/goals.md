@@ -5,7 +5,7 @@ Where the project is headed.
 ## Features
 
 - [x] CI rules written in nix
-- [x] Checking the rules with `brawl plan --check`
+- [x] Checking the rules and printing the step graph with `brawl plan`
 - [ ] Building, testing and checking
 - [ ] Skipping steps whose inputs did not change
 - [ ] Merge queue

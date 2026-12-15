@@ -1,14 +1,22 @@
 # Secrets
 
-A project declares its secrets by their names in the vault. Everything else is set in the panel:
+A project declares its secrets by their keys in a vault. Everything else is set in the panel:
 
 ```nix
 secrets = {
-  github = secret.githubApp "ci/github-app";
-  deploy = secret.awsRole "ci/deploy";
-  netlify = secret.raw "ci/netlify";
+  netlify = secret.raw { key = "netlify"; };
+  github = secret.githubApp { vault = vaults.repo; key = "github-app"; };
+  deploy = secret.awsRole { vault = vaults.custom "prod-aws"; key = "deploy"; };
 };
 ```
+
+| Vault                  | Holds the secrets of                                 | Usages approved by   |
+| ---------------------- | ---------------------------------------------------- | -------------------- |
+| the project's own      | one project, and is used when `vault` is left out    | the project's owners |
+| `vaults.repo`          | the repository, for every project in it              | the repo's owners    |
+| `vaults.custom "name"` | the repositories and projects the panel grants it to | the vault's owners   |
+
+The names a project gives its secrets are its own, and only its jobs can use them.
 
 Steps are handed them under `secrets`, and pass them through `env` or `args`.
 

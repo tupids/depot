@@ -22,7 +22,7 @@ alert = step {
 };
 ```
 
-A step that runs on another's failure reads only what that one has then, so `brawl check` refuses
+A step that runs on another's failure reads only what that one has then, so `brawl plan` refuses
 `steps.apply.out` under `when = steps.apply.failed`.
 
 A `step`, `resource` or `together` also takes:
@@ -55,7 +55,8 @@ health = step {
   ([Platforms](systems.md)).
 - `args` and `env` are what it is started with. An argument is text, a number or a bool, so a list
   or record is passed with `.toJson`.
-- `network = true;` lets it reach the network.
+- `network = true;` lets it reach the network. It is written out as `true` or `false`, so the plan
+  and every approval say whether a step has it.
 - `out` declares the outputs, which the program writes as JSON to `$BRAWL_OUTPUT`. `secretOut` is
   the same for `$BRAWL_SECRET_OUTPUT`, and is never shown. A `path` output is a file handed to each
   step that reads it.
@@ -279,7 +280,7 @@ own. A rules function with no pattern, as in `kit:`, is handed everything to pas
 projects.default = kit: let
   github = import ./ci/github.nix (kit // { inherit lib; });
 in {
-  secrets.github = kit.secret.githubApp "ci";
+  secrets.github = kit.secret.githubApp { vault = kit.vaults.repo; key = "github-app"; };
   jobs.preview = {
     on.pullRequest = { };
     steps = { event, secrets }: {

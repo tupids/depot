@@ -23,7 +23,7 @@ out.list = types.list (types.record {
 });
 ```
 
-`brawl check` refuses reading a field the type does not have.
+`brawl plan` refuses reading a field the type does not have.
 
 Most of what a step reads, such as `event.sha`, is only known once the job runs. nix cannot look
 inside such a value, so `if` and `==` do not work on it. Its methods do, and each is also a

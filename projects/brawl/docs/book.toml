@@ -4,9 +4,7 @@ description = "A CI system whose rules are written in nix"
 language = "en"
 src = "src"
 
-[preprocessor.mermaid]
-command = "mdbook-mermaid"
-
-[output.html]
-# `mdbook-mermaid install` writes these, in the build and before `mdbook serve`.
-additional-js = ["mermaid.min.js", "mermaid-init.js"]
+# Draws `d2` code blocks with the `d2` command, into the page itself.
+[preprocessor.d2]
+command = "mdbook-d2"
+inline = true
