@@ -3,6 +3,7 @@
   # nix-daemon and nothing else, so a leaked one gives no shell on the Mac.
   builderKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOvcaf95joQWXdzNPRNieNid7KPuiCZ/pApJRmRRqcTy root@troy-framework"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJKx90KbwMssMud40lqM1MDjXbXRXqbvyRIZ+vm3hLhD erik-dev-gpu nix-builder"
   ];
 in {
   system.stateVersion = 6;
@@ -27,6 +28,9 @@ in {
     home = "/Users/rentamac";
     openssh.authorizedKeys.keys =
       [variables.sshKeyPub]
+      ++ [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJGXbvuRubZaKLZAzX7lBdnO6qLSW1gmkzDUiirY5XeX erikvandenberg81@gmail.com"
+      ]
       ++ map (key: ''restrict,command="/nix/var/nix/profiles/default/bin/nix-daemon --stdio" ${key}'') builderKeys;
   };
 
