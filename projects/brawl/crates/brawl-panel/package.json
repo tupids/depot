@@ -1,0 +1,12 @@
+{
+	"name": "brawl-panel",
+	"private": true,
+	"type": "module",
+	"devDependencies": {
+		"@rspack/cli": "2.3.2",
+		"@rspack/core": "2.3.2",
+		"@rspack/dev-server": "2.2.2",
+		"@types/bun": "1.4.5",
+		"typescript": "7.0.2"
+	}
+}

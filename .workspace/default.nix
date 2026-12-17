@@ -127,7 +127,7 @@
             };
         };
 
-      imported = lib.concatMap (field: evaluated.options.${field}.files) ["workspace" "direnv" "members" "inputs" "module"];
+      imported = lib.concatMap (field: evaluated.options.${field}.files) ["workspace" "direnv" "members" "inputs" "module" "brawl"];
     in
       lib.throwIf (imported != []) "${file} loads ${toString (lib.unique imported)} with flake-parts' `imports`, which would merge that mod.nix into this one. List its folder in `members` instead."
       evaluated.config.flake)
@@ -300,6 +300,32 @@
       ''
       // {modules = map hooksIdOf hooked;};
 
+    # The rules of every module that has some, which `brawl plan` reads from the `brawl` output. A
+    # module's rules are handed its outputs as `self`, as a flake's are, those of the modules it
+    # depends on as `workspace`, and the helpers of brawl.nix. A project is known to brawl by its
+    # path in the monorepo, which is what `git ws clone` takes. The module at the root is `/`. Every
+    # project declares the secrets of the repository's vault from brawl.nix, under the names a
+    # module's own `secrets` can replace.
+    brawlRules = lib.listToAttrs (map (m:
+      lib.nameValuePair "/${m.location}" (args: let
+        helpers = import ./brawl.nix (args // {inherit pkgsOf;});
+        rules = m.value.brawl (args
+          // helpers
+          // {
+            inherit lib;
+            self =
+              outputs.${m.location}
+              // {
+                inputs = pins;
+                # The folder `git ws clone` takes, for a step that checks the project out.
+                workspace = m.location;
+              };
+            workspace = workspaceOf m;
+          });
+      in
+        rules // {secrets = helpers.repoSecrets // (rules.secrets or {});}))
+    (lib.filter (m: m.value ? brawl) (lib.attrValues byLocation)));
+
     flakeSchemas = (import "${pins.flake-schemas}/flake.nix").outputs {self = flakeSchemas;};
 
     topOutputs = outputs.${members.top.location};
@@ -359,6 +385,12 @@
                   output);
             };
           };
+      }
+      // lib.optionalAttrs (brawlRules != {}) {
+        brawl = {
+          inherit systems;
+          projects = brawlRules;
+        };
       };
   };
 

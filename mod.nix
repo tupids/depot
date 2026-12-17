@@ -65,4 +65,32 @@
       };
     };
   };
+
+  # Stand-in rules, to see what brawl makes of the monorepo.
+  brawl = {
+    coverage,
+    github,
+    ...
+  }: {
+    # A pull request gets one comment with the coverage of every project it changes.
+    jobs.pr-coverage = {
+      on.pullRequest = {};
+
+      steps = {
+        event,
+        steps,
+        secrets,
+      }: {
+        report = coverage {against = event.base;};
+
+        comment = github.comment {
+          when = steps.report.hasChanges;
+          inherit (event) repo;
+          token = secrets.ghToken {pull_requests = "write";};
+          pr = event.number;
+          body = "Coverage for ${event.head}:\n${steps.report.markdown}";
+        };
+      };
+    };
+  };
 }

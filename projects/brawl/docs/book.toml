@@ -1,0 +1,10 @@
+[book]
+title = "brawl"
+description = "a continuous integration system for nix"
+language = "en"
+src = "src"
+
+# Draws `d2` code blocks with the `d2` command, into the page itself.
+[preprocessor.d2]
+command = "mdbook-d2"
+inline = true

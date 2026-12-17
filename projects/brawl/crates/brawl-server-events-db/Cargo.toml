@@ -1,0 +1,23 @@
+[package]
+name = "brawl-server-events-db"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+brawl-server-events = { path = "../brawl-server-events" }
+brawl-server-schema = { path = "../brawl-server-schema", features = ["seaorm"] }
+futures = "0.3"
+sea-orm = { version = "2.0", default-features = false, features = ["macros"] }
+sea-orm-migration = { version = "2.0", default-features = false }
+tokio = { version = "1", features = ["rt", "sync", "time"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tracing = "0.1"
+
+[dev-dependencies]
+sea-orm-migration = { version = "2.0", default-features = false, features = ["sqlx-sqlite"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[lints]
+workspace = true

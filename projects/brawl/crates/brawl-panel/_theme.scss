@@ -1,0 +1,10 @@
+// stylance puts this file before every module, so nothing here may emit CSS by itself. The
+// colours are custom properties in base.scss.
+
+$page: 880px;
+
+$radius: 4px;
+
+$text: 14px;
+$text-small: 12px;
+$mono: var(--mono);

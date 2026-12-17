@@ -1,0 +1,68 @@
+[package]
+name = "brawl-server"
+version = "0.1.0"
+edition.workspace = true
+
+[[bin]]
+name = "brawl-server"
+path = "src/main.rs"
+
+# Each feature builds in one backend. The crates below take no part in the choice, because
+# cargo gives every crate the features this one turns on in SeaORM.
+[features]
+default = ["mysql", "postgresql", "sqlite"]
+mysql = ["sea-orm-migration/sqlx-mysql"]
+postgresql = ["sea-orm-migration/sqlx-postgres"]
+sqlite = ["sea-orm-migration/sqlx-sqlite"]
+
+[dependencies]
+anyhow = "1"
+# `http2` lets a proxy open the WebSocket with HTTP/2's extended CONNECT (RFC 8441).
+axum = { version = "0.8", features = ["http2", "ws"] }
+axum-extra = { version = "0.12", features = ["cookie"] }
+brawl-server-api = { path = "../brawl-server-api" }
+brawl-server-events = { path = "../brawl-server-events" }
+brawl-server-events-db = { path = "../brawl-server-events-db" }
+brawl-server-schema = { path = "../brawl-server-schema" }
+brawl-server-db = { path = "../brawl-server-db" }
+bytes = "1"
+chrono = "0.4"
+clap = { version = "4", features = ["derive", "env"] }
+config = { version = "0.15", default-features = false, features = ["toml"] }
+futures = "0.3"
+hex = "0.4"
+hmac = "0.13"
+hyper = { version = "1", features = ["http1", "http2", "server"] }
+hyper-util = { version = "0.1", features = ["server-auto", "service", "tokio"] }
+# oauth2's own HTTP client is for reqwest 0.12. The server gives it the reqwest below.
+oauth2 = { version = "5", default-features = false }
+# octocrab's own client picks ring by default. It runs over the server's reqwest client
+# instead, which is also what holds the CA roots from the settings.
+octocrab = { version = "0.55", default-features = false, features = ["follow-redirect", "jwt-aws-lc-rs", "reqwest", "retry", "timeout", "tracing"] }
+rand = "0.10"
+remoc = { version = "0.20", default-features = false, features = ["rtc"] }
+# `rustls` is rustls on aws-lc, checking certificates with rustls-platform-verifier.
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "std", "tls12"] }
+sea-orm = { version = "2.0", default-features = false, features = ["macros"] }
+sea-orm-migration = { version = "2.0", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tokio-rustls = { version = "0.26", default-features = false }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["serde", "v7"] }
+educe = { version = "0.8", default-features = false, features = ["Default"] }
+secrecy = { version = "0.10", features = ["serde"] }
+
+[dev-dependencies]
+hyper = { version = "1", features = ["client", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+tempfile = "3"
+tokio-tungstenite = "0.29"
+
+[lints]
+workspace = true

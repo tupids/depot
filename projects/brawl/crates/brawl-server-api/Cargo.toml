@@ -1,0 +1,13 @@
+[package]
+name = "brawl-server-api"
+version = "0.1.0"
+edition.workspace = true
+
+[dependencies]
+brawl-server-api-types = { path = "../brawl-server-api-types" }
+remoc = { version = "0.20", default-features = false, features = ["rtc"] }
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[lints]
+workspace = true
