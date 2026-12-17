@@ -45,9 +45,11 @@ many repositories, each with its own plan.
 - **Evaluators** turn rules into plans. They are made on demand and scale to zero.
 - **Builders** build derivations and run steps. They are made on demand, scale to zero and can be
   spot instances.
-- **The API** is public, and runs as several copies.
+- **The server** answers the website and takes the webhooks of forges. It runs as several copies.
+  [Hosting the server](hosting.md) shows how to run it.
 - **The website** is static and rendered in the browser. It shows each build, its outputs, its build
   graph and its closure diff, and is the panel for approvals and dispatches.
 
-State lives in PostgreSQL, the source of truth, ClickHouse for metrics, logs and search,
-[Apache Iggy](https://iggy.apache.org/) as the message queue, and Redis as a cache.
+State lives in one database, PostgreSQL, MySQL or SQLite, and that is all brawl needs to run.
+[Apache Iggy](https://iggy.apache.org/) as the message queue, ClickHouse for metrics, logs and
+search, and Redis as a cache are optional additions planned for larger deployments.

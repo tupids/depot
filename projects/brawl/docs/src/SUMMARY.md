@@ -10,3 +10,4 @@
 - [Platforms](systems.md)
 - [Secrets](secrets.md)
 - [Coverage](coverage.md)
+- [Hosting the server](hosting.md)
