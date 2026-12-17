@@ -16,6 +16,7 @@ use octocrab::models::webhook_events::{
     InstallationEventRepository, WebhookEvent, WebhookEventPayload,
 };
 use octocrab::models::{IssueState, Repository};
+use secrecy::ExposeSecret;
 use sha2::Sha256;
 
 use crate::State;
@@ -36,8 +37,13 @@ pub(crate) async fn webhook(
     body: Bytes,
 ) -> StatusCode {
     let header = |name: &str| headers.get(name).and_then(|value| value.to_str().ok());
-    let signed = header("x-hub-signature-256")
-        .is_some_and(|signature| signed(&state.config.github_webhook_secret, &body, signature));
+    let signed = header("x-hub-signature-256").is_some_and(|signature| {
+        signed(
+            state.config.forge.github().webhook_secret.expose_secret(),
+            &body,
+            signature,
+        )
+    });
     if !signed {
         return StatusCode::UNAUTHORIZED;
     }

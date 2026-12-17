@@ -5,11 +5,14 @@ edition.workspace = true
 description = "Schema versions of the stores the brawl server keeps data in"
 
 [features]
-seaorm = ["dep:sea-orm", "dep:sea-orm-migration"]
+seaorm = ["dep:sea-orm", "dep:sea-orm-migration", "dep:sqlx"]
 
 [dependencies]
-sea-orm = { version = "2.0", optional = true, default-features = false, features = ["runtime-tokio-rustls"] }
-sea-orm-migration = { version = "2.0", optional = true, default-features = false, features = ["runtime-tokio-rustls"] }
+sea-orm = { version = "2.0", optional = true, default-features = false, features = ["runtime-tokio"] }
+sea-orm-migration = { version = "2.0", optional = true, default-features = false, features = ["runtime-tokio"] }
+# SeaORM's `runtime-tokio-rustls` picks ring. This gives its sqlx rustls on aws-lc instead,
+# trusting the CA roots of the machine.
+sqlx = { version = "0.9", optional = true, default-features = false, features = ["tls-rustls-aws-lc-rs-native-roots"] }
 thiserror = "2"
 tokio = { version = "1", features = ["time"] }
 tracing = "0.1"

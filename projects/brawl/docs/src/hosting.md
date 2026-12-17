@@ -10,13 +10,16 @@ Settings come from a TOML file named with `--config`, from environment variables
 ```toml
 # The address people open brawl at.
 public_url = "https://brawl.example.com"
+
+[api]
 # The address to listen on. Defaults to 127.0.0.1:8080.
 listen = "0.0.0.0:8080"
 
 # From the GitHub App.
-github_webhook_secret = "..."
-github_client_id = "..."
-github_client_secret = "..."
+[forge.github]
+webhook_secret = "..."
+client_id = "..."
+client_secret = "..."
 
 [service.db]
 url = "postgresql://brawl@localhost/brawl"
@@ -60,6 +63,32 @@ Create a GitHub App and set in it:
 - **Events** to push, pull request and repository.
 
 People sign in with GitHub, and see a private repository only if they can read it on GitHub.
+
+## HTTPS
+
+The server answers plain HTTP unless it is given a certificate:
+
+```toml
+[api.tls]
+cert.path = "/etc/brawl/cert.pem"
+key.path = "/etc/brawl/key.pem"
+# Only let in clients that show a certificate from one of these CAs.
+client_ca = [{ path = "/etc/brawl/clients.pem" }]
+
+[outgoing.tls]
+# Also trust these CA roots for GitHub.
+roots = [{ path = "/etc/brawl/roots.pem" }]
+# Trust the roots above alone, and none of the ones the machine trusts.
+system_roots = false
+```
+
+Each of these names a PEM file. To put the PEM text in the settings instead, leave out `.path`, as
+in `cert = "-----BEGIN CERTIFICATE-----..."`.
+
+`client_ca` and `roots` are lists, so each can name several files.
+
+`client_ca` and `[outgoing.tls]` are optional. `http2 = false` under `[api]` keeps every connection
+on HTTP/1.1.
 
 ## Behind a proxy
 

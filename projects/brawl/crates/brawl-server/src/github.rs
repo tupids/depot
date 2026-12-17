@@ -44,9 +44,9 @@ struct Permissions {
 
 fn client(state: &State, token: &str) -> octocrab::Result<Octocrab> {
     Octocrab::builder()
-        .base_uri(state.config.github_api_url.as_str())?
+        .base_uri(state.config.forge.github().api_url.as_str())?
         .user_access_token(token.to_owned())
-        .build()
+        .build_with_reqwest(state.http.clone())
 }
 
 pub(crate) async fn user(state: &State, token: &str) -> octocrab::Result<Author> {

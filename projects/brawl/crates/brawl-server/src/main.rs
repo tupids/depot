@@ -1,7 +1,6 @@
-use std::path::PathBuf;
 use std::time::Duration;
 
-use brawl_server::{Services, Settings, State, Timing, router, settings, work};
+use brawl_server::{Config, Flags, Services, Settings, State, Timing, router, serve, work};
 use brawl_server_schema::{Schema, current, follow, migrate};
 use clap::{Parser, Subcommand, ValueEnum};
 use tokio::net::TcpListener;
@@ -12,12 +11,14 @@ use tracing_subscriber::EnvFilter;
 const SCHEMA_REFRESH: Duration = Duration::from_secs(5);
 
 #[derive(Parser)]
-#[command(name = "brawl-server", version)]
+#[command(
+    name = "brawl-server",
+    version,
+    about = "The server behind brawl's panel"
+)]
 struct Cli {
-    /// A TOML file of settings. Environment variables that start with `BRAWL_` go over it,
-    /// as in `BRAWL_SERVICE__DB__URL` for `service.db.url`.
-    #[arg(long, env = "BRAWL_CONFIG", global = true)]
-    config: Option<PathBuf>,
+    #[command(flatten)]
+    flags: Flags,
 
     #[command(subcommand)]
     command: Command,
@@ -62,11 +63,10 @@ async fn main() -> anyhow::Result<()> {
     tracing_subscriber::fmt().with_env_filter(filter).init();
 
     let cli = Cli::parse();
-    let settings = settings(cli.config.as_deref())?;
 
     match cli.command {
         Command::Migrate { undo } => {
-            let services: Services = settings.get("service")?;
+            let services = Services::read(&cli.flags)?;
             let mut opened = services.open().await?;
 
             if let Some(service) = undo {
@@ -85,22 +85,26 @@ async fn main() -> anyhow::Result<()> {
         }
         Command::Serve => {
             let Settings {
-                listen,
+                api,
+                outgoing,
                 service,
-                config,
-            } = settings.try_deserialize()?;
+                public_url,
+                forge,
+            } = Settings::read(&cli.flags)?;
+            let config = Config { public_url, forge };
             let mut opened = service.open().await?;
             let version = current(&mut opened.db.schema).await?;
             current(&mut opened.events).await?;
 
             let timing = Timing::default();
             let events = opened.events.start(&timing).await?;
-            let state = State::new(config, opened.db.connection, events, version, timing);
-            let listener = TcpListener::bind(listen).await?;
-            tracing::info!(%listen, schema = version, "serving");
+            let db = opened.db.connection;
+            let state = State::new(config, &outgoing, db, events, version, timing)?;
+            let listener = TcpListener::bind(api.listen).await?;
+            tracing::info!(listen = %api.listen, tls = api.tls.is_some(), schema = version, "serving");
 
             tokio::select! {
-                served = axum::serve(listener, router(state.clone())) => Ok(served?),
+                served = serve(listener, &api, router(state.clone())) => served,
                 () = work(state.clone()) => Ok(()),
                 _ = tokio::signal::ctrl_c() => Ok(()),
                 error = follow(opened.db.schema, SCHEMA_REFRESH, |version| state.set_schema(version)) => {

@@ -1,4 +1,5 @@
 use axum::http::StatusCode;
+use brawl_server::{Listener, Tls};
 use brawl_server_api::{Error, Repositories, Sessions};
 use bytes::Bytes;
 use futures::{SinkExt, StreamExt};
@@ -108,7 +109,7 @@ async fn a_sign_in_needs_the_state_this_browser_was_given(brawl: Brawl) {
         .unwrap();
     assert_eq!(start.status().as_u16(), 303);
     let location = start.headers()["location"].to_str().unwrap();
-    assert!(location.starts_with(&brawl.config.github_url));
+    assert!(location.starts_with(&brawl.config.forge.github().url));
     let cookie = start.headers()["set-cookie"].to_str().unwrap();
     let state = &cookie["__Host-brawl-oauth-state=".len()..cookie.find(';').unwrap()];
     assert!(location.contains(&format!("state={state}")));
@@ -120,6 +121,79 @@ async fn the_panel_connects_over_http2(brawl: Brawl) {
     let panel = connect_http2(brawl.address).await;
 
     assert!(panel.sessions.current().await.unwrap().is_none());
+}
+
+on_databases!(the_panel_connects_over_tls: sqlite);
+async fn the_panel_connects_over_tls(brawl: Brawl) {
+    let server = certified();
+    let (tls, _files) = tls_files(&server, None);
+    let address = brawl.listen(listener(tls, true)).await;
+
+    // A browser speaks HTTP/2 over TLS, so that is all this client offers.
+    let stream = tls_stream(address, &server, None, b"h2").await.unwrap();
+    let panel = over_http2(stream, format!("https://localhost:{}/api", address.port())).await;
+
+    assert!(panel.sessions.current().await.unwrap().is_none());
+}
+
+on_databases!(a_listener_without_http2_stays_on_http1: sqlite);
+async fn a_listener_without_http2_stays_on_http1(brawl: Brawl) {
+    let server = certified();
+    let (tls, _files) = tls_files(&server, None);
+    let address = brawl.listen(listener(tls, false)).await;
+
+    assert!(turned_away(tls_stream(address, &server, None, b"h2").await).await);
+
+    let stream = tls_stream(address, &server, None, b"http/1.1")
+        .await
+        .unwrap();
+    let upgrade = request(address, Some(PANEL), None);
+    let (socket, _) = tokio_tungstenite::client_async(upgrade, stream)
+        .await
+        .unwrap();
+    let panel = panel(socket).await;
+
+    assert!(panel.sessions.current().await.unwrap().is_none());
+}
+
+on_databases!(a_listener_can_ask_for_a_certificate: sqlite);
+async fn a_listener_can_ask_for_a_certificate(brawl: Brawl) {
+    let server = certified();
+    let client = certified();
+    let stranger = certified();
+    let (tls, _files) = tls_files(&server, Some(&client));
+    let address = brawl.listen(listener(tls, true)).await;
+
+    assert!(turned_away(tls_stream(address, &server, None, b"h2").await).await);
+    assert!(turned_away(tls_stream(address, &server, Some(&stranger), b"h2").await).await);
+
+    let stream = tls_stream(address, &server, Some(&client), b"h2")
+        .await
+        .unwrap();
+    let panel = over_http2(stream, format!("https://localhost:{}/api", address.port())).await;
+
+    assert!(panel.sessions.current().await.unwrap().is_none());
+}
+
+// The stand-in for GitHub answers HTTPS here with a certificate no machine trusts, so the
+// sign-in and the calls after it only work through the CA roots of the settings.
+#[cfg(feature = "sqlite")]
+#[tokio::test(flavor = "multi_thread")]
+async fn github_is_reached_with_the_roots_of_the_settings() {
+    let brawl = Box::pin(Brawl::sqlite_with_github_over_tls()).await;
+    let session = Box::pin(brawl.sign_in()).await;
+    let member = Box::pin(brawl.connect(Some(&session))).await;
+    let user = member.sessions.current().await.unwrap().unwrap();
+
+    assert_eq!(user.login, "gagbo");
+}
+
+fn listener(tls: Tls, http2: bool) -> Listener {
+    Listener {
+        http2,
+        tls: Some(tls),
+        ..Listener::default()
+    }
 }
 
 on_databases!(only_the_panel_connects_and_only_with_small_messages);

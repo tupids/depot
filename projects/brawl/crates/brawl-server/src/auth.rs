@@ -11,14 +11,18 @@ use axum::response::{AppendHeaders, IntoResponse, Redirect, Response};
 use axum_extra::extract::CookieJar;
 use brawl_server_db::entity::{access, repository, session, user};
 use chrono::{TimeDelta, Utc};
+use futures::FutureExt;
+use futures::future::BoxFuture;
 use oauth2::basic::BasicClient;
 use oauth2::{
     AuthUrl, AuthorizationCode, ClientId, ClientSecret, CsrfToken, EndpointNotSet, EndpointSet,
-    RedirectUrl, RefreshToken, RequestTokenError, TokenResponse, TokenUrl,
+    HttpClientError, HttpRequest, HttpResponse, RedirectUrl, RefreshToken, RequestTokenError,
+    TokenResponse, TokenUrl,
 };
 use sea_orm::ActiveValue::Set;
 use sea_orm::sea_query::{Expr, OnConflict};
 use sea_orm::{ColumnTrait, DbErr, EntityTrait, QueryFilter, TransactionTrait};
+use secrecy::ExposeSecret;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -36,17 +40,17 @@ const OAUTH_STATE_AGE: TimeDelta = TimeDelta::minutes(10);
 type OAuth = BasicClient<EndpointSet, EndpointNotSet, EndpointNotSet, EndpointNotSet, EndpointSet>;
 
 fn oauth(state: &State) -> anyhow::Result<OAuth> {
-    let config = &state.config;
-    let github = config.github_url.trim_end_matches('/');
-    let public = config.public_url.trim_end_matches('/');
+    let app = state.config.forge.github();
+    let github = app.url.trim_end_matches('/');
+    let public = state.config.public_url.trim_end_matches('/');
 
-    Ok(
-        BasicClient::new(ClientId::new(config.github_client_id.clone()))
-            .set_client_secret(ClientSecret::new(config.github_client_secret.clone()))
-            .set_auth_uri(AuthUrl::new(format!("{github}/login/oauth/authorize"))?)
-            .set_token_uri(TokenUrl::new(format!("{github}/login/oauth/access_token"))?)
-            .set_redirect_uri(RedirectUrl::new(format!("{public}/auth/github/callback"))?),
-    )
+    Ok(BasicClient::new(ClientId::new(app.client_id.clone()))
+        .set_client_secret(ClientSecret::new(
+            app.client_secret.expose_secret().to_owned(),
+        ))
+        .set_auth_uri(AuthUrl::new(format!("{github}/login/oauth/authorize"))?)
+        .set_token_uri(TokenUrl::new(format!("{github}/login/oauth/access_token"))?)
+        .set_redirect_uri(RedirectUrl::new(format!("{public}/auth/github/callback"))?))
 }
 
 fn cookie(name: &str, value: &str, age: TimeDelta) -> String {
@@ -111,11 +115,38 @@ pub(crate) async fn callback(
     Ok((cookies, Redirect::to(&panel)).into_response())
 }
 
+/// What oauth2 sends its requests with: the server's own HTTP client. oauth2 5 has a client
+/// of its own only for reqwest 0.12.
+fn sender(
+    http: &reqwest::Client,
+) -> impl Fn(HttpRequest) -> BoxFuture<'static, Result<HttpResponse, HttpClientError<reqwest::Error>>>
+{
+    let http = http.clone();
+
+    move |request| {
+        let http = http.clone();
+
+        async move {
+            let request = request.try_into().map_err(Box::new)?;
+            let response = http.execute(request).await.map_err(Box::new)?;
+            let mut answer = axum::http::Response::builder().status(response.status());
+            for (name, value) in response.headers() {
+                answer = answer.header(name, value);
+            }
+
+            let body = response.bytes().await.map_err(Box::new)?;
+
+            Ok(answer.body(body.to_vec())?)
+        }
+        .boxed()
+    }
+}
+
 /// Trades the `code` of a sign-in for a session, and returns the token of that session.
 async fn sign_in(state: &State, code: String) -> anyhow::Result<String> {
     let tokens = oauth(state)?
         .exchange_code(AuthorizationCode::new(code))
-        .request_async(&state.http)
+        .request_async(&sender(&state.http))
         .await
         .context("GitHub did not accept the code")?;
     let forge_token = tokens.access_token().secret().clone();
@@ -267,7 +298,7 @@ async fn refresh(
 
             let tokens = oauth(state)?
                 .exchange_refresh_token(&RefreshToken::new(refresh))
-                .request_async(&state.http)
+                .request_async(&sender(&state.http))
                 .await;
             let tokens = match tokens {
                 Ok(tokens) => tokens,

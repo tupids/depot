@@ -2,12 +2,12 @@
 
 mod api;
 mod auth;
+mod config;
 mod github;
 mod ingest;
+mod listen;
 mod webhook;
 
-use std::net::SocketAddr;
-use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
@@ -21,102 +21,33 @@ use brawl_server_events::Events;
 use brawl_server_events_db::DbEvents;
 use brawl_server_schema::Schema;
 use brawl_server_schema::seaorm::SeaOrmSchema;
-use config::{Environment, File, FileFormat};
+use educe::Educe;
 use sea_orm::DbErr;
-use serde::Deserialize;
+use secrecy::ExposeSecret;
+
+pub use crate::config::{
+    Config, Database, EventsService, Flags, Forge, GithubApp, Listener, OrPath, Outgoing,
+    OutgoingTls, Services, Settings, Tls,
+};
+pub use crate::listen::serve;
 
 /// The waits of a running server. A test shortens them, and `default` is what `serve` uses.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Educe)]
+#[educe(Default)]
 pub struct Timing {
     /// The time between two reads of new events from a database, which is how late a page
     /// can learn of a change.
+    #[educe(Default(expression = Duration::from_secs(1)))]
     pub events_refresh: Duration,
 
     /// The age at which the repositories a user can reach are asked from GitHub again.
     /// Access that GitHub took away is gone here within this time.
+    #[educe(Default(expression = Duration::from_secs(5 * 60)))]
     pub access_age: Duration,
 
     /// The time between two checks that the viewer of a watch may still see what it watches.
+    #[educe(Default(expression = Duration::from_secs(60)))]
     pub recheck: Duration,
-}
-
-impl Default for Timing {
-    fn default() -> Self {
-        Timing {
-            events_refresh: Duration::from_secs(1),
-            access_age: Duration::from_secs(5 * 60),
-            recheck: Duration::from_secs(60),
-        }
-    }
-}
-
-/// The settings of the server: the TOML file `file`, if one is given, and over it the
-/// environment variables that start with `BRAWL_`. A variable names a nested setting with
-/// `__`, so `BRAWL_SERVICE__DB__URL` is `service.db.url`.
-pub fn settings(file: Option<&Path>) -> Result<config::Config, config::ConfigError> {
-    let mut settings = config::Config::builder();
-
-    if let Some(file) = file {
-        settings = settings.add_source(File::from(file).format(FileFormat::Toml));
-    }
-
-    settings.add_source(environment()).build()
-}
-
-fn environment() -> Environment {
-    // Without `prefix_separator`, config-rs puts the `__` separator after the prefix too,
-    // which makes the variables `BRAWL__LISTEN`.
-    Environment::with_prefix("BRAWL")
-        .prefix_separator("_")
-        .separator("__")
-}
-
-/// Everything `serve` is set up with.
-#[derive(Clone, Debug, Deserialize)]
-pub struct Settings {
-    #[serde(default = "default_listen")]
-    pub listen: SocketAddr,
-
-    pub service: Services,
-
-    #[serde(flatten)]
-    pub config: Config,
-}
-
-fn default_listen() -> SocketAddr {
-    SocketAddr::from(([127, 0, 0, 1], 8080))
-}
-
-/// The services the server keeps its data in, which is the `service` table of the settings.
-/// `serve` and `migrate` read the same settings, so a migration reaches exactly the services
-/// the server runs against.
-#[derive(Clone, Debug, Deserialize)]
-pub struct Services {
-    pub db: Database,
-
-    #[serde(default)]
-    pub events: EventsService,
-}
-
-/// The primary database.
-#[derive(Clone, Debug, Deserialize)]
-pub struct Database {
-    /// As in `postgresql://brawl@localhost/brawl`.
-    pub url: String,
-}
-
-/// The backend topics and queues are kept in, picked by `kind`.
-#[derive(Clone, Debug, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum EventsService {
-    /// A database. The primary database is used without `url`.
-    Db { url: Option<String> },
-}
-
-impl Default for EventsService {
-    fn default() -> Self {
-        EventsService::Db { url: None }
-    }
 }
 
 /// The services a server runs against, each with its schema.
@@ -139,13 +70,14 @@ pub enum OpenedEvents {
 
 impl Services {
     pub async fn open(&self) -> anyhow::Result<Opened> {
-        let connection = brawl_server_db::connect(&self.db.url)
+        let primary = self.db.url.expose_secret();
+        let connection = brawl_server_db::connect(primary)
             .await
             .context("cannot connect to the primary database")?;
         let events = match &self.events {
             EventsService::Db { url } => {
-                let connection = match url {
-                    Some(url) if *url != self.db.url => brawl_server_events_db::connect(url)
+                let connection = match url.as_ref().map(ExposeSecret::expose_secret) {
+                    Some(url) if url != primary => brawl_server_events_db::connect(url)
                         .await
                         .context("cannot connect to the events database")?,
                     _ => connection.clone(),
@@ -226,44 +158,12 @@ impl Schema for OpenedEvents {
     }
 }
 
-#[derive(Clone, Debug, Deserialize)]
-pub struct Config {
-    /// The address people open the panel at, as in `https://brawl.example.com`. The server
-    /// is reached under the same address.
-    pub public_url: String,
-
-    /// The webhook secret of the GitHub App.
-    pub github_webhook_secret: String,
-
-    /// The client id of the GitHub App.
-    pub github_client_id: String,
-
-    /// A client secret of the GitHub App.
-    pub github_client_secret: String,
-
-    /// The address of GitHub, for a GitHub Enterprise Server.
-    #[serde(default = "default_github_url")]
-    pub github_url: String,
-
-    /// The address of the API of GitHub, for a GitHub Enterprise Server.
-    #[serde(default = "default_github_api_url")]
-    pub github_api_url: String,
-}
-
-fn default_github_url() -> String {
-    "https://github.com".to_owned()
-}
-
-fn default_github_api_url() -> String {
-    "https://api.github.com".to_owned()
-}
-
 pub struct State {
     config: Config,
     db: DatabaseConnection,
     events: Events,
     schema: AtomicU64,
-    http: oauth2::reqwest::Client,
+    http: reqwest::Client,
     timing: Timing,
 }
 
@@ -271,23 +171,35 @@ impl State {
     /// `schema` is the version the primary database is at.
     pub fn new(
         config: Config,
+        outgoing: &Outgoing,
         db: DatabaseConnection,
         events: Events,
         schema: u64,
         timing: Timing,
-    ) -> Arc<Self> {
-        Arc::new(State {
+    ) -> anyhow::Result<Arc<Self>> {
+        // A token request that follows a redirect could carry the client secret elsewhere.
+        let http = reqwest::Client::builder().redirect(reqwest::redirect::Policy::none());
+        let mut roots = Vec::new();
+
+        for pem in &outgoing.tls.roots {
+            let pem = pem.read().context("reading the CA roots")?;
+            roots.extend(reqwest::Certificate::from_pem_bundle(pem.as_bytes())?);
+        }
+
+        let http = if outgoing.tls.system_roots {
+            http.tls_certs_merge(roots)
+        } else {
+            http.tls_certs_only(roots)
+        };
+
+        Ok(Arc::new(State {
             config,
             db,
             events,
             timing,
             schema: AtomicU64::new(schema),
-            // A token request that follows a redirect could carry the client secret elsewhere.
-            http: oauth2::reqwest::Client::builder()
-                .redirect(oauth2::reqwest::redirect::Policy::none())
-                .build()
-                .expect("the HTTP client has no settings that can fail"),
-        })
+            http: http.build()?,
+        }))
     }
 
     /// The schema the primary database is at. Code that needs what a migration added asks
@@ -319,72 +231,4 @@ pub fn router(state: Arc<State>) -> Router {
 /// Does the work the queues hold, and never returns. Every copy of the server runs this.
 pub async fn work(state: Arc<State>) {
     ingest::work(&state).await;
-}
-
-#[cfg(test)]
-mod tests {
-    use std::collections::HashMap;
-
-    use config::{File, FileFormat};
-
-    use super::*;
-
-    #[test]
-    fn the_settings_of_a_service_nest_under_its_name() {
-        let file = File::from_str(
-            r#"
-            public_url = "https://brawl.example.com"
-            github_webhook_secret = "secret"
-            github_client_id = "id"
-            github_client_secret = "client secret"
-
-            [service.db]
-            url = "postgresql://brawl@localhost/brawl"
-
-            [service.events]
-            kind = "db"
-            "#,
-            FileFormat::Toml,
-        );
-        let variables = HashMap::from([
-            (
-                "BRAWL_SERVICE__EVENTS__URL".to_owned(),
-                "sqlite:events.db".to_owned(),
-            ),
-            ("BRAWL_LISTEN".to_owned(), "0.0.0.0:80".to_owned()),
-        ]);
-        let settings: Settings = config::Config::builder()
-            .add_source(file)
-            .add_source(environment().source(Some(variables)))
-            .build()
-            .unwrap()
-            .try_deserialize()
-            .unwrap();
-        let EventsService::Db { url } = settings.service.events;
-
-        assert_eq!(settings.listen, "0.0.0.0:80".parse().unwrap());
-        assert_eq!(
-            settings.service.db.url,
-            "postgresql://brawl@localhost/brawl"
-        );
-        assert_eq!(url.as_deref(), Some("sqlite:events.db"));
-        assert_eq!(settings.config.github_url, "https://github.com");
-
-        // `migrate` reads the services alone, and events are in the primary database unless
-        // they are set up.
-        let variables = HashMap::from([(
-            "BRAWL_SERVICE__DB__URL".to_owned(),
-            "sqlite::memory:".to_owned(),
-        )]);
-        let services: Services = config::Config::builder()
-            .add_source(environment().source(Some(variables)))
-            .build()
-            .unwrap()
-            .get("service")
-            .unwrap();
-        let EventsService::Db { url } = services.events;
-
-        assert_eq!(services.db.url, "sqlite::memory:");
-        assert_eq!(url, None);
-    }
 }

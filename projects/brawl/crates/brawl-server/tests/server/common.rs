@@ -13,7 +13,8 @@ use axum::http::{Method, StatusCode};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use brawl_server::{
-    Config, Database, EventsService, OpenedEvents, Services, State, Timing, router, work,
+    Config, Database, EventsService, Forge, GithubApp, Listener, OpenedEvents, OrPath, Outgoing,
+    Services, State, Timing, Tls, router, work,
 };
 use brawl_server_api::{Api, Repositories, Repository, RepositoryId, Watch, Watchable};
 use brawl_server_db::DatabaseConnection;
@@ -27,11 +28,16 @@ use hyper::ext::Protocol;
 use hyper_util::rt::{TokioExecutor, TokioIo};
 use remoc::RemoteSend;
 use remoc::prelude::*;
+use rustls::pki_types::{PrivatePkcs8KeyDer, ServerName};
+use rustls::{ClientConfig, RootCertStore};
 use sea_orm::EntityTrait;
 use serde_json::{Value, json};
 use sha2::Sha256;
-use tokio::io::{AsyncRead, AsyncWrite};
+use tempfile::TempDir;
+use tokio::io::{AsyncRead, AsyncReadExt, AsyncWrite};
 use tokio::net::{TcpListener, TcpStream};
+use tokio_rustls::TlsConnector;
+use tokio_rustls::client::TlsStream;
 use tokio_tungstenite::WebSocketStream;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::client::IntoClientRequest;
@@ -161,9 +167,9 @@ pub(crate) struct Github {
     pub(crate) reachable: Mutex<Vec<u64>>,
 }
 
-pub(crate) async fn github(github: Arc<Github>) -> SocketAddr {
+fn github(github: Arc<Github>) -> Router {
     let user = serde_json::from_str::<Value>(PUSH).unwrap()["sender"].clone();
-    let app = Router::new()
+    Router::new()
         .route(
             "/login/oauth/access_token",
             post(|| async { Json(json!({ "access_token": "a token", "token_type": "bearer" })) }),
@@ -187,17 +193,86 @@ pub(crate) async fn github(github: Arc<Github>) -> SocketAddr {
                 Json(json!({ "repositories": repositories }))
             }),
         )
-        .with_state(github);
-
-    serve(app).await
+        .with_state(github)
 }
 
-pub(crate) async fn serve(app: Router) -> SocketAddr {
+/// Serves `router` on a port of its own, the way `brawl-server serve` listens.
+async fn listen(router: Router, settings: Listener) -> SocketAddr {
     let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let address = listener.local_addr().unwrap();
-    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    tokio::spawn(async move {
+        brawl_server::serve(listener, &settings, router)
+            .await
+            .unwrap()
+    });
 
     address
+}
+
+/// A certificate made for one test, and its key.
+pub(crate) type Certified = rcgen::CertifiedKey<rcgen::KeyPair>;
+
+pub(crate) fn certified() -> Certified {
+    rcgen::generate_simple_self_signed(vec!["localhost".to_owned()]).unwrap()
+}
+
+/// What a listener reads to answer HTTPS as `server`. With `client`, that certificate is the
+/// only one it lets in. The key is given as a file, which lasts as long as the folder that is
+/// returned, and the rest in place, so a test covers both ways to write a setting.
+pub(crate) fn tls_files(server: &Certified, client: Option<&Certified>) -> (Tls, TempDir) {
+    let folder = tempfile::tempdir().unwrap();
+    let key = folder.path().join("key.pem");
+    std::fs::write(&key, server.signing_key.serialize_pem()).unwrap();
+    let tls = Tls {
+        cert: OrPath::Inline(server.cert.pem()),
+        key: OrPath::Path { path: key },
+        client_ca: Vec::from_iter(client.map(|client| OrPath::Inline(client.cert.pem()))),
+    };
+
+    (tls, folder)
+}
+
+/// Opens a TLS connection as a client that trusts `server`, shows `client` as its own
+/// certificate and offers `protocol` alone.
+pub(crate) async fn tls_stream(
+    address: SocketAddr,
+    server: &Certified,
+    client: Option<&Certified>,
+    protocol: &[u8],
+) -> std::io::Result<TlsStream<TcpStream>> {
+    let mut roots = RootCertStore::empty();
+    roots.add(server.cert.der().clone()).unwrap();
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+    let config = ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_root_certificates(roots);
+    let mut config = match client {
+        Some(client) => {
+            let key = PrivatePkcs8KeyDer::from(client.signing_key.serialize_der());
+
+            config
+                .with_client_auth_cert(vec![client.cert.der().clone()], key.into())
+                .unwrap()
+        }
+        None => config.with_no_client_auth(),
+    };
+    config.alpn_protocols = vec![protocol.to_vec()];
+    let stream = TcpStream::connect(address).await?;
+
+    TlsConnector::from(Arc::new(config))
+        .connect(ServerName::try_from("localhost").unwrap(), stream)
+        .await
+}
+
+/// True if the server turned the connection away, in the handshake or right after it. An
+/// HTTP/2 server that lets a client in speaks first, so a read tells the two apart.
+pub(crate) async fn turned_away(connected: std::io::Result<TlsStream<TcpStream>>) -> bool {
+    let Ok(mut stream) = connected else {
+        return true;
+    };
+
+    matches!(stream.read(&mut [0]).await, Err(_) | Ok(0))
 }
 
 /// One brawl with one copy of the server, and what the copies of it share.
@@ -208,24 +283,33 @@ pub(crate) struct Brawl {
     pub(crate) db: DatabaseConnection,
     pub(crate) events_db: DatabaseConnection,
     pub(crate) address: SocketAddr,
-    pub(crate) http: oauth2::reqwest::Client,
+    pub(crate) http: reqwest::Client,
+    outgoing: Outgoing,
+    state: Arc<State>,
+    _files: Option<TempDir>,
     pub(crate) _server: Option<Server>,
 }
 
 impl Brawl {
     pub(crate) async fn sqlite() -> Self {
-        Brawl::start(None).await
+        Brawl::start(None, false).await
+    }
+
+    /// On SQLite, with a GitHub that answers HTTPS under a certificate no machine trusts. The
+    /// server is told to trust it in its settings.
+    pub(crate) async fn sqlite_with_github_over_tls() -> Self {
+        Brawl::start(None, true).await
     }
 
     pub(crate) async fn postgresql() -> Self {
-        Brawl::start(Some(Server::postgres())).await
+        Brawl::start(Some(Server::postgres()), false).await
     }
 
     pub(crate) async fn mysql() -> Self {
-        Brawl::start(Some(Server::mysql())).await
+        Brawl::start(Some(Server::mysql()), false).await
     }
 
-    async fn start(server: Option<Server>) -> Self {
+    async fn start(server: Option<Server>, github_over_tls: bool) -> Self {
         // A failing test then shows what the server logged.
         let _ = tracing_subscriber::fmt().with_test_writer().try_init();
 
@@ -234,7 +318,7 @@ impl Brawl {
             None => "sqlite::memory:".to_owned(),
         };
         let services = Services {
-            db: Database { url },
+            db: Database { url: url.into() },
             events: EventsService::default(),
         };
 
@@ -251,20 +335,42 @@ impl Brawl {
         let OpenedEvents::Db(events_db) = &opened.events;
         let events_db = events_db.connection.clone();
         let github = Arc::new(Github::default());
-        let github_url = format!("http://{}", self::github(github.clone()).await);
+        let stand_in = self::github(github.clone());
+        let mut outgoing = Outgoing::default();
+        let mut files = None;
+        let github_url = if github_over_tls {
+            let (tls, folder) = tls_files(&certified(), None);
+            outgoing.tls.roots = vec![tls.cert.clone()];
+            files = Some(folder);
+            let settings = Listener {
+                tls: Some(tls),
+                ..Listener::default()
+            };
+
+            format!(
+                "https://localhost:{}",
+                listen(stand_in, settings).await.port()
+            )
+        } else {
+            format!("http://{}", listen(stand_in, Listener::default()).await)
+        };
         let config = Config {
             public_url: PANEL.to_owned(),
-            github_webhook_secret: SECRET.to_owned(),
-            github_client_id: "client".to_owned(),
-            github_client_secret: "client secret".to_owned(),
-            github_url: github_url.clone(),
-            github_api_url: github_url,
+            forge: Forge::Github(GithubApp {
+                webhook_secret: SECRET.into(),
+                client_id: "client".to_owned(),
+                client_secret: "client secret".into(),
+                url: github_url.clone(),
+                api_url: github_url,
+            }),
         };
-        let http = oauth2::reqwest::Client::builder()
-            .redirect(oauth2::reqwest::redirect::Policy::none())
+        let http = reqwest::Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
             .build()
             .unwrap();
-        let address = copy(&config, opened.db.connection.clone(), &opened.events).await;
+        let db = opened.db.connection.clone();
+        let state = copy(&config, &outgoing, db, &opened.events).await;
+        let address = listen(router(state.clone()), Listener::default()).await;
 
         Brawl {
             services,
@@ -274,6 +380,9 @@ impl Brawl {
             events_db,
             address,
             http,
+            outgoing,
+            state,
+            _files: files,
             _server: server,
         }
     }
@@ -281,8 +390,15 @@ impl Brawl {
     /// Starts another copy of the server on the same services.
     pub(crate) async fn another_copy(&self) -> SocketAddr {
         let opened = self.services.open().await.unwrap();
+        let db = opened.db.connection;
+        let state = copy(&self.config, &self.outgoing, db, &opened.events).await;
 
-        copy(&self.config, opened.db.connection, &opened.events).await
+        listen(router(state), Listener::default()).await
+    }
+
+    /// Serves this copy on one more port, as `settings` say.
+    pub(crate) async fn listen(&self, settings: Listener) -> SocketAddr {
+        listen(router(self.state.clone()), settings).await
     }
 
     pub(crate) async fn deliver(&self, kind: &str, id: &str, body: &str) -> u16 {
@@ -360,9 +476,10 @@ impl Brawl {
 
 pub(crate) async fn copy(
     config: &Config,
+    outgoing: &Outgoing,
     db: DatabaseConnection,
     events: &OpenedEvents,
-) -> SocketAddr {
+) -> Arc<State> {
     // GitHub is asked on every call, so a test sees a change of access at once, and no test
     // waits a minute for a watch to end.
     let timing = Timing {
@@ -371,10 +488,10 @@ pub(crate) async fn copy(
         recheck: Duration::from_millis(50),
     };
     let events = events.start(&timing).await.unwrap();
-    let state = State::new(config.clone(), db, events, 1, timing);
+    let state = State::new(config.clone(), outgoing, db, events, 1, timing).unwrap();
     tokio::spawn(work(state.clone()));
 
-    serve(router(state)).await
+    state
 }
 
 pub(crate) fn request(
@@ -411,9 +528,19 @@ pub(crate) async fn connect(address: SocketAddr, session: Option<&str>) -> Api {
 /// Connects as `connect` does, with the WebSocket opened by HTTP/2's extended CONNECT
 /// (RFC 8441), as a proxy that speaks HTTP/2 to the server opens it.
 pub(crate) async fn connect_http2(address: SocketAddr) -> Api {
-    let stream = TokioIo::new(TcpStream::connect(address).await.unwrap());
+    let stream = TcpStream::connect(address).await.unwrap();
+
+    over_http2(stream, format!("http://{address}/api")).await
+}
+
+/// Opens the WebSocket at `uri` with an extended CONNECT on an HTTP/2 connection over
+/// `stream`.
+pub(crate) async fn over_http2<S>(stream: S, uri: String) -> Api
+where
+    S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
+{
     let (mut sender, connection) = http2::Builder::new(TokioExecutor::new())
-        .handshake(stream)
+        .handshake(TokioIo::new(stream))
         .await
         .unwrap();
     tokio::spawn(connection);
@@ -424,7 +551,7 @@ pub(crate) async fn connect_http2(address: SocketAddr) -> Api {
         let request = axum::http::Request::builder()
             .method(Method::CONNECT)
             .extension(Protocol::from_static("websocket"))
-            .uri(format!("http://{address}/api"))
+            .uri(&uri)
             .header("sec-websocket-version", "13")
             .header("origin", PANEL)
             .body(Body::empty())
@@ -442,7 +569,7 @@ pub(crate) async fn connect_http2(address: SocketAddr) -> Api {
 }
 
 /// Runs remoc over an open WebSocket and takes the API the server sends down it.
-async fn panel<S>(socket: WebSocketStream<S>) -> Api
+pub(crate) async fn panel<S>(socket: WebSocketStream<S>) -> Api
 where
     S: AsyncRead + AsyncWrite + Unpin + Send + 'static,
 {

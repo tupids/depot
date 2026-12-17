@@ -1245,6 +1245,158 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "asn1-rs-0.7.2" = {
+      name = "asn1-rs";
+      version = "0.7.2";
+      source = { sha256 = "b7f43a50ac4fdca5df8e885c21b835997f0a1cdee65494a6847694a98652d9d8"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Pierre Chifflier <chifflier@wzdftpd.net>";
+      description = "Parser/encoder for ASN.1 BER/DER data";
+      homepage = "https://github.com/rusticata/asn1-rs";
+      repository = "https://github.com/rusticata/asn1-rs.git";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.68.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "asn1_rs";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { bigint = [ "num-bigint" ]; bits = [ "bitvec" ]; bitvec = [ "dep:bitvec" ]; colored = [ "dep:colored" ]; cookie-factory = [ "dep:cookie-factory" ]; datetime = [ "time" ]; debug = [ "std" "colored" ]; default = [ "std" ]; num-bigint = [ "dep:num-bigint" ]; serialize = [ "cookie-factory" ]; std = [ ]; time = [ "dep:time" ]; trace = [ "debug" ]; };
+      dependencies = [
+        {
+          name = "asn1-rs-derive";
+          package = "asn1-rs-derive-0.6.0";
+        }
+        {
+          name = "asn1-rs-impl";
+          package = "asn1-rs-impl-0.2.0";
+        }
+        {
+          name = "bitvec";
+          optional = true;
+        }
+        {
+          name = "colored";
+          optional = true;
+        }
+        {
+          name = "cookie-factory";
+          optional = true;
+        }
+        {
+          name = "displaydoc";
+          package = "displaydoc-0.2.7";
+        }
+        {
+          name = "nom";
+          package = "nom-7.1.3";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "num-bigint";
+          optional = true;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+        }
+        {
+          name = "rusticata-macros";
+          package = "rusticata-macros-4.1.0";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          optional = true;
+          features = [ "macros" "parsing" "formatting" ];
+        }
+      ];
+    };
+    "asn1-rs-derive-0.6.0" = {
+      name = "asn1-rs-derive";
+      version = "0.6.0";
+      source = { sha256 = "3109e49b1e4909e9db6515a30c633684d68cdeaa252f215214cb4fa1a5bfee2c"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Pierre Chifflier <chifflier@wzdftpd.net>";
+      description = "Derive macros for the `asn1-rs` crate";
+      homepage = "https://github.com/rusticata/asn1-rs";
+      repository = "https://github.com/rusticata/asn1-rs.git";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "asn1_rs_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" ];
+        }
+        {
+          name = "synstructure";
+          package = "synstructure-0.13.2";
+        }
+      ];
+    };
+    "asn1-rs-impl-0.2.0" = {
+      name = "asn1-rs-impl";
+      version = "0.2.0";
+      source = { sha256 = "7b18050c2cd6fe86c3a76584ef5e0baf286d038cda203eb6223df2cc413565f7"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Pierre Chifflier <chifflier@wzdftpd.net>";
+      description = "Implementation details for the `asn1-rs` crate";
+      homepage = "https://github.com/rusticata/asn1-rs";
+      repository = "https://github.com/rusticata/asn1-rs.git";
+      license = "MIT/Apache-2.0";
+      targets = [
+        {
+          name = "asn1_rs_impl";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+        }
+      ];
+    };
     "async-stream-0.3.6" = {
       name = "async-stream";
       version = "0.3.6";
@@ -2187,6 +2339,52 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "bit-vec-0.9.1" = {
+      name = "bit-vec";
+      version = "0.9.1";
+      source = { sha256 = "b71798fca2c1fe1086445a7258a4bc81e6e49dcd24c8d0dd9a1e57395b603f51"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alexis Beingessner <a.beingessner@gmail.com>";
+      description = "A vector of bits";
+      homepage = "https://github.com/contain-rs/bit-vec";
+      repository = "https://github.com/contain-rs/bit-vec";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "bit_vec";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { borsh = [ "dep:borsh" ]; borsh_std = [ "borsh/std" ]; default = [ "std" ]; miniserde = [ "dep:miniserde" ]; nanoserde = [ "dep:nanoserde" ]; serde = [ "dep:serde" ]; serde_no_std = [ ]; serde_std = [ "std" "serde/std" ]; std = [ "serde?/std" ]; };
+      dependencies = [
+        {
+          name = "borsh";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "miniserde";
+          optional = true;
+        }
+        {
+          name = "nanoserde";
+          optional = true;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" "alloc" ];
+        }
+      ];
+    };
     "bitflags-2.13.2" = {
       name = "bitflags";
       version = "2.13.2";
@@ -2724,6 +2922,12 @@ cargo-nix.mkWorkspace {
           features = [ "toml" ];
         }
         {
+          name = "educe";
+          package = "educe-0.8.2";
+          uses_default_features = false;
+          features = [ "Default" ];
+        }
+        {
           name = "futures";
           package = "futures-0.3.34";
         }
@@ -2736,12 +2940,25 @@ cargo-nix.mkWorkspace {
           package = "hmac-0.13.0";
         }
         {
+          name = "hyper";
+          package = "hyper-1.13.1";
+          features = [ "http1" "http2" "server" ];
+        }
+        {
+          name = "hyper-util";
+          package = "hyper-util-0.1.22";
+          features = [ "server-auto" "service" "tokio" ];
+        }
+        {
           name = "oauth2";
           package = "oauth2-5.0.0";
+          uses_default_features = false;
         }
         {
           name = "octocrab";
           package = "octocrab-0.55.5";
+          uses_default_features = false;
+          features = [ "follow-redirect" "jwt-aws-lc-rs" "reqwest" "retry" "timeout" "tracing" ];
         }
         {
           name = "rand";
@@ -2754,6 +2971,18 @@ cargo-nix.mkWorkspace {
           features = [ "rtc" ];
         }
         {
+          name = "reqwest";
+          package = "reqwest-0.13.5";
+          uses_default_features = false;
+          features = [ "rustls" ];
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          uses_default_features = false;
+          features = [ "aws-lc-rs" "std" "tls12" ];
+        }
+        {
           name = "sea-orm";
           package = "sea-orm-2.0.4";
           uses_default_features = false;
@@ -2763,6 +2992,11 @@ cargo-nix.mkWorkspace {
           name = "sea-orm-migration";
           package = "sea-orm-migration-2.0.4";
           uses_default_features = false;
+        }
+        {
+          name = "secrecy";
+          package = "secrecy-0.10.3";
+          features = [ "serde" ];
         }
         {
           name = "serde";
@@ -2781,6 +3015,11 @@ cargo-nix.mkWorkspace {
           name = "tokio";
           package = "tokio-1.54.2";
           features = [ "macros" "net" "rt-multi-thread" "signal" "time" ];
+        }
+        {
+          name = "tokio-rustls";
+          package = "tokio-rustls-0.26.6";
+          uses_default_features = false;
         }
         {
           name = "tracing";
@@ -2807,6 +3046,13 @@ cargo-nix.mkWorkspace {
           package = "hyper-util-0.1.22";
           kind = "dev";
           features = [ "tokio" ];
+        }
+        {
+          name = "rcgen";
+          package = "rcgen-0.14.12";
+          kind = "dev";
+          uses_default_features = false;
+          features = [ "aws_lc_rs" "pem" ];
         }
         {
           name = "tempfile";
@@ -3150,21 +3396,28 @@ cargo-nix.mkWorkspace {
           bench = true;
         }
       ];
-      features = { seaorm = [ "dep:sea-orm" "dep:sea-orm-migration" ]; };
+      features = { seaorm = [ "dep:sea-orm" "dep:sea-orm-migration" "dep:sqlx" ]; };
       dependencies = [
         {
           name = "sea-orm";
           package = "sea-orm-2.0.4";
           optional = true;
           uses_default_features = false;
-          features = [ "runtime-tokio-rustls" ];
+          features = [ "runtime-tokio" ];
         }
         {
           name = "sea-orm-migration";
           package = "sea-orm-migration-2.0.4";
           optional = true;
           uses_default_features = false;
-          features = [ "runtime-tokio-rustls" ];
+          features = [ "runtime-tokio" ];
+        }
+        {
+          name = "sqlx";
+          package = "sqlx-0.9.1";
+          optional = true;
+          uses_default_features = false;
+          features = [ "tls-rustls-aws-lc-rs-native-roots" ];
         }
         {
           name = "thiserror";
@@ -4800,6 +5053,65 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "der-parser-10.0.0" = {
+      name = "der-parser";
+      version = "10.0.0";
+      source = { sha256 = "07da5016415d5a3c4dd39b11ed26f915f52fc4e0dc197d87908bc916e51bc1a6"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Pierre Chifflier <chifflier@wzdftpd.net>";
+      description = "Parser/encoder for ASN.1 BER/DER data";
+      homepage = "https://github.com/rusticata/der-parser";
+      repository = "https://github.com/rusticata/der-parser.git";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "der_parser";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { as_bitvec = [ "bitvec" ]; bigint = [ "num-bigint" ]; bitvec = [ "dep:bitvec" ]; cookie-factory = [ "dep:cookie-factory" ]; default = [ "std" ]; num-bigint = [ "dep:num-bigint" ]; serialize = [ "std" "cookie-factory" ]; std = [ ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "asn1-rs";
+          package = "asn1-rs-0.7.2";
+        }
+        {
+          name = "bitvec";
+          optional = true;
+        }
+        {
+          name = "cookie-factory";
+          optional = true;
+        }
+        {
+          name = "displaydoc";
+          package = "displaydoc-0.2.7";
+          uses_default_features = false;
+        }
+        {
+          name = "nom";
+          package = "nom-7.1.3";
+        }
+        {
+          name = "num-bigint";
+          package = "num-bigint-0.4.8";
+          optional = true;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+        }
+        {
+          name = "rusticata-macros";
+          package = "rusticata-macros-4.1.0";
+        }
+      ];
+    };
     "deranged-0.5.9" = {
       name = "deranged";
       version = "0.5.9";
@@ -5203,6 +5515,50 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "educe-0.8.2" = {
+      name = "educe";
+      version = "0.8.2";
+      source = { sha256 = "a00371d2607edea062396ef1ce6ade65c8e915ac7a1277daa198208420f682c6"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Magic Len <len@magiclen.org>";
+      description = "This crate offers procedural macros designed to facilitate the swift implementation of Rust's built-in traits.";
+      homepage = "https://magiclen.org/educe";
+      repository = "https://github.com/magiclen/educe";
+      license = "MIT";
+      rust_version = "1.89.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "educe";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { Clone = [ ]; Copy = [ ]; Debug = [ ]; Default = [ ]; Deref = [ ]; DerefMut = [ ]; Eq = [ ]; Hash = [ ]; Into = [ ]; Ord = [ ]; PartialEq = [ ]; PartialOrd = [ ]; default = [ "Debug" "Clone" "Copy" "PartialEq" "Eq" "PartialOrd" "Ord" "Hash" "Default" "Deref" "DerefMut" "Into" ]; full = [ "syn/full" ]; };
+      dependencies = [
+        {
+          name = "enum-ordinalize";
+          package = "enum-ordinalize-4.4.2";
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "visit" "visit-mut" ];
+        }
+      ];
+    };
     "either-1.19.0" = {
       name = "either";
       version = "1.19.0";
@@ -5270,6 +5626,72 @@ cargo-nix.mkWorkspace {
           name = "zeroize";
           optional = true;
           features = [ "zeroize_derive" ];
+        }
+      ];
+    };
+    "enum-ordinalize-4.4.2" = {
+      name = "enum-ordinalize";
+      version = "4.4.2";
+      source = { sha256 = "89dd01549b09589510cf0647475075d12071456586d70f5c75c98ae2a5537677"; type = "crates-io"; };
+      edition = "2024";
+      description = "This library enables enums to not only obtain the ordinal values of their variants but also allows for the construction of enums from an ordinal value.";
+      homepage = "https://magiclen.org/enum-ordinalize";
+      repository = "https://github.com/magiclen/enum-ordinalize";
+      license = "MIT";
+      rust_version = "1.89.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "enum_ordinalize";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { default = [ "derive" "traits" ]; derive = [ "dep:enum-ordinalize-derive" ]; traits = [ "enum-ordinalize-derive?/traits" ]; };
+      dependencies = [
+        {
+          name = "enum-ordinalize-derive";
+          package = "enum-ordinalize-derive-4.4.2";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "enum-ordinalize-derive-4.4.2" = {
+      name = "enum-ordinalize-derive";
+      version = "4.4.2";
+      source = { sha256 = "a65863d15a4ce2888bd2f0f543cc963d3879c3a022c8ee43f6141d479a3ac815"; type = "crates-io"; };
+      edition = "2024";
+      description = "This crate provides a procedural macro that enables enums to not only obtain the ordinal values of their variants but also allows for the construction of enums from an ordinal value.";
+      homepage = "https://magiclen.org/enum-ordinalize";
+      repository = "https://github.com/magiclen/enum-ordinalize";
+      license = "MIT";
+      rust_version = "1.89.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "enum_ordinalize_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { default = [ ]; traits = [ ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
         }
       ];
     };
@@ -7427,7 +7849,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "log";
-          package = "log-0.4.35";
           optional = true;
         }
         {
@@ -7437,7 +7858,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "rustls-native-certs";
-          package = "rustls-native-certs-0.8.5";
           optional = true;
         }
         {
@@ -7459,7 +7879,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "webpki-roots";
-          package = "webpki-roots-1.0.12";
           optional = true;
         }
       ];
@@ -10337,6 +10756,29 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "minimal-lexical-0.2.1" = {
+      name = "minimal-lexical";
+      version = "0.2.1";
+      source = { sha256 = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Alex Huszagh <ahuszagh@gmail.com>";
+      description = "Fast float parsing conversion routines.";
+      repository = "https://github.com/Alexhuszagh/minimal-lexical";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "minimal_lexical";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; compact = [ ]; default = [ "std" ]; lint = [ ]; nightly = [ ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
     "mio-1.2.6" = {
       name = "mio";
       version = "1.2.6";
@@ -10436,6 +10878,40 @@ cargo-nix.mkWorkspace {
           name = "cfg_aliases";
           package = "cfg_aliases-0.2.2";
           kind = "build";
+        }
+      ];
+    };
+    "nom-7.1.3" = {
+      name = "nom";
+      version = "7.1.3";
+      source = { sha256 = "d273983c5a657a70a3e8f2a01329822f3b8c8172b73826411a55751e404a0a4a"; type = "crates-io"; };
+      edition = "2018";
+      authors = "contact@geoffroycouprie.com";
+      description = "A byte-oriented, zero-copy, parser combinators library";
+      repository = "https://github.com/Geal/nom";
+      license = "MIT";
+      rust_version = "1.48.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "nom";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; docsrs = [ ]; std = [ "alloc" "memchr/std" "minimal-lexical/std" ]; };
+      dependencies = [
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+          uses_default_features = false;
+        }
+        {
+          name = "minimal-lexical";
+          package = "minimal-lexical-0.2.1";
+          uses_default_features = false;
         }
       ];
     };
@@ -10801,7 +11277,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "reqwest";
-          package = "reqwest-0.12.28";
           optional = true;
           uses_default_features = false;
         }
@@ -11053,7 +11528,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "hyper-rustls";
-          package = "hyper-rustls-0.27.11";
           optional = true;
           uses_default_features = false;
           features = [ "http1" "logging" "native-tokio" "tls12" ];
@@ -11102,7 +11576,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "rustls";
-          package = "rustls-0.23.49";
           optional = true;
           uses_default_features = false;
         }
@@ -11173,6 +11646,42 @@ cargo-nix.mkWorkspace {
           name = "cargo_metadata";
           package = "cargo_metadata-0.23.1";
           kind = "build";
+        }
+      ];
+    };
+    "oid-registry-0.8.1" = {
+      name = "oid-registry";
+      version = "0.8.1";
+      source = { sha256 = "12f40cff3dde1b6087cc5d5f5d4d65712f34016a03ed60e9c08dcc392736b5b7"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Pierre Chifflier <chifflier@wzdftpd.net>";
+      description = "Object Identifier (OID) database";
+      homepage = "https://github.com/rusticata/oid-registry";
+      repository = "https://github.com/rusticata/oid-registry.git";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "oid_registry";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { crypto = [ "kdf" "pkcs1" "pkcs7" "pkcs9" "pkcs12" "nist_algs" "x962" ]; default = [ "registry" ]; kdf = [ ]; ms_spc = [ ]; nist_algs = [ ]; pkcs1 = [ ]; pkcs12 = [ ]; pkcs7 = [ ]; pkcs9 = [ ]; registry = [ ]; x500 = [ ]; x509 = [ ]; x962 = [ ]; };
+      dependencies = [
+        {
+          name = "asn1-rs";
+          package = "asn1-rs-0.7.2";
         }
       ];
     };
@@ -11618,6 +12127,43 @@ cargo-nix.mkWorkspace {
         {
           name = "base64";
           package = "base64-0.22.1";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "pem-4.0.1" = {
+      name = "pem";
+      version = "4.0.1";
+      source = { sha256 = "2562f7914a879222f3cd7641f89ed8f7f0d9784cd17252fb6ca092e7eab03560"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jonathan Creekmore <jonathan@thecreekmores.org>";
+      description = "Parse and encode PEM-encoded data.";
+      homepage = "https://github.com/jcreekmore/pem-rs.git";
+      repository = "https://github.com/jcreekmore/pem-rs.git";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "pem";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde_core" ]; std = [ "base64/std" "serde_core?/std" ]; };
+      dependencies = [
+        {
+          name = "base64";
+          package = "base64-0.23.1";
           uses_default_features = false;
           features = [ "alloc" ];
         }
@@ -12345,7 +12891,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "ring";
-          package = "ring-0.17.14";
           optional = true;
         }
         {
@@ -12908,6 +13453,68 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "rcgen-0.14.12" = {
+      name = "rcgen";
+      version = "0.14.12";
+      source = { sha256 = "583c44c2a24fa99b42f798a62fb22a13ec819d1d381d58a424453ebfda8e724e"; type = "crates-io"; };
+      edition = "2021";
+      description = "Rust X.509 certificate generator";
+      repository = "https://github.com/rustls/rcgen";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rcgen";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { aws_lc_rs = [ "crypto" "dep:aws-lc-rs" "aws-lc-rs/aws-lc-sys" "x509-parser?/verify-aws" ]; aws_lc_rs_unstable = [ "aws_lc_rs" ]; crypto = [ ]; default = [ "crypto" "pem" "ring" ]; fips = [ "crypto" "dep:aws-lc-rs" "aws-lc-rs/fips" ]; pem = [ "dep:pem" ]; ring = [ "crypto" "dep:ring" "x509-parser?/verify" ]; x509-parser = [ "dep:x509-parser" ]; zeroize = [ "dep:zeroize" ]; };
+      dependencies = [
+        {
+          name = "aws-lc-rs";
+          package = "aws-lc-rs-1.20.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "pem";
+          package = "pem-4.0.1";
+          optional = true;
+        }
+        {
+          name = "rustls-pki-types";
+          rename = "pki-types";
+          package = "rustls-pki-types-1.16.0";
+        }
+        {
+          name = "ring";
+          optional = true;
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          uses_default_features = false;
+        }
+        {
+          name = "x509-parser";
+          package = "x509-parser-0.18.1";
+          optional = true;
+        }
+        {
+          name = "yasna";
+          package = "yasna-0.6.0";
+          features = [ "time" "std" ];
+        }
+        {
+          name = "zeroize";
+          optional = true;
+        }
+      ];
+    };
     "redox_syscall-0.5.18" = {
       name = "redox_syscall";
       version = "0.5.18";
@@ -13391,297 +13998,6 @@ cargo-nix.mkWorkspace {
           name = "syn";
           package = "syn-3.0.10";
           features = [ "extra-traits" "full" "visit" "visit-mut" ];
-        }
-      ];
-    };
-    "reqwest-0.12.28" = {
-      name = "reqwest";
-      version = "0.12.28";
-      source = { sha256 = "eddd3ca559203180a307f12d114c268abf583f59b03cb906fd0b3ff8646c1147"; type = "crates-io"; };
-      edition = "2021";
-      authors = "Sean McArthur <sean@seanmonstar.com>";
-      description = "higher level HTTP client library";
-      repository = "https://github.com/seanmonstar/reqwest";
-      license = "MIT OR Apache-2.0";
-      rust_version = "1.64.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "reqwest";
-          kind = "lib";
-          crate_types = [ "lib" ];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = { __rustls = [ "dep:hyper-rustls" "dep:tokio-rustls" "dep:rustls" "__tls" ]; __rustls-ring = [ "hyper-rustls?/ring" "tokio-rustls?/ring" "rustls?/ring" "quinn?/ring" ]; __tls = [ "dep:rustls-pki-types" "tokio/io-util" ]; blocking = [ "dep:futures-channel" "futures-channel?/sink" "dep:futures-util" "futures-util?/io" "futures-util?/sink" "tokio/sync" ]; brotli = [ "tower-http/decompression-br" ]; charset = [ "dep:encoding_rs" "dep:mime" ]; cookies = [ "dep:cookie_crate" "dep:cookie_store" ]; default = [ "default-tls" "charset" "http2" "system-proxy" ]; default-tls = [ "dep:hyper-tls" "dep:native-tls-crate" "__tls" "dep:tokio-native-tls" ]; deflate = [ "tower-http/decompression-deflate" ]; gzip = [ "tower-http/decompression-gzip" ]; h2 = [ "dep:h2" ]; hickory-dns = [ "dep:hickory-resolver" "dep:once_cell" ]; http2 = [ "h2" "hyper/http2" "hyper-util/http2" "hyper-rustls?/http2" ]; http3 = [ "rustls-tls-manual-roots" "dep:h3" "dep:h3-quinn" "dep:quinn" "tokio/macros" ]; json = [ "dep:serde_json" ]; macos-system-configuration = [ "system-proxy" ]; multipart = [ "dep:mime_guess" "dep:futures-util" ]; native-tls = [ "default-tls" ]; native-tls-alpn = [ "native-tls" "native-tls-crate?/alpn" "hyper-tls?/alpn" ]; native-tls-vendored = [ "native-tls" "native-tls-crate?/vendored" ]; rustls-tls = [ "rustls-tls-webpki-roots" ]; rustls-tls-manual-roots = [ "rustls-tls-manual-roots-no-provider" "__rustls-ring" ]; rustls-tls-manual-roots-no-provider = [ "__rustls" ]; rustls-tls-native-roots = [ "rustls-tls-native-roots-no-provider" "__rustls-ring" ]; rustls-tls-native-roots-no-provider = [ "dep:rustls-native-certs" "hyper-rustls?/native-tokio" "__rustls" ]; rustls-tls-no-provider = [ "rustls-tls-manual-roots-no-provider" ]; rustls-tls-webpki-roots = [ "rustls-tls-webpki-roots-no-provider" "__rustls-ring" ]; rustls-tls-webpki-roots-no-provider = [ "dep:webpki-roots" "hyper-rustls?/webpki-tokio" "__rustls" ]; socks = [ ]; stream = [ "tokio/fs" "dep:futures-util" "dep:tokio-util" "dep:wasm-streams" ]; system-proxy = [ "hyper-util/client-proxy-system" ]; trust-dns = [ ]; zstd = [ "tower-http/decompression-zstd" ]; };
-      dependencies = [
-        {
-          name = "base64";
-          package = "base64-0.22.1";
-        }
-        {
-          name = "bytes";
-          package = "bytes-1.12.2";
-        }
-        {
-          name = "futures-core";
-          package = "futures-core-0.3.34";
-          uses_default_features = false;
-        }
-        {
-          name = "futures-util";
-          optional = true;
-          uses_default_features = false;
-        }
-        {
-          name = "http";
-          package = "http-1.6.0";
-        }
-        {
-          name = "mime_guess";
-          optional = true;
-          uses_default_features = false;
-        }
-        {
-          name = "serde";
-          package = "serde-1.0.230";
-        }
-        {
-          name = "serde_json";
-          optional = true;
-        }
-        {
-          name = "serde_urlencoded";
-          package = "serde_urlencoded-0.7.1";
-        }
-        {
-          name = "sync_wrapper";
-          package = "sync_wrapper-1.0.3";
-          features = [ "futures" ];
-        }
-        {
-          name = "url";
-          package = "url-2.5.9";
-        }
-        {
-          name = "cookie";
-          rename = "cookie_crate";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "cookie_store";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "encoding_rs";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "futures-channel";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "h2";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "h3";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "h3-quinn";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "hickory-resolver";
-          optional = true;
-          features = [ "tokio" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "http-body";
-          package = "http-body-1.1.0";
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "http-body-util";
-          package = "http-body-util-0.1.5";
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "hyper";
-          package = "hyper-1.13.1";
-          features = [ "http1" "client" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "hyper-rustls";
-          package = "hyper-rustls-0.27.11";
-          optional = true;
-          uses_default_features = false;
-          features = [ "http1" "tls12" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "hyper-tls";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "hyper-util";
-          package = "hyper-util-0.1.22";
-          features = [ "http1" "client" "client-legacy" "client-proxy" "tokio" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "log";
-          package = "log-0.4.35";
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "mime";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "native-tls";
-          rename = "native-tls-crate";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "once_cell";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "percent-encoding";
-          package = "percent-encoding-2.3.2";
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "pin-project-lite";
-          package = "pin-project-lite-0.2.19";
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "quinn";
-          package = "quinn-0.11.12";
-          optional = true;
-          uses_default_features = false;
-          features = [ "rustls" "runtime-tokio" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "rustls";
-          package = "rustls-0.23.49";
-          optional = true;
-          uses_default_features = false;
-          features = [ "std" "tls12" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "rustls-native-certs";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "rustls-pki-types";
-          package = "rustls-pki-types-1.16.0";
-          optional = true;
-          features = [ "std" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "tokio";
-          package = "tokio-1.54.2";
-          uses_default_features = false;
-          features = [ "net" "time" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "tokio-native-tls";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "tokio-rustls";
-          package = "tokio-rustls-0.26.6";
-          optional = true;
-          uses_default_features = false;
-          features = [ "tls12" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "tokio-util";
-          optional = true;
-          uses_default_features = false;
-          features = [ "io" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "tower";
-          package = "tower-0.5.3";
-          uses_default_features = false;
-          features = [ "retry" "timeout" "util" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "tower-http";
-          package = "tower-http-0.6.11";
-          uses_default_features = false;
-          features = [ "follow-redirect" ];
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "tower-service";
-          package = "tower-service-0.3.3";
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "webpki-roots";
-          package = "webpki-roots-1.0.12";
-          optional = true;
-          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
-        }
-        {
-          name = "js-sys";
-          package = "js-sys-0.3.107";
-          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
-        }
-        {
-          name = "serde_json";
-          package = "serde_json-1.0.157";
-          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
-        }
-        {
-          name = "wasm-bindgen";
-          package = "wasm-bindgen-0.2.130";
-          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
-        }
-        {
-          name = "wasm-bindgen-futures";
-          package = "wasm-bindgen-futures-0.4.80";
-          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
-        }
-        {
-          name = "wasm-streams";
-          optional = true;
-          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
-        }
-        {
-          name = "web-sys";
-          package = "web-sys-0.3.107";
-          features = [ "AbortController" "AbortSignal" "Headers" "Request" "RequestInit" "RequestMode" "Response" "Window" "FormData" "Blob" "BlobPropertyBag" "ServiceWorkerGlobalScope" "RequestCredentials" "File" "ReadableStream" "RequestCache" ];
-          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
         }
       ];
     };
@@ -14335,6 +14651,36 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "rusticata-macros-4.1.0" = {
+      name = "rusticata-macros";
+      version = "4.1.0";
+      source = { sha256 = "faf0c4a6ece9950b9abdb62b1cfcf2a68b3b67a10ba445b3bb85be2a293d0632"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Pierre Chifflier <chifflier@wzdftpd.net>";
+      description = "Helper macros for Rusticata";
+      homepage = "https://github.com/rusticata/rusticata-macros";
+      repository = "https://github.com/rusticata/rusticata-macros.git";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rusticata_macros";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "nom";
+          package = "nom-7.1.3";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+      ];
+    };
     "rustix-1.1.6" = {
       name = "rustix";
       version = "1.1.6";
@@ -14488,7 +14834,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "log";
-          package = "log-0.4.35";
           optional = true;
         }
         {
@@ -14505,7 +14850,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "ring";
-          package = "ring-0.17.14";
           optional = true;
         }
         {
@@ -15958,6 +16302,7 @@ cargo-nix.mkWorkspace {
       dependencies = [
         {
           name = "serde";
+          package = "serde-1.0.230";
           optional = true;
           uses_default_features = false;
           features = [ "alloc" ];
@@ -17267,6 +17612,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "rustls-native-certs";
+          package = "rustls-native-certs-0.8.5";
           optional = true;
         }
         {
@@ -17341,7 +17687,6 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "webpki-roots";
-          package = "webpki-roots-1.0.12";
           optional = true;
         }
       ];
@@ -21311,36 +21656,6 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "webpki-roots-1.0.12" = {
-      name = "webpki-roots";
-      version = "1.0.12";
-      source = { sha256 = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"; type = "crates-io"; };
-      edition = "2021";
-      description = "Mozilla's CA root certificates for use with webpki";
-      homepage = "https://github.com/rustls/webpki-roots";
-      repository = "https://github.com/rustls/webpki-roots";
-      license = "CDLA-Permissive-2.0";
-      rust_version = "1.71.0";
-      readme = "README.md";
-      targets = [
-        {
-          name = "webpki_roots";
-          kind = "lib";
-          crate_types = [ "lib" ];
-          src_path = "src/lib.rs";
-          edition = "2021";
-        }
-      ];
-      features = { };
-      dependencies = [
-        {
-          name = "rustls-pki-types";
-          rename = "pki-types";
-          package = "rustls-pki-types-1.16.0";
-          uses_default_features = false;
-        }
-      ];
-    };
     "whoami-2.1.3" = {
       name = "whoami";
       version = "2.1.3";
@@ -22234,6 +22549,80 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "x509-parser-0.18.1" = {
+      name = "x509-parser";
+      version = "0.18.1";
+      source = { sha256 = "d43b0f71ce057da06bc0851b23ee24f3f86190b07203dd8f567d0b706a185202"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Pierre Chifflier <chifflier@wzdftpd.net>";
+      description = "Parser for the X.509 v3 format (RFC 5280 certificates)";
+      homepage = "https://github.com/rusticata/x509-parser";
+      repository = "https://github.com/rusticata/x509-parser.git";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.67.1";
+      readme = "README.md";
+      targets = [
+        {
+          name = "x509_parser";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { aws-lc-rs = [ "dep:aws-lc-rs" ]; default = [ ]; ring = [ "dep:ring" ]; validate = [ ]; verify = [ "ring" ]; verify-aws = [ "aws-lc-rs" ]; };
+      dependencies = [
+        {
+          name = "asn1-rs";
+          package = "asn1-rs-0.7.2";
+          features = [ "datetime" ];
+        }
+        {
+          name = "aws-lc-rs";
+          package = "aws-lc-rs-1.20.0";
+          optional = true;
+        }
+        {
+          name = "data-encoding";
+          package = "data-encoding-2.11.1";
+        }
+        {
+          name = "der-parser";
+          package = "der-parser-10.0.0";
+          features = [ "bigint" ];
+        }
+        {
+          name = "lazy_static";
+          package = "lazy_static-1.5.1";
+        }
+        {
+          name = "nom";
+          package = "nom-7.1.3";
+        }
+        {
+          name = "oid-registry";
+          package = "oid-registry-0.8.1";
+          features = [ "crypto" "x509" "x962" ];
+        }
+        {
+          name = "ring";
+          optional = true;
+        }
+        {
+          name = "rusticata-macros";
+          package = "rusticata-macros-4.1.0";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          features = [ "formatting" ];
+        }
+      ];
+    };
     "yansi-1.0.1" = {
       name = "yansi";
       version = "1.0.1";
@@ -22259,6 +22648,48 @@ cargo-nix.mkWorkspace {
         {
           name = "is-terminal";
           optional = true;
+        }
+      ];
+    };
+    "yasna-0.6.0" = {
+      name = "yasna";
+      version = "0.6.0";
+      source = { sha256 = "b5f6765e852b9b4dc8e2a76843e4d64d1cea8e79bcde0b6901aea8e7c7f08282"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Masaki Hara <ackie.h.gmai@gmail.com>";
+      description = "ASN.1 library for Rust";
+      homepage = "https://github.com/qnighy/yasna.rs";
+      repository = "https://github.com/qnighy/yasna.rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "yasna";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { bit-vec = [ "dep:bit-vec" ]; default = [ ]; num-bigint = [ "dep:num-bigint" ]; std = [ "bit-vec?/std" "time?/std" ]; time = [ "dep:time" ]; };
+      dependencies = [
+        {
+          name = "bit-vec";
+          package = "bit-vec-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "num-bigint";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          optional = true;
+          uses_default_features = false;
         }
       ];
     };
