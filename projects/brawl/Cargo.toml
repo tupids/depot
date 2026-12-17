@@ -1,6 +1,19 @@
 [workspace]
 resolver = "3"
 members = ["crates/*"]
+# The panel is left out because it only builds for WebAssembly.
+default-members = [
+  "crates/brawl-cli",
+  "crates/brawl-render",
+  "crates/brawl-rules",
+  "crates/brawl-server",
+  "crates/brawl-server-api",
+  "crates/brawl-server-api-types",
+  "crates/brawl-server-db",
+  "crates/brawl-server-events",
+  "crates/brawl-server-events-db",
+  "crates/brawl-server-schema",
+]
 
 [workspace.package]
 edition = "2024"
@@ -10,3 +23,10 @@ unreachable_pub = "deny"
 
 [workspace.lints.clippy]
 mod_module_files = "deny"
+
+# Every browser downloads the panel, so it is built as small as it can be.
+[profile.web-release]
+inherits = "release"
+opt-level = "z"
+lto = true
+codegen-units = 1

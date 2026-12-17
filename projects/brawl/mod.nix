@@ -1,5 +1,6 @@
 {
   workspace.depends = ["projects/cargo-nix"];
+  direnv = true;
 
   module = {
     inputs,
@@ -10,11 +11,13 @@
     mkDprintHook,
     mkGitHooks,
     src,
+    dir,
     ...
   }: {
     perSystem = {
       config,
       pkgs,
+      system,
       workspaceShell,
       ...
     }: let
@@ -27,10 +30,28 @@
         crates.octocrab.buildScript.run.nativeBuildInputs = [pkgs.cargo];
         # The server's tests read webhook payloads with `include_str!`.
         crates.brawl-server.test.server.src = ./crates/brawl-server/tests;
+        # The panel's components read their .module.scss as they compile.
+        crates.brawl-panel.bin.brawl-panel.src =
+          lib.fileset.fileFilter (file: lib.hasSuffix ".module.scss" file.name) ./crates/brawl-panel;
         toolchain = {
           inherit pkgs;
           rustToolchain = ./rust-toolchain.toml;
+          targets.wasm.triple = "wasm32-unknown-unknown";
         };
+      };
+      panel = import ./crates/brawl-panel {
+        inherit pkgs;
+        wasm = (cargo.extend {profile = "web-release";}).toolchain.wasm;
+      };
+      # `brawl-dev`, which runs the server and the panel from the working tree.
+      dev = import ./nix/dev.nix {
+        inherit pkgs dir cargo rust panel;
+        inherit (inputs) process-compose-flake;
+      };
+      # The panel only builds for WebAssembly, and has checks of its own.
+      host = {
+        workspace = true;
+        exclude = ["brawl-panel"];
       };
       # Every component rust-toolchain.toml lists, for the dev shell.
       rust =
@@ -70,10 +91,11 @@
         # The nix library is built into the command.
         default = cargo.build {package = "brawl-cli";};
         server = cargo.build {package = "brawl-server";};
+        inherit (panel.packages) panel;
         docs = import ./docs {inherit pkgs;};
       };
 
-      buildJobs = {inherit (config.packages) default server docs;};
+      buildJobs = {inherit (config.packages) default server panel docs;};
 
       devShells.default = pkgs.mkShell {
         inputsFrom = [workspaceShell];
@@ -82,49 +104,56 @@
           # The server's tests start a PostgreSQL and a MySQL of their own.
           pkgs.postgresql
           pkgs.mysql84
+          # For `bun install` after package.json changes.
+          pkgs.bun
+          dev
+          # The justfile's recipes run these.
+          pkgs.just
+          pkgs.jq
+          pkgs.cargo-nextest
+          workspace.cargo-nix.packages.${system}.generate
         ];
       };
 
-      checks = {
-        # The tests of the nix library.
-        tests = inBuild "brawl-tests" ''
-          let
-            results = import tests {
-              inherit plan;
-              inherit (pkgs) hello;
-            };
-            failed = builtins.attrNames (pkgs.lib.filterAttrs (_: holds: !holds) results);
-          in
-            if failed == []
-            then pkgs.emptyFile
-            else throw "brawl: these tests fail: ''${toString failed}"
-        '';
-        nextest = cargo.nextest {
-          workspace = true;
-          run = {
-            # The server's tests start a PostgreSQL and a MySQL of their own.
-            nativeBuildInputs = [pkgs.postgresql pkgs.mysql84];
-            # The GitHub client reads the machine's CA certificates when it is made, and a
-            # build has none.
-            env.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
-          };
+      checks =
+        panel.checks
+        // {
+          # The tests of the nix library.
+          tests = inBuild "brawl-tests" ''
+            let
+              results = import tests {
+                inherit plan;
+                inherit (pkgs) hello;
+              };
+              failed = builtins.attrNames (pkgs.lib.filterAttrs (_: holds: !holds) results);
+            in
+              if failed == []
+              then pkgs.emptyFile
+              else throw "brawl: these tests fail: ''${toString failed}"
+          '';
+          nextest = cargo.nextest (host
+            // {
+              run = {
+                # The server's tests start a PostgreSQL and a MySQL of their own.
+                nativeBuildInputs = [pkgs.postgresql pkgs.mysql84];
+                # The GitHub client reads the machine's CA certificates when it is made, and a
+                # build has none.
+                env.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+              };
+            });
+          clippy = cargo.clippy (host // {allTargets = true;});
+          cargo-nix = cargo.cargoNixCheck;
+          # A plan the nix library writes is one `brawl` reads.
+          sample = pkgs.runCommand "brawl-sample" {} ''
+            ${config.packages.default}/bin/brawl lower ${inBuild "brawl-sample.json" ''
+              pkgs.writeText "plan.json" (builtins.toJSON (import (tests + "/fixtures.nix") {
+                inherit plan;
+                inherit (pkgs) hello;
+              }).sample)
+            ''}
+            touch $out
+          '';
         };
-        clippy = cargo.clippy {
-          workspace = true;
-          allTargets = true;
-        };
-        cargo-nix = cargo.cargoNixCheck;
-        # A plan the nix library writes is one `brawl` reads.
-        sample = pkgs.runCommand "brawl-sample" {} ''
-          ${config.packages.default}/bin/brawl lower ${inBuild "brawl-sample.json" ''
-            pkgs.writeText "plan.json" (builtins.toJSON (import (tests + "/fixtures.nix") {
-              inherit plan;
-              inherit (pkgs) hello;
-            }).sample)
-          ''}
-          touch $out
-        '';
-      };
 
       formatter = mkDprint {
         inherit pkgs;

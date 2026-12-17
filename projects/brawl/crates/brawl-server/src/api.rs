@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 use std::future::Future;
+use std::iter;
 use std::sync::Arc;
 
 use axum::extract::State as Extract;
@@ -46,8 +47,14 @@ pub(crate) async fn connect(
 ) -> Response {
     // A browser sends the session cookie with a WebSocket any page opens, and CORS does not
     // cover WebSockets. Only the panel's own pages may connect.
+    let config = &state.config;
     let origin = headers.get(ORIGIN).and_then(|origin| origin.to_str().ok());
-    if origin != Some(state.config.public_url.trim_end_matches('/')) {
+    let allowed = origin.is_some_and(|origin| {
+        iter::once(&config.public_url)
+            .chain(&config.allowed_origins)
+            .any(|allowed| allowed.trim_end_matches('/') == origin)
+    });
+    if !allowed {
         return StatusCode::FORBIDDEN.into_response();
     }
 

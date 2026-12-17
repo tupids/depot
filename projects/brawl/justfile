@@ -1,0 +1,35 @@
+default:
+    @just --list
+
+# Runs the server and the panel from the working tree, and builds each again when it changes.
+dev *args:
+    brawl-dev {{args}}
+
+fmt:
+    tupids run fmt
+
+# Rewrites Cargo.nix after a Cargo.toml or Cargo.lock changes.
+generate:
+    cargo-nix-generate
+    tupids run fmt
+
+lint:
+    cargo clippy --all-targets
+    cargo clippy -p brawl-panel --target wasm32-unknown-unknown
+
+# The server's tests start a PostgreSQL and a MySQL of their own, which the dev shell has.
+test *args:
+    cargo nextest run {{args}}
+
+# Every check of brawl, as nix builds them.
+check *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    system=$(nix eval --impure --raw --expr builtins.currentSystem)
+    names=$(nix eval --json ".#checks.$system" --apply builtins.attrNames | jq -r '.[] | select(startswith("brawl/"))')
+    nix build --no-link -L --keep-going $(printf ".#checks.$system.%s " $names) {{args}}
+
+# Leaves .dev, which holds the data of the server `just dev` runs.
+clean:
+    cargo clean
+    rm -rf dist result crates/brawl-panel/{generated,node_modules}

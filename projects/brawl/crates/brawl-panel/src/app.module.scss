@@ -1,0 +1,38 @@
+.page {
+	max-width: $page;
+	margin: 0 auto;
+	padding: 24px 16px;
+}
+
+.session {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	color: var(--muted);
+}
+
+.repositories {
+	padding: 0;
+	list-style: none;
+
+	li {
+		display: flex;
+		gap: 8px;
+		align-items: center;
+		padding: 8px 0;
+		border-bottom: 1px solid var(--line);
+		font-family: $mono;
+	}
+}
+
+.tag {
+	padding: 0 6px;
+	border: 1px solid var(--line);
+	border-radius: $radius;
+	color: var(--muted);
+	font-size: $text-small;
+}
+
+.lost {
+	color: var(--bad);
+}

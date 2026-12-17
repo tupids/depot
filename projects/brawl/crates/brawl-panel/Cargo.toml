@@ -1,0 +1,28 @@
+[package]
+name = "brawl-panel"
+version = "0.1.0"
+edition.workspace = true
+
+# stylance-cli puts this prelude at the top of every module. sass finds _theme.scss on the
+# load path default.nix gives it.
+[package.metadata.stylance]
+folders = ["./src/"]
+extensions = [".module.scss"]
+scss_prelude = '@use "theme" as *;'
+
+[dependencies]
+anyhow = "1"
+brawl-server-api = { path = "../brawl-server-api" }
+bytes = "1"
+console_error_panic_hook = "0.1"
+futures = "0.3"
+leptos = { version = "0.8", features = ["csr"] }
+remoc = { version = "0.20", default-features = false, features = ["js", "rtc"] }
+stylance = "0.8"
+# Pinned to the wasm-bindgen program in default.nix, which has to match it.
+wasm-bindgen = "=0.2.130"
+web-sys = { version = "0.3", features = ["Location", "Window"] }
+websocket-web = "0.1"
+
+[lints]
+workspace = true

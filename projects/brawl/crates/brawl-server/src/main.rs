@@ -91,7 +91,11 @@ async fn main() -> anyhow::Result<()> {
                 public_url,
                 forge,
             } = Settings::read(&cli.flags)?;
-            let config = Config { public_url, forge };
+            let config = Config {
+                public_url,
+                allowed_origins: api.allowed_origins.clone(),
+                forge,
+            };
             let mut opened = service.open().await?;
             let version = current(&mut opened.db.schema).await?;
             current(&mut opened.events).await?;

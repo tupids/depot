@@ -2,7 +2,6 @@
 name = "brawl-server-events"
 version = "0.1.0"
 edition.workspace = true
-description = "The topics and queues the copies of the brawl server reach each other through"
 
 [dependencies]
 anyhow = "1"

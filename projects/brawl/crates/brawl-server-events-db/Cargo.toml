@@ -2,7 +2,6 @@
 name = "brawl-server-events-db"
 version = "0.1.0"
 edition.workspace = true
-description = "The topics and queues of the brawl server kept in a database reached through SeaORM"
 
 [dependencies]
 anyhow = "1"

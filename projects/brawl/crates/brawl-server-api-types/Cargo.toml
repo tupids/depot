@@ -2,7 +2,6 @@
 name = "brawl-server-api-types"
 version = "0.1.0"
 edition.workspace = true
-description = "The values that cross between the brawl API and its panel"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }

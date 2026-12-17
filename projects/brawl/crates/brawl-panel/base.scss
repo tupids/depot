@@ -1,0 +1,25 @@
+@use "theme" as *;
+
+:root {
+	color-scheme: light dark;
+	--sans: system-ui, sans-serif;
+	--mono: ui-monospace, monospace;
+	--bg: light-dark(#f5f5f5, #121212);
+	--line: light-dark(#cfcfcf, #333333);
+	--text: light-dark(#1a1a1a, #e6e6e6);
+	--muted: light-dark(#5c5c5c, #9a9a9a);
+	--accent: light-dark(#1f5fbf, #6ea8ff);
+	--bad: light-dark(#c62828, #ff6b63);
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font-family: var(--sans);
+	font-size: $text;
+}
+
+a {
+	color: var(--accent);
+}

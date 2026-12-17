@@ -2,7 +2,6 @@
 name = "brawl-server-api"
 version = "0.1.0"
 edition.workspace = true
-description = "The API of brawl as a Rust trait, and the client its panel calls"
 
 [dependencies]
 brawl-server-api-types = { path = "../brawl-server-api-types" }

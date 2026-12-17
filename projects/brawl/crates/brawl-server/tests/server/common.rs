@@ -60,6 +60,9 @@ pub(crate) const REPOSITORY_DELETED: &str =
 pub(crate) const SECRET: &str = "webhook secret";
 pub(crate) const PANEL: &str = "http://panel.test";
 
+/// An address the settings also let a page connect from.
+pub(crate) const ALLOWED: &str = "http://allowed.test";
+
 /// The GitHub id of `gagbo/Sizr`, the private repository in `INSTALLATION_CREATED`.
 pub(crate) const PRIVATE: u64 = 51965720;
 
@@ -356,6 +359,7 @@ impl Brawl {
         };
         let config = Config {
             public_url: PANEL.to_owned(),
+            allowed_origins: vec![ALLOWED.to_owned()],
             forge: Forge::Github(GithubApp {
                 webhook_secret: SECRET.into(),
                 client_id: "client".to_owned(),

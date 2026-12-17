@@ -4,7 +4,9 @@ cargo-nix.mkWorkspace {
   inherit root;
   formatVersion = 1;
   resolver = "3";
-  members = { brawl-cli = "brawl-cli-0.1.0"; brawl-render = "brawl-render-0.1.0"; brawl-rules = "brawl-rules-0.1.0"; brawl-server = "brawl-server-0.1.0"; brawl-server-api = "brawl-server-api-0.1.0"; brawl-server-api-types = "brawl-server-api-types-0.1.0"; brawl-server-db = "brawl-server-db-0.1.0"; brawl-server-events = "brawl-server-events-0.1.0"; brawl-server-events-db = "brawl-server-events-db-0.1.0"; brawl-server-schema = "brawl-server-schema-0.1.0"; };
+  profiles = { web-release = { codegen-units = 1; inherits = "release"; lto = true; opt-level = "z"; }; };
+  members = { brawl-cli = "brawl-cli-0.1.0"; brawl-panel = "brawl-panel-0.1.0"; brawl-render = "brawl-render-0.1.0"; brawl-rules = "brawl-rules-0.1.0"; brawl-server = "brawl-server-0.1.0"; brawl-server-api = "brawl-server-api-0.1.0"; brawl-server-api-types = "brawl-server-api-types-0.1.0"; brawl-server-db = "brawl-server-db-0.1.0"; brawl-server-events = "brawl-server-events-0.1.0"; brawl-server-events-db = "brawl-server-events-db-0.1.0"; brawl-server-schema = "brawl-server-schema-0.1.0"; };
+  defaultMembers = [ "brawl-cli" "brawl-render" "brawl-rules" "brawl-server" "brawl-server-api" "brawl-server-api-types" "brawl-server-db" "brawl-server-events" "brawl-server-events-db" "brawl-server-schema" ];
   packages = {
     "ahash-0.8.17" = {
       name = "ahash";
@@ -421,6 +423,60 @@ cargo-nix.mkWorkspace {
           package = "windows-sys-0.101.0";
           features = [ "Win32_System_Console" "Win32_Foundation" ];
           target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "any_spawner-0.3.0" = {
+      name = "any_spawner";
+      version = "0.3.0";
+      source = { sha256 = "1384d3fe1eecb464229fcf6eebb72306591c56bf27b373561489458a7c73027d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Spawn asynchronous tasks in an executor-independent way.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "any_spawner";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { async-executor = [ "dep:async-executor" ]; futures-executor = [ "futures/thread-pool" "futures/executor" ]; glib = [ "dep:glib" ]; tokio = [ "dep:tokio" ]; tracing = [ "dep:tracing" ]; wasm-bindgen = [ "dep:wasm-bindgen-futures" ]; };
+      dependencies = [
+        {
+          name = "async-executor";
+          optional = true;
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "glib";
+          optional = true;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "tokio";
+          optional = true;
+          uses_default_features = false;
+          features = [ "rt" ];
+        }
+        {
+          name = "tracing";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
+          optional = true;
         }
       ];
     };
@@ -1397,6 +1453,76 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "async-lock-3.5.0" = {
+      name = "async-lock";
+      version = "3.5.0";
+      source = { sha256 = "0876700b0d007ad25d5508865a4259c3af9af6d296bf663a0d586d0bc3369f6f"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Stjepan Glavina <stjepang@gmail.com>";
+      description = "Async synchronization primitives";
+      repository = "https://github.com/smol-rs/async-lock";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "async_lock";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; loom = [ "event-listener/loom" "dep:loom" ]; std = [ "event-listener/std" "event-listener-strategy/std" ]; };
+      dependencies = [
+        {
+          name = "event-listener";
+          package = "event-listener-5.4.2";
+          uses_default_features = false;
+        }
+        {
+          name = "event-listener-strategy";
+          package = "event-listener-strategy-0.5.4";
+          uses_default_features = false;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "loom";
+          optional = true;
+          target = cfg: builtins.elem "loom" cfg.names;
+        }
+      ];
+    };
+    "async-once-cell-0.5.4" = {
+      name = "async-once-cell";
+      version = "0.5.4";
+      source = { sha256 = "4288f83726785267c6f2ef073a3d83dc3f9b81464e9f99898240cced85fce35a"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Daniel De Graaf <code@danieldg.net>";
+      description = "Async single assignment cells and lazy values.";
+      repository = "https://github.com/danieldg/async-once-cell";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "async_once_cell";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { critical-section = [ "dep:critical-section" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "critical-section";
+          optional = true;
+        }
+      ];
+    };
     "async-stream-0.3.6" = {
       name = "async-stream";
       version = "0.3.6";
@@ -1591,6 +1717,103 @@ cargo-nix.mkWorkspace {
           name = "portable-atomic";
           optional = true;
           uses_default_features = false;
+        }
+      ];
+    };
+    "attribute-derive-0.11.0" = {
+      name = "attribute-derive";
+      version = "0.11.0";
+      source = { sha256 = "d2f9ef7a68684657ce9da341c934c73b63df7a3585a61e366d84c84ed5d3d167"; type = "crates-io"; };
+      edition = "2021";
+      description = "Clap like parsing for attributes in proc-macros";
+      repository = "https://github.com/ModProg/attribute-derive";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "attribute_derive";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { syn-full = [ "syn/full" ]; };
+      dependencies = [
+        {
+          name = "attribute-derive-macro";
+          package = "attribute-derive-macro-0.11.0";
+        }
+        {
+          name = "manyhow";
+          package = "manyhow-0.14.1";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+        }
+      ];
+    };
+    "attribute-derive-macro-0.11.0" = {
+      name = "attribute-derive-macro";
+      version = "0.11.0";
+      source = { sha256 = "300d426e5e73549125bb8e4649bdd5508f82c94ddf898fb0517246e71dfb8e98"; type = "crates-io"; };
+      edition = "2021";
+      description = "Clap for proc macro attributes";
+      repository = "https://github.com/ModProg/attribute-derive";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "attribute_derive_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "collection_literals";
+          package = "collection_literals-1.0.3";
+        }
+        {
+          name = "interpolator";
+          package = "interpolator-0.5.0";
+          features = [ "iter" ];
+        }
+        {
+          name = "manyhow";
+          package = "manyhow-0.14.1";
+        }
+        {
+          name = "proc-macro-utils";
+          package = "proc-macro-utils-0.10.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "quote-use";
+          package = "quote-use-0.9.0";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
         }
       ];
     };
@@ -2146,6 +2369,29 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "base16-0.2.1" = {
+      name = "base16";
+      version = "0.2.1";
+      source = { sha256 = "d27c3610c36aee21ce8ac510e6224498de4228ad772a171ed65643a24693a5a8"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Thom Chiovoloni <tchiovoloni@mozilla.com>";
+      description = "base16 (hex) encoding and decoding";
+      repository = "https://github.com/thomcc/rust-base16";
+      license = "CC0-1.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "base16";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
+      dependencies = [
+      ];
+    };
     "base64-0.22.1" = {
       name = "base64";
       version = "0.22.1";
@@ -2628,7 +2874,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-cli"; type = "path"; };
       edition = "2024";
-      description = "A CI system whose rules are written in nix";
       targets = [
         {
           name = "brawl";
@@ -2694,12 +2939,84 @@ cargo-nix.mkWorkspace {
       ];
       lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
     };
+    "brawl-panel-0.1.0" = {
+      name = "brawl-panel";
+      version = "0.1.0";
+      source = { path = "crates/brawl-panel"; type = "path"; };
+      edition = "2024";
+      targets = [
+        {
+          name = "brawl-panel";
+          kind = "bin";
+          crate_types = [ "bin" ];
+          src_path = "src/main.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = false;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "anyhow";
+          package = "anyhow-1.0.105";
+        }
+        {
+          name = "brawl-server-api";
+          package = "brawl-server-api-0.1.0";
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "console_error_panic_hook";
+          package = "console_error_panic_hook-0.1.7";
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "leptos";
+          package = "leptos-0.8.23";
+          features = [ "csr" ];
+        }
+        {
+          name = "remoc";
+          package = "remoc-0.20.10";
+          uses_default_features = false;
+          features = [ "js" "rtc" ];
+        }
+        {
+          name = "stylance";
+          package = "stylance-0.8.4";
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "Location" "Window" ];
+        }
+        {
+          name = "websocket-web";
+          package = "websocket-web-0.1.9";
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
     "brawl-render-0.1.0" = {
       name = "brawl-render";
       version = "0.1.0";
       source = { path = "crates/brawl-render"; type = "path"; };
       edition = "2024";
-      description = "How brawl shows step graphs: the diff of two, and a drawing of one";
       targets = [
         {
           name = "brawl_render";
@@ -2751,7 +3068,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-rules"; type = "path"; };
       edition = "2024";
-      description = "The plan brawl's nix library writes for a repository: its schema, and the check that its rules are right";
       targets = [
         {
           name = "brawl_rules";
@@ -2824,7 +3140,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-server"; type = "path"; };
       edition = "2024";
-      description = "The server of brawl";
       targets = [
         {
           name = "brawl_server";
@@ -3072,7 +3387,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-server-api"; type = "path"; };
       edition = "2024";
-      description = "The API of brawl as a Rust trait, and the client its panel calls";
       targets = [
         {
           name = "brawl_server_api";
@@ -3117,7 +3431,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-server-api-types"; type = "path"; };
       edition = "2024";
-      description = "The values that cross between the brawl API and its panel";
       targets = [
         {
           name = "brawl_server_api_types";
@@ -3153,7 +3466,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-server-db"; type = "path"; };
       edition = "2024";
-      description = "The primary database of the brawl server: its entities and its migrations";
       targets = [
         {
           name = "brawl_server_db";
@@ -3227,7 +3539,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-server-events"; type = "path"; };
       edition = "2024";
-      description = "The topics and queues the copies of the brawl server reach each other through";
       targets = [
         {
           name = "brawl_server_events";
@@ -3282,7 +3593,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-server-events-db"; type = "path"; };
       edition = "2024";
-      description = "The topics and queues of the brawl server kept in a database reached through SeaORM";
       targets = [
         {
           name = "brawl_server_events_db";
@@ -3380,7 +3690,6 @@ cargo-nix.mkWorkspace {
       version = "0.1.0";
       source = { path = "crates/brawl-server-schema"; type = "path"; };
       edition = "2024";
-      description = "Schema versions of the stores the brawl server keeps data in";
       targets = [
         {
           name = "brawl_server_schema";
@@ -4123,6 +4432,120 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "codee-0.3.5" = {
+      name = "codee";
+      version = "0.3.5";
+      source = { sha256 = "a9dbbdc4b4d349732bc6690de10a9de952bd39ba6a065c586e26600b6b0b91f5"; type = "crates-io"; };
+      edition = "2021";
+      description = "Easy and flexible way of encoding and decoding data into either strings or bytes";
+      repository = "https://github.com/Synphonyte/codee";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "codee";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { base64 = [ "dep:base64" ]; bincode = [ "dep:bincode" ]; bincode_serde = [ "dep:bincode_v1" "dep:serde" ]; bitcode = [ "dep:bitcode" ]; bitcode_serde = [ "bitcode/serde" "dep:bitcode" "dep:serde" ]; json_serde = [ "dep:serde" "dep:serde_json" ]; json_serde_wasm = [ "dep:js-sys" "dep:serde" "dep:serde_json" "dep:serde-wasm-bindgen" "dep:wasm-bindgen" ]; miniserde = [ "dep:miniserde" ]; msgpack_serde = [ "dep:rmp-serde" "dep:serde" ]; postcard = [ "dep:postcard" "dep:serde" ]; prost = [ "dep:prost" ]; rkyv = [ "dep:rkyv" ]; serde_lite = [ "dep:serde-lite" ]; };
+      dependencies = [
+        {
+          name = "base64";
+          optional = true;
+        }
+        {
+          name = "bincode";
+          rename = "bincode";
+          optional = true;
+        }
+        {
+          name = "bincode";
+          rename = "bincode_v1";
+          optional = true;
+        }
+        {
+          name = "bitcode";
+          optional = true;
+        }
+        {
+          name = "js-sys";
+          optional = true;
+        }
+        {
+          name = "miniserde";
+          optional = true;
+        }
+        {
+          name = "postcard";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "prost";
+          optional = true;
+        }
+        {
+          name = "rkyv";
+          optional = true;
+        }
+        {
+          name = "rmp-serde";
+          optional = true;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+        }
+        {
+          name = "serde-lite";
+          optional = true;
+        }
+        {
+          name = "serde-wasm-bindgen";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "wasm-bindgen";
+          optional = true;
+        }
+      ];
+    };
+    "collection_literals-1.0.3" = {
+      name = "collection_literals";
+      version = "1.0.3";
+      source = { sha256 = "2550f75b8cfac212855f6b1885455df8eaee8fe8e246b647d69146142e016084"; type = "crates-io"; };
+      edition = "2021";
+      description = "Easy-to-use macros for initializing any collection";
+      repository = "https://github.com/staedoix/collection_literals";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "collection_literals";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "colorchoice-1.0.6" = {
       name = "colorchoice";
       version = "1.0.6";
@@ -4173,6 +4596,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "convert_case";
+          package = "convert_case-0.6.0";
           optional = true;
         }
         {
@@ -4227,6 +4651,37 @@ cargo-nix.mkWorkspace {
         {
           name = "yaml-rust2";
           optional = true;
+        }
+      ];
+    };
+    "console_error_panic_hook-0.1.7" = {
+      name = "console_error_panic_hook";
+      version = "0.1.7";
+      source = { sha256 = "a06aeb73f470f66dcdbf7223caeebb85984942f22f1adb2a088cf9668146bbbc"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Nick Fitzgerald <fitzgen@gmail.com>";
+      description = "A panic hook for `wasm32-unknown-unknown` that logs panics to `console.error`";
+      repository = "https://github.com/rustwasm/console_error_panic_hook";
+      license = "Apache-2.0/MIT";
+      readme = "./README.md";
+      targets = [
+        {
+          name = "console_error_panic_hook";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
         }
       ];
     };
@@ -4317,6 +4772,234 @@ cargo-nix.mkWorkspace {
           name = "tiny-keccak";
           package = "tiny-keccak-2.0.2";
           features = [ "shake" ];
+        }
+      ];
+    };
+    "const-str-1.1.0" = {
+      name = "const-str";
+      version = "1.1.0";
+      source = { sha256 = "18f12cc9948ed9604230cdddc7c86e270f9401ccbe3c2e98a4378c5e7632212f"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Nugine <nugine@foxmail.com>";
+      description = "compile-time string operations";
+      repository = "https://github.com/Nugine/const-str";
+      license = "MIT";
+      rust_version = "1.77.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "const_str";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { all = [ "std" "proc" "regex" "http" "case" ]; case = [ "proc" "const-str-proc-macro?/heck" "dep:heck" ]; default = [ ]; http = [ "proc" "const-str-proc-macro?/http" "dep:http" ]; proc = [ "dep:const-str-proc-macro" ]; regex = [ "proc" "const-str-proc-macro?/regex" "dep:regex" ]; std = [ ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "const-str-proc-macro";
+          optional = true;
+        }
+        {
+          name = "heck";
+          optional = true;
+        }
+        {
+          name = "http";
+          optional = true;
+        }
+        {
+          name = "regex";
+          optional = true;
+        }
+      ];
+    };
+    "const_format-0.2.37" = {
+      name = "const_format";
+      version = "0.2.37";
+      source = { sha256 = "a3decb4d6965448659923544a634a0571ba44cede4e11ef15a5a317126840454"; type = "crates-io"; };
+      edition = "2021";
+      authors = "rodrimati1992 <rodrimatt1985@gmail.com>";
+      description = "Compile-time string formatting";
+      repository = "https://github.com/rodrimati1992/const_format_crates/";
+      license = "Zlib";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "const_format";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __debug = [ "const_format_proc_macros/debug" ]; __docsrs = [ ]; __inline_const_pat_tests = [ "__test" "fmt" ]; __only_new_tests = [ "__test" ]; __test = [ ]; all = [ "fmt" "derive" "rust_1_64" "assert" ]; "assert" = [ "assertc" ]; assertc = [ "fmt" "assertcp" ]; assertcp = [ "rust_1_51" ]; const_generics = [ "rust_1_51" ]; constant_time_as_str = [ "fmt" ]; default = [ ]; derive = [ "fmt" "const_format_proc_macros/derive" ]; fmt = [ "rust_1_83" ]; more_str_macros = [ "rust_1_64" ]; nightly_const_generics = [ "const_generics" ]; rust_1_51 = [ ]; rust_1_64 = [ "rust_1_51" ]; rust_1_83 = [ "rust_1_64" ]; };
+      dependencies = [
+        {
+          name = "const_format_proc_macros";
+          package = "const_format_proc_macros-0.2.37";
+        }
+        {
+          name = "konst";
+          package = "konst-0.2.20";
+          uses_default_features = false;
+          features = [ "rust_1_64" ];
+        }
+      ];
+    };
+    "const_format_proc_macros-0.2.37" = {
+      name = "const_format_proc_macros";
+      version = "0.2.37";
+      source = { sha256 = "941b570269a642506f08cb5b688c04bfa6cfd41a26f8bcdc49db8fd00c0ab659"; type = "crates-io"; };
+      edition = "2021";
+      authors = "rodrimati1992 <rodrimatt1985@gmail.com>";
+      description = "Implementation detail of the `const_format` crate";
+      repository = "https://github.com/rodrimati1992/const_format_crates/";
+      license = "Zlib";
+      rust_version = "1.57.0";
+      targets = [
+        {
+          name = "const_format_proc_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { all = [ "derive" ]; debug = [ "syn/extra-traits" ]; default = [ ]; derive = [ "syn" "syn/derive" "syn/printing" ]; syn = [ "dep:syn" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          optional = true;
+          uses_default_features = false;
+          features = [ "parsing" "proc-macro" ];
+        }
+        {
+          name = "unicode-xid";
+          package = "unicode-xid-0.2.6";
+        }
+      ];
+    };
+    "const_str_slice_concat-0.1.0" = {
+      name = "const_str_slice_concat";
+      version = "0.1.0";
+      source = { sha256 = "f67855af358fcb20fac58f9d714c94e2b228fe5694c1c9b4ead4a366343eda1b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Utilities for const concatenation of string slices.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.75.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "const_str_slice_concat";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "convert_case-0.11.0" = {
+      name = "convert_case";
+      version = "0.11.0";
+      source = { sha256 = "affbf0190ed2caf063e3def54ff444b449371d55c58e513a95ab98eca50adb49"; type = "crates-io"; };
+      edition = "2021";
+      authors = "rutrum <dave@rutrum.net>";
+      description = "Convert strings into any case";
+      repository = "https://github.com/rutrum/convert-case";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "convert_case";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "unicode-segmentation";
+          package = "unicode-segmentation-1.14.0";
+        }
+      ];
+    };
+    "convert_case-0.6.0" = {
+      name = "convert_case";
+      version = "0.6.0";
+      source = { sha256 = "ec182b0ca2f35d8fc196cf3404988fd8b8c739a4d270ff118a398feb0cbec1ca"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Rutrum <dave@rutrum.net>";
+      description = "Convert strings into any case";
+      repository = "https://github.com/rutrum/convert-case";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "convert_case";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { rand = [ "dep:rand" ]; random = [ "rand" ]; };
+      dependencies = [
+        {
+          name = "rand";
+          optional = true;
+        }
+        {
+          name = "unicode-segmentation";
+          package = "unicode-segmentation-1.14.0";
+        }
+      ];
+    };
+    "convert_case_extras-0.2.0" = {
+      name = "convert_case_extras";
+      version = "0.2.0";
+      source = { sha256 = "589c70f0faf8aa9d17787557d5eae854d7755cac50f5c3d12c81d3d57661cebb"; type = "crates-io"; };
+      edition = "2021";
+      authors = "rutrum <dave@rutrum.net>";
+      description = "Extra features for convert_case";
+      repository = "https://github.com/rutrum/convert-case-extras";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "convert_case_extras";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { rand = [ "dep:rand" ]; random = [ "rand" ]; };
+      dependencies = [
+        {
+          name = "convert_case";
+          package = "convert_case-0.11.0";
+        }
+        {
+          name = "rand";
+          optional = true;
         }
       ];
     };
@@ -5467,6 +6150,27 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "drain_filter_polyfill-0.1.3" = {
+      name = "drain_filter_polyfill";
+      version = "0.1.3";
+      source = { sha256 = "669a445ee724c5c69b1b06fe0b63e70a1c84bc9bb7d9696cd4f4e3ec45050408"; type = "crates-io"; };
+      edition = "2021";
+      description = "current nightly implementation of Vec::drain_filter, copypasted out for use on stable";
+      repository = "https://github.com/whentze/drain_filter_polyfill.git";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "drain_filter_polyfill";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "dunce-1.0.5" = {
       name = "dunce";
       version = "1.0.5";
@@ -5586,6 +6290,38 @@ cargo-nix.mkWorkspace {
           optional = true;
           uses_default_features = false;
           features = [ "alloc" "derive" ];
+        }
+      ];
+    };
+    "either_of-0.1.9" = {
+      name = "either_of";
+      version = "0.1.9";
+      source = { sha256 = "5060e0a4cbf26a87550792688ade88e6b8aec9208613631a7a363bda7bc2d4cd"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Utilities for working with enumerated types that contain one of 2..n other types.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "either_of";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "no_std" ]; no_std = [ ]; };
+      dependencies = [
+        {
+          name = "paste";
+          package = "paste-1.0.15";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
         }
       ];
     };
@@ -5712,6 +6448,29 @@ cargo-nix.mkWorkspace {
           crate_types = [ "lib" ];
           src_path = "src/lib.rs";
           edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "erased-0.1.2" = {
+      name = "erased";
+      version = "0.1.2";
+      source = { sha256 = "a1731451909bde27714eacba19c2566362a7f35224f52b153d3f42cf60f72472"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jonathan Brouwer <jonathantbrouwer@gmail.com>:Jonathan Dönszelmann <jonabent@gmail.com>";
+      description = "Erase the type of a reference or box, retaining the lifetime.";
+      repository = "https://github.com/JonathanBrouwer/erased";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "erased";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
         }
       ];
       features = { };
@@ -5853,6 +6612,39 @@ cargo-nix.mkWorkspace {
           package = "parking-2.2.1";
           optional = true;
           target = cfg: !(builtins.elem "wasm" (cfg.values."target_family" or [ ]));
+        }
+      ];
+    };
+    "event-listener-strategy-0.5.4" = {
+      name = "event-listener-strategy";
+      version = "0.5.4";
+      source = { sha256 = "8be9f3dfaaffdae2972880079a491a1a8bb7cbed0b8dd7a347f668b4150a3b93"; type = "crates-io"; };
+      edition = "2021";
+      authors = "John Nunley <dev@notgull.net>";
+      description = "Block or poll on event_listener easily";
+      repository = "https://github.com/smol-rs/event-listener-strategy";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "event_listener_strategy";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; loom = [ "event-listener/loom" ]; portable-atomic = [ "event-listener/portable-atomic" ]; std = [ "event-listener/std" ]; };
+      dependencies = [
+        {
+          name = "event-listener";
+          package = "event-listener-5.4.2";
+          uses_default_features = false;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
         }
       ];
     };
@@ -6879,6 +7671,166 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "gloo-net-0.6.0" = {
+      name = "gloo-net";
+      version = "0.6.0";
+      source = { sha256 = "c06f627b1a58ca3d42b45d6104bf1e1a03799df472df00988b6ba21accc10580"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Rust and WebAssembly Working Group:Elina <imelina@elina.website>";
+      description = "HTTP requests library for WASM Apps";
+      repository = "https://github.com/rustwasm/gloo";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.64.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "gloo_net";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "json" "websocket" "http" "eventsource" ]; eventsource = [ "futures-channel" "futures-core" "pin-project" "web-sys/Event" "web-sys/EventTarget" "web-sys/EventSource" "web-sys/MessageEvent" ]; futures-channel = [ "dep:futures-channel" ]; futures-core = [ "dep:futures-core" ]; futures-io = [ "dep:futures-io" ]; futures-sink = [ "dep:futures-sink" ]; http = [ "web-sys/Headers" "web-sys/UrlSearchParams" "web-sys/Url" "web-sys/Request" "web-sys/RequestInit" "web-sys/RequestMode" "web-sys/Response" "web-sys/ResponseInit" "web-sys/ResponseType" "web-sys/RequestCache" "web-sys/RequestCredentials" "web-sys/ObserverCallback" "web-sys/RequestRedirect" "web-sys/ReferrerPolicy" "web-sys/AbortSignal" "web-sys/ReadableStream" "web-sys/Blob" "web-sys/FormData" ]; io-util = [ "futures-io" ]; json = [ "serde" "serde_json" "gloo-utils/serde" ]; pin-project = [ "dep:pin-project" ]; serde = [ "dep:serde" ]; serde_json = [ "dep:serde_json" ]; websocket = [ "web-sys/WebSocket" "web-sys/AddEventListenerOptions" "web-sys/ErrorEvent" "web-sys/FileReader" "web-sys/MessageEvent" "web-sys/ProgressEvent" "web-sys/CloseEvent" "web-sys/CloseEventInit" "web-sys/BinaryType" "web-sys/Blob" "futures-channel" "futures-core" "futures-sink" "pin-project" ]; };
+      dependencies = [
+        {
+          name = "futures-channel";
+          package = "futures-channel-0.3.34";
+          optional = true;
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          optional = true;
+        }
+        {
+          name = "futures-io";
+          optional = true;
+        }
+        {
+          name = "futures-sink";
+          package = "futures-sink-0.3.34";
+          optional = true;
+        }
+        {
+          name = "gloo-utils";
+          package = "gloo-utils-0.2.0";
+          uses_default_features = false;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+        }
+        {
+          name = "pin-project";
+          package = "pin-project-1.2.0";
+          optional = true;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-1.0.69";
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+        }
+        {
+          name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+        }
+      ];
+    };
+    "gloo-utils-0.2.0" = {
+      name = "gloo-utils";
+      version = "0.2.0";
+      source = { sha256 = "0b5555354113b18c547c1d3a98fbf7fb32a9ff4f6fa112ce823a21641a0ba3aa"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Rust and WebAssembly Working Group";
+      description = "Convenience crate for common `web_sys` features";
+      homepage = "https://github.com/rustwasm/gloo";
+      repository = "https://github.com/rustwasm/gloo/tree/master/crates/utils";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.64.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "gloo_utils";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "serde" ]; serde = [ "dep:serde" "dep:serde_json" ]; };
+      dependencies = [
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "Document" "History" "HtmlElement" "Location" "Window" "HtmlHeadElement" "Element" ];
+        }
+      ];
+    };
+    "guardian-1.3.0" = {
+      name = "guardian";
+      version = "1.3.0";
+      source = { sha256 = "17e2ac29387b1aa07a1e448f7bb4f35b500787971e965b02842b900afa5c8f6f"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jon Gjengset <jon@thesquareplanet.com>";
+      description = "Provides owned mutex guards for refcounted mutexes.";
+      homepage = "https://github.com/jonhoo/guardian";
+      repository = "https://github.com/jonhoo/guardian.git";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "guardian";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "h2-0.4.21" = {
       name = "h2";
       version = "0.4.21";
@@ -7439,6 +8391,31 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "html-escape-0.2.15" = {
+      name = "html-escape";
+      version = "0.2.15";
+      source = { sha256 = "c9356095b4b41197bba32173600e1582792cda618f65d12f68e2e77d273413c5"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Magic Len <len@magiclen.org>";
+      description = "This library is for encoding/escaping special characters in HTML and decoding/unescaping HTML entities as well.";
+      homepage = "https://magiclen.org/html-escape";
+      repository = "https://github.com/magiclen/html-escape";
+      license = "MIT";
+      rust_version = "1.58.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "html_escape";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
     "http-1.6.0" = {
       name = "http";
       version = "1.6.0";
@@ -7699,6 +8676,59 @@ cargo-nix.mkWorkspace {
           name = "zeroize";
           optional = true;
           uses_default_features = false;
+        }
+      ];
+    };
+    "hydration_context-0.3.2" = {
+      name = "hydration_context";
+      version = "0.3.2";
+      source = { sha256 = "285b05858fe7d58c5eff059f7b46c228fd86996d996c59eb35fc0340d174f640"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Utilities for sharing data between web servers and client-side web applications.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hydration_context";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { browser = [ "dep:wasm-bindgen" "dep:js-sys" ]; };
+      dependencies = [
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "js-sys";
+          optional = true;
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "throw_error";
+          package = "throw_error-0.3.1";
+        }
+        {
+          name = "wasm-bindgen";
+          optional = true;
         }
       ];
     };
@@ -8899,6 +9929,28 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "interpolator-0.5.0" = {
+      name = "interpolator";
+      version = "0.5.0";
+      source = { sha256 = "71dd52191aae121e8611f1e8dc3e324dd0dd1dee1e6dd91d10ee07a3cfb4d9d8"; type = "crates-io"; };
+      edition = "2021";
+      description = "runtime format strings, fully compatible with std's macros";
+      repository = "https://github.com/ModProg/interpolator";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "interpolator";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { debug = [ ]; iter = [ ]; number = [ ]; pointer = [ ]; };
+      dependencies = [
+      ];
+    };
     "ipnet-2.12.3" = {
       name = "ipnet";
       version = "2.12.3";
@@ -9903,6 +10955,63 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "konst-0.2.20" = {
+      name = "konst";
+      version = "0.2.20";
+      source = { sha256 = "128133ed7824fcd73d6e7b17957c5eb7bacb885649bd8c69708b2331a10bcefb"; type = "crates-io"; };
+      edition = "2018";
+      authors = "rodrimati1992 <rodrimatt1985@gmail.com>";
+      description = "Const equivalents of std functions, compile-time comparison, and parsing";
+      repository = "https://github.com/rodrimati1992/konst/";
+      license = "Zlib";
+      readme = "README.md";
+      targets = [
+        {
+          name = "konst";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { __test = [ ]; __ui = [ "__test" "trybuild" "rust_latest_stable" ]; alloc = [ ]; cmp = [ ]; const_generics = [ "rust_1_51" ]; constant_time_slice = [ "rust_latest_stable" ]; default = [ "cmp" "parsing" ]; deref_raw_in_fn = [ "rust_1_56" ]; docsrs = [ ]; konst_proc_macros = [ "dep:konst_proc_macros" ]; mut_refs = [ "rust_latest_stable" "konst_macro_rules/mut_refs" ]; nightly_mut_refs = [ "mut_refs" "konst_macro_rules/nightly_mut_refs" ]; parsing = [ "parsing_no_proc" "konst_proc_macros" ]; parsing_no_proc = [ ]; rust_1_51 = [ "konst_macro_rules/rust_1_51" ]; rust_1_55 = [ "rust_1_51" "konst_macro_rules/rust_1_55" ]; rust_1_56 = [ "rust_1_55" "konst_macro_rules/rust_1_56" ]; rust_1_57 = [ "rust_1_56" "konst_macro_rules/rust_1_57" ]; rust_1_61 = [ "rust_1_57" "konst_macro_rules/rust_1_61" ]; rust_1_64 = [ "rust_1_61" ]; rust_latest_stable = [ "rust_1_64" ]; trybuild = [ "dep:trybuild" ]; };
+      dependencies = [
+        {
+          name = "konst_macro_rules";
+          package = "konst_macro_rules-0.2.19";
+        }
+        {
+          name = "konst_proc_macros";
+          optional = true;
+        }
+        {
+          name = "trybuild";
+          optional = true;
+        }
+      ];
+    };
+    "konst_macro_rules-0.2.19" = {
+      name = "konst_macro_rules";
+      version = "0.2.19";
+      source = { sha256 = "a4933f3f57a8e9d9da04db23fb153356ecaf00cbd14aee46279c33dc80925c37"; type = "crates-io"; };
+      edition = "2018";
+      authors = "rodrimati1992 <rodrimatt1985@gmail.com>";
+      description = "Implementation detail of the konst crate";
+      repository = "https://github.com/rodrimati1992/konst/";
+      license = "Zlib";
+      targets = [
+        {
+          name = "konst_macro_rules";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { deref_raw_in_fn = [ ]; mut_refs = [ ]; nightly_mut_refs = [ ]; rust_1_51 = [ ]; rust_1_55 = [ ]; rust_1_56 = [ ]; rust_1_57 = [ ]; rust_1_61 = [ ]; };
+      dependencies = [
+      ];
+    };
     "lazy_static-1.5.1" = {
       name = "lazy_static";
       version = "1.5.1";
@@ -9929,6 +11038,573 @@ cargo-nix.mkWorkspace {
           optional = true;
           uses_default_features = false;
           features = [ "once" ];
+        }
+      ];
+    };
+    "leptos-0.8.23" = {
+      name = "leptos";
+      version = "0.8.23";
+      source = { sha256 = "4b0f9f061ff585050a77e18b93a58d6c881c6785f473fc98924c4f77da50d891"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Leptos is a full-stack, isomorphic Rust web framework leveraging fine-grained reactivity to build declarative user interfaces.";
+      homepage = "https://leptos.dev/";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "leptos";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { base64 = [ "dep:base64" ]; bitcode = [ "server_fn/bitcode" ]; bitcode-serde = [ "server_fn/bitcode-serde" ]; cbor = [ "server_fn/cbor" ]; csr = [ "leptos_macro/csr" "reactive_graph/effects" "getrandom?/wasm_js" ]; default-tls = [ "server_fn/default-tls" ]; delegation = [ "tachys/delegation" ]; hydrate = [ "leptos_macro/hydrate" "hydration" "tachys/hydrate" "reactive_graph/effects" "getrandom?/wasm_js" ]; hydration = [ "reactive_graph/hydration" "leptos_server/hydration" "hydration_context/browser" "leptos_dom/hydration" ]; islands = [ "leptos_macro/islands" ]; islands-router = [ "tachys/mark_branches" ]; leptos-spin-macro = [ "dep:leptos-spin-macro" ]; msgpack = [ "server_fn/msgpack" ]; multipart = [ "server_fn/multipart" ]; nightly = [ "leptos_macro/nightly" "reactive_graph/nightly" "tachys/nightly" ]; nonce = [ "base64" "rand" "dep:getrandom" ]; postcard = [ "server_fn/postcard" ]; rand = [ "dep:rand" ]; rkyv = [ "server_fn/rkyv" "leptos_server/rkyv" ]; rustls = [ "server_fn/rustls" ]; serde-lite = [ "server_fn/serde-lite" "leptos_server/serde-lite" ]; spin = [ "leptos-spin-macro" ]; ssr = [ "leptos_macro/ssr" "leptos_server/ssr" "server_fn/ssr" "hydration" "tachys/ssr" ]; subsecond = [ "reactive_graph/subsecond" "dep:subsecond" "dep:dioxus-cli-config" "dep:dioxus-devtools" "web-sys/Location" "web-sys/MessageEvent" "web-sys/WebSocket" "web-sys/Window" ]; trace-component-props = [ "leptos_macro/trace-component-props" "leptos_dom/trace-component-props" ]; tracing = [ "dep:tracing" "reactive_graph/tracing" "tachys/tracing" "leptos_macro/tracing" "leptos_dom/tracing" "leptos_server/tracing" ]; };
+      dependencies = [
+        {
+          name = "any_spawner";
+          package = "any_spawner-0.3.0";
+          features = [ "wasm-bindgen" "futures-executor" ];
+        }
+        {
+          name = "base64";
+          optional = true;
+        }
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "dioxus-cli-config";
+          optional = true;
+        }
+        {
+          name = "dioxus-devtools";
+          optional = true;
+        }
+        {
+          name = "either_of";
+          package = "either_of-0.1.9";
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          optional = true;
+        }
+        {
+          name = "hydration_context";
+          package = "hydration_context-0.3.2";
+        }
+        {
+          name = "leptos-spin-macro";
+          optional = true;
+        }
+        {
+          name = "leptos_config";
+          package = "leptos_config-0.8.10";
+        }
+        {
+          name = "leptos_dom";
+          package = "leptos_dom-0.8.8";
+        }
+        {
+          name = "leptos_hot_reload";
+          package = "leptos_hot_reload-0.8.7";
+        }
+        {
+          name = "leptos_macro";
+          package = "leptos_macro-0.8.20";
+        }
+        {
+          name = "leptos_server";
+          package = "leptos_server-0.8.8";
+          features = [ "tachys" ];
+        }
+        {
+          name = "oco_ref";
+          package = "oco_ref-0.2.1";
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "paste";
+          package = "paste-1.0.15";
+        }
+        {
+          name = "rand";
+          optional = true;
+        }
+        {
+          name = "reactive_graph";
+          package = "reactive_graph-0.2.16";
+          features = [ "serde" ];
+        }
+        {
+          name = "rustc-hash";
+          package = "rustc-hash-2.1.5";
+        }
+        {
+          name = "send_wrapper";
+          package = "send_wrapper-0.6.0";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "serde_qs";
+          package = "serde_qs-0.15.0";
+        }
+        {
+          name = "server_fn";
+          package = "server_fn-0.8.13";
+          features = [ "form-redirects" "browser" ];
+        }
+        {
+          name = "slotmap";
+          package = "slotmap-1.1.1";
+        }
+        {
+          name = "subsecond";
+          optional = true;
+        }
+        {
+          name = "tachys";
+          package = "tachys-0.2.19";
+          features = [ "reactive_graph" "reactive_stores" "oco" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "throw_error";
+          package = "throw_error-0.3.1";
+        }
+        {
+          name = "tracing";
+          optional = true;
+        }
+        {
+          name = "typed-builder";
+          package = "typed-builder-0.23.2";
+        }
+        {
+          name = "typed-builder-macro";
+          package = "typed-builder-macro-0.23.2";
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+        }
+        {
+          name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
+        }
+        {
+          name = "wasm_split_helpers";
+          package = "wasm_split_helpers-0.2.3";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "ShadowRoot" "ShadowRootInit" "ShadowRootMode" ];
+        }
+        {
+          name = "rustc_version";
+          package = "rustc_version-0.4.1";
+          kind = "build";
+        }
+        {
+          name = "leptos_macro";
+          package = "leptos_macro-0.8.20";
+          features = [ "__internal_erase_components" ];
+          target = cfg: builtins.elem "erase_components" cfg.names;
+        }
+      ];
+    };
+    "leptos_config-0.8.10" = {
+      name = "leptos_config";
+      version = "0.8.10";
+      source = { sha256 = "0c06f751315bccc0d193fab302ac01d25bcfcd97474d4676440e7e3250dc3fc3"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Configuration for the Leptos web framework.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "leptos_config";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "config";
+          package = "config-0.15.27";
+          uses_default_features = false;
+          features = [ "toml" "convert-case" ];
+        }
+        {
+          name = "regex";
+          package = "regex-1.13.2";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" "rc" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "typed-builder";
+          package = "typed-builder-0.23.2";
+        }
+      ];
+    };
+    "leptos_dom-0.8.8" = {
+      name = "leptos_dom";
+      version = "0.8.8";
+      source = { sha256 = "35742e9ed8f8aaf9e549b454c68a7ac0992536e06856365639b111f72ab07884"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "DOM operations for the Leptos web framework.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      targets = [
+        {
+          name = "leptos_dom";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ ]; hydration = [ "reactive_graph/hydration" ]; trace-component-props = [ "dep:serde" "dep:serde_json" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "reactive_graph";
+          package = "reactive_graph-0.2.16";
+        }
+        {
+          name = "send_wrapper";
+          package = "send_wrapper-0.6.0";
+        }
+        {
+          name = "serde";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "tachys";
+          package = "tachys-0.2.19";
+        }
+        {
+          name = "tracing";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "Location" ];
+        }
+      ];
+    };
+    "leptos_hot_reload-0.8.7" = {
+      name = "leptos_hot_reload";
+      version = "0.8.7";
+      source = { sha256 = "d84989bd3d604e66adbfe13a32bec2ea47bdcb6c9fcd643f784facbb32f6ef10"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Utility types used for dev mode and hot-reloading for the Leptos web framework.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "leptos_hot_reload";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "anyhow";
+          package = "anyhow-1.0.105";
+        }
+        {
+          name = "camino";
+          package = "camino-1.2.6";
+        }
+        {
+          name = "indexmap";
+          package = "indexmap-2.15.0";
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          features = [ "span-locations" "nightly" ];
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "rstml";
+          package = "rstml-0.13.1";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "full" "parsing" "extra-traits" "visit" "printing" ];
+        }
+        {
+          name = "walkdir";
+          package = "walkdir-2.5.1";
+        }
+      ];
+    };
+    "leptos_macro-0.8.20" = {
+      name = "leptos_macro";
+      version = "0.8.20";
+      source = { sha256 = "0066e6f8003dbedea0900a2d7ad11734ab1a541330718866dd4b9a394a032127"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "view macro for the Leptos web framework.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "leptos_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __internal_erase_components = [ ]; actix = [ "server_fn_macro/actix" ]; axum = [ "server_fn_macro/axum" ]; csr = [ ]; generic = [ "server_fn_macro/generic" ]; hydrate = [ ]; islands = [ ]; nightly = [ "server_fn_macro/nightly" ]; ssr = [ "server_fn_macro/ssr" ]; trace-component-props = [ ]; trace-components = [ ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "attribute-derive";
+          package = "attribute-derive-0.11.0";
+          features = [ "syn-full" ];
+        }
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "convert_case";
+          package = "convert_case-0.11.0";
+        }
+        {
+          name = "convert_case_extras";
+          package = "convert_case_extras-0.2.0";
+        }
+        {
+          name = "html-escape";
+          package = "html-escape-0.2.15";
+        }
+        {
+          name = "itertools";
+          package = "itertools-0.14.0";
+        }
+        {
+          name = "leptos_hot_reload";
+          package = "leptos_hot_reload-0.8.7";
+        }
+        {
+          name = "prettyplease";
+          package = "prettyplease-0.3.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "rstml";
+          package = "rstml-0.13.1";
+        }
+        {
+          name = "server_fn_macro";
+          package = "server_fn_macro-0.8.12";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "full" ];
+        }
+        {
+          name = "tracing";
+          optional = true;
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          features = [ "v4" ];
+        }
+        {
+          name = "rustc_version";
+          package = "rustc_version-0.4.1";
+          kind = "build";
+        }
+      ];
+    };
+    "leptos_server-0.8.8" = {
+      name = "leptos_server";
+      version = "0.8.8";
+      source = { sha256 = "202b2d1261c22d886f307934760a6bb566444f68f39b24f6f10defdc23633049"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "RPC for the Leptos web framework.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "leptos_server";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { hydration = [ ]; js-sys = [ "dep:js-sys" ]; miniserde = [ "codee/miniserde" ]; rkyv = [ "codee/rkyv" ]; serde-lite = [ "codee/serde_lite" ]; serde-wasm-bindgen = [ "codee/json_serde_wasm" ]; ssr = [ ]; tachys = [ "dep:tachys" ]; tracing = [ "dep:tracing" ]; wasm-bindgen = [ "dep:wasm-bindgen" ]; };
+      dependencies = [
+        {
+          name = "any_spawner";
+          package = "any_spawner-0.3.0";
+        }
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+        }
+        {
+          name = "codee";
+          package = "codee-0.3.5";
+          features = [ "json_serde" ];
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "hydration_context";
+          package = "hydration_context-0.3.2";
+        }
+        {
+          name = "js-sys";
+          optional = true;
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "reactive_graph";
+          package = "reactive_graph-0.2.16";
+          features = [ "hydration" ];
+        }
+        {
+          name = "send_wrapper";
+          package = "send_wrapper-0.6.0";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "server_fn";
+          package = "server_fn-0.8.13";
+        }
+        {
+          name = "tachys";
+          package = "tachys-0.2.19";
+          optional = true;
+          features = [ "reactive_graph" ];
+        }
+        {
+          name = "tracing";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen";
+          optional = true;
         }
       ];
     };
@@ -10550,6 +12226,87 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "manyhow-0.14.1" = {
+      name = "manyhow";
+      version = "0.14.1";
+      source = { sha256 = "f1704b073316272a6785b70599f91f73b49022c2e290b065591ee6b9109ed8c7"; type = "crates-io"; };
+      edition = "2021";
+      description = "proc macro error handling à la anyhow x proc-macro-error";
+      repository = "https://github.com/ModProg/manyhow";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "manyhow";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { darling = [ "darling_core" ]; darling_core = [ "dep:darling_core" ]; default = [ "syn" "macros" ]; macros = [ "dep:macros" ]; syn = [ "dep:syn" ]; };
+      dependencies = [
+        {
+          name = "darling_core";
+          optional = true;
+        }
+        {
+          name = "manyhow-macros";
+          rename = "macros";
+          package = "manyhow-macros-0.14.1";
+          optional = true;
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          optional = true;
+          uses_default_features = false;
+          features = [ "printing" "parsing" ];
+        }
+      ];
+    };
+    "manyhow-macros-0.14.1" = {
+      name = "manyhow-macros";
+      version = "0.14.1";
+      source = { sha256 = "31601db71f1f5fb6f831a18aa3052d13a62528ee4f2cba7e8c9a5e258d953725"; type = "crates-io"; };
+      edition = "2021";
+      description = "Macro for manyhow";
+      repository = "https://github.com/ModProg/manyhow";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "manyhow_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro-utils";
+          package = "proc-macro-utils-0.10.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+      ];
+    };
     "matchers-0.2.0" = {
       name = "matchers";
       version = "0.2.0";
@@ -10822,6 +12579,30 @@ cargo-nix.mkWorkspace {
           features = [ "Wdk_Foundation" "Wdk_Storage_FileSystem" "Wdk_System_IO" "Win32_Foundation" "Win32_Networking_WinSock" "Win32_Storage_FileSystem" "Win32_Security" "Win32_System_IO" "Win32_System_WindowsProgramming" ];
           target = cfg: builtins.elem "windows" cfg.names;
         }
+      ];
+    };
+    "next_tuple-0.1.0" = {
+      name = "next_tuple";
+      version = "0.1.0";
+      source = { sha256 = "60993920e071b0c9b66f14e2b32740a4e27ffc82854dcd72035887f336a09a28"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "A trait to build and extend tuples.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.76.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "next_tuple";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
       ];
     };
     "nix-0.32.0" = {
@@ -11434,6 +13215,38 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "oco_ref-0.2.1" = {
+      name = "oco_ref";
+      version = "0.2.1";
+      source = { sha256 = "ed0423ff9973dea4d6bd075934fdda86ebb8c05bdf9d6b0507067d4a1226371d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Danik Vitek:Greg Johnston";
+      description = "A smart pointer for storing immutable values with relatively-cheap cloning. (Like a `Cow` meets an `Rc`!)";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "oco_ref";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+      ];
+    };
     "octocrab-0.55.5" = {
       name = "octocrab";
       version = "0.55.5";
@@ -11771,6 +13584,30 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "or_poisoned-0.1.0" = {
+      name = "or_poisoned";
+      version = "0.1.0";
+      source = { sha256 = "8c04f5d74368e4d0dfe06c45c8627c81bd7c317d52762d118fb9b3076f6420fd"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Unwrap std lock guards in a semantic way.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.75.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "or_poisoned";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "ordered-float-4.6.0" = {
       name = "ordered-float";
       version = "4.6.0";
@@ -12073,6 +13910,37 @@ cargo-nix.mkWorkspace {
           package = "windows-link-0.2.1";
           target = cfg: builtins.elem "windows" cfg.names;
         }
+      ];
+    };
+    "paste-1.0.15" = {
+      name = "paste";
+      version = "1.0.15";
+      source = { sha256 = "57c0d7b74b563b49d38dae00a0c37d4d6de9b432382b2892f0574ddcae73fd0a"; type = "crates-io"; };
+      edition = "2018";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Macros for all your token pasting needs";
+      repository = "https://github.com/dtolnay/paste";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.31.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "paste";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
       ];
     };
     "pathdiff-0.2.3" = {
@@ -12607,6 +14475,49 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "prettyplease-0.3.0" = {
+      name = "prettyplease";
+      version = "0.3.0";
+      source = { sha256 = "2bfe0f4c752e450fc2faf62654f1c134747922825d5b04ca717b8874f41a40c0"; type = "crates-io"; };
+      edition = "2021";
+      links = "prettyplease03";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "A minimal `syn` syntax tree pretty-printer";
+      repository = "https://github.com/dtolnay/prettyplease";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "prettyplease";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { verbatim = [ "syn/parsing" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          uses_default_features = false;
+          features = [ "full" ];
+        }
+      ];
+    };
     "proc-macro-crate-3.5.0" = {
       name = "proc-macro-crate";
       version = "3.5.0";
@@ -12634,6 +14545,44 @@ cargo-nix.mkWorkspace {
           package = "toml_edit-0.25.21+spec-1.1.0";
           uses_default_features = false;
           features = [ "parse" ];
+        }
+      ];
+    };
+    "proc-macro-utils-0.10.0" = {
+      name = "proc-macro-utils";
+      version = "0.10.0";
+      source = { sha256 = "eeaf08a13de400bc215877b5bdc088f241b12eb42f0a548d3390dc1c56bb7071"; type = "crates-io"; };
+      edition = "2021";
+      description = "low-level utilities on proc-macro and proc-macro2 types";
+      repository = "https://github.com/ModProg/proc-macro-utils";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "proc_macro_utils";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "proc-macro2" "proc-macro" "parser" "quote" ]; parser = [ "smallvec" "proc-macro2" ]; proc-macro = [ ]; proc-macro2 = [ "dep:proc-macro2" ]; quote = [ "dep:quote" ]; smallvec = [ "dep:smallvec" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          optional = true;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          optional = true;
+        }
+        {
+          name = "smallvec";
+          package = "smallvec-1.16.6";
+          optional = true;
+          features = [ "const_generics" ];
         }
       ];
     };
@@ -12722,6 +14671,56 @@ cargo-nix.mkWorkspace {
           name = "version_check";
           package = "version_check-0.9.5";
           kind = "build";
+        }
+      ];
+    };
+    "proc-macro2-diagnostics-0.11.0" = {
+      name = "proc-macro2-diagnostics";
+      version = "0.11.0";
+      source = { sha256 = "df921e1ef974ebc8dd9effdb0c037a96928ae8cbf871438e02d6fd67204b595e"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Sergio Benitez <sb@sergio.bz>";
+      description = "Diagnostics for proc-macro2.";
+      repository = "https://github.com/SergioBenitez/proc-macro2-diagnostics";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "proc_macro2_diagnostics";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { nightly = [ "dep:version_check" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          uses_default_features = false;
+          features = [ "parsing" "printing" ];
+        }
+        {
+          name = "version_check";
+          package = "version_check-0.9.5";
+          kind = "build";
+          optional = true;
         }
       ];
     };
@@ -13051,6 +15050,82 @@ cargo-nix.mkWorkspace {
           name = "proc-macro2";
           package = "proc-macro2-1.0.107";
           uses_default_features = false;
+        }
+      ];
+    };
+    "quote-use-0.9.0" = {
+      name = "quote-use";
+      version = "0.9.0";
+      source = { sha256 = "48356e493823dc3c1d7e9fc7b3ff204ecec48afbdd718fc4134091b88eb63f3d"; type = "crates-io"; };
+      edition = "2021";
+      description = "Support `use` in procmacros hygienically";
+      repository = "https://github.com/ModProg/quote-use";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "quote_use";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { syn = [ "dep:syn" ]; };
+      dependencies = [
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "quote-use-macros";
+          package = "quote-use-macros-0.9.0";
+        }
+        {
+          name = "syn";
+          optional = true;
+          uses_default_features = false;
+          features = [ "parsing" "printing" ];
+        }
+      ];
+    };
+    "quote-use-macros-0.9.0" = {
+      name = "quote-use-macros";
+      version = "0.9.0";
+      source = { sha256 = "8cf1c5de6a7cc231c71e03c77aa4c7019097859ea7029156b54d2894a8430704"; type = "crates-io"; };
+      edition = "2021";
+      description = "Support `use` in procmacros hygienically";
+      repository = "https://github.com/ModProg/quote-use";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "quote_use_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro-utils";
+          package = "proc-macro-utils-0.10.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          uses_default_features = false;
+          features = [ "parsing" "extra-traits" "clone-impls" "printing" ];
         }
       ];
     };
@@ -13515,6 +15590,228 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "reactive_graph-0.2.16" = {
+      name = "reactive_graph";
+      version = "0.2.16";
+      source = { sha256 = "3bcec36a2d1b9a53a4129b3270b19e3df6f6b88c2e7c97ed9404dc9307f137d7"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "A fine-grained reactive graph for building user interfaces.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "reactive_graph";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { effects = [ ]; hydration = [ "dep:hydration_context" ]; nightly = [ ]; sandboxed-arenas = [ ]; serde = [ "dep:serde" ]; subsecond = [ "dep:subsecond" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "any_spawner";
+          package = "any_spawner-0.3.0";
+        }
+        {
+          name = "async-lock";
+          package = "async-lock-3.5.0";
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "guardian";
+          package = "guardian-1.3.0";
+        }
+        {
+          name = "hydration_context";
+          package = "hydration_context-0.3.2";
+          optional = true;
+        }
+        {
+          name = "indexmap";
+          package = "indexmap-2.15.0";
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "paste";
+          package = "paste-1.0.15";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "rustc-hash";
+          package = "rustc-hash-2.1.5";
+        }
+        {
+          name = "send_wrapper";
+          package = "send_wrapper-0.6.0";
+          features = [ "futures" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "slotmap";
+          package = "slotmap-1.1.1";
+        }
+        {
+          name = "subsecond";
+          optional = true;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "tracing";
+          optional = true;
+        }
+        {
+          name = "rustc_version";
+          package = "rustc_version-0.4.1";
+          kind = "build";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          uses_default_features = false;
+          features = [ "console" ];
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+      ];
+    };
+    "reactive_stores-0.4.4" = {
+      name = "reactive_stores";
+      version = "0.4.4";
+      source = { sha256 = "a29e469b556f25486678e9f5f65fa21a0351d98affde9a7eea9fee286bf8ebd6"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Stores for holding deeply-nested reactive state while maintaining fine-grained reactive tracking.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "reactive_stores";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ ]; serde = [ "dep:serde" ]; slotmap = [ "dep:slotmap" ]; };
+      dependencies = [
+        {
+          name = "guardian";
+          package = "guardian-1.3.0";
+        }
+        {
+          name = "indexmap";
+          package = "indexmap-2.15.0";
+        }
+        {
+          name = "itertools";
+          package = "itertools-0.14.0";
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "paste";
+          package = "paste-1.0.15";
+        }
+        {
+          name = "reactive_graph";
+          package = "reactive_graph-0.2.16";
+        }
+        {
+          name = "reactive_stores_macro";
+          package = "reactive_stores_macro-0.4.4";
+        }
+        {
+          name = "rustc-hash";
+          package = "rustc-hash-2.1.5";
+        }
+        {
+          name = "send_wrapper";
+          package = "send_wrapper-0.6.0";
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "slotmap";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "reactive_stores_macro-0.4.4" = {
+      name = "reactive_stores_macro";
+      version = "0.4.4";
+      source = { sha256 = "8d11f1b82859d94577892b8037c35f8a4f066cbb3864583e22e68def0af49a88"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Stores for holding deeply-nested reactive state while maintaining fine-grained reactive tracking.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "reactive_stores_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "convert_case";
+          package = "convert_case-0.11.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" ];
+        }
+      ];
+    };
     "redox_syscall-0.5.18" = {
       name = "redox_syscall";
       version = "0.5.18";
@@ -13863,11 +16160,13 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "getrandom";
+          package = "getrandom-0.4.4";
           optional = true;
           features = [ "wasm_js" ];
         }
         {
           name = "js-sys";
+          package = "js-sys-0.3.107";
           optional = true;
         }
         {
@@ -13946,14 +16245,17 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
           optional = true;
         }
         {
           name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
           optional = true;
         }
         {
           name = "web-sys";
+          package = "web-sys-0.3.107";
           optional = true;
           features = [ "Window" "WorkerGlobalScope" "Performance" ];
         }
@@ -14427,6 +16729,64 @@ cargo-nix.mkWorkspace {
         {
           name = "text-size";
           package = "text-size-1.1.1";
+        }
+      ];
+    };
+    "rstml-0.13.1" = {
+      name = "rstml";
+      version = "0.13.1";
+      source = { sha256 = "c6bd1bfba3c4c0b57aae906204d9e5744f3f65800ce6c75bd4cc162f2c26f3aa"; type = "crates-io"; };
+      edition = "2021";
+      authors = "vldm <me@vldm.cc>:stoically <stoically@protonmail.com>";
+      description = "Rust templating for XML-based formats (HTML, SVG, MathML) implemented on top of proc-macro::TokenStreams";
+      repository = "https://github.com/rs-tml/rstml";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rstml";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { colors = [ ]; default = [ ]; rawtext-stable-hack = [ "rawtext-stable-hack-module" ]; rawtext-stable-hack-module = [ ]; };
+      dependencies = [
+        {
+          name = "derive-where";
+          package = "derive-where-1.7.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          features = [ "span-locations" ];
+        }
+        {
+          name = "proc-macro2-diagnostics";
+          package = "proc-macro2-diagnostics-0.11.0";
+          uses_default_features = false;
+          features = [ "nightly" ];
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "extra-traits" "full" "parsing" "visit-mut" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
         }
       ];
     };
@@ -15206,6 +17566,35 @@ cargo-nix.mkWorkspace {
         {
           name = "no-panic";
           optional = true;
+        }
+      ];
+    };
+    "same-file-1.0.6" = {
+      name = "same-file";
+      version = "1.0.6";
+      source = { sha256 = "93fc1dc3aaa9bfed95e02e6eadabb4baf7e3078b0bd1b4d7b6b0b68378900502"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Andrew Gallant <jamslam@gmail.com>";
+      description = "A simple crate for determining whether two file paths point to the same file.\n";
+      homepage = "https://github.com/BurntSushi/same-file";
+      repository = "https://github.com/BurntSushi/same-file";
+      license = "Unlicense/MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "same_file";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "winapi-util";
+          package = "winapi-util-0.1.11";
+          target = cfg: builtins.elem "windows" cfg.names;
         }
       ];
     };
@@ -16436,6 +18825,34 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "send_wrapper-0.6.0" = {
+      name = "send_wrapper";
+      version = "0.6.0";
+      source = { sha256 = "cd0b0ec5f1c1ca621c432a25813d8d60c88abe6d3e08a3eb9cf37d97a0fe3d73"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Thomas Keh";
+      description = "This Rust library implements a wrapper type called SendWrapper which allows you to move around non-Send types\nbetween threads, as long as you access the contained value only from within the original thread. You also have to\nmake sure that the wrapper is dropped from within the original thread. If any of these constraints is violated,\na panic occurs.";
+      repository = "https://github.com/thk1/send_wrapper";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "send_wrapper";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { futures = [ "futures-core" ]; futures-core = [ "dep:futures-core" ]; };
+      dependencies = [
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          optional = true;
+        }
+      ];
+    };
     "serde-1.0.230" = {
       name = "serde";
       version = "1.0.230";
@@ -16703,6 +19120,80 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "serde_qs-0.15.0" = {
+      name = "serde_qs";
+      version = "0.15.0";
+      source = { sha256 = "f3faaf9e727533a19351a43cc5a8de957372163c7d35cc48c90b75cdda13c352"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Sam Scott <sam@osohq.com>";
+      description = "Querystrings for Serde";
+      repository = "https://github.com/samscott89/serde_qs";
+      license = "MIT/Apache-2.0";
+      rust_version = "1.66.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "serde_qs";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { actix = [ ]; actix-web3 = [ "dep:actix-web3" ]; actix-web4 = [ "dep:actix-web4" ]; actix2 = [ ]; actix3 = [ "actix-web3" "futures" ]; actix4 = [ "actix-web4" "futures" ]; axum = [ "axum-framework" "futures" ]; axum-framework = [ "dep:axum-framework" ]; default = [ ]; futures = [ "dep:futures" ]; indexmap = [ "dep:indexmap" ]; tracing = [ "dep:tracing" ]; warp = [ "futures" "tracing" "warp-framework" ]; warp-framework = [ "dep:warp-framework" ]; };
+      dependencies = [
+        {
+          name = "actix-web";
+          rename = "actix-web3";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "actix-web";
+          rename = "actix-web4";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "axum";
+          rename = "axum-framework";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures";
+          optional = true;
+        }
+        {
+          name = "indexmap";
+          optional = true;
+          features = [ "serde" ];
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "tracing";
+          optional = true;
+        }
+        {
+          name = "warp";
+          rename = "warp-framework";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
     "serde_spanned-1.1.3" = {
       name = "serde_spanned";
       version = "1.1.3";
@@ -16768,6 +19259,321 @@ cargo-nix.mkWorkspace {
         {
           name = "serde";
           package = "serde-1.0.230";
+        }
+      ];
+    };
+    "server_fn-0.8.13" = {
+      name = "server_fn";
+      version = "0.8.13";
+      source = { sha256 = "be8559dd05af1b5b7e363a150616589d5a88af5187273f7f331ba0dae8922812"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston:Ben Wishovich";
+      description = "RPC for any web framework.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "server_fn";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { actix = [ "actix-web/default" "actix-no-default" ]; actix-no-default = [ "ssr" "dep:actix-web" "dep:actix-ws" "dep:send_wrapper" ]; axum = [ "axum/default" "axum-no-default" "axum/ws" "dep:tokio" ]; axum-no-default = [ "ssr" "generic" "dep:axum" "dep:hyper" "dep:http-body-util" "dep:tower" "dep:tower-layer" ]; bitcode = [ "dep:bitcode" ]; bitcode-serde = [ "dep:bitcode" "bitcode?/serde" ]; browser = [ "dep:gloo-net" "dep:js-sys" "dep:send_wrapper" "dep:wasm-bindgen" "dep:web-sys" "dep:wasm-streams" "dep:wasm-bindgen-futures" ]; cbor = [ "dep:ciborium" ]; default-tls = [ "reqwest?/default-tls" ]; form-redirects = [ ]; generic = [ ]; inventory = [ "dep:inventory" ]; msgpack = [ "dep:rmp-serde" ]; multipart = [ "browser" "dep:multer" ]; postcard = [ "dep:postcard" ]; reqwest = [ "dep:reqwest" "dep:tokio-tungstenite" "dep:tokio" ]; rkyv = [ "dep:rkyv" ]; rustls = [ "reqwest?/rustls" "tokio-tungstenite?/rustls" ]; serde-lite = [ "dep:serde-lite" ]; ssr = [ "inventory" ]; };
+      dependencies = [
+        {
+          name = "actix-web";
+          optional = true;
+          uses_default_features = false;
+          features = [ "ws" ];
+        }
+        {
+          name = "actix-ws";
+          optional = true;
+        }
+        {
+          name = "axum";
+          optional = true;
+          uses_default_features = false;
+          features = [ "multipart" ];
+        }
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+        }
+        {
+          name = "bitcode";
+          optional = true;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "ciborium";
+          optional = true;
+        }
+        {
+          name = "const-str";
+          package = "const-str-1.1.0";
+        }
+        {
+          name = "const_format";
+          package = "const_format-0.2.37";
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "gloo-net";
+          package = "gloo-net-0.6.0";
+          optional = true;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body-util";
+          optional = true;
+        }
+        {
+          name = "hyper";
+          optional = true;
+        }
+        {
+          name = "inventory";
+          optional = true;
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          optional = true;
+        }
+        {
+          name = "multer";
+          optional = true;
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "postcard";
+          optional = true;
+          features = [ "alloc" ];
+        }
+        {
+          name = "reqwest";
+          optional = true;
+          uses_default_features = false;
+          features = [ "multipart" "stream" ];
+        }
+        {
+          name = "rkyv";
+          optional = true;
+        }
+        {
+          name = "rmp-serde";
+          optional = true;
+        }
+        {
+          name = "rustversion";
+          package = "rustversion-1.0.23";
+        }
+        {
+          name = "send_wrapper";
+          package = "send_wrapper-0.6.0";
+          optional = true;
+          features = [ "futures" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde-lite";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "serde_qs";
+          package = "serde_qs-0.15.0";
+        }
+        {
+          name = "server_fn_macro_default";
+          package = "server_fn_macro_default-0.8.6";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "throw_error";
+          package = "throw_error-0.3.1";
+        }
+        {
+          name = "tokio";
+          optional = true;
+          features = [ "rt" ];
+        }
+        {
+          name = "tokio-tungstenite";
+          optional = true;
+        }
+        {
+          name = "tower";
+          optional = true;
+        }
+        {
+          name = "tower-layer";
+          optional = true;
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
+          optional = true;
+        }
+        {
+          name = "wasm-streams";
+          package = "wasm-streams-0.5.0";
+          optional = true;
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          optional = true;
+          features = [ "console" "ReadableStream" "ReadableStreamDefaultReader" "AbortController" "AbortSignal" ];
+        }
+        {
+          name = "xxhash-rust";
+          package = "xxhash-rust-0.8.21";
+          features = [ "const_xxh64" ];
+        }
+        {
+          name = "rustc_version";
+          package = "rustc_version-0.4.1";
+          kind = "build";
+        }
+      ];
+    };
+    "server_fn_macro-0.8.12" = {
+      name = "server_fn_macro";
+      version = "0.8.12";
+      source = { sha256 = "ce79d7b6ab93f7994e5ff4999eb962f2aea370d7c3b91986eb75da738a8e65f9"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "RPC for any web framework.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "server_fn_macro";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { actix = [ ]; axum = [ ]; generic = [ ]; nightly = [ ]; reqwest = [ ]; ssr = [ ]; };
+      dependencies = [
+        {
+          name = "const_format";
+          package = "const_format-0.2.37";
+        }
+        {
+          name = "convert_case";
+          package = "convert_case-0.11.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "full" "parsing" "extra-traits" ];
+        }
+        {
+          name = "xxhash-rust";
+          package = "xxhash-rust-0.8.21";
+          features = [ "const_xxh64" ];
+        }
+        {
+          name = "rustc_version";
+          package = "rustc_version-0.4.1";
+          kind = "build";
+        }
+      ];
+    };
+    "server_fn_macro_default-0.8.6" = {
+      name = "server_fn_macro_default";
+      version = "0.8.6";
+      source = { sha256 = "d9a4f81a0d855f279c3448243138a55cbfdd9851da9341b9c1e5971b90089e61"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "The default implementation of the server_fn macro without a context";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      targets = [
+        {
+          name = "server_fn_macro_default";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { actix = [ "server_fn_macro/actix" ]; axum = [ "server_fn_macro/axum" ]; nightly = [ "server_fn_macro/nightly" ]; ssr = [ "server_fn_macro/ssr" ]; };
+      dependencies = [
+        {
+          name = "server_fn_macro";
+          package = "server_fn_macro-0.8.12";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
         }
       ];
     };
@@ -17150,6 +19956,38 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "siphasher-1.0.5" = {
+      name = "siphasher";
+      version = "1.0.5";
+      source = { sha256 = "54b968a05db2b6e4775083dace666558c5ebb5fce602385006c48dfe8d68454e"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Frank Denis <github@pureftpd.org>";
+      description = "SipHash-2-4 and SipHash-1-3 keyed hash functions in pure Rust, with 64-bit and 128-bit output and no_std support";
+      repository = "https://github.com/jedisct1/rust-siphash";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "siphasher";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde" ]; serde_json = [ "dep:serde_json" ]; serde_no_std = [ "serde/alloc" ]; serde_std = [ "std" "serde/std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+      ];
+    };
     "slab-0.4.12" = {
       name = "slab";
       version = "0.4.12";
@@ -17177,6 +20015,48 @@ cargo-nix.mkWorkspace {
           optional = true;
           uses_default_features = false;
           features = [ "alloc" ];
+        }
+      ];
+    };
+    "slotmap-1.1.1" = {
+      name = "slotmap";
+      version = "1.1.1";
+      source = { sha256 = "bdd58c3c93c3d278ca835519292445cb4b0d4dc59ccfdf7ceadaab3f8aeb4038"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Orson Peters <orsonpeters@gmail.com>";
+      description = "Slotmap data structure";
+      repository = "https://github.com/orlp/slotmap";
+      license = "Zlib";
+      rust_version = "1.58.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "slotmap";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde" ]; std = [ ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" "alloc" ];
+        }
+        {
+          name = "version_check";
+          package = "version_check-0.9.5";
+          kind = "build";
         }
       ];
     };
@@ -18535,6 +21415,118 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "stylance-0.8.4" = {
+      name = "stylance";
+      version = "0.8.4";
+      source = { sha256 = "252bdc37547d27ee7ccd20e028dced7acfdb64b561ac4d8a58393cf1adec0f14"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Mario Carbajal";
+      description = "Scoped CSS for rust projects";
+      repository = "https://github.com/basro/stylance-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "stylance";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "stylance-macros";
+          package = "stylance-macros-0.8.4";
+        }
+      ];
+    };
+    "stylance-core-0.8.4" = {
+      name = "stylance-core";
+      version = "0.8.4";
+      source = { sha256 = "cd267d69de4c0bcb01423fdd641a3007798842c19fe4da6b6acac0efa9ed0b41"; type = "crates-io"; };
+      edition = "2021";
+      description = "Internal crate used by stylance";
+      repository = "https://github.com/basro/stylance-rs";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "stylance_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "anyhow";
+          package = "anyhow-1.0.105";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "siphasher";
+          package = "siphasher-1.0.5";
+        }
+        {
+          name = "toml";
+          package = "toml-1.2.3+spec-1.1.0";
+        }
+        {
+          name = "winnow";
+          package = "winnow-1.0.5";
+        }
+      ];
+    };
+    "stylance-macros-0.8.4" = {
+      name = "stylance-macros";
+      version = "0.8.4";
+      source = { sha256 = "6c7a1fdbb4d152b969919646561e8a2d3beb0b03b1014570fd573e55a3b3b627"; type = "crates-io"; };
+      edition = "2021";
+      description = "Internal crate used by stylance";
+      repository = "https://github.com/basro/stylance-rs";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "stylance_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "anyhow";
+          package = "anyhow-1.0.105";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "stylance-core";
+          package = "stylance-core-0.8.4";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "extra-traits" ];
+        }
+      ];
+    };
     "subtle-2.6.1" = {
       name = "subtle";
       version = "2.6.1";
@@ -18743,6 +21735,161 @@ cargo-nix.mkWorkspace {
           package = "syn-3.0.10";
           uses_default_features = false;
           features = [ "derive" "parsing" "printing" "clone-impls" "visit" "extra-traits" ];
+        }
+      ];
+    };
+    "tachys-0.2.19" = {
+      name = "tachys";
+      version = "0.2.19";
+      source = { sha256 = "e47e2220bb9d2a3be976a22a0fb7685a0b84499bb11ea5cb3bbc82907675ac68"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Tools for building reactivity-agnostic, renderer-generic, statically-typed view trees for user interface libraries.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tachys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "testing" ]; delegation = [ ]; error-hook = [ ]; hydrate = [ ]; islands = [ "dep:serde" "dep:serde_json" ]; mark_branches = [ ]; nightly = [ "reactive_graph/nightly" ]; oco = [ "dep:oco_ref" ]; reactive_graph = [ "dep:reactive_graph" "dep:any_spawner" ]; reactive_stores = [ "reactive_graph" "dep:reactive_stores" ]; sledgehammer = [ "dep:sledgehammer_bindgen" "dep:sledgehammer_utils" ]; ssr = [ ]; testing = [ "dep:slotmap" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "any_spawner";
+          package = "any_spawner-0.3.0";
+          optional = true;
+        }
+        {
+          name = "async-trait";
+          package = "async-trait-0.1.92";
+        }
+        {
+          name = "const_str_slice_concat";
+          package = "const_str_slice_concat-0.1.0";
+        }
+        {
+          name = "drain_filter_polyfill";
+          package = "drain_filter_polyfill-0.1.3";
+        }
+        {
+          name = "either_of";
+          package = "either_of-0.1.9";
+        }
+        {
+          name = "erased";
+          package = "erased-0.1.2";
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "html-escape";
+          package = "html-escape-0.2.15";
+        }
+        {
+          name = "indexmap";
+          package = "indexmap-2.15.0";
+        }
+        {
+          name = "itertools";
+          package = "itertools-0.14.0";
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+        }
+        {
+          name = "next_tuple";
+          package = "next_tuple-0.1.0";
+        }
+        {
+          name = "oco_ref";
+          package = "oco_ref-0.2.1";
+          optional = true;
+        }
+        {
+          name = "or_poisoned";
+          package = "or_poisoned-0.1.0";
+        }
+        {
+          name = "paste";
+          package = "paste-1.0.15";
+        }
+        {
+          name = "reactive_graph";
+          package = "reactive_graph-0.2.16";
+          optional = true;
+        }
+        {
+          name = "reactive_stores";
+          package = "reactive_stores-0.4.4";
+          optional = true;
+        }
+        {
+          name = "rustc-hash";
+          package = "rustc-hash-2.1.5";
+        }
+        {
+          name = "send_wrapper";
+          package = "send_wrapper-0.6.0";
+        }
+        {
+          name = "serde";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "sledgehammer_bindgen";
+          optional = true;
+          features = [ "web" ];
+        }
+        {
+          name = "sledgehammer_utils";
+          optional = true;
+        }
+        {
+          name = "slotmap";
+          package = "slotmap-1.1.1";
+          optional = true;
+        }
+        {
+          name = "throw_error";
+          package = "throw_error-0.3.1";
+        }
+        {
+          name = "tracing";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "Window" "Document" "HtmlElement" "HtmlInputElement" "Element" "Event" "console" "Comment" "Text" "Node" "HtmlTemplateElement" "DocumentFragment" "DomTokenList" "CssStyleDeclaration" "ShadowRoot" "HtmlCollection" "DomStringMap" "AddEventListenerOptions" "AnimationEvent" "BeforeUnloadEvent" "ClipboardEvent" "CompositionEvent" "CustomEvent" "DeviceMotionEvent" "DeviceOrientationEvent" "DragEvent" "ErrorEvent" "Event" "FocusEvent" "GamepadEvent" "HashChangeEvent" "InputEvent" "KeyboardEvent" "MessageEvent" "MouseEvent" "PageTransitionEvent" "PointerEvent" "PopStateEvent" "ProgressEvent" "PromiseRejectionEvent" "SecurityPolicyViolationEvent" "StorageEvent" "SubmitEvent" "TouchEvent" "TransitionEvent" "UiEvent" "WheelEvent" "HtmlHtmlElement" "HtmlBaseElement" "HtmlHeadElement" "HtmlLinkElement" "HtmlMetaElement" "HtmlStyleElement" "HtmlTitleElement" "HtmlBodyElement" "HtmlHeadingElement" "HtmlQuoteElement" "HtmlDivElement" "HtmlDListElement" "HtmlHrElement" "HtmlLiElement" "HtmlOListElement" "HtmlParagraphElement" "HtmlPreElement" "HtmlUListElement" "HtmlAnchorElement" "HtmlBrElement" "HtmlDataElement" "HtmlQuoteElement" "HtmlSpanElement" "HtmlTimeElement" "HtmlAreaElement" "HtmlAudioElement" "HtmlImageElement" "HtmlMapElement" "HtmlTrackElement" "HtmlVideoElement" "HtmlEmbedElement" "HtmlIFrameElement" "HtmlObjectElement" "HtmlParamElement" "HtmlPictureElement" "HtmlSourceElement" "SvgElement" "HtmlCanvasElement" "HtmlScriptElement" "HtmlModElement" "HtmlTableCaptionElement" "HtmlTableColElement" "HtmlTableColElement" "HtmlTableElement" "HtmlTableSectionElement" "HtmlTableCellElement" "HtmlTableSectionElement" "HtmlTableCellElement" "HtmlTableSectionElement" "HtmlTableRowElement" "HtmlButtonElement" "HtmlDataListElement" "HtmlFieldSetElement" "HtmlFormElement" "HtmlInputElement" "HtmlLabelElement" "HtmlLegendElement" "HtmlMeterElement" "HtmlOptGroupElement" "HtmlOutputElement" "HtmlProgressElement" "HtmlSelectElement" "HtmlTextAreaElement" "HtmlDetailsElement" "HtmlDialogElement" "HtmlMenuElement" "HtmlSlotElement" "HtmlTemplateElement" "HtmlOptionElement" ];
+        }
+        {
+          name = "rustc_version";
+          package = "rustc_version-0.4.1";
+          kind = "build";
         }
       ];
     };
@@ -19029,6 +22176,34 @@ cargo-nix.mkWorkspace {
         {
           name = "cfg-if";
           package = "cfg-if-1.0.5";
+        }
+      ];
+    };
+    "throw_error-0.3.1" = {
+      name = "throw_error";
+      version = "0.3.1";
+      source = { sha256 = "dc0ed6038fcbc0795aca7c92963ddda636573b956679204e044492d2b13c8f64"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston";
+      description = "Utilities for wrapping, throwing, and catching errors.";
+      repository = "https://github.com/leptos-rs/leptos";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "throw_error";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
         }
       ];
     };
@@ -20586,6 +23761,69 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "typed-builder-0.23.2" = {
+      name = "typed-builder";
+      version = "0.23.2";
+      source = { sha256 = "31aa81521b70f94402501d848ccc0ecaa8f93c8eb6999eb9747e72287757ffda"; type = "crates-io"; };
+      edition = "2024";
+      authors = "IdanArye <idanarye@gmail.com>:Chris Morgan <me@chrismorgan.info>";
+      description = "Compile-time type-checked builder derive";
+      repository = "https://github.com/idanarye/rust-typed-builder";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "typed_builder";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "typed-builder-macro";
+          package = "typed-builder-macro-0.23.2";
+        }
+      ];
+    };
+    "typed-builder-macro-0.23.2" = {
+      name = "typed-builder-macro";
+      version = "0.23.2";
+      source = { sha256 = "076a02dc54dd46795c2e9c8282ed40bcfb1e22747e955de9389a1de28190fb26"; type = "crates-io"; };
+      edition = "2024";
+      authors = "IdanArye <idanarye@gmail.com>:Chris Morgan <me@chrismorgan.info>";
+      description = "Compile-time type-checked builder derive";
+      repository = "https://github.com/idanarye/rust-typed-builder";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "typed_builder_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" "extra-traits" ];
+        }
+      ];
+    };
     "typenum-1.20.1" = {
       name = "typenum";
       version = "1.20.1";
@@ -20763,6 +24001,31 @@ cargo-nix.mkWorkspace {
         }
       ];
       features = { default = [ "general-category" "emoji" ]; emoji = [ ]; general-category = [ ]; };
+      dependencies = [
+      ];
+    };
+    "unicode-segmentation-1.14.0" = {
+      name = "unicode-segmentation";
+      version = "1.14.0";
+      source = { sha256 = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"; type = "crates-io"; };
+      edition = "2018";
+      authors = "kwantam <kwantam@gmail.com>:Manish Goregaokar <manishsmail@gmail.com>";
+      description = "This crate provides Grapheme Cluster, Word and Sentence boundaries\naccording to Unicode Standard Annex #29 rules.\n";
+      homepage = "https://github.com/unicode-rs/unicode-segmentation";
+      repository = "https://github.com/unicode-rs/unicode-segmentation";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "unicode_segmentation";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { no_std = [ ]; };
       dependencies = [
       ];
     };
@@ -21065,6 +24328,7 @@ cargo-nix.mkWorkspace {
         {
           name = "uuid-rng-internal";
           rename = "uuid-rng-internal-lib";
+          package = "uuid-rng-internal-1.29.3";
           optional = true;
           target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
         }
@@ -21090,6 +24354,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "rand";
+          package = "rand-0.10.5";
           optional = true;
           target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
         }
@@ -21098,6 +24363,37 @@ cargo-nix.mkWorkspace {
           optional = true;
           features = [ "derive" ];
           target = cfg: builtins.elem "uuid_unstable" cfg.names;
+        }
+      ];
+    };
+    "uuid-rng-internal-1.29.3" = {
+      name = "uuid-rng-internal";
+      version = "1.29.3";
+      source = { sha256 = "891a3375e8b02e4d8c6f211681910001fdca919f8ab73a3484d2342741cd9c45"; type = "crates-io"; };
+      edition = "2021";
+      authors = "uuid-rs contributors";
+      description = "Private implementation details of the uuid crate.";
+      repository = "https://github.com/uuid-rs/uuid";
+      license = "Apache-2.0 OR MIT";
+      targets = [
+        {
+          name = "uuid_rng_internal";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { getrandom = [ "dep:getrandom" ]; rand = [ "dep:rand" ]; };
+      dependencies = [
+        {
+          name = "getrandom";
+          optional = true;
+        }
+        {
+          name = "rand";
+          package = "rand-0.10.5";
+          optional = true;
         }
       ];
     };
@@ -21237,6 +24533,38 @@ cargo-nix.mkWorkspace {
       ];
       features = { alloc = [ ]; detect = [ "std" ]; std = [ "alloc" ]; unstable = [ ]; };
       dependencies = [
+      ];
+    };
+    "walkdir-2.5.1" = {
+      name = "walkdir";
+      version = "2.5.1";
+      source = { sha256 = "b42e295b7452c4604982280d8586001fcad9b8b201cac67bca9771e7a7475403"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Andrew Gallant <jamslam@gmail.com>";
+      description = "Recursively walk a directory.";
+      repository = "https://github.com/BurntSushi/walkdir";
+      license = "Unlicense/MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "walkdir";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "same-file";
+          package = "same-file-1.0.6";
+        }
+        {
+          name = "winapi-util";
+          package = "winapi-util-0.1.11";
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
       ];
     };
     "want-0.3.2" = {
@@ -21551,6 +24879,123 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "wasm-streams-0.5.0" = {
+      name = "wasm-streams";
+      version = "0.5.0";
+      source = { sha256 = "9d1ec4f6517c9e11ae630e200b2b65d193279042e28edd4a2cda233e46670bbb"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Mattias Buelens <mattias@buelens.com>";
+      description = "Bridging between web streams and Rust streams using WebAssembly\n";
+      repository = "https://github.com/MattiasBuelens/wasm-streams/";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wasm_streams";
+          kind = "lib";
+          crate_types = [ "cdylib" "rlib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          features = [ "io" "sink" ];
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+        }
+        {
+          name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "AbortSignal" "QueuingStrategy" "ReadableStream" "ReadableStreamType" "ReadableWritablePair" "ReadableStreamByobReader" "ReadableStreamReaderMode" "ReadableStreamReadResult" "ReadableStreamByobRequest" "ReadableStreamDefaultReader" "ReadableByteStreamController" "ReadableStreamGetReaderOptions" "ReadableStreamDefaultController" "StreamPipeOptions" "TransformStream" "TransformStreamDefaultController" "Transformer" "UnderlyingSink" "UnderlyingSource" "WritableStream" "WritableStreamDefaultController" "WritableStreamDefaultWriter" ];
+        }
+      ];
+    };
+    "wasm_split_helpers-0.2.3" = {
+      name = "wasm_split_helpers";
+      version = "0.2.3";
+      source = { sha256 = "ab578aae2fe2916edaea06843187d50f87b0965622da0ceef648edca27b385ba"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston <greg.johnston@gmail.com>:Jeremy Maitin-Shepard <jbms@google.com>:Martin Molzer <worldsbegin@gmx.de>";
+      description = "Split a WASM module into lazily loadable chunks";
+      repository = "https://github.com/WorldSEnder/wasm-split-prototype";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wasm_split_helpers";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "async-once-cell";
+          package = "async-once-cell-0.5.4";
+        }
+        {
+          name = "wasm_split_macros";
+          package = "wasm_split_macros-0.2.2";
+        }
+      ];
+    };
+    "wasm_split_macros-0.2.2" = {
+      name = "wasm_split_macros";
+      version = "0.2.2";
+      source = { sha256 = "3e653af7ee4a9ef0fce481a9ec6f43cb78de20d0cdb4f4f5862e1dc6e407e6c8"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Greg Johnston <greg.johnston@gmail.com>:Jeremy Maitin-Shepard <jbms@google.com>:Martin Molzer <worldsbegin@gmx.de>";
+      description = "Split a WASM module into lazily loadable chunks";
+      repository = "https://github.com/WorldSEnder/wasm-split-prototype";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.84.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wasm_split_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "base16";
+          package = "base16-0.2.1";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "sha2";
+          package = "sha2-0.10.9";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" ];
+        }
+      ];
+    };
     "web-sys-0.3.107" = {
       name = "web-sys";
       version = "0.3.107";
@@ -21656,6 +25101,65 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "websocket-web-0.1.9" = {
+      name = "websocket-web";
+      version = "0.1.9";
+      source = { sha256 = "c1e9b7a70977fca188662d10d279f472363d4e94d56955d26d4e42383e2ec534"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Sebastian Urban <surban@surban.net>";
+      description = "WebSockets on the web 🕸️ — WebSocket support in a JavaScript runtime environment, usually a web browser.";
+      repository = "https://github.com/surban/websocket-web";
+      license = "Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "websocket_web";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+        }
+        {
+          name = "futures-sink";
+          package = "futures-sink-0.3.34";
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          features = [ "sink" ];
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          uses_default_features = false;
+          features = [ "sync" ];
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+        }
+        {
+          name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "BinaryType" "CloseEvent" "ReadableStream" "ReadableStreamDefaultReader" "ReadableStreamReadResult" "MessageEvent" "WebSocket" "WritableStream" "WritableStreamDefaultWriter" "Window" "WorkerGlobalScope" ];
+        }
+      ];
+    };
     "whoami-2.1.3" = {
       name = "whoami";
       version = "2.1.3";
@@ -21714,6 +25218,36 @@ cargo-nix.mkWorkspace {
           uses_default_features = false;
           features = [ "SCDynamicStore" "SCDynamicStoreCopySpecific" ];
           target = cfg: builtins.elem "apple" (cfg.values."target_vendor" or [ ]);
+        }
+      ];
+    };
+    "winapi-util-0.1.11" = {
+      name = "winapi-util";
+      version = "0.1.11";
+      source = { sha256 = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Andrew Gallant <jamslam@gmail.com>";
+      description = "A dumping ground for high level safe wrappers over windows-sys.";
+      homepage = "https://github.com/BurntSushi/winapi-util";
+      repository = "https://github.com/BurntSushi/winapi-util";
+      license = "Unlicense OR MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "winapi_util";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          features = [ "Win32_Foundation" "Win32_Storage_FileSystem" "Win32_System_Console" "Win32_System_SystemInformation" ];
+          target = cfg: builtins.elem "windows" cfg.names;
         }
       ];
     };
@@ -22486,6 +26020,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "js-sys";
+          package = "js-sys-0.3.107";
           optional = true;
         }
         {
@@ -22494,6 +26029,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "sync_wrapper";
+          package = "sync_wrapper-1.0.3";
           optional = true;
         }
         {
@@ -22507,14 +26043,17 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
           optional = true;
         }
         {
           name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
           optional = true;
         }
         {
           name = "web-sys";
+          package = "web-sys-0.3.107";
           optional = true;
           features = [ "WorkerGlobalScope" ];
         }
@@ -22621,6 +26160,29 @@ cargo-nix.mkWorkspace {
           package = "time-0.3.55";
           features = [ "formatting" ];
         }
+      ];
+    };
+    "xxhash-rust-0.8.21" = {
+      name = "xxhash-rust";
+      version = "0.8.21";
+      source = { sha256 = "40de123dbb523ebcc00d61ec01840ad192578afc378d859f3429caa38308fad5"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Douman <douman@gmx.se>";
+      description = "Implementation of xxhash";
+      repository = "https://github.com/DoumanAsh/xxhash-rust";
+      license = "BSL-1.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "xxhash_rust";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { const_xxh3 = [ ]; const_xxh32 = [ ]; const_xxh64 = [ ]; large-input-test = [ ]; std = [ ]; xxh3 = [ ]; xxh32 = [ ]; xxh64 = [ ]; };
+      dependencies = [
       ];
     };
     "yansi-1.0.1" = {

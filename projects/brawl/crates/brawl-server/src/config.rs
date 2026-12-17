@@ -97,6 +97,9 @@ pub struct Listener {
 
     /// Without it the server answers plain HTTP.
     pub tls: Option<Tls>,
+
+    /// Addresses a page may connect from besides `public_url`, as in `http://127.0.0.1:8081`.
+    pub allowed_origins: Vec<String>,
 }
 
 /// The certificate the server answers HTTPS with.
@@ -199,6 +202,7 @@ pub enum EventsService {
 #[derive(Clone, Debug)]
 pub struct Config {
     pub public_url: String,
+    pub allowed_origins: Vec<String>,
     pub forge: Forge,
 }
 

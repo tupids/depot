@@ -196,6 +196,14 @@ fn listener(tls: Tls, http2: bool) -> Listener {
     }
 }
 
+on_databases!(a_page_at_an_allowed_origin_connects);
+async fn a_page_at_an_allowed_origin_connects(brawl: Brawl) {
+    let connected =
+        tokio_tungstenite::connect_async(request(brawl.address, Some(ALLOWED), None)).await;
+
+    assert!(connected.is_ok());
+}
+
 on_databases!(only_the_panel_connects_and_only_with_small_messages);
 async fn only_the_panel_connects_and_only_with_small_messages(brawl: Brawl) {
     for origin in [None, Some("http://elsewhere.test")] {
