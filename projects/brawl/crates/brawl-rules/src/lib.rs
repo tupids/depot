@@ -78,8 +78,6 @@ pub mod function;
 pub mod graph;
 mod lower;
 pub mod plan;
-#[cfg(test)]
-mod tests;
 pub mod types;
 
 use schemars::Schema;

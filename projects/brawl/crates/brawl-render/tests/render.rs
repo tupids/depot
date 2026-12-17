@@ -85,7 +85,7 @@ const HASH_B: &str = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 
 #[test]
 fn diffs_show_rules_and_secrets() {
-    use crate::diff::{Change, FieldChange, UsageChange, diff, show_diff};
+    use brawl_render::diff::{Change, FieldChange, UsageChange, diff, show_diff};
 
     // A new build of a program is a change of the step, and of the usage of the secret it
     // reaches, to be approved again.
@@ -193,40 +193,6 @@ secret prod/r
 }
 
 #[test]
-fn shows_values_as_written() {
-    use crate::diff::written;
-
-    let cases = [
-        (json!("a ${b}"), r#""a \${b}""#),
-        (json!([1, true]), "[ 1 true ]"),
-        (reference(&["steps", "my-step", "out"]), "steps.my-step.out"),
-        (
-            json!({ "$concat": ["#", reference(&["event", "number"]), "!"] }),
-            r##""#${event.number}!""##,
-        ),
-        (
-            json!({ "$secret": { "vault": { "kind": "repo" }, "key": "app", "scope": { "issues": "read" } } }),
-            r#"secret repo/app { issues = "read"; }"#,
-        ),
-        (
-            json!({ "$secret": { "vault": { "kind": "custom", "name": "prod" }, "key": "r", "part": "env" } }),
-            "secret prod/r.env",
-        ),
-        (
-            json!({ "$eq": [reference(&["event", "state"]), "open"] }),
-            r#"eq(event.state, "open")"#,
-        ),
-        (
-            json!({ "a": { "$data": "/nix/store/x" } }),
-            r#"{ a = data("/nix/store/x"); }"#,
-        ),
-    ];
-    for (value, shown) in cases {
-        assert_eq!(written(&value), shown);
-    }
-}
-
-#[test]
 fn draws_the_graph() {
     let made = graph(&plan(job(json!({
         "a": step(json!({ "out": { "x": { "type": "string" } } })),
@@ -237,7 +203,7 @@ fn draws_the_graph() {
     }))));
 
     assert_eq!(
-        crate::draw::render(&made, &crate::draw::Mermaid),
+        brawl_render::draw::render(&made, &brawl_render::draw::Mermaid),
         r#"flowchart LR
   subgraph p0["/"]
     subgraph p0j0["j"]
@@ -253,7 +219,7 @@ fn draws_the_graph() {
 "#
     );
     assert_eq!(
-        crate::draw::render(&made, &crate::draw::Dot),
+        brawl_render::draw::render(&made, &brawl_render::draw::Dot),
         r#"digraph brawl {
   rankdir=LR;
   subgraph cluster_p0 {
@@ -274,7 +240,7 @@ fn draws_the_graph() {
     );
 
     assert_eq!(
-        crate::draw::render(&made, &crate::draw::D2),
+        brawl_render::draw::render(&made, &brawl_render::draw::D2),
         r#"direction: right
 "/": {
   "j": {
@@ -291,13 +257,16 @@ fn draws_the_graph() {
     );
 
     // A secret output is drawn as a dashed arrow named by its field.
-    let flow = crate::draw::render(&graph(&secret_flow(HASH_A, HASH_A)), &crate::draw::Mermaid);
+    let flow = brawl_render::draw::render(
+        &graph(&secret_flow(HASH_A, HASH_A)),
+        &brawl_render::draw::Mermaid,
+    );
     assert!(flow.contains(r#" -. "secretOut.file" .-> "#), "{flow}");
 }
 
 #[test]
 fn a_new_build_of_text_is_one_change() {
-    use crate::diff::diff;
+    use brawl_render::diff::diff;
 
     let text = |hash: &str| {
         json!({ "$text": {

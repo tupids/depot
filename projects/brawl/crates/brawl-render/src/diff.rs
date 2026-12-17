@@ -553,3 +553,43 @@ fn label(change: UsageChange) -> &'static str {
         UsageChange::Changed => "changed",
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shows_values_as_written() {
+        let cases = [
+            (json!("a ${b}"), r#""a \${b}""#),
+            (json!([1, true]), "[ 1 true ]"),
+            (
+                json!({ "$ref": ["steps", "my-step", "out"] }),
+                "steps.my-step.out",
+            ),
+            (
+                json!({ "$concat": ["#", json!({ "$ref": ["event", "number"] }), "!"] }),
+                r##""#${event.number}!""##,
+            ),
+            (
+                json!({ "$secret": { "vault": { "kind": "repo" }, "key": "app", "scope": { "issues": "read" } } }),
+                r#"secret repo/app { issues = "read"; }"#,
+            ),
+            (
+                json!({ "$secret": { "vault": { "kind": "custom", "name": "prod" }, "key": "r", "part": "env" } }),
+                "secret prod/r.env",
+            ),
+            (
+                json!({ "$eq": [json!({ "$ref": ["event", "state"] }), "open"] }),
+                r#"eq(event.state, "open")"#,
+            ),
+            (
+                json!({ "a": { "$data": "/nix/store/x" } }),
+                r#"{ a = data("/nix/store/x"); }"#,
+            ),
+        ];
+        for (value, shown) in cases {
+            assert_eq!(written(&value), shown);
+        }
+    }
+}

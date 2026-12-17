@@ -19,7 +19,7 @@ use sha2::{Digest, Sha256};
 
 /// A CI system whose rules are written in nix.
 #[derive(Parser)]
-#[command(version)]
+#[command(name = "brawl", version)]
 struct Cli {
     #[command(subcommand)]
     command: Command,

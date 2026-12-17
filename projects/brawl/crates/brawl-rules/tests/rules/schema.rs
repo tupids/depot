@@ -4,7 +4,7 @@ use super::*;
 
 #[test]
 fn reads_a_plan() {
-    let read = crate::read(&plan(job(
+    let read = brawl_rules::read(&plan(job(
         json!({ "a": step(json!({ "args": ["a", 1, true] })) }),
     )))
     .unwrap();
@@ -53,7 +53,7 @@ fn the_schema_names_what_exists() {
         }
     }
 
-    let schema = crate::schema().to_value();
+    let schema = brawl_rules::schema().to_value();
     let mut all = Vec::new();
     parts(&schema, &mut all);
 
@@ -117,7 +117,7 @@ fn a_problem_is_shown_where_it_was_written() {
         },
     });
 
-    let problems = crate::read(&plan).unwrap_err();
+    let problems = brawl_rules::read(&plan).unwrap_err();
 
     assert_eq!(
         problems[0].show(&plan),

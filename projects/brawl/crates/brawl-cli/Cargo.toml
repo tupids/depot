@@ -1,8 +1,12 @@
 [package]
-name = "brawl"
+name = "brawl-cli"
 version = "0.1.0"
 edition.workspace = true
 description = "A CI system whose rules are written in nix"
+
+[[bin]]
+name = "brawl"
+path = "src/main.rs"
 
 [dependencies]
 annotate-snippets = "0.12"

@@ -4,7 +4,7 @@ cargo-nix.mkWorkspace {
   inherit root;
   formatVersion = 1;
   resolver = "3";
-  members = { brawl = "brawl-0.1.0"; brawl-render = "brawl-render-0.1.0"; brawl-rules = "brawl-rules-0.1.0"; };
+  members = { brawl-cli = "brawl-cli-0.1.0"; brawl-render = "brawl-render-0.1.0"; brawl-rules = "brawl-rules-0.1.0"; brawl-server = "brawl-server-0.1.0"; brawl-server-api = "brawl-server-api-0.1.0"; brawl-server-api-types = "brawl-server-api-types-0.1.0"; brawl-server-db = "brawl-server-db-0.1.0"; brawl-server-events = "brawl-server-events-0.1.0"; brawl-server-events-db = "brawl-server-events-db-0.1.0"; brawl-server-schema = "brawl-server-schema-0.1.0"; };
   packages = {
     "ahash-0.8.17" = {
       name = "ahash";
@@ -41,6 +41,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "const-random";
+          package = "const-random-0.1.20";
           optional = true;
         }
         {
@@ -119,6 +120,38 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "aliasable-0.1.3" = {
+      name = "aliasable";
+      version = "0.1.3";
+      source = { sha256 = "250f629c0161ad8107cf89319e990051fae62832fd343083bea452d93e2205fd"; type = "crates-io"; };
+      edition = "2018";
+      authors = "avitex <avitex@wfxlabs.com>";
+      description = "Basic aliasable (non unique pointer) types";
+      homepage = "https://github.com/avitex/rust-aliasable";
+      repository = "https://github.com/avitex/rust-aliasable";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "aliasable";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { aliasable_deref_trait = [ "dep:aliasable_deref_trait" ]; alloc = [ ]; default = [ "alloc" ]; stable_deref_trait = [ "dep:stable_deref_trait" ]; traits = [ "stable_deref_trait" "aliasable_deref_trait" ]; };
+      dependencies = [
+        {
+          name = "aliasable_deref_trait";
+          optional = true;
+        }
+        {
+          name = "stable_deref_trait";
+          optional = true;
+        }
+      ];
+    };
     "allocator-api2-0.2.22" = {
       name = "allocator-api2";
       version = "0.2.22";
@@ -145,6 +178,34 @@ cargo-nix.mkWorkspace {
         {
           name = "serde";
           optional = true;
+        }
+      ];
+    };
+    "android_system_properties-0.1.7" = {
+      name = "android_system_properties";
+      version = "0.1.7";
+      source = { sha256 = "204ddd8b860c1ff4b89d3cef1d23180caa4d0c34d34c9c2b009bc441ffb94d0f"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Nicolas Silva <nical@fastmail.com>";
+      description = "Minimal Android system properties wrapper";
+      repository = "https://github.com/nical/android_system_properties";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "android_system_properties";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          target = cfg: builtins.elem "android" (cfg.values."target_os" or [ ]);
         }
       ];
     };
@@ -394,6 +455,993 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "arc-swap-1.9.5" = {
+      name = "arc-swap";
+      version = "1.9.5";
+      source = { sha256 = "84a22b5d51209f6de83d37a0b33d320acb8da88823e42a94c075140708f032a5"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Michal 'vorner' Vaner <vorner@vorner.cz>";
+      description = "Atomically swappable Arc";
+      repository = "https://github.com/vorner/arc-swap";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arc_swap";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { experimental-strategies = [ ]; experimental-thread-local = [ ]; internal-test-strategies = [ "rwlock-strategy" ]; rwlock-strategy = [ ]; serde = [ "dep:serde" ]; weak = [ ]; };
+      dependencies = [
+        {
+          name = "rustversion";
+          package = "rustversion-1.0.23";
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "rc" ];
+        }
+      ];
+    };
+    "arrayvec-0.7.9" = {
+      name = "arrayvec";
+      version = "0.7.9";
+      source = { sha256 = "47a64a0fd06e123e9e3cf3ad01432af17dcab8185e8023edcf184fe696f9675d"; type = "crates-io"; };
+      edition = "2018";
+      authors = "bluss";
+      description = "A vector with fixed capacity, backed by an array (it can be stored on the stack too). Implements fixed capacity ArrayVec and ArrayString.";
+      repository = "https://github.com/bluss/arrayvec";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.51.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrayvec";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { borsh = [ "dep:borsh" ]; default = [ "std" ]; serde = [ "dep:serde" ]; std = [ ]; zeroize = [ "dep:zeroize" ]; };
+      dependencies = [
+        {
+          name = "borsh";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zeroize";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "arrow-60.2.0" = {
+      name = "arrow";
+      version = "60.2.0";
+      source = { sha256 = "c5ae4998cf4c111d52898382fbe81f37213b1a420677f480c55925eddfd46217"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Rust implementation of Apache Arrow";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { arrow-csv = [ "dep:arrow-csv" ]; arrow-ipc = [ "dep:arrow-ipc" ]; arrow-json = [ "dep:arrow-json" ]; async = [ "arrow-array/async" ]; canonical_extension_types = [ "arrow-schema/canonical_extension_types" ]; chrono-tz = [ "arrow-array/chrono-tz" ]; csv = [ "arrow-csv" ]; default = [ "csv" "ipc" "json" ]; ffi = [ "arrow-schema/ffi" "arrow-data/ffi" "arrow-array/ffi" ]; force_validate = [ "arrow-array/force_validate" "arrow-data/force_validate" ]; ipc = [ "arrow-ipc" ]; ipc_compression = [ "ipc" "arrow-ipc/lz4" "arrow-ipc/zstd" ]; json = [ "arrow-json" ]; pool = [ "arrow-array/pool" ]; prettyprint = [ "arrow-cast/prettyprint" ]; pyarrow = [ "ffi" "dep:arrow-pyarrow" ]; pyarrow-experimental-inspect = [ "pyarrow" "arrow-pyarrow/experimental-inspect" ]; test_utils = [ "dep:rand" "dep:half" ]; };
+      dependencies = [
+        {
+          name = "arrow-arith";
+          package = "arrow-arith-60.2.0";
+        }
+        {
+          name = "arrow-array";
+          package = "arrow-array-60.2.0";
+        }
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-cast";
+          package = "arrow-cast-60.2.0";
+        }
+        {
+          name = "arrow-csv";
+          optional = true;
+        }
+        {
+          name = "arrow-data";
+          package = "arrow-data-60.2.0";
+        }
+        {
+          name = "arrow-ipc";
+          optional = true;
+        }
+        {
+          name = "arrow-json";
+          optional = true;
+        }
+        {
+          name = "arrow-ord";
+          package = "arrow-ord-60.2.0";
+        }
+        {
+          name = "arrow-pyarrow";
+          optional = true;
+        }
+        {
+          name = "arrow-row";
+          package = "arrow-row-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "arrow-select";
+          package = "arrow-select-60.2.0";
+        }
+        {
+          name = "arrow-string";
+          package = "arrow-string-60.2.0";
+        }
+        {
+          name = "half";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "std_rng" "thread_rng" ];
+        }
+      ];
+    };
+    "arrow-arith-60.2.0" = {
+      name = "arrow-arith";
+      version = "60.2.0";
+      source = { sha256 = "e5a50de298a7c0069ad475c66db65e731df547e85a9e1e7b6e7e0bf8f0c53725"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Arrow arithmetic kernels";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_arith";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "arrow-array";
+          package = "arrow-array-60.2.0";
+        }
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-data";
+          package = "arrow-data-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          uses_default_features = false;
+          features = [ "clock" ];
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+      ];
+    };
+    "arrow-array-60.2.0" = {
+      name = "arrow-array";
+      version = "60.2.0";
+      source = { sha256 = "a7a75080e8066219ed2d1e3b8fd2eb0b1a4b35d03b6fa87fb1035e93bd8dac95"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Array abstractions for Apache Arrow";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0 AND MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_array";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { async = [ "dep:futures" ]; chrono-tz = [ "dep:chrono-tz" ]; ffi = [ "arrow-schema/ffi" "arrow-data/ffi" "dep:libc" ]; force_validate = [ "arrow-data/force_validate" ]; pool = [ "arrow-buffer/pool" "arrow-data/pool" ]; };
+      dependencies = [
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-data";
+          package = "arrow-data-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          uses_default_features = false;
+          features = [ "clock" ];
+        }
+        {
+          name = "chrono-tz";
+          optional = true;
+        }
+        {
+          name = "futures";
+          optional = true;
+        }
+        {
+          name = "half";
+          package = "half-2.7.1";
+          uses_default_features = false;
+          features = [ "num-traits" ];
+        }
+        {
+          name = "hashbrown";
+          package = "hashbrown-0.17.2";
+          uses_default_features = false;
+        }
+        {
+          name = "num-complex";
+          package = "num-complex-0.4.6";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "num-integer";
+          package = "num-integer-0.1.47";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "libc";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "ahash";
+          package = "ahash-0.8.17";
+          uses_default_features = false;
+          features = [ "runtime-rng" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "ahash";
+          package = "ahash-0.8.17";
+          uses_default_features = false;
+          features = [ "compile-time-rng" ];
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+      ];
+    };
+    "arrow-buffer-60.2.0" = {
+      name = "arrow-buffer";
+      version = "60.2.0";
+      source = { sha256 = "6c6bf2edf52662586214410c6030204215453eb86b8715037e8951326e173b19"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Buffer abstractions for Apache Arrow";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_buffer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { pool = [ ]; };
+      dependencies = [
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "half";
+          package = "half-2.7.1";
+          uses_default_features = false;
+        }
+        {
+          name = "num-bigint";
+          package = "num-bigint-0.5.1";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+      ];
+    };
+    "arrow-cast-60.2.0" = {
+      name = "arrow-cast";
+      version = "60.2.0";
+      source = { sha256 = "fcad6713dda348c245cd6ef36a578b4362c143c3a9dd829aa19e89f407c3e48b"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Cast kernel and utilities for Apache Arrow";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_cast";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { comfy-table = [ "dep:comfy-table" ]; prettyprint = [ "comfy-table" ]; };
+      dependencies = [
+        {
+          name = "arrow-array";
+          package = "arrow-array-60.2.0";
+        }
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-data";
+          package = "arrow-data-60.2.0";
+        }
+        {
+          name = "arrow-ord";
+          package = "arrow-ord-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "arrow-select";
+          package = "arrow-select-60.2.0";
+        }
+        {
+          name = "atoi";
+          package = "atoi-3.1.1";
+        }
+        {
+          name = "base64";
+          package = "base64-0.23.1";
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          uses_default_features = false;
+          features = [ "clock" ];
+        }
+        {
+          name = "comfy-table";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "half";
+          package = "half-2.7.1";
+          uses_default_features = false;
+        }
+        {
+          name = "lexical-core";
+          package = "lexical-core-1.0.6";
+          uses_default_features = false;
+          features = [ "write-integers" "write-floats" "parse-integers" "parse-floats" ];
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "ryu";
+          package = "ryu-1.0.23";
+        }
+      ];
+    };
+    "arrow-cmp-60.2.0" = {
+      name = "arrow-cmp";
+      version = "60.2.0";
+      source = { sha256 = "c7e23e1092a61d7addfe57a69bf5cde7628b7b6685adea11731c19acdfd86695"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Basic comparator/ordering building blocks for Apache Arrow, shared by crates that need slot-wise comparison without pulling in the full arrow-ord kernels";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_cmp";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "arrow-array";
+          package = "arrow-array-60.2.0";
+        }
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+      ];
+    };
+    "arrow-data-60.2.0" = {
+      name = "arrow-data";
+      version = "60.2.0";
+      source = { sha256 = "d0a7becabdb9bf3fa058b55845c52e0f792bedc88fd0e28d6580c9730a902b60"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Array data abstractions for Apache Arrow";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_data";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { ffi = [ "arrow-schema/ffi" ]; force_validate = [ ]; pool = [ "arrow-buffer/pool" ]; };
+      dependencies = [
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "half";
+          package = "half-2.7.1";
+          uses_default_features = false;
+        }
+        {
+          name = "num-integer";
+          package = "num-integer-0.1.47";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+      ];
+    };
+    "arrow-ord-60.2.0" = {
+      name = "arrow-ord";
+      version = "60.2.0";
+      source = { sha256 = "a3935eb956aeb858ab67685e167e230facd7bf4b294cf003a72d85a80edac1d2"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Ordering kernels for arrow arrays";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_ord";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "arrow-array";
+          package = "arrow-array-60.2.0";
+        }
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-cmp";
+          package = "arrow-cmp-60.2.0";
+        }
+        {
+          name = "arrow-data";
+          package = "arrow-data-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "arrow-select";
+          package = "arrow-select-60.2.0";
+        }
+      ];
+    };
+    "arrow-row-60.2.0" = {
+      name = "arrow-row";
+      version = "60.2.0";
+      source = { sha256 = "79af8292302d7c3a1b64469a91afd33b34e7567365030098fdf4faa8130d43c3"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Arrow row format";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_row";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "arrow-array";
+          package = "arrow-array-60.2.0";
+        }
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-data";
+          package = "arrow-data-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "half";
+          package = "half-2.7.1";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "arrow-schema-60.2.0" = {
+      name = "arrow-schema";
+      version = "60.2.0";
+      source = { sha256 = "3e7574c4175cc731e0d26a8384bc25d455c5e220250988a772c1af843592444b"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Defines the logical types for arrow arrays";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_schema";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { bitflags = [ "dep:bitflags" ]; canonical_extension_types = [ "dep:serde_core" "dep:serde_json" ]; ffi = [ "bitflags" ]; serde = [ "dep:serde_core" "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "bitflags";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "rc" ];
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+      ];
+    };
+    "arrow-select-60.2.0" = {
+      name = "arrow-select";
+      version = "60.2.0";
+      source = { sha256 = "8d6a571e56e54b485b9f2d1dac4c3c34edcaffaa2668a23a7204108b66ef163d"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "Selection kernels for arrow arrays";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_select";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "ahash";
+          package = "ahash-0.8.17";
+          uses_default_features = false;
+        }
+        {
+          name = "arrow-array";
+          package = "arrow-array-60.2.0";
+        }
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-cmp";
+          package = "arrow-cmp-60.2.0";
+        }
+        {
+          name = "arrow-data";
+          package = "arrow-data-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+      ];
+    };
+    "arrow-string-60.2.0" = {
+      name = "arrow-string";
+      version = "60.2.0";
+      source = { sha256 = "d9eb6c979ef0582fd29189b66fa252e717ee32b41fd03158e801ac61005aefb9"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Apache Arrow <dev@arrow.apache.org>";
+      description = "String kernels for arrow arrays";
+      repository = "https://github.com/apache/arrow-rs";
+      license = "Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "arrow_string";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "arrow-array";
+          package = "arrow-array-60.2.0";
+        }
+        {
+          name = "arrow-buffer";
+          package = "arrow-buffer-60.2.0";
+        }
+        {
+          name = "arrow-data";
+          package = "arrow-data-60.2.0";
+        }
+        {
+          name = "arrow-schema";
+          package = "arrow-schema-60.2.0";
+        }
+        {
+          name = "arrow-select";
+          package = "arrow-select-60.2.0";
+        }
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "regex";
+          package = "regex-1.13.2";
+          uses_default_features = false;
+          features = [ "std" "unicode" "perf" ];
+        }
+        {
+          name = "regex-syntax";
+          package = "regex-syntax-0.8.12";
+          uses_default_features = false;
+          features = [ "unicode" ];
+        }
+      ];
+    };
+    "async-stream-0.3.6" = {
+      name = "async-stream";
+      version = "0.3.6";
+      source = { sha256 = "0b5a71a6f37880a80d1d7f19efd781e4b5de42c88f0722cc13bcb6cc2cfe8476"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Carl Lerche <me@carllerche.com>";
+      description = "Asynchronous streams using async & await notation";
+      repository = "https://github.com/tokio-rs/async-stream";
+      license = "MIT";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "async_stream";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "async-stream-impl";
+          package = "async-stream-impl-0.3.6";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+      ];
+    };
+    "async-stream-impl-0.3.6" = {
+      name = "async-stream-impl";
+      version = "0.3.6";
+      source = { sha256 = "c7c24de15d275a1ecfd47a380fb4d5ec9bfe0933f309ed5e705b775596a3574d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Carl Lerche <me@carllerche.com>";
+      description = "proc macros for async-stream crate";
+      repository = "https://github.com/tokio-rs/async-stream";
+      license = "MIT";
+      rust_version = "1.65.0";
+      targets = [
+        {
+          name = "async_stream_impl";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" "visit-mut" ];
+        }
+      ];
+    };
+    "async-trait-0.1.92" = {
+      name = "async-trait";
+      version = "0.1.92";
+      source = { sha256 = "82f6aeea286b8eb4dd3431a1be1b59d290ace00f5bfd8e2a159bc2a05e2c1667"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Type erasure for async trait methods";
+      repository = "https://github.com/dtolnay/async-trait";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "async_trait";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          uses_default_features = false;
+          features = [ "clone-impls" "full" "parsing" "printing" "proc-macro" "visit-mut" ];
+        }
+      ];
+    };
+    "atoi-2.0.0" = {
+      name = "atoi";
+      version = "2.0.0";
+      source = { sha256 = "f28d99ec8bfea296261ca1af174f24225171fea9664ba9003cbebee704810528"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Markus Klein";
+      description = "Parse integers directly from `[u8]` slices in safe code";
+      repository = "https://github.com/pacman82/atoi-rs";
+      license = "MIT";
+      rust_version = "1.57.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "atoi";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ "num-traits/std" ]; };
+      dependencies = [
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "atoi-3.1.1" = {
+      name = "atoi";
+      version = "3.1.1";
+      source = { sha256 = "d12c37257553c19e9aee6cba77814fdc9e07844abfc8b3a2c377cd920ee5a993"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Markus Klein";
+      description = "Parse integers directly from `[u8]` slices in safe code";
+      repository = "https://github.com/pacman82/atoi-rs";
+      license = "MIT";
+      rust_version = "1.86.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "atoi";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ "num-traits/std" ]; };
+      dependencies = [
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "atomic-waker-1.1.2" = {
+      name = "atomic-waker";
+      version = "1.1.2";
+      source = { sha256 = "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Stjepan Glavina <stjepang@gmail.com>:Contributors to futures-rs";
+      description = "A synchronization primitive for task wakeup";
+      repository = "https://github.com/smol-rs/atomic-waker";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.36.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "atomic_waker";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { portable-atomic = [ "dep:portable-atomic" ]; };
+      dependencies = [
+        {
+          name = "portable-atomic";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
     "autocfg-1.5.2" = {
       name = "autocfg";
       version = "1.5.2";
@@ -418,6 +1466,534 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "aws-lc-rs-1.20.0" = {
+      name = "aws-lc-rs";
+      version = "1.20.0";
+      source = { sha256 = "2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8"; type = "crates-io"; };
+      edition = "2021";
+      links = "aws_lc_rs_1_20_0_sys";
+      authors = "AWS-LibCrypto";
+      description = "aws-lc-rs is a cryptographic library using AWS-LC for its cryptographic operations. This library strives to be API-compatible with the popular Rust library named ring.";
+      homepage = "https://github.com/aws/aws-lc-rs";
+      repository = "https://github.com/aws/aws-lc-rs";
+      license = "ISC AND (Apache-2.0 OR ISC)";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "aws_lc_rs";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; asan = [ "aws-lc-sys?/asan" "aws-lc-fips-sys?/asan" ]; aws-lc-sys = [ "dep:aws-lc-sys" ]; bindgen = [ "aws-lc-sys?/bindgen" "aws-lc-fips-sys?/bindgen" ]; default = [ "aws-lc-sys" "alloc" "ring-io" "ring-sig-verify" ]; dev-tests-only = [ ]; fips = [ "dep:aws-lc-fips-sys" ]; legacy-des = [ "aws-lc-sys?/all-bindings" ]; non-fips = [ "aws-lc-sys" ]; prebuilt-nasm = [ "aws-lc-sys?/prebuilt-nasm" ]; ring-io = [ "dep:untrusted" "alloc" ]; ring-sig-verify = [ "dep:untrusted" ]; test_logging = [ ]; unstable = [ "aws-lc-sys?/unstable" ]; };
+      dependencies = [
+        {
+          name = "aws-lc-fips-sys";
+          optional = true;
+        }
+        {
+          name = "aws-lc-sys";
+          package = "aws-lc-sys-0.48.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "untrusted";
+          package = "untrusted-0.7.1";
+          optional = true;
+        }
+        {
+          name = "zeroize";
+          package = "zeroize-1.9.2";
+        }
+      ];
+    };
+    "aws-lc-sys-0.48.0" = {
+      name = "aws-lc-sys";
+      version = "0.48.0";
+      source = { sha256 = "82ec955e13eec806cd038e664fd67b891ed5df90d973b525ce6b61464f0e2563"; type = "crates-io"; };
+      edition = "2021";
+      links = "aws_lc_0_48_0";
+      authors = "AWS-LC";
+      description = "AWS-LC is a general-purpose cryptographic library maintained by the AWS Cryptography team for AWS and their customers. It іs based on code from the Google BoringSSL project and the OpenSSL project.";
+      repository = "https://github.com/aws/aws-lc-rs";
+      license = "ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0)";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "aws_lc_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-main";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "builder/main.rs";
+          edition = "2021";
+        }
+      ];
+      features = { all-bindings = [ ]; asan = [ ]; bindgen = [ "dep:bindgen" ]; default = [ "all-bindings" ]; disable-prebuilt-nasm = [ ]; fips = [ "dep:bindgen" ]; prebuilt-nasm = [ ]; ssl = [ "bindgen" "all-bindings" ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "bindgen";
+          kind = "build";
+          optional = true;
+        }
+        {
+          name = "cc";
+          package = "cc-1.14.0";
+          kind = "build";
+          features = [ "parallel" ];
+        }
+        {
+          name = "cmake";
+          package = "cmake-0.1.58";
+          kind = "build";
+        }
+        {
+          name = "dunce";
+          package = "dunce-1.0.5";
+          kind = "build";
+        }
+        {
+          name = "pkg-config";
+          package = "pkg-config-0.3.34";
+          kind = "build";
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+      ];
+    };
+    "axum-0.8.9" = {
+      name = "axum";
+      version = "0.8.9";
+      source = { sha256 = "31b698c5f9a010f6573133b09e0de5408834d0c82f8d7475a89fc1867a71cd90"; type = "crates-io"; };
+      edition = "2021";
+      description = "HTTP routing and request handling library that focuses on ergonomics and modularity";
+      homepage = "https://github.com/tokio-rs/axum";
+      repository = "https://github.com/tokio-rs/axum";
+      license = "MIT";
+      rust_version = "1.80.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "axum";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __private = [ "tokio" "http1" "dep:reqwest" ]; __private_docs = [ "axum-core/__private_docs" "tower/full" "dep:serde" "dep:tower-http" ]; default = [ "form" "http1" "json" "matched-path" "original-uri" "query" "tokio" "tower-log" "tracing" ]; form = [ "dep:form_urlencoded" "dep:serde_urlencoded" "dep:serde_path_to_error" ]; http1 = [ "dep:hyper" "hyper?/http1" "hyper-util?/http1" ]; http2 = [ "dep:hyper" "hyper?/http2" "hyper-util?/http2" ]; json = [ "dep:serde_json" "dep:serde_path_to_error" ]; macros = [ "dep:axum-macros" ]; matched-path = [ ]; multipart = [ "dep:multer" ]; original-uri = [ ]; query = [ "dep:form_urlencoded" "dep:serde_urlencoded" "dep:serde_path_to_error" ]; tokio = [ "dep:hyper-util" "dep:tokio" "tokio/net" "tokio/rt" "tower/make" "tokio/macros" ]; tower-log = [ "tower/log" ]; tracing = [ "dep:tracing" "axum-core/tracing" ]; ws = [ "dep:hyper" "tokio" "dep:tokio-tungstenite" "dep:sha1" "dep:base64" ]; };
+      dependencies = [
+        {
+          name = "axum-core";
+          package = "axum-core-0.5.6";
+        }
+        {
+          name = "axum-macros";
+          optional = true;
+        }
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+          optional = true;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "form_urlencoded";
+          package = "form_urlencoded-1.2.3";
+          optional = true;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+        }
+        {
+          name = "http-body-util";
+          package = "http-body-util-0.1.5";
+        }
+        {
+          name = "hyper";
+          package = "hyper-1.13.1";
+          optional = true;
+        }
+        {
+          name = "hyper-util";
+          package = "hyper-util-0.1.22";
+          optional = true;
+          features = [ "tokio" "server" "service" ];
+        }
+        {
+          name = "itoa";
+          package = "itoa-1.0.19";
+        }
+        {
+          name = "matchit";
+          package = "matchit-0.8.4";
+        }
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+        }
+        {
+          name = "mime";
+          package = "mime-0.3.18";
+        }
+        {
+          name = "multer";
+          optional = true;
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "reqwest";
+          optional = true;
+          uses_default_features = false;
+          features = [ "json" "stream" "multipart" ];
+        }
+        {
+          name = "serde";
+          optional = true;
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+          features = [ "raw_value" ];
+        }
+        {
+          name = "serde_path_to_error";
+          package = "serde_path_to_error-0.1.20";
+          optional = true;
+        }
+        {
+          name = "serde_urlencoded";
+          package = "serde_urlencoded-0.7.1";
+          optional = true;
+        }
+        {
+          name = "sha1";
+          package = "sha1-0.10.7";
+          optional = true;
+        }
+        {
+          name = "sync_wrapper";
+          package = "sync_wrapper-1.0.3";
+        }
+        {
+          name = "tokio";
+          rename = "tokio";
+          package = "tokio-1.54.2";
+          optional = true;
+          features = [ "time" ];
+        }
+        {
+          name = "tokio-tungstenite";
+          package = "tokio-tungstenite-0.29.0";
+          optional = true;
+        }
+        {
+          name = "tower";
+          package = "tower-0.5.3";
+          uses_default_features = false;
+          features = [ "util" ];
+        }
+        {
+          name = "tower-http";
+          optional = true;
+          features = [ "add-extension" "auth" "catch-panic" "compression-br" "compression-deflate" "compression-gzip" "cors" "decompression-br" "decompression-deflate" "decompression-gzip" "follow-redirect" "fs" "limit" "map-request-body" "map-response-body" "metrics" "normalize-path" "propagate-header" "redirect" "request-id" "sensitive-headers" "set-header" "set-status" "timeout" "trace" "util" "validate-request" ];
+        }
+        {
+          name = "tower-layer";
+          package = "tower-layer-0.3.3";
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "axum-core-0.5.6" = {
+      name = "axum-core";
+      version = "0.5.6";
+      source = { sha256 = "08c78f31d7b1291f7ee735c1c6780ccde7785daae9a9206026862dab7d8792d1"; type = "crates-io"; };
+      edition = "2021";
+      description = "Core types and traits for axum";
+      homepage = "https://github.com/tokio-rs/axum";
+      repository = "https://github.com/tokio-rs/axum";
+      license = "MIT";
+      rust_version = "1.78.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "axum_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __private_docs = [ "dep:tower-http" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+        }
+        {
+          name = "http-body-util";
+          package = "http-body-util-0.1.5";
+        }
+        {
+          name = "mime";
+          package = "mime-0.3.18";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "sync_wrapper";
+          package = "sync_wrapper-1.0.3";
+        }
+        {
+          name = "tower-http";
+          optional = true;
+          features = [ "limit" ];
+        }
+        {
+          name = "tower-layer";
+          package = "tower-layer-0.3.3";
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "axum-extra-0.12.6" = {
+      name = "axum-extra";
+      version = "0.12.6";
+      source = { sha256 = "be44683b41ccb9ab2d23a5230015c9c3c55be97a25e4428366de8873103f7970"; type = "crates-io"; };
+      edition = "2021";
+      description = "Extra utilities for axum";
+      homepage = "https://github.com/tokio-rs/axum";
+      repository = "https://github.com/tokio-rs/axum";
+      license = "MIT";
+      rust_version = "1.80.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "axum_extra";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __private_docs = [ "axum/json" "dep:serde" "dep:tower" ]; async-read-body = [ "dep:tokio-util" "tokio-util?/io" "dep:tokio" ]; attachment = [ "dep:tracing" ]; cached = [ "dep:axum" ]; cookie = [ "dep:cookie" ]; cookie-key-expansion = [ "cookie" "cookie?/key-expansion" ]; cookie-private = [ "cookie" "cookie?/private" ]; cookie-signed = [ "cookie" "cookie?/signed" ]; default = [ "tracing" ]; erased-json = [ "dep:serde_core" "dep:serde_json" "dep:typed-json" ]; error-response = [ "dep:tracing" "tracing/std" ]; file-stream = [ "dep:tokio-util" "tokio-util?/io" "dep:tokio" "tokio?/fs" "tokio?/io-util" ]; form = [ "dep:axum" "dep:form_urlencoded" "dep:serde_core" "dep:serde_html_form" "dep:serde_path_to_error" ]; handler = [ "dep:axum" ]; json-deserializer = [ "dep:serde_core" "dep:serde_json" "dep:serde_path_to_error" ]; json-lines = [ "dep:serde_core" "dep:serde_json" "dep:tokio-util" "dep:tokio-stream" "tokio-util?/io" "tokio-stream?/io-util" "dep:tokio" ]; middleware = [ "dep:axum" ]; multipart = [ "dep:multer" "dep:fastrand" ]; optional-path = [ "dep:axum" "dep:serde_core" ]; protobuf = [ "dep:prost" ]; query = [ "dep:form_urlencoded" "dep:serde_core" "dep:serde_html_form" "dep:serde_path_to_error" ]; routing = [ "axum/original-uri" "dep:rustversion" ]; scheme = [ ]; tracing = [ "axum-core/tracing" "axum/tracing" "dep:tracing" ]; typed-header = [ "dep:headers" ]; typed-routing = [ "routing" "dep:axum-macros" "dep:percent-encoding" "dep:serde_core" "dep:serde_html_form" "dep:form_urlencoded" ]; with-rejection = [ "dep:axum" ]; };
+      dependencies = [
+        {
+          name = "axum";
+          package = "axum-0.8.9";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "axum-core";
+          package = "axum-core-0.5.6";
+        }
+        {
+          name = "axum-macros";
+          optional = true;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "cookie";
+          rename = "cookie";
+          package = "cookie-0.18.4";
+          optional = true;
+          features = [ "percent-encode" ];
+        }
+        {
+          name = "fastrand";
+          optional = true;
+        }
+        {
+          name = "form_urlencoded";
+          optional = true;
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "headers";
+          optional = true;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+        }
+        {
+          name = "http-body-util";
+          package = "http-body-util-0.1.5";
+        }
+        {
+          name = "mime";
+          package = "mime-0.3.18";
+        }
+        {
+          name = "multer";
+          optional = true;
+        }
+        {
+          name = "percent-encoding";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "prost";
+          optional = true;
+        }
+        {
+          name = "rustversion";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+        }
+        {
+          name = "serde_core";
+          optional = true;
+        }
+        {
+          name = "serde_html_form";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "serde_path_to_error";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          optional = true;
+        }
+        {
+          name = "tokio-stream";
+          optional = true;
+        }
+        {
+          name = "tokio-util";
+          optional = true;
+        }
+        {
+          name = "tower";
+          optional = true;
+          uses_default_features = false;
+          features = [ "util" ];
+        }
+        {
+          name = "tower-layer";
+          package = "tower-layer-0.3.3";
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "typed-json";
+          optional = true;
+        }
+      ];
+    };
     "base64-0.22.1" = {
       name = "base64";
       version = "0.22.1";
@@ -440,6 +2016,97 @@ cargo-nix.mkWorkspace {
       ];
       features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
       dependencies = [
+      ];
+    };
+    "base64-0.23.1" = {
+      name = "base64";
+      version = "0.23.1";
+      source = { sha256 = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Marshall Pierce <marshall@mpierce.org>";
+      description = "encodes and decodes base64 as bytes or utf8";
+      repository = "https://github.com/marshallpierce/rust-base64";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "base64";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" "simd-unsafe" ]; simd-unsafe = [ ]; std = [ "alloc" ]; };
+      dependencies = [
+      ];
+    };
+    "bigdecimal-0.4.11" = {
+      name = "bigdecimal";
+      version = "0.4.11";
+      source = { sha256 = "8fa3f3d8cbf4dffcfe4991de61d012bef509a409ecbe9dd41049bfe32b4d4653"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Andrew Kubera";
+      description = "Arbitrary precision decimal numbers";
+      homepage = "https://github.com/akubera/bigdecimal-rs";
+      repository = "https://github.com/akubera/bigdecimal-rs";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "bigdecimal";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2015";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde" ]; serde-json = [ "serde/derive" "serde_json" ]; serde_json = [ "dep:serde_json" ]; std = [ "num-bigint/std" "num-integer/std" "num-traits/std" ]; string-only = [ ]; };
+      dependencies = [
+        {
+          name = "libm";
+          package = "libm-0.2.16";
+        }
+        {
+          name = "num-bigint";
+          package = "num-bigint-0.4.8";
+          uses_default_features = false;
+        }
+        {
+          name = "num-integer";
+          package = "num-integer-0.1.47";
+          uses_default_features = false;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_json";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" "arbitrary_precision" ];
+        }
+        {
+          name = "autocfg";
+          package = "autocfg-1.5.2";
+          kind = "build";
+        }
       ];
     };
     "bit-set-0.8.0" = {
@@ -553,8 +2220,36 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "serde_core";
+          package = "serde_core-1.0.230";
           optional = true;
           uses_default_features = false;
+        }
+      ];
+    };
+    "block-buffer-0.10.4" = {
+      name = "block-buffer";
+      version = "0.10.4";
+      source = { sha256 = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"; type = "crates-io"; };
+      edition = "2018";
+      authors = "RustCrypto Developers";
+      description = "Buffer type for block processing of data";
+      repository = "https://github.com/RustCrypto/utils";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "block_buffer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "generic-array";
+          package = "generic-array-0.14.7";
         }
       ];
     };
@@ -615,10 +2310,125 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
-    "brawl-0.1.0" = {
-      name = "brawl";
+    "borsh-1.9.0" = {
+      name = "borsh";
+      version = "1.9.0";
+      source = { sha256 = "8a1f4a482976d8fcdf7c3077aace5d52caadd1a736cd79dbceeb339a934c6706"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Near Inc <hello@near.org>";
+      description = "Binary Object Representation Serializer for Hashing\n";
+      homepage = "https://borsh.io";
+      repository = "https://github.com/near/borsh-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.77.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "borsh";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { ascii = [ "dep:ascii" ]; borsh-derive = [ "dep:borsh-derive" ]; bson = [ "dep:bson" ]; bytes = [ "dep:bytes" ]; de_strict_order = [ ]; default = [ "std" ]; derive = [ "borsh-derive" ]; hashbrown = [ "dep:hashbrown" ]; indexmap = [ "dep:indexmap" ]; rc = [ ]; std = [ "bytes?/std" ]; unstable__bounded = [ "borsh-derive?/bounded" ]; unstable__schema = [ "derive" "borsh-derive/schema" ]; uuid = [ "dep:uuid" ]; };
+      dependencies = [
+        {
+          name = "ascii";
+          optional = true;
+        }
+        {
+          name = "borsh-derive";
+          package = "borsh-derive-1.9.0";
+          optional = true;
+        }
+        {
+          name = "bson";
+          optional = true;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "hashbrown";
+          optional = true;
+        }
+        {
+          name = "indexmap";
+          optional = true;
+        }
+        {
+          name = "uuid";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "cfg_aliases";
+          package = "cfg_aliases-0.2.2";
+          kind = "build";
+        }
+      ];
+    };
+    "borsh-derive-1.9.0" = {
+      name = "borsh-derive";
+      version = "1.9.0";
+      source = { sha256 = "b1a69e8200f49ed7aa75b19107fae0a78aaf87356cb2383f959e4933a22f44c5"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Near Inc <hello@nearprotocol.com>";
+      description = "Binary Object Representation Serializer for Hashing\n";
+      homepage = "https://borsh.io";
+      repository = "https://github.com/near/borsh-rs";
+      license = "Apache-2.0";
+      rust_version = "1.77.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "borsh_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { bounded = [ ]; default = [ ]; force_exhaustive_checks = [ ]; schema = [ ]; };
+      dependencies = [
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+        }
+        {
+          name = "proc-macro-crate";
+          package = "proc-macro-crate-3.5.0";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "full" "fold" ];
+        }
+      ];
+    };
+    "brawl-cli-0.1.0" = {
+      name = "brawl-cli";
       version = "0.1.0";
-      source = { path = "crates/brawl"; type = "path"; };
+      source = { path = "crates/brawl-cli"; type = "path"; };
       edition = "2024";
       description = "A CI system whose rules are written in nix";
       targets = [
@@ -706,6 +2516,19 @@ cargo-nix.mkWorkspace {
           harness = true;
           bench = true;
         }
+        {
+          name = "render";
+          kind = "test";
+          crate_types = [ "bin" ];
+          src_path = "tests/render.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = false;
+          test = true;
+          doc = false;
+          harness = true;
+          bench = false;
+        }
       ];
       features = { };
       dependencies = [
@@ -745,6 +2568,19 @@ cargo-nix.mkWorkspace {
           harness = true;
           bench = true;
         }
+        {
+          name = "rules";
+          kind = "test";
+          crate_types = [ "bin" ];
+          src_path = "tests/rules/main.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = false;
+          test = true;
+          doc = false;
+          harness = true;
+          bench = false;
+        }
       ];
       features = { };
       dependencies = [
@@ -781,6 +2617,567 @@ cargo-nix.mkWorkspace {
         {
           name = "strsim";
           package = "strsim-0.11.1";
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "brawl-server-0.1.0" = {
+      name = "brawl-server";
+      version = "0.1.0";
+      source = { path = "crates/brawl-server"; type = "path"; };
+      edition = "2024";
+      description = "The server of brawl";
+      targets = [
+        {
+          name = "brawl_server";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = true;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+        {
+          name = "brawl-server";
+          kind = "bin";
+          crate_types = [ "bin" ];
+          src_path = "src/main.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = false;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+        {
+          name = "server";
+          kind = "test";
+          crate_types = [ "bin" ];
+          src_path = "tests/server/main.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = false;
+          test = true;
+          doc = false;
+          harness = true;
+          bench = false;
+        }
+      ];
+      features = { default = [ "mysql" "postgresql" "sqlite" ]; mysql = [ "sea-orm-migration/sqlx-mysql" ]; postgresql = [ "sea-orm-migration/sqlx-postgres" ]; sqlite = [ "sea-orm-migration/sqlx-sqlite" ]; };
+      dependencies = [
+        {
+          name = "anyhow";
+          package = "anyhow-1.0.105";
+        }
+        {
+          name = "axum";
+          package = "axum-0.8.9";
+          features = [ "http2" "ws" ];
+        }
+        {
+          name = "axum-extra";
+          package = "axum-extra-0.12.6";
+          features = [ "cookie" ];
+        }
+        {
+          name = "brawl-server-api";
+          package = "brawl-server-api-0.1.0";
+        }
+        {
+          name = "brawl-server-db";
+          package = "brawl-server-db-0.1.0";
+        }
+        {
+          name = "brawl-server-events";
+          package = "brawl-server-events-0.1.0";
+        }
+        {
+          name = "brawl-server-events-db";
+          package = "brawl-server-events-db-0.1.0";
+        }
+        {
+          name = "brawl-server-schema";
+          package = "brawl-server-schema-0.1.0";
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+        }
+        {
+          name = "clap";
+          package = "clap-4.6.10";
+          features = [ "derive" "env" ];
+        }
+        {
+          name = "config";
+          package = "config-0.15.27";
+          uses_default_features = false;
+          features = [ "toml" ];
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "hex";
+          package = "hex-0.4.3";
+        }
+        {
+          name = "hmac";
+          package = "hmac-0.13.0";
+        }
+        {
+          name = "oauth2";
+          package = "oauth2-5.0.0";
+        }
+        {
+          name = "octocrab";
+          package = "octocrab-0.55.5";
+        }
+        {
+          name = "rand";
+          package = "rand-0.10.5";
+        }
+        {
+          name = "remoc";
+          package = "remoc-0.20.10";
+          uses_default_features = false;
+          features = [ "rtc" ];
+        }
+        {
+          name = "sea-orm";
+          package = "sea-orm-2.0.4";
+          uses_default_features = false;
+          features = [ "macros" ];
+        }
+        {
+          name = "sea-orm-migration";
+          package = "sea-orm-migration-2.0.4";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "sha2";
+          package = "sha2-0.11.3";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "macros" "net" "rt-multi-thread" "signal" "time" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+        }
+        {
+          name = "tracing-subscriber";
+          package = "tracing-subscriber-0.3.24";
+          features = [ "env-filter" ];
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          features = [ "serde" "v7" ];
+        }
+        {
+          name = "hyper";
+          package = "hyper-1.13.1";
+          kind = "dev";
+          features = [ "client" "http2" ];
+        }
+        {
+          name = "hyper-util";
+          package = "hyper-util-0.1.22";
+          kind = "dev";
+          features = [ "tokio" ];
+        }
+        {
+          name = "tempfile";
+          package = "tempfile-3.27.0";
+          kind = "dev";
+        }
+        {
+          name = "tokio-tungstenite";
+          package = "tokio-tungstenite-0.29.0";
+          kind = "dev";
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "brawl-server-api-0.1.0" = {
+      name = "brawl-server-api";
+      version = "0.1.0";
+      source = { path = "crates/brawl-server-api"; type = "path"; };
+      edition = "2024";
+      description = "The API of brawl as a Rust trait, and the client its panel calls";
+      targets = [
+        {
+          name = "brawl_server_api";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = true;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "brawl-server-api-types";
+          package = "brawl-server-api-types-0.1.0";
+        }
+        {
+          name = "remoc";
+          package = "remoc-0.20.10";
+          uses_default_features = false;
+          features = [ "rtc" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "brawl-server-api-types-0.1.0" = {
+      name = "brawl-server-api-types";
+      version = "0.1.0";
+      source = { path = "crates/brawl-server-api-types"; type = "path"; };
+      edition = "2024";
+      description = "The values that cross between the brawl API and its panel";
+      targets = [
+        {
+          name = "brawl_server_api_types";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = true;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          features = [ "serde" ];
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "brawl-server-db-0.1.0" = {
+      name = "brawl-server-db";
+      version = "0.1.0";
+      source = { path = "crates/brawl-server-db"; type = "path"; };
+      edition = "2024";
+      description = "The primary database of the brawl server: its entities and its migrations";
+      targets = [
+        {
+          name = "brawl_server_db";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = true;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+        {
+          name = "migrations";
+          kind = "test";
+          crate_types = [ "bin" ];
+          src_path = "tests/migrations.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = false;
+          test = true;
+          doc = false;
+          harness = true;
+          bench = false;
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "brawl-server-schema";
+          package = "brawl-server-schema-0.1.0";
+          features = [ "seaorm" ];
+        }
+        {
+          name = "sea-orm";
+          package = "sea-orm-2.0.4";
+          uses_default_features = false;
+          features = [ "macros" "with-chrono" "with-uuid" ];
+        }
+        {
+          name = "sea-orm-migration";
+          package = "sea-orm-migration-2.0.4";
+          uses_default_features = false;
+        }
+        {
+          name = "sea-orm-migration";
+          package = "sea-orm-migration-2.0.4";
+          kind = "dev";
+          uses_default_features = false;
+          features = [ "sqlx-sqlite" ];
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          kind = "dev";
+          features = [ "macros" "rt-multi-thread" ];
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          kind = "dev";
+          features = [ "v7" ];
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "brawl-server-events-0.1.0" = {
+      name = "brawl-server-events";
+      version = "0.1.0";
+      source = { path = "crates/brawl-server-events"; type = "path"; };
+      edition = "2024";
+      description = "The topics and queues the copies of the brawl server reach each other through";
+      targets = [
+        {
+          name = "brawl_server_events";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = true;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "anyhow";
+          package = "anyhow-1.0.105";
+        }
+        {
+          name = "async-trait";
+          package = "async-trait-0.1.92";
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "time" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "brawl-server-events-db-0.1.0" = {
+      name = "brawl-server-events-db";
+      version = "0.1.0";
+      source = { path = "crates/brawl-server-events-db"; type = "path"; };
+      edition = "2024";
+      description = "The topics and queues of the brawl server kept in a database reached through SeaORM";
+      targets = [
+        {
+          name = "brawl_server_events_db";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = true;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+        {
+          name = "events";
+          kind = "test";
+          crate_types = [ "bin" ];
+          src_path = "tests/events.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = false;
+          test = true;
+          doc = false;
+          harness = true;
+          bench = false;
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "anyhow";
+          package = "anyhow-1.0.105";
+        }
+        {
+          name = "async-trait";
+          package = "async-trait-0.1.92";
+        }
+        {
+          name = "brawl-server-events";
+          package = "brawl-server-events-0.1.0";
+        }
+        {
+          name = "brawl-server-schema";
+          package = "brawl-server-schema-0.1.0";
+          features = [ "seaorm" ];
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "sea-orm";
+          package = "sea-orm-2.0.4";
+          uses_default_features = false;
+          features = [ "macros" ];
+        }
+        {
+          name = "sea-orm-migration";
+          package = "sea-orm-migration-2.0.4";
+          uses_default_features = false;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "rt" "sync" "time" ];
+        }
+        {
+          name = "tokio-stream";
+          package = "tokio-stream-0.1.19";
+          features = [ "sync" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+        }
+        {
+          name = "sea-orm-migration";
+          package = "sea-orm-migration-2.0.4";
+          kind = "dev";
+          uses_default_features = false;
+          features = [ "sqlx-sqlite" ];
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          kind = "dev";
+          features = [ "macros" "rt-multi-thread" ];
+        }
+      ];
+      lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
+    };
+    "brawl-server-schema-0.1.0" = {
+      name = "brawl-server-schema";
+      version = "0.1.0";
+      source = { path = "crates/brawl-server-schema"; type = "path"; };
+      edition = "2024";
+      description = "Schema versions of the stores the brawl server keeps data in";
+      targets = [
+        {
+          name = "brawl_server_schema";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+          required_features = [ ];
+          doctest = true;
+          test = true;
+          doc = true;
+          harness = true;
+          bench = true;
+        }
+      ];
+      features = { seaorm = [ "dep:sea-orm" "dep:sea-orm-migration" ]; };
+      dependencies = [
+        {
+          name = "sea-orm";
+          package = "sea-orm-2.0.4";
+          optional = true;
+          uses_default_features = false;
+          features = [ "runtime-tokio-rustls" ];
+        }
+        {
+          name = "sea-orm-migration";
+          package = "sea-orm-migration-2.0.4";
+          optional = true;
+          uses_default_features = false;
+          features = [ "runtime-tokio-rustls" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "time" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
         }
       ];
       lints = [ "--deny=unreachable_pub" "--deny=clippy::mod_module_files" ];
@@ -841,6 +3238,242 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "byteorder-1.5.1" = {
+      name = "byteorder";
+      version = "1.5.1";
+      source = { sha256 = "34fb07aac3b9f547c7af8dc897dfe73c10847b6c71130c364bdd7891d979c816"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Andrew Gallant <jamslam@gmail.com>";
+      description = "Library for reading/writing numbers in big-endian and little-endian.";
+      homepage = "https://github.com/BurntSushi/byteorder";
+      repository = "https://github.com/BurntSushi/byteorder";
+      license = "Unlicense OR MIT";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "byteorder";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; i128 = [ ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
+    "bytes-1.12.2" = {
+      name = "bytes";
+      version = "1.12.2";
+      source = { sha256 = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Carl Lerche <me@carllerche.com>:Sean McArthur <sean@seanmonstar.com>";
+      description = "Types and traits for working with bytes";
+      repository = "https://github.com/tokio-rs/bytes";
+      license = "MIT";
+      rust_version = "1.57.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "bytes";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; extra-platforms = [ "dep:extra-platforms" ]; serde = [ "dep:serde" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "portable-atomic";
+          rename = "extra-platforms";
+          optional = true;
+          uses_default_features = false;
+          features = [ "require-cas" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+      ];
+    };
+    "camino-1.2.6" = {
+      name = "camino";
+      version = "1.2.6";
+      source = { sha256 = "bbbad30e4b4c14a39e3cc8aed085a12a327257c316619c93581e017bc52be591"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Without Boats <saoirse@without.boats>:Ashley Williams <ashley666ashley@gmail.com>:Steve Klabnik <steve@steveklabnik.com>:Rain <rain@sunshowers.io>";
+      description = "UTF-8 paths";
+      repository = "https://github.com/camino-rs/camino";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.61.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "camino";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { proptest1 = [ "dep:proptest" ]; serde1 = [ "dep:serde_core" ]; };
+      dependencies = [
+        {
+          name = "proptest";
+          optional = true;
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+        }
+      ];
+    };
+    "cargo-platform-0.3.3" = {
+      name = "cargo-platform";
+      version = "0.3.3";
+      source = { sha256 = "dd0061da739915fae12ea00e16397555ed4371a6bb285431aab930f61b0aa4ba"; type = "crates-io"; };
+      edition = "2024";
+      description = "Cargo's representation of a target platform.";
+      repository = "https://github.com/rust-lang/cargo";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.91.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cargo_platform";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          target = cfg: false;
+        }
+      ];
+    };
+    "cargo_metadata-0.23.1" = {
+      name = "cargo_metadata";
+      version = "0.23.1";
+      source = { sha256 = "ef987d17b0a113becdd19d3d0022d04d7ef41f9efe4f3fb63ac44ba61df3ade9"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Oliver Schneider <git-spam-no-reply9815368754983@oli-obk.de>";
+      description = "structured access to the output of `cargo metadata`";
+      repository = "https://github.com/oli-obk/cargo_metadata";
+      license = "MIT";
+      rust_version = "1.86.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cargo_metadata";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { builder = [ "derive_builder" ]; default = [ ]; derive_builder = [ "dep:derive_builder" ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "camino";
+          package = "camino-1.2.6";
+          features = [ "serde1" ];
+        }
+        {
+          name = "cargo-platform";
+          package = "cargo-platform-0.3.3";
+        }
+        {
+          name = "derive_builder";
+          optional = true;
+        }
+        {
+          name = "semver";
+          package = "semver-1.0.28";
+          features = [ "serde" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          features = [ "unbounded_depth" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+      ];
+    };
+    "cc-1.14.0" = {
+      name = "cc";
+      version = "1.14.0";
+      source = { sha256 = "e2c83b047f9bcb5587644e37662f4d130495e397921920a78a9f7508bb9f9fc9"; type = "crates-io"; };
+      edition = "2021";
+      description = "A build-time dependency for Cargo build scripts to assist in invoking the native\nC compiler to compile native C code into a static archive to be linked into Rust\ncode.\n";
+      homepage = "https://github.com/rust-lang/cc-rs";
+      repository = "https://github.com/rust-lang/cc-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cc";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { compile-commands = [ ]; jobserver = [ ]; parallel = [ "dep:jobserver" "dep:libc" ]; };
+      dependencies = [
+        {
+          name = "find-msvc-tools";
+          package = "find-msvc-tools-0.1.18";
+        }
+        {
+          name = "jobserver";
+          package = "jobserver-0.1.36";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "shlex";
+          package = "shlex-2.0.1";
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+      ];
+    };
     "cfg-if-1.0.5" = {
       name = "cfg-if";
       version = "1.0.5";
@@ -867,6 +3500,157 @@ cargo-nix.mkWorkspace {
           name = "rustc-std-workspace-core";
           rename = "core";
           optional = true;
+        }
+      ];
+    };
+    "cfg_aliases-0.2.2" = {
+      name = "cfg_aliases";
+      version = "0.2.2";
+      source = { sha256 = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Zicklag <zicklag@katharostech.com>";
+      description = "A tiny utility to help save you a lot of effort with long winded `#[cfg()]` checks.";
+      homepage = "https://github.com/katharostech/cfg_aliases";
+      repository = "https://github.com/katharostech/cfg_aliases";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cfg_aliases";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "chacha20-0.10.2" = {
+      name = "chacha20";
+      version = "0.10.2";
+      source = { sha256 = "65c35e4b699c7e15ccbe7ee35c005e4fc0a278d22238a2857e6ce2dadeda1b06"; type = "crates-io"; };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "The ChaCha20 stream cipher (RFC 8439) implemented in pure Rust using traits\nfrom the RustCrypto `cipher` crate, with optional architecture-specific\nhardware acceleration (AVX2, SSE2). Additionally provides the ChaCha8, ChaCha12,\nXChaCha20, XChaCha12 and XChaCha8 stream ciphers, and also optional\nrand_core-compatible RNGs based on those ciphers.\n";
+      repository = "https://github.com/RustCrypto/stream-ciphers";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "chacha20";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { cipher = [ "dep:cipher" ]; default = [ "cipher" ]; legacy = [ "cipher" ]; rng = [ "dep:rand_core" ]; xchacha = [ "cipher" ]; zeroize = [ "dep:zeroize" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "cipher";
+          optional = true;
+          features = [ "stream-wrapper" ];
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.10.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zeroize";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "cpufeatures";
+          package = "cpufeatures-0.3.2";
+          target = cfg: (builtins.elem "x86_64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86" (cfg.values."target_arch" or [ ]));
+        }
+      ];
+    };
+    "chrono-0.4.46" = {
+      name = "chrono";
+      version = "0.4.46";
+      source = { sha256 = "5431821880927e54cba8ee9780c01a498b96e7ae3e8fc9916bdd85c073c1e8cb"; type = "crates-io"; };
+      edition = "2021";
+      description = "Date and time library for Rust";
+      homepage = "https://github.com/chronotope/chrono";
+      repository = "https://github.com/chronotope/chrono";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.62.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "chrono";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __internal_bench = [ ]; alloc = [ ]; arbitrary = [ "dep:arbitrary" ]; clock = [ "winapi" "iana-time-zone" "now" ]; core-error = [ ]; default = [ "clock" "std" "oldtime" "wasmbind" ]; defmt = [ "dep:defmt" "pure-rust-locales?/defmt" ]; iana-time-zone = [ "dep:iana-time-zone" ]; js-sys = [ "dep:js-sys" ]; libc = [ ]; now = [ "std" ]; oldtime = [ ]; pure-rust-locales = [ "dep:pure-rust-locales" ]; rkyv = [ "dep:rkyv" "rkyv/size_32" ]; rkyv-16 = [ "dep:rkyv" "rkyv?/size_16" ]; rkyv-32 = [ "dep:rkyv" "rkyv?/size_32" ]; rkyv-64 = [ "dep:rkyv" "rkyv?/size_64" ]; rkyv-validation = [ "rkyv?/validation" ]; serde = [ "dep:serde" ]; std = [ "alloc" ]; unstable-locales = [ "pure-rust-locales" ]; wasm-bindgen = [ "dep:wasm-bindgen" ]; wasmbind = [ "wasm-bindgen" "js-sys" ]; winapi = [ "windows-link" ]; windows-link = [ "dep:windows-link" ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "defmt";
+          optional = true;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+        }
+        {
+          name = "pure-rust-locales";
+          optional = true;
+        }
+        {
+          name = "rkyv";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          optional = true;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && !((builtins.elem "emscripten" (cfg.values."target_os" or [ ]) || builtins.elem "wasi" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          optional = true;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && !((builtins.elem "emscripten" (cfg.values."target_os" or [ ]) || builtins.elem "wasi" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "iana-time-zone";
+          package = "iana-time-zone-0.1.65";
+          optional = true;
+          features = [ "fallback" ];
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+        {
+          name = "windows-link";
+          package = "windows-link-0.2.1";
+          optional = true;
+          target = cfg: builtins.elem "windows" cfg.names;
         }
       ];
     };
@@ -1033,6 +3817,59 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "cmake-0.1.58" = {
+      name = "cmake";
+      version = "0.1.58";
+      source = { sha256 = "c0f78a02292a74a88ac736019ab962ece0bc380e3f977bf72e376c5d78ff0678"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Crichton <alex@alexcrichton.com>";
+      description = "A build dependency for running `cmake` to build a native library\n";
+      homepage = "https://github.com/rust-lang/cmake-rs";
+      repository = "https://github.com/rust-lang/cmake-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cmake";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "cc";
+          package = "cc-1.14.0";
+        }
+      ];
+    };
+    "cmov-0.5.4" = {
+      name = "cmov";
+      version = "0.5.4";
+      source = { sha256 = "0c9ea0ac24bc397ab3c98583a3c9ba74fa56b09a4449bbe172b9b1ddb016027a"; type = "crates-io"; };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "Conditional move CPU intrinsics which are guaranteed on major platforms (ARM32/ARM64, x86/x86_64,\nRISC-V) to execute in constant-time and not be rewritten as branches by the compiler. Provides\nwrappers for the CMOV family of instructions on x86/x86_64 and CSEL on AArch64, along with a\nportable \"best-effort\" pure Rust fallback implementation.\n";
+      repository = "https://github.com/RustCrypto/utils";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cmov";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "colorchoice-1.0.6" = {
       name = "colorchoice";
       version = "1.0.6";
@@ -1054,6 +3891,90 @@ cargo-nix.mkWorkspace {
       ];
       features = { };
       dependencies = [
+      ];
+    };
+    "config-0.15.27" = {
+      name = "config";
+      version = "0.15.27";
+      source = { sha256 = "38e9fbc53afcec54441422f1c596cd054655b32e70e1cbac956651b7b175a404"; type = "crates-io"; };
+      edition = "2024";
+      description = "Layered configuration system for Rust applications.";
+      repository = "https://github.com/rust-cli/config-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "config";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { async = [ "async-trait" ]; async-trait = [ "dep:async-trait" ]; convert-case = [ "convert_case" ]; convert_case = [ "dep:convert_case" ]; corn = [ "dep:corn" ]; default = [ "toml" "json" "yaml" "ini" "ron" "json5" "convert-case" "async" ]; indexmap = [ "dep:indexmap" ]; ini = [ "rust-ini" ]; json = [ "serde_json" ]; json5 = [ "dep:json5" "dep:serde-untagged" ]; preserve_order = [ "indexmap" "toml?/preserve_order" "serde_json?/preserve_order" "ron?/indexmap" ]; ron = [ "dep:ron" ]; rust-ini = [ "dep:rust-ini" ]; serde_json = [ "dep:serde_json" ]; toml = [ "dep:toml" ]; yaml = [ "yaml-rust2" ]; yaml-rust2 = [ "dep:yaml-rust2" ]; };
+      dependencies = [
+        {
+          name = "async-trait";
+          optional = true;
+        }
+        {
+          name = "convert_case";
+          optional = true;
+        }
+        {
+          name = "libcorn";
+          rename = "corn";
+          optional = true;
+        }
+        {
+          name = "indexmap";
+          optional = true;
+          features = [ "serde" ];
+        }
+        {
+          name = "json5";
+          optional = true;
+        }
+        {
+          name = "pathdiff";
+          package = "pathdiff-0.2.3";
+        }
+        {
+          name = "ron";
+          optional = true;
+        }
+        {
+          name = "rust-ini";
+          optional = true;
+        }
+        {
+          name = "serde-untagged";
+          optional = true;
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "toml";
+          package = "toml-1.2.3+spec-1.1.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "parse" "std" ];
+        }
+        {
+          name = "winnow";
+          package = "winnow-1.0.5";
+        }
+        {
+          name = "yaml-rust2";
+          optional = true;
+        }
       ];
     };
     "const-oid-0.10.3" = {
@@ -1084,6 +4005,200 @@ cargo-nix.mkWorkspace {
           optional = true;
           features = [ "derive" ];
         }
+      ];
+    };
+    "const-random-0.1.20" = {
+      name = "const-random";
+      version = "0.1.20";
+      source = { sha256 = "d38d4bb3e79c716fd0330d8da84171b0135e59e01076e99f22b75a64c56e952c"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tom Kaitchuck <Tom.Kaitchuck@gmail.com>";
+      description = "Provides compile time random number generation.";
+      repository = "https://github.com/tkaitchuck/constrandom";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "const_random";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "const-random-macro";
+          package = "const-random-macro-0.1.18";
+        }
+      ];
+    };
+    "const-random-macro-0.1.18" = {
+      name = "const-random-macro";
+      version = "0.1.18";
+      source = { sha256 = "d66bb491e9fc48cb3fed9d57df886880a751d540d645ebc86b6d9d35b8fa8457"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tom Kaitchuck <Tom.Kaitchuck@gmail.com>";
+      description = "Provides the procedural macro used by const-random";
+      repository = "https://github.com/tkaitchuck/constrandom";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      targets = [
+        {
+          name = "const_random_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+        }
+        {
+          name = "tiny-keccak";
+          package = "tiny-keccak-2.0.2";
+          features = [ "shake" ];
+        }
+      ];
+    };
+    "cookie-0.18.4" = {
+      name = "cookie";
+      version = "0.18.4";
+      source = { sha256 = "6d1051564d50bd034562c2205b1757823903e6bdf5f9cc4b0bb1d3d757889010"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Sergio Benitez <sb@sergio.bz>:Alex Crichton <alex@alexcrichton.com>";
+      description = "HTTP cookie parsing and cookie jar management. Supports signed and private\n(encrypted, authenticated) jars.\n";
+      repository = "https://github.com/SergioBenitez/cookie-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cookie";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { aes-gcm = [ "dep:aes-gcm" ]; base64 = [ "dep:base64" ]; hkdf = [ "dep:hkdf" ]; hmac = [ "dep:hmac" ]; key-expansion = [ "sha2" "hkdf" ]; percent-encode = [ "percent-encoding" ]; percent-encoding = [ "dep:percent-encoding" ]; private = [ "aes-gcm" "base64" "rand" "subtle" ]; rand = [ "dep:rand" ]; secure = [ "private" "signed" "key-expansion" ]; sha2 = [ "dep:sha2" ]; signed = [ "hmac" "sha2" "base64" "rand" "subtle" ]; subtle = [ "dep:subtle" ]; };
+      dependencies = [
+        {
+          name = "aes-gcm";
+          optional = true;
+        }
+        {
+          name = "base64";
+          optional = true;
+        }
+        {
+          name = "hkdf";
+          optional = true;
+        }
+        {
+          name = "hmac";
+          optional = true;
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+          optional = true;
+        }
+        {
+          name = "rand";
+          optional = true;
+        }
+        {
+          name = "sha2";
+          optional = true;
+        }
+        {
+          name = "subtle";
+          optional = true;
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          uses_default_features = false;
+          features = [ "std" "parsing" "formatting" "macros" ];
+        }
+        {
+          name = "version_check";
+          package = "version_check-0.9.5";
+          kind = "build";
+        }
+      ];
+    };
+    "core-foundation-0.10.1" = {
+      name = "core-foundation";
+      version = "0.10.1";
+      source = { sha256 = "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Servo Project Developers";
+      description = "Bindings to Core Foundation for macOS";
+      repository = "https://github.com/servo/core-foundation-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      targets = [
+        {
+          name = "core_foundation";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "link" ]; link = [ "core-foundation-sys/link" ]; mac_os_10_7_support = [ "core-foundation-sys/mac_os_10_7_support" ]; mac_os_10_8_features = [ "core-foundation-sys/mac_os_10_8_features" ]; with-uuid = [ "dep:uuid" ]; };
+      dependencies = [
+        {
+          name = "core-foundation-sys";
+          package = "core-foundation-sys-0.8.7";
+          uses_default_features = false;
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+        }
+        {
+          name = "uuid";
+          optional = true;
+        }
+      ];
+    };
+    "core-foundation-sys-0.8.7" = {
+      name = "core-foundation-sys";
+      version = "0.8.7";
+      source = { sha256 = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Servo Project Developers";
+      description = "Bindings to Core Foundation for macOS";
+      homepage = "https://github.com/servo/core-foundation-rs";
+      repository = "https://github.com/servo/core-foundation-rs";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "core_foundation_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "link" ]; link = [ ]; mac_os_10_7_support = [ ]; mac_os_10_8_features = [ ]; };
+      dependencies = [
       ];
     };
     "countme-3.0.1" = {
@@ -1118,6 +4233,53 @@ cargo-nix.mkWorkspace {
         {
           name = "rustc-hash";
           optional = true;
+        }
+      ];
+    };
+    "cpufeatures-0.2.17" = {
+      name = "cpufeatures";
+      version = "0.2.17";
+      source = { sha256 = "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280"; type = "crates-io"; };
+      edition = "2018";
+      authors = "RustCrypto Developers";
+      description = "Lightweight runtime CPU feature detection for aarch64, loongarch64, and x86/x86_64 targets, \nwith no_std support and support for mobile targets including Android and iOS\n";
+      repository = "https://github.com/RustCrypto/utils";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "cpufeatures";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: cfg.triple == "aarch64-linux-android";
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) && builtins.elem "linux" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) && builtins.elem "apple" (cfg.values."target_vendor" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "loongarch64" (cfg.values."target_arch" or [ ]) && builtins.elem "linux" (cfg.values."target_os" or [ ]));
         }
       ];
     };
@@ -1176,6 +4338,189 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "crc-3.4.0" = {
+      name = "crc";
+      version = "3.4.0";
+      source = { sha256 = "5eb8a2a1cd12ab0d987a5d5e825195d372001a4094a0376319d5a0ad71c1ba0d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Rui Hu <code@mrhooray.com>:Akhil Velagapudi <4@4khil.com>";
+      description = "Rust implementation of CRC with support of various standards";
+      repository = "https://github.com/mrhooray/crc-rs.git";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.83.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "crc";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "crc-catalog";
+          package = "crc-catalog-2.5.0";
+        }
+      ];
+    };
+    "crc-catalog-2.5.0" = {
+      name = "crc-catalog";
+      version = "2.5.0";
+      source = { sha256 = "217698eaf96b4a3f0bc4f3662aaa55bdf913cd54d7204591faa790070c6d0853"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Akhil Velagapudi <akhilvelagapudi@gmail.com>";
+      description = "Catalog of CRC algorithms (generated from http://reveng.sourceforge.net/crc-catalogue) expressed as simple Rust structs.";
+      repository = "https://github.com/akhilles/crc-catalog.git";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "crc_catalog";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "crossbeam-queue-0.3.14" = {
+      name = "crossbeam-queue";
+      version = "0.3.14";
+      source = { sha256 = "03e8bd762f7479489c70ed6c768ddca99d7296857de437a68dcb2a94365b3fae"; type = "crates-io"; };
+      edition = "2021";
+      description = "Concurrent queues";
+      homepage = "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-queue";
+      repository = "https://github.com/crossbeam-rs/crossbeam";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "crossbeam_queue";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; nightly = [ "crossbeam-utils/nightly" ]; std = [ "alloc" "crossbeam-utils/std" ]; };
+      dependencies = [
+        {
+          name = "crossbeam-utils";
+          package = "crossbeam-utils-0.8.23";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "crossbeam-utils-0.8.23" = {
+      name = "crossbeam-utils";
+      version = "0.8.23";
+      source = { sha256 = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"; type = "crates-io"; };
+      edition = "2021";
+      description = "Utilities for concurrent programming";
+      homepage = "https://github.com/crossbeam-rs/crossbeam/tree/master/crossbeam-utils";
+      repository = "https://github.com/crossbeam-rs/crossbeam";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "crossbeam_utils";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; loom = [ "dep:loom" ]; nightly = [ ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "loom";
+          optional = true;
+          target = cfg: builtins.elem "crossbeam_loom" cfg.names;
+        }
+      ];
+    };
+    "crunchy-0.2.4" = {
+      name = "crunchy";
+      version = "0.2.4";
+      source = { sha256 = "460fbee9c2c2f33933d720630a6a0bac33ba7053db5344fac858d4b8952d77d5"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Eira Fransham <jackefransham@gmail.com>";
+      description = "Crunchy unroller: deterministically unroll constant loops";
+      homepage = "https://github.com/eira-fransham/crunchy";
+      repository = "https://github.com/eira-fransham/crunchy";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "crunchy";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "limit_128" ]; limit_1024 = [ ]; limit_128 = [ ]; limit_2048 = [ ]; limit_256 = [ ]; limit_512 = [ ]; limit_64 = [ ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
+    "crypto-common-0.1.7" = {
+      name = "crypto-common";
+      version = "0.1.7";
+      source = { sha256 = "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a"; type = "crates-io"; };
+      edition = "2018";
+      authors = "RustCrypto Developers";
+      description = "Common cryptographic traits";
+      repository = "https://github.com/RustCrypto/traits";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "crypto_common";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { getrandom = [ "rand_core/getrandom" ]; rand_core = [ "dep:rand_core" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "generic-array";
+          package = "generic-array-0.14.7";
+          features = [ "more_lengths" ];
+        }
+        {
+          name = "rand_core";
+          optional = true;
+        }
+        {
+          name = "typenum";
+          package = "typenum-1.20.1";
+        }
+      ];
+    };
     "crypto-common-0.2.2" = {
       name = "crypto-common";
       version = "0.2.2";
@@ -1213,6 +4558,225 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "ctutils-0.4.9" = {
+      name = "ctutils";
+      version = "0.4.9";
+      source = { sha256 = "46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13"; type = "crates-io"; };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "Constant-time utility library with selection and equality testing support targeting cryptographic\napplications. Supports `const fn` where appropriate. Built on the `cmov` crate which provides\narchitecture-specific predication intrinsics. Heavily inspired by the `subtle` crate.\n";
+      repository = "https://github.com/RustCrypto/utils";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.87.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "ctutils";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ ]; subtle = [ "dep:subtle" ]; };
+      dependencies = [
+        {
+          name = "cmov";
+          package = "cmov-0.5.4";
+        }
+        {
+          name = "subtle";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "custom_debug-0.6.2" = {
+      name = "custom_debug";
+      version = "0.6.2";
+      source = { sha256 = "2da7d1ad9567b3e11e877f1d7a0fa0360f04162f94965fc4448fbed41a65298e"; type = "crates-io"; };
+      edition = "2021";
+      authors = "panicbit <panicbit.dev@gmail.com>";
+      description = "Derive Debug with a custom format per field";
+      repository = "https://github.com/panicbit/custom_debug";
+      license = "Apache-2.0 OR MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "custom_debug";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "custom_debug_derive";
+          package = "custom_debug_derive-0.6.2";
+        }
+      ];
+    };
+    "custom_debug_derive-0.6.2" = {
+      name = "custom_debug_derive";
+      version = "0.6.2";
+      source = { sha256 = "a707ceda8652f6c7624f2be725652e9524c815bf3b9d55a0b2320be2303f9c11"; type = "crates-io"; };
+      edition = "2021";
+      authors = "panicbit <panicbit.dev@gmail.com>";
+      description = "Derive Debug with a custom format per field";
+      repository = "https://github.com/panicbit/custom_debug";
+      license = "Apache-2.0 OR MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "custom_debug_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "darling";
+          package = "darling-0.20.11";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+        }
+        {
+          name = "synstructure";
+          package = "synstructure-0.13.2";
+        }
+      ];
+    };
+    "darling-0.20.11" = {
+      name = "darling";
+      version = "0.20.11";
+      source = { sha256 = "fc7f46116c46ff9ab3eb1597a45688b6715c6e628b5c133e288e709a29bcb4ee"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ted Driggs <ted.driggs@outlook.com>";
+      description = "A proc-macro library for reading attributes into structs when\nimplementing custom derives.\n";
+      repository = "https://github.com/TedDriggs/darling";
+      license = "MIT";
+      rust_version = "1.56.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "darling";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "suggestions" ]; diagnostics = [ "darling_core/diagnostics" ]; suggestions = [ "darling_core/suggestions" ]; };
+      dependencies = [
+        {
+          name = "darling_core";
+          package = "darling_core-0.20.11";
+        }
+        {
+          name = "darling_macro";
+          package = "darling_macro-0.20.11";
+        }
+      ];
+    };
+    "darling_core-0.20.11" = {
+      name = "darling_core";
+      version = "0.20.11";
+      source = { sha256 = "0d00b9596d185e565c2207a0b01f8bd1a135483d02d9b7b0a54b11da8d53412e"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ted Driggs <ted.driggs@outlook.com>";
+      description = "Helper crate for proc-macro library for reading attributes into structs when\nimplementing custom derives. Use https://crates.io/crates/darling in your code.\n";
+      repository = "https://github.com/TedDriggs/darling";
+      license = "MIT";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "darling_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { diagnostics = [ ]; strsim = [ "dep:strsim" ]; suggestions = [ "strsim" ]; };
+      dependencies = [
+        {
+          name = "fnv";
+          package = "fnv-1.0.7";
+        }
+        {
+          name = "ident_case";
+          package = "ident_case-1.0.1";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "strsim";
+          package = "strsim-0.11.1";
+          optional = true;
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" "extra-traits" ];
+        }
+      ];
+    };
+    "darling_macro-0.20.11" = {
+      name = "darling_macro";
+      version = "0.20.11";
+      source = { sha256 = "fc34b93ccb385b40dc71c6fceac4b2ad23662c7eeb248cf10d529b7e055b6ead"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ted Driggs <ted.driggs@outlook.com>";
+      description = "Internal support for a proc-macro library for reading attributes into structs when\nimplementing custom derives. Use https://crates.io/crates/darling in your code.\n";
+      repository = "https://github.com/TedDriggs/darling";
+      license = "MIT";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "darling_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "darling_core";
+          package = "darling_core-0.20.11";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+        }
+      ];
+    };
     "data-encoding-2.11.1" = {
       name = "data-encoding";
       version = "2.11.1";
@@ -1234,6 +4798,242 @@ cargo-nix.mkWorkspace {
       ];
       features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
       dependencies = [
+      ];
+    };
+    "deranged-0.5.9" = {
+      name = "deranged";
+      version = "0.5.9";
+      source = { sha256 = "9e9de72ce2ad1f90dc62fa25f0f430ef85eb4b0d8fa0be4f30373bc40a21d28e"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Jacob Pratt <jacob@jhpratt.dev>";
+      description = "Ranged integers";
+      repository = "https://github.com/jhpratt/deranged";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "deranged";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ ]; default = [ ]; macros = [ "dep:deranged-macros" ]; num = [ "dep:num-traits" ]; powerfmt = [ "dep:powerfmt" ]; quickcheck = [ "dep:quickcheck" "alloc" ]; rand = [ "rand08" "rand09" "rand010" ]; rand010 = [ "dep:rand010" ]; rand08 = [ "dep:rand08" ]; rand09 = [ "dep:rand09" ]; serde = [ "dep:serde_core" ]; };
+      dependencies = [
+        {
+          name = "deranged-macros";
+          optional = true;
+        }
+        {
+          name = "num-traits";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "powerfmt";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "quickcheck";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand010";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand08";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand09";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "derive-where-1.7.0" = {
+      name = "derive-where";
+      version = "1.7.0";
+      source = { sha256 = "2e2b94854e8576378ccda7c8de8a66ed8b4e8acbd2c50ec3418ea6c8aaf4b567"; type = "crates-io"; };
+      edition = "2021";
+      description = "Deriving with custom trait bounds";
+      repository = "https://github.com/ModProg/derive-where";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.57.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "derive_where";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { nightly = [ ]; safe = [ ]; serde = [ ]; zeroize = [ ]; zeroize-on-drop = [ "zeroize" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+          features = [ "proc-macro" ];
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          uses_default_features = false;
+          features = [ "clone-impls" "derive" "extra-traits" "full" "parsing" "printing" ];
+        }
+      ];
+    };
+    "derive_more-2.1.1" = {
+      name = "derive_more";
+      version = "2.1.1";
+      source = { sha256 = "d751e9e49156b02b44f9c1815bcb94b984cdcc4396ecc32521c739452808b134"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jelte Fennema <github-tech@jeltef.nl>";
+      description = "Adds #[derive(x)] macros for more traits";
+      repository = "https://github.com/JelteF/derive_more";
+      license = "MIT";
+      rust_version = "1.81.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "derive_more";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { add = [ "derive_more-impl/add" ]; add_assign = [ "derive_more-impl/add_assign" ]; as_ref = [ "derive_more-impl/as_ref" ]; constructor = [ "derive_more-impl/constructor" ]; debug = [ "derive_more-impl/debug" ]; default = [ "std" ]; deref = [ "derive_more-impl/deref" ]; deref_mut = [ "derive_more-impl/deref_mut" ]; display = [ "derive_more-impl/display" ]; eq = [ "derive_more-impl/eq" ]; error = [ "derive_more-impl/error" ]; from = [ "derive_more-impl/from" ]; from_str = [ "derive_more-impl/from_str" ]; full = [ "add" "add_assign" "as_ref" "constructor" "debug" "deref" "deref_mut" "display" "eq" "error" "from" "from_str" "index" "index_mut" "into" "into_iterator" "is_variant" "mul" "mul_assign" "not" "sum" "try_from" "try_into" "try_unwrap" "unwrap" ]; index = [ "derive_more-impl/index" ]; index_mut = [ "derive_more-impl/index_mut" ]; into = [ "derive_more-impl/into" ]; into_iterator = [ "derive_more-impl/into_iterator" ]; is_variant = [ "derive_more-impl/is_variant" ]; mul = [ "derive_more-impl/mul" ]; mul_assign = [ "derive_more-impl/mul_assign" ]; not = [ "derive_more-impl/not" ]; std = [ ]; sum = [ "derive_more-impl/sum" ]; testing-helpers = [ "derive_more-impl/testing-helpers" "dep:rustc_version" ]; try_from = [ "derive_more-impl/try_from" ]; try_into = [ "derive_more-impl/try_into" ]; try_unwrap = [ "derive_more-impl/try_unwrap" ]; unwrap = [ "derive_more-impl/unwrap" ]; };
+      dependencies = [
+        {
+          name = "derive_more-impl";
+          package = "derive_more-impl-2.1.1";
+        }
+        {
+          name = "rustc_version";
+          kind = "build";
+          optional = true;
+        }
+      ];
+    };
+    "derive_more-impl-2.1.1" = {
+      name = "derive_more-impl";
+      version = "2.1.1";
+      source = { sha256 = "799a97264921d8623a957f6c3b9011f3b5492f557bbb7a5a19b7fa6d06ba8dcb"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jelte Fennema <github-tech@jeltef.nl>";
+      description = "Internal implementation of `derive_more` crate";
+      repository = "https://github.com/JelteF/derive_more";
+      license = "MIT";
+      rust_version = "1.81.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "derive_more_impl";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { add = [ "syn/extra-traits" "syn/visit" ]; add_assign = [ "syn/extra-traits" "syn/visit" ]; as_ref = [ "syn/extra-traits" "syn/visit" ]; constructor = [ ]; debug = [ "syn/extra-traits" "dep:unicode-xid" ]; default = [ ]; deref = [ ]; deref_mut = [ ]; display = [ "syn/extra-traits" "dep:unicode-xid" "dep:convert_case" ]; eq = [ "syn/extra-traits" "syn/visit" ]; error = [ "syn/extra-traits" ]; from = [ "syn/extra-traits" ]; from_str = [ "syn/full" "syn/visit" "dep:convert_case" ]; full = [ "add" "add_assign" "as_ref" "constructor" "debug" "deref" "deref_mut" "display" "eq" "error" "from" "from_str" "index" "index_mut" "into" "into_iterator" "is_variant" "mul" "mul_assign" "not" "sum" "try_from" "try_into" "try_unwrap" "unwrap" ]; index = [ ]; index_mut = [ ]; into = [ "syn/extra-traits" "syn/visit-mut" ]; into_iterator = [ ]; is_variant = [ "dep:convert_case" ]; mul = [ "syn/extra-traits" "syn/visit" ]; mul_assign = [ "syn/extra-traits" "syn/visit" ]; not = [ "syn/extra-traits" ]; sum = [ ]; testing-helpers = [ "syn/full" ]; try_from = [ ]; try_into = [ "syn/extra-traits" "syn/full" "syn/visit-mut" ]; try_unwrap = [ "dep:convert_case" ]; unwrap = [ "dep:convert_case" ]; };
+      dependencies = [
+        {
+          name = "convert_case";
+          optional = true;
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+        }
+        {
+          name = "unicode-xid";
+          package = "unicode-xid-0.2.6";
+          optional = true;
+        }
+        {
+          name = "rustc_version";
+          package = "rustc_version-0.4.1";
+          kind = "build";
+        }
+      ];
+    };
+    "digest-0.10.7" = {
+      name = "digest";
+      version = "0.10.7";
+      source = { sha256 = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"; type = "crates-io"; };
+      edition = "2018";
+      authors = "RustCrypto Developers";
+      description = "Traits for cryptographic hash functions and message authentication codes";
+      repository = "https://github.com/RustCrypto/traits";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "digest";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; blobby = [ "dep:blobby" ]; block-buffer = [ "dep:block-buffer" ]; const-oid = [ "dep:const-oid" ]; core-api = [ "block-buffer" ]; default = [ "core-api" ]; dev = [ "blobby" ]; mac = [ "subtle" ]; oid = [ "const-oid" ]; rand_core = [ "crypto-common/rand_core" ]; std = [ "alloc" "crypto-common/std" ]; subtle = [ "dep:subtle" ]; };
+      dependencies = [
+        {
+          name = "blobby";
+          optional = true;
+        }
+        {
+          name = "block-buffer";
+          package = "block-buffer-0.10.4";
+          optional = true;
+        }
+        {
+          name = "const-oid";
+          optional = true;
+        }
+        {
+          name = "crypto-common";
+          package = "crypto-common-0.1.7";
+        }
+        {
+          name = "subtle";
+          package = "subtle-2.6.1";
+          optional = true;
+          uses_default_features = false;
+        }
       ];
     };
     "digest-0.11.3" = {
@@ -1279,6 +5079,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "ctutils";
+          package = "ctutils-0.4.9";
           optional = true;
         }
         {
@@ -1286,6 +5087,96 @@ cargo-nix.mkWorkspace {
           optional = true;
           uses_default_features = false;
         }
+      ];
+    };
+    "displaydoc-0.2.7" = {
+      name = "displaydoc";
+      version = "0.2.7";
+      source = { sha256 = "c6232dd377dcc64799954cbd3a9bb882e9cdc1308ccd87b1c098f1fb2eaf82a8"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jane Lusby <jlusby@yaah.dev>";
+      description = "A derive macro for implementing the display Trait via a doc comment and string interpolation\n";
+      homepage = "https://github.com/yaahc/displaydoc";
+      repository = "https://github.com/yaahc/displaydoc";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "displaydoc";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+        }
+      ];
+    };
+    "dotenvy-0.15.7" = {
+      name = "dotenvy";
+      version = "0.15.7";
+      source = { sha256 = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Noemi Lapresta <noemi.lapresta@gmail.com>:Craig Hills <chills@gmail.com>:Mike Piccolo <mfpiccolo@gmail.com>:Alice Maz <alice@alicemaz.com>:Sean Griffin <sean@seantheprogrammer.com>:Adam Sharp <adam@sharplet.me>:Arpad Borsos <arpad.borsos@googlemail.com>:Allan Zhang <al@ayz.ai>";
+      description = "A well-maintained fork of the dotenv crate";
+      homepage = "https://github.com/allan2/dotenvy";
+      repository = "https://github.com/allan2/dotenvy";
+      license = "MIT";
+      rust_version = "1.56.1";
+      readme = "README.md";
+      targets = [
+        {
+          name = "dotenvy";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { clap = [ "dep:clap" ]; cli = [ "clap" ]; };
+      dependencies = [
+        {
+          name = "clap";
+          optional = true;
+        }
+      ];
+    };
+    "dunce-1.0.5" = {
+      name = "dunce";
+      version = "1.0.5";
+      source = { sha256 = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Kornel <kornel@geekhood.net>";
+      description = "Normalize Windows paths to the most compatible format, avoiding UNC where possible";
+      homepage = "https://lib.rs/crates/dunce";
+      repository = "https://gitlab.com/kornelski/dunce";
+      license = "CC0-1.0 OR MIT-0 OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "dunce";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
       ];
     };
     "dyn-clone-1.0.20" = {
@@ -1310,6 +5201,36 @@ cargo-nix.mkWorkspace {
       ];
       features = { };
       dependencies = [
+      ];
+    };
+    "either-1.19.0" = {
+      name = "either";
+      version = "1.19.0";
+      source = { sha256 = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"; type = "crates-io"; };
+      edition = "2021";
+      description = "The enum `Either` with variants `Left` and `Right` is a general purpose sum type with two cases.\n";
+      repository = "https://github.com/rayon-rs/either";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "either";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde" ]; std = [ ]; use_std = [ "std" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" "derive" ];
+        }
       ];
     };
     "email_address-0.2.10" = {
@@ -1423,6 +5344,96 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "etcetera-0.11.0" = {
+      name = "etcetera";
+      version = "0.11.0";
+      source = { sha256 = "de48cc4d1c1d97a20fd819def54b890cadde72ed3ad0c614822a0a433361be96"; type = "crates-io"; };
+      edition = "2024";
+      description = "An unopinionated library for obtaining configuration, data, cache, & other directories";
+      homepage = "https://github.com/lunacookies/etcetera";
+      repository = "https://github.com/lunacookies/etcetera";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.87.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "etcetera";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          features = [ "Win32_Foundation" "Win32_System_Com" "Win32_UI_Shell" ];
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "event-listener-5.4.2" = {
+      name = "event-listener";
+      version = "5.4.2";
+      source = { sha256 = "5a23add41df1562121a9393cb065eab5146a1242410f23a644851e90cfd669d2"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Stjepan Glavina <stjepang@gmail.com>:John Nunley <dev@notgull.net>";
+      description = "Notify async tasks or threads";
+      repository = "https://github.com/smol-rs/event-listener";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "event_listener";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { critical-section = [ "dep:critical-section" ]; default = [ "std" ]; loom = [ "parking?/loom" "dep:loom" ]; parking = [ "dep:parking" ]; portable-atomic = [ "portable-atomic-util" "portable_atomic_crate" ]; portable-atomic-util = [ "dep:portable-atomic-util" ]; portable_atomic_crate = [ "dep:portable_atomic_crate" ]; std = [ "parking" ]; };
+      dependencies = [
+        {
+          name = "critical-section";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "portable-atomic-util";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "portable-atomic";
+          rename = "portable_atomic_crate";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "loom";
+          optional = true;
+          target = cfg: builtins.elem "loom" cfg.names;
+        }
+        {
+          name = "parking";
+          package = "parking-2.2.1";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm" (cfg.values."target_family" or [ ]));
+        }
+      ];
+    };
     "fancy-regex-0.21.0" = {
       name = "fancy-regex";
       version = "0.21.0";
@@ -1461,6 +5472,59 @@ cargo-nix.mkWorkspace {
           package = "regex-syntax-0.8.12";
           uses_default_features = false;
         }
+      ];
+    };
+    "fastrand-2.5.0" = {
+      name = "fastrand";
+      version = "2.5.0";
+      source = { sha256 = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Stjepan Glavina <stjepang@gmail.com>";
+      description = "A simple and fast random number generator";
+      repository = "https://github.com/smol-rs/fastrand";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "fastrand";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; getrandom = [ "dep:getrandom" ]; js = [ "std" "getrandom" ]; std = [ "alloc" ]; };
+      dependencies = [
+        {
+          name = "getrandom";
+          optional = true;
+          features = [ "wasm_js" ];
+          target = cfg: ((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) || builtins.elem "wasm64" (cfg.values."target_arch" or [ ])) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+      ];
+    };
+    "find-msvc-tools-0.1.18" = {
+      name = "find-msvc-tools";
+      version = "0.1.18";
+      source = { sha256 = "4bdf85a5bc8b49a7a104626cda0d7687a65acf630529b5486b88f92a0d1160c1"; type = "crates-io"; };
+      edition = "2021";
+      description = "Find windows-specific tools, read MSVC versions from the registry and from COM interfaces";
+      repository = "https://github.com/rust-lang/cc-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "find_msvc_tools";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
       ];
     };
     "fluent-uri-0.4.1" = {
@@ -1502,6 +5566,75 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "flume-0.12.0" = {
+      name = "flume";
+      version = "0.12.0";
+      source = { sha256 = "5e139bc46ca777eb5efaf62df0ab8cc5fd400866427e56c68b22e414e53bd3be"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Joshua Barretto <joshua.s.barretto@gmail.com>";
+      description = "A blazingly fast multi-producer channel";
+      repository = "https://github.com/zesterer/flume";
+      license = "Apache-2.0/MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "flume";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { async = [ "futures-sink" "futures-core" ]; default = [ "async" "select" "eventual-fairness" ]; eventual-fairness = [ "select" "fastrand" ]; fastrand = [ "dep:fastrand" ]; futures-core = [ "dep:futures-core" ]; futures-sink = [ "dep:futures-sink" ]; select = [ ]; spin = [ ]; };
+      dependencies = [
+        {
+          name = "fastrand";
+          optional = true;
+          features = [ "std" "js" ];
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures-sink";
+          package = "futures-sink-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "spin";
+          rename = "spin1";
+          package = "spin-0.9.9";
+          features = [ "mutex" ];
+        }
+      ];
+    };
+    "fnv-1.0.7" = {
+      name = "fnv";
+      version = "1.0.7";
+      source = { sha256 = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Alex Crichton <alex@alexcrichton.com>";
+      description = "Fowler–Noll–Vo hash function";
+      repository = "https://github.com/servo/rust-fnv";
+      license = "Apache-2.0 / MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "fnv";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
     "foldhash-0.2.0" = {
       name = "foldhash";
       version = "0.2.0";
@@ -1524,6 +5657,665 @@ cargo-nix.mkWorkspace {
       ];
       features = { default = [ "std" ]; nightly = [ ]; std = [ ]; };
       dependencies = [
+      ];
+    };
+    "form_urlencoded-1.2.3" = {
+      name = "form_urlencoded";
+      version = "1.2.3";
+      source = { sha256 = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The rust-url developers";
+      description = "Parser and serializer for the application/x-www-form-urlencoded syntax, as used by HTML forms.";
+      repository = "https://github.com/servo/rust-url";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.51.0";
+      targets = [
+        {
+          name = "form_urlencoded";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ "percent-encoding/alloc" ]; default = [ "std" ]; std = [ "alloc" "percent-encoding/std" ]; };
+      dependencies = [
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "futures-0.3.34" = {
+      name = "futures";
+      version = "0.3.34";
+      source = { sha256 = "9a31d2a3fbaaeb2af2368bbdd904aa8e812d3c04a1ee10d3171f52d556e5d0a3"; type = "crates-io"; };
+      edition = "2018";
+      description = "An implementation of futures and streams featuring zero allocations,\ncomposability, and iterator-like interfaces.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ "futures-core/alloc" "futures-task/alloc" "futures-sink/alloc" "futures-channel/alloc" "futures-util/alloc" ]; async-await = [ "futures-util/async-await" "futures-util/async-await-macro" ]; bilock = [ "futures-util/bilock" ]; cfg-target-has-atomic = [ ]; compat = [ "std" "futures-util/compat" ]; default = [ "std" "async-await" "executor" ]; executor = [ "std" "futures-executor/std" ]; futures-executor = [ "dep:futures-executor" ]; io-compat = [ "compat" "futures-util/io-compat" ]; spin = [ "futures-util/spin" ]; std = [ "alloc" "futures-core/std" "futures-task/std" "futures-io/std" "futures-sink/std" "futures-util/std" "futures-util/io" "futures-util/channel" ]; thread-pool = [ "executor" "futures-executor/thread-pool" ]; unstable = [ "futures-core/unstable" "futures-task/unstable" "futures-channel/unstable" "futures-io/unstable" "futures-util/unstable" ]; write-all-vectored = [ "futures-util/write-all-vectored" ]; };
+      dependencies = [
+        {
+          name = "futures-channel";
+          package = "futures-channel-0.3.34";
+          uses_default_features = false;
+          features = [ "sink" ];
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-executor";
+          package = "futures-executor-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures-io";
+          package = "futures-io-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-sink";
+          package = "futures-sink-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-task";
+          package = "futures-task-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "sink" ];
+        }
+      ];
+    };
+    "futures-channel-0.3.34" = {
+      name = "futures-channel";
+      version = "0.3.34";
+      source = { sha256 = "b1f9e3d69d39e4862ffed03ed071a76f9a13ba1d9109d355b0f0aa6b15e393c4"; type = "crates-io"; };
+      edition = "2018";
+      description = "Channels for asynchronous communication using futures-rs.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures_channel";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ "futures-core/alloc" ]; cfg-target-has-atomic = [ ]; default = [ "std" ]; futures-sink = [ "dep:futures-sink" ]; sink = [ "futures-sink" ]; std = [ "alloc" "futures-core/std" ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-sink";
+          package = "futures-sink-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "futures-core-0.3.34" = {
+      name = "futures-core";
+      version = "0.3.34";
+      source = { sha256 = "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e"; type = "crates-io"; };
+      edition = "2018";
+      description = "The core traits and types in for the `futures` library.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.36.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; cfg-target-has-atomic = [ ]; default = [ "std" ]; portable-atomic = [ "dep:portable-atomic" ]; std = [ "alloc" ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "portable-atomic";
+          optional = true;
+          uses_default_features = false;
+          features = [ "require-cas" ];
+        }
+      ];
+    };
+    "futures-executor-0.3.34" = {
+      name = "futures-executor";
+      version = "0.3.34";
+      source = { sha256 = "031b47cf1a3c6cc8bc2fc76cd437f521619387907d469316e7c0bc278f1f5432"; type = "crates-io"; };
+      edition = "2018";
+      description = "Executors for asynchronous tasks based on the futures-rs library.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures_executor";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ "futures-core/std" "futures-task/std" "futures-util/std" ]; thread-pool = [ "std" ]; };
+      dependencies = [
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-task";
+          package = "futures-task-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "futures-intrusive-0.5.0" = {
+      name = "futures-intrusive";
+      version = "0.5.0";
+      source = { sha256 = "1d930c203dd0b6ff06e0201a4a2fe9149b43c684fd4420555b26d21b1a02956f"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Matthias Einwag <matthias.einwag@live.com>";
+      description = "Futures based on intrusive data structures - for std and no-std environments.\n";
+      homepage = "https://github.com/Matthias247/futures-intrusive";
+      repository = "https://github.com/Matthias247/futures-intrusive";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "futures_intrusive";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ "futures-core/alloc" ]; default = [ "std" ]; parking_lot = [ "dep:parking_lot" ]; std = [ "alloc" "parking_lot" ]; };
+      dependencies = [
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "lock_api";
+          package = "lock_api-0.4.14";
+        }
+        {
+          name = "parking_lot";
+          package = "parking_lot-0.12.5";
+          optional = true;
+        }
+      ];
+    };
+    "futures-io-0.3.34" = {
+      name = "futures-io";
+      version = "0.3.34";
+      source = { sha256 = "53c0fa8157de1303bfffdaa1cc2a673bfffb60102f76b0ef4441659124373fed"; type = "crates-io"; };
+      edition = "2018";
+      description = "The `AsyncRead`, `AsyncWrite`, `AsyncSeek`, and `AsyncBufRead` traits for the futures-rs library.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.36.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures_io";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; unstable = [ ]; };
+      dependencies = [
+      ];
+    };
+    "futures-macro-0.3.34" = {
+      name = "futures-macro";
+      version = "0.3.34";
+      source = { sha256 = "9fb9654ba8355388abeb8dcb4fc62f511300867002afc858860463bdd9fe0c44"; type = "crates-io"; };
+      edition = "2018";
+      description = "The futures-rs procedural macro implementations.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      targets = [
+        {
+          name = "futures_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "full" ];
+        }
+      ];
+    };
+    "futures-sink-0.3.34" = {
+      name = "futures-sink";
+      version = "0.3.34";
+      source = { sha256 = "1944426bf7d03f1d14f708785e4b33efd750b36d48a157b836b3efc15ede8e1d"; type = "crates-io"; };
+      edition = "2018";
+      description = "The asynchronous `Sink` trait for the futures-rs library.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.36.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures_sink";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
+      dependencies = [
+      ];
+    };
+    "futures-task-0.3.34" = {
+      name = "futures-task";
+      version = "0.3.34";
+      source = { sha256 = "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"; type = "crates-io"; };
+      edition = "2018";
+      description = "Tools for working with tasks.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures_task";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; cfg-target-has-atomic = [ ]; default = [ "std" ]; std = [ "alloc" ]; unstable = [ ]; };
+      dependencies = [
+      ];
+    };
+    "futures-util-0.3.34" = {
+      name = "futures-util";
+      version = "0.3.34";
+      source = { sha256 = "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc"; type = "crates-io"; };
+      edition = "2018";
+      description = "Common utilities and extension traits for the futures-rs library.\n";
+      homepage = "https://rust-lang.github.io/futures-rs";
+      repository = "https://github.com/rust-lang/futures-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "futures_util";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ "futures-core/alloc" "futures-task/alloc" "slab" ]; async-await = [ ]; async-await-macro = [ "async-await" "futures-macro" ]; bilock = [ ]; cfg-target-has-atomic = [ ]; channel = [ "std" "futures-channel" ]; compat = [ "std" "futures_01" "libc" ]; default = [ "std" "async-await" "async-await-macro" ]; futures-channel = [ "dep:futures-channel" ]; futures-io = [ "dep:futures-io" ]; futures-macro = [ "dep:futures-macro" ]; futures-sink = [ "dep:futures-sink" ]; futures_01 = [ "dep:futures_01" ]; io = [ "std" "futures-io" "memchr" ]; io-compat = [ "io" "compat" "tokio-io" "libc" ]; libc = [ "dep:libc" ]; memchr = [ "dep:memchr" ]; portable-atomic = [ "futures-core/portable-atomic" "portable_atomic_crate" ]; portable-atomic-alloc = [ "portable-atomic-util/alloc" "portable-atomic" ]; portable-atomic-util = [ "dep:portable-atomic-util" ]; portable_atomic_crate = [ "dep:portable_atomic_crate" ]; sink = [ "futures-sink" ]; slab = [ "dep:slab" ]; spin = [ "dep:spin" ]; std = [ "alloc" "futures-core/std" "futures-task/std" "slab/std" ]; tokio-io = [ "dep:tokio-io" ]; unstable = [ "futures-core/unstable" "futures-task/unstable" ]; write-all-vectored = [ "io" ]; };
+      dependencies = [
+        {
+          name = "futures-channel";
+          package = "futures-channel-0.3.34";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-io";
+          package = "futures-io-0.3.34";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "futures-macro";
+          package = "futures-macro-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures-sink";
+          package = "futures-sink-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures-task";
+          package = "futures-task-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures";
+          rename = "futures_01";
+          optional = true;
+        }
+        {
+          name = "libc";
+          optional = true;
+        }
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "portable-atomic-util";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "portable-atomic";
+          rename = "portable_atomic_crate";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "slab";
+          package = "slab-0.4.12";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "spin";
+          optional = true;
+        }
+        {
+          name = "tokio-io";
+          optional = true;
+        }
+      ];
+    };
+    "generic-array-0.14.7" = {
+      name = "generic-array";
+      version = "0.14.7";
+      source = { sha256 = "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Bartłomiej Kamiński <fizyk20@gmail.com>:Aaron Trent <novacrazy@gmail.com>";
+      description = "Generic types implementing functionality of arrays";
+      repository = "https://github.com/fizyk20/generic-array.git";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "generic_array";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2015";
+        }
+      ];
+      features = { more_lengths = [ ]; serde = [ "dep:serde" ]; zeroize = [ "dep:zeroize" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "typenum";
+          package = "typenum-1.20.1";
+        }
+        {
+          name = "zeroize";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "version_check";
+          package = "version_check-0.9.5";
+          kind = "build";
+        }
+      ];
+    };
+    "getrandom-0.2.17" = {
+      name = "getrandom";
+      version = "0.2.17";
+      source = { sha256 = "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Rand Project Developers";
+      description = "A small cross-platform library for retrieving random data from system source";
+      repository = "https://github.com/rust-random/getrandom";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "getrandom";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { compiler_builtins = [ "dep:compiler_builtins" ]; core = [ "dep:core" ]; custom = [ ]; js = [ "wasm-bindgen" "js-sys" ]; js-sys = [ "dep:js-sys" ]; linux_disable_fallback = [ ]; rdrand = [ ]; rustc-dep-of-std = [ "compiler_builtins" "core" "libc/rustc-dep-of-std" "wasi/rustc-dep-of-std" ]; std = [ ]; test-in-browser = [ ]; wasm-bindgen = [ "dep:wasm-bindgen" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "compiler_builtins";
+          optional = true;
+        }
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          optional = true;
+          target = cfg: ((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) || builtins.elem "wasm64" (cfg.values."target_arch" or [ ])) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: ((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) || builtins.elem "wasm64" (cfg.values."target_arch" or [ ])) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "wasi";
+          package = "wasi-0.11.1+wasi-snapshot-preview1";
+          uses_default_features = false;
+          target = cfg: builtins.elem "wasi" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+      ];
+    };
+    "getrandom-0.3.4" = {
+      name = "getrandom";
+      version = "0.3.4";
+      source = { sha256 = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rand Project Developers";
+      description = "A small cross-platform library for retrieving random data from system source";
+      repository = "https://github.com/rust-random/getrandom";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "getrandom";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { std = [ ]; wasm_js = [ "dep:wasm-bindgen" "dep:js-sys" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: ((builtins.elem "linux" (cfg.values."target_os" or [ ]) || builtins.elem "android" (cfg.values."target_os" or [ ])) && !(((builtins.elem "linux" (cfg.values."target_os" or [ ]) && builtins.elem "" (cfg.values."target_env" or [ ])) || builtins.elem "custom" (cfg.values."getrandom_backend" or [ ]) || builtins.elem "linux_raw" (cfg.values."getrandom_backend" or [ ]) || builtins.elem "rdrand" (cfg.values."getrandom_backend" or [ ]) || builtins.elem "rndr" (cfg.values."getrandom_backend" or [ ]))));
+        }
+        {
+          name = "wasm-bindgen";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "js-sys";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])) && builtins.elem "atomics" (cfg.values."target_feature" or [ ]));
+        }
+        {
+          name = "wasip2";
+          package = "wasip2-1.0.4+wasi-0.2.12";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && builtins.elem "wasi" (cfg.values."target_os" or [ ]) && builtins.elem "p2" (cfg.values."target_env" or [ ]));
+        }
+        {
+          name = "r-efi";
+          package = "r-efi-5.3.0";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "uefi" (cfg.values."target_os" or [ ]) && builtins.elem "efi_rng" (cfg.values."getrandom_backend" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "dragonfly" (cfg.values."target_os" or [ ]) || builtins.elem "freebsd" (cfg.values."target_os" or [ ]) || builtins.elem "hurd" (cfg.values."target_os" or [ ]) || builtins.elem "illumos" (cfg.values."target_os" or [ ]) || builtins.elem "cygwin" (cfg.values."target_os" or [ ]) || (builtins.elem "horizon" (cfg.values."target_os" or [ ]) && builtins.elem "arm" (cfg.values."target_arch" or [ ])));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "haiku" (cfg.values."target_os" or [ ]) || builtins.elem "redox" (cfg.values."target_os" or [ ]) || builtins.elem "nto" (cfg.values."target_os" or [ ]) || builtins.elem "aix" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "ios" (cfg.values."target_os" or [ ]) || builtins.elem "visionos" (cfg.values."target_os" or [ ]) || builtins.elem "watchos" (cfg.values."target_os" or [ ]) || builtins.elem "tvos" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "macos" (cfg.values."target_os" or [ ]) || builtins.elem "openbsd" (cfg.values."target_os" or [ ]) || builtins.elem "vita" (cfg.values."target_os" or [ ]) || builtins.elem "emscripten" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: builtins.elem "netbsd" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: builtins.elem "solaris" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: builtins.elem "vxworks" (cfg.values."target_os" or [ ]);
+        }
       ];
     };
     "getrandom-0.4.4" = {
@@ -1561,6 +6353,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "rand_core";
+          package = "rand_core-0.10.1";
           optional = true;
         }
         {
@@ -1639,6 +6432,184 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "glob-0.3.4" = {
+      name = "glob";
+      version = "0.3.4";
+      source = { sha256 = "e4eba85ea1d0a966a983acd07deee566e67395d2d96b6fb39e62b5a833f1eb0b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rust Project Developers";
+      description = "Support for matching file paths against Unix shell style patterns.\n";
+      homepage = "https://github.com/rust-lang/glob";
+      repository = "https://github.com/rust-lang/glob";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "glob";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "h2-0.4.21" = {
+      name = "h2";
+      version = "0.4.21";
+      source = { sha256 = "b634322c4924093fe6a6e05ecbe5717cd3c6014934455f4ae8e5cf14ba3264a8"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Carl Lerche <me@carllerche.com>:Sean McArthur <sean@seanmonstar.com>";
+      description = "An HTTP/2 client and server";
+      repository = "https://github.com/hyperium/h2";
+      license = "MIT";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "h2";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { stream = [ ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "atomic-waker";
+          package = "atomic-waker-1.1.2";
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "fnv";
+          package = "fnv-1.0.7";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-sink";
+          package = "futures-sink-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "indexmap";
+          package = "indexmap-2.15.0";
+          features = [ "std" ];
+        }
+        {
+          name = "slab";
+          package = "slab-0.4.12";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "io-util" ];
+        }
+        {
+          name = "tokio-util";
+          package = "tokio-util-0.7.20";
+          features = [ "codec" "io" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+      ];
+    };
+    "half-2.7.1" = {
+      name = "half";
+      version = "2.7.1";
+      source = { sha256 = "6ea2d84b969582b4b1864a92dc5d27cd2b77b622a8d79306834f1be5ba20d84b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Kathryn Long <squeeself@gmail.com>";
+      description = "Half-precision floating point f16 and bf16 types for Rust implementing the IEEE 754-2008 standard binary16 and bfloat16 types.";
+      repository = "https://github.com/VoidStarKat/half-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.81.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "half";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; arbitrary = [ "dep:arbitrary" ]; bytemuck = [ "dep:bytemuck" ]; default = [ "std" ]; nightly = [ ]; num-traits = [ "dep:num-traits" ]; rand_distr = [ "dep:rand" "dep:rand_distr" ]; rkyv = [ "dep:rkyv" ]; serde = [ "dep:serde" ]; std = [ "alloc" ]; use-intrinsics = [ ]; zerocopy = [ ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "bytemuck";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          optional = true;
+          uses_default_features = false;
+          features = [ "libm" ];
+        }
+        {
+          name = "rand";
+          optional = true;
+          uses_default_features = false;
+          features = [ "thread_rng" ];
+        }
+        {
+          name = "rand_distr";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rkyv";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "zerocopy";
+          package = "zerocopy-0.8.66";
+          uses_default_features = false;
+          features = [ "derive" "simd" ];
+        }
+        {
+          name = "crunchy";
+          package = "crunchy-0.2.4";
+          target = cfg: builtins.elem "spirv" (cfg.values."target_arch" or [ ]);
+        }
+      ];
+    };
     "hashbrown-0.14.5" = {
       name = "hashbrown";
       version = "0.14.5";
@@ -1705,6 +6676,74 @@ cargo-nix.mkWorkspace {
           name = "serde";
           optional = true;
           uses_default_features = false;
+        }
+      ];
+    };
+    "hashbrown-0.16.1" = {
+      name = "hashbrown";
+      version = "0.16.1";
+      source = { sha256 = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Amanieu d'Antras <amanieu@gmail.com>";
+      description = "A Rust port of Google's SwissTable hash map";
+      repository = "https://github.com/rust-lang/hashbrown";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hashbrown";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "dep:alloc" ]; allocator-api2 = [ "dep:allocator-api2" ]; core = [ "dep:core" ]; default = [ "default-hasher" "inline-more" "allocator-api2" "equivalent" "raw-entry" ]; default-hasher = [ "dep:foldhash" ]; equivalent = [ "dep:equivalent" ]; inline-more = [ ]; nightly = [ "foldhash?/nightly" "bumpalo/allocator_api" ]; raw-entry = [ ]; rayon = [ "dep:rayon" ]; rustc-dep-of-std = [ "nightly" "core" "alloc" "rustc-internal-api" ]; rustc-internal-api = [ ]; serde = [ "dep:serde_core" "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "rustc-std-workspace-alloc";
+          rename = "alloc";
+          optional = true;
+        }
+        {
+          name = "allocator-api2";
+          package = "allocator-api2-0.2.22";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+        {
+          name = "equivalent";
+          package = "equivalent-1.0.3";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "foldhash";
+          package = "foldhash-0.2.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rayon";
+          optional = true;
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: false;
         }
       ];
     };
@@ -1775,6 +6814,68 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "hashlink-0.11.1" = {
+      name = "hashlink";
+      version = "0.11.1";
+      source = { sha256 = "824e001ac4f3012dd16a264bec811403a67ca9deb6c102fc5049b32c4574b35f"; type = "crates-io"; };
+      edition = "2021";
+      description = "HashMap-like containers that hold their key-value pairs in a user controllable order";
+      repository = "https://github.com/djc/hashlink";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hashlink";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { serde = [ "dep:serde" ]; serde_impl = [ "serde" ]; };
+      dependencies = [
+        {
+          name = "hashbrown";
+          package = "hashbrown-0.16.1";
+          uses_default_features = false;
+          features = [ "default-hasher" ];
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "heck-0.4.1" = {
+      name = "heck";
+      version = "0.4.1";
+      source = { sha256 = "95505c38b4572b2d910cecb0281560f54b440a19336cbbcb27bf6ce6adc6f5a8"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Without Boats <woboats@gmail.com>";
+      description = "heck is a case conversion library.";
+      homepage = "https://github.com/withoutboats/heck";
+      repository = "https://github.com/withoutboats/heck";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "heck";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ ]; unicode = [ "unicode-segmentation" ]; unicode-segmentation = [ "dep:unicode-segmentation" ]; };
+      dependencies = [
+        {
+          name = "unicode-segmentation";
+          optional = true;
+        }
+      ];
+    };
     "heck-0.5.0" = {
       name = "heck";
       version = "0.5.0";
@@ -1788,6 +6889,324 @@ cargo-nix.mkWorkspace {
       targets = [
         {
           name = "heck";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "hex-0.4.3" = {
+      name = "hex";
+      version = "0.4.3";
+      source = { sha256 = "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70"; type = "crates-io"; };
+      edition = "2018";
+      authors = "KokaKiwi <kokakiwi@kokakiwi.net>";
+      description = "Encoding and decoding data into/from hexadecimal representation.";
+      repository = "https://github.com/KokaKiwi/rust-hex";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hex";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; serde = [ "dep:serde" ]; std = [ "alloc" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "hkdf-0.13.0" = {
+      name = "hkdf";
+      version = "0.13.0";
+      source = { sha256 = "4aaa26c720c68b866f2c96ef5c1264b3e6f473fe5d4ce61cd44bbe913e553018"; type = "crates-io"; };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "HMAC-based Extract-and-Expand Key Derivation Function (HKDF)";
+      homepage = "https://github.com/RustCrypto/KDFs/";
+      repository = "https://github.com/RustCrypto/KDFs/";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hkdf";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { kdf = [ "dep:kdf" ]; };
+      dependencies = [
+        {
+          name = "hmac";
+          package = "hmac-0.13.0";
+        }
+        {
+          name = "kdf";
+          optional = true;
+        }
+      ];
+    };
+    "hmac-0.12.1" = {
+      name = "hmac";
+      version = "0.12.1";
+      source = { sha256 = "6c49c37c09c17a53d937dfbb742eb3a961d65a994e6bcdcf37e7399d0cc8ab5e"; type = "crates-io"; };
+      edition = "2018";
+      authors = "RustCrypto Developers";
+      description = "Generic implementation of Hash-based Message Authentication Code (HMAC)";
+      repository = "https://github.com/RustCrypto/MACs";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hmac";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { reset = [ ]; std = [ "digest/std" ]; };
+      dependencies = [
+        {
+          name = "digest";
+          package = "digest-0.10.7";
+          features = [ "mac" ];
+        }
+      ];
+    };
+    "hmac-0.13.0" = {
+      name = "hmac";
+      version = "0.13.0";
+      source = { sha256 = "6303bc9732ae41b04cb554b844a762b4115a61bfaa81e3e83050991eeb56863f"; type = "crates-io"; };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "Generic implementation of Hash-based Message Authentication Code (HMAC)";
+      repository = "https://github.com/RustCrypto/MACs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hmac";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { zeroize = [ "digest/zeroize" ]; };
+      dependencies = [
+        {
+          name = "digest";
+          package = "digest-0.11.3";
+          features = [ "mac" ];
+        }
+      ];
+    };
+    "http-1.6.0" = {
+      name = "http";
+      version = "1.6.0";
+      source = { sha256 = "a07dc2d082802d1782faa5b3c8ac252f3a4fc89f51e76c3f37dc2d1a5b857c05"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Crichton <alex@alexcrichton.com>:Carl Lerche <me@carllerche.com>:Sean McArthur <sean@seanmonstar.com>";
+      description = "A set of types for representing HTTP requests and responses.\n";
+      repository = "https://github.com/hyperium/http";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.57.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "http";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "itoa";
+          package = "itoa-1.0.19";
+        }
+      ];
+    };
+    "http-body-1.1.0" = {
+      name = "http-body";
+      version = "1.1.0";
+      source = { sha256 = "ca2a8f2913ee65f60facd6a5905613afaa448497a0230cc41ce022d93290bc2c"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Carl Lerche <me@carllerche.com>:Lucio Franco <luciofranco14@gmail.com>:Sean McArthur <sean@seanmonstar.com>";
+      description = "Trait representing an asynchronous, streaming, HTTP request or response body.\n";
+      repository = "https://github.com/hyperium/http-body";
+      license = "MIT";
+      rust_version = "1.61.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "http_body";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+      ];
+    };
+    "http-body-util-0.1.5" = {
+      name = "http-body-util";
+      version = "0.1.5";
+      source = { sha256 = "23169fe34a5fbcdd3f3862e78fb9b6fccd5f02a6dc6f732547005d45631ce71c"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Carl Lerche <me@carllerche.com>:Lucio Franco <luciofranco14@gmail.com>:Sean McArthur <sean@seanmonstar.com>";
+      description = "Combinators and adapters for HTTP request or response bodies.\n";
+      repository = "https://github.com/hyperium/http-body";
+      license = "MIT";
+      rust_version = "1.61.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "http_body_util";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { channel = [ "dep:tokio" ]; default = [ ]; full = [ "channel" ]; };
+      dependencies = [
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "tokio";
+          optional = true;
+          features = [ "sync" ];
+        }
+      ];
+    };
+    "http-serde-2.1.1" = {
+      name = "http-serde";
+      version = "2.1.1";
+      source = { sha256 = "0f056c8559e3757392c8d091e796416e4649d8e49e88b8d76df6c002f05027fd"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Kornel <kornel@geekhood.net>";
+      description = "Serde support for the http crate. (De)serialize HeaderMap, Uri, Method, StatusCode";
+      homepage = "https://lib.rs/crates/http-serde";
+      repository = "https://gitlab.com/kornelski/http-serde";
+      license = "Apache-2.0 OR MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "http_serde";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+        }
+      ];
+    };
+    "httparse-1.10.1" = {
+      name = "httparse";
+      version = "1.10.1";
+      source = { sha256 = "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Sean McArthur <sean@seanmonstar.com>";
+      description = "A tiny, safe, speedy, zero-copy HTTP/1.x parser.";
+      repository = "https://github.com/seanmonstar/httparse";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "httparse";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
+    "httpdate-1.0.4" = {
+      name = "httpdate";
+      version = "1.0.4";
+      source = { sha256 = "62d75c6c4b2ce8385bdbe2bd2355b3df6a50f75d42b18d460d05c6e094c025b3"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Pyfisch <pyfisch@posteo.org>";
+      description = "HTTP date parsing and formatting";
+      repository = "https://github.com/pyfisch/httpdate";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "httpdate";
           kind = "lib";
           crate_types = [ "lib" ];
           src_path = "src/lib.rs";
@@ -1861,6 +7280,1045 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "hyper-1.13.1" = {
+      name = "hyper";
+      version = "1.13.1";
+      source = { sha256 = "0b4103e2402359816f712c8d94e2258d6a1af36030e67bdec27448b22526eb0c"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Sean McArthur <sean@seanmonstar.com>";
+      description = "A protective and efficient HTTP library for all.";
+      homepage = "https://hyper.rs";
+      repository = "https://github.com/hyperium/hyper";
+      license = "MIT";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hyper";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __deny_warnings = [ ]; capi = [ ]; client = [ "dep:want" "dep:pin-project-lite" "dep:smallvec" ]; default = [ ]; ffi = [ "dep:http-body-util" "dep:futures-util" ]; full = [ "client" "http1" "http2" "server" ]; http1 = [ "dep:atomic-waker" "dep:futures-core" "dep:httparse" "dep:itoa" ]; http2 = [ "dep:atomic-waker" "dep:futures-channel" "dep:futures-core" "dep:h2" ]; nightly = [ ]; server = [ "dep:httpdate" "dep:pin-project-lite" "dep:smallvec" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "atomic-waker";
+          package = "atomic-waker-1.1.2";
+          optional = true;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-channel";
+          package = "futures-channel-0.3.34";
+          optional = true;
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          optional = true;
+        }
+        {
+          name = "futures-util";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "h2";
+          package = "h2-0.4.21";
+          optional = true;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+        }
+        {
+          name = "http-body-util";
+          optional = true;
+        }
+        {
+          name = "httparse";
+          package = "httparse-1.10.1";
+          optional = true;
+        }
+        {
+          name = "httpdate";
+          package = "httpdate-1.0.4";
+          optional = true;
+        }
+        {
+          name = "itoa";
+          package = "itoa-1.0.19";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+          optional = true;
+        }
+        {
+          name = "smallvec";
+          package = "smallvec-1.16.6";
+          optional = true;
+          features = [ "const_generics" "const_new" ];
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "sync" ];
+        }
+        {
+          name = "tracing";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "want";
+          package = "want-0.3.2";
+          optional = true;
+        }
+      ];
+    };
+    "hyper-rustls-0.27.11" = {
+      name = "hyper-rustls";
+      version = "0.27.11";
+      source = { sha256 = "9c0534eaceb2efbacd90cfc1e9263d6b58a94340cafa4f0c3f093181ff5826a1"; type = "crates-io"; };
+      edition = "2021";
+      description = "Rustls+hyper integration for pure rust HTTPS";
+      repository = "https://github.com/rustls/hyper-rustls";
+      license = "Apache-2.0 OR ISC OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hyper_rustls";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { aws-lc-rs = [ "rustls/aws_lc_rs" ]; default = [ "native-tokio" "http1" "tls12" "logging" "aws-lc-rs" ]; fips = [ "aws-lc-rs" "rustls/fips" ]; http1 = [ "hyper-util/http1" ]; http2 = [ "hyper-util/http2" ]; log = [ "dep:log" ]; logging = [ "log" "tokio-rustls/logging" "rustls/logging" ]; native-tokio = [ "rustls-native-certs" ]; ring = [ "rustls/ring" ]; rustls-native-certs = [ "dep:rustls-native-certs" ]; rustls-platform-verifier = [ "dep:rustls-platform-verifier" ]; tls12 = [ "tokio-rustls/tls12" "rustls/tls12" ]; webpki-roots = [ "dep:webpki-roots" ]; webpki-tokio = [ "webpki-roots" ]; };
+      dependencies = [
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "hyper";
+          package = "hyper-1.13.1";
+          uses_default_features = false;
+        }
+        {
+          name = "hyper-util";
+          package = "hyper-util-0.1.22";
+          uses_default_features = false;
+          features = [ "client-legacy" "tokio" ];
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          optional = true;
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          uses_default_features = false;
+        }
+        {
+          name = "rustls-native-certs";
+          package = "rustls-native-certs-0.8.5";
+          optional = true;
+        }
+        {
+          name = "rustls-platform-verifier";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+        }
+        {
+          name = "tokio-rustls";
+          package = "tokio-rustls-0.26.6";
+          uses_default_features = false;
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+        }
+        {
+          name = "webpki-roots";
+          package = "webpki-roots-1.0.12";
+          optional = true;
+        }
+      ];
+    };
+    "hyper-timeout-0.5.2" = {
+      name = "hyper-timeout";
+      version = "0.5.2";
+      source = { sha256 = "2b90d566bffbce6a75bd8b09a05aa8c2cb1fabb6cb348f8840c9e4c90a0d83b0"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Herman J. Radtke III <herman@hermanradtke.com>";
+      description = "A connect, read and write timeout aware connector to be used with hyper Client.";
+      homepage = "https://github.com/hjr3/hyper-timeout";
+      repository = "https://github.com/hjr3/hyper-timeout";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hyper_timeout";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "hyper";
+          package = "hyper-1.13.1";
+        }
+        {
+          name = "hyper-util";
+          package = "hyper-util-0.1.22";
+          features = [ "client-legacy" "http1" ];
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+        }
+      ];
+    };
+    "hyper-util-0.1.22" = {
+      name = "hyper-util";
+      version = "0.1.22";
+      source = { sha256 = "94af64f0498600fb68aac31ebe9a148489f3f12b989fc22072be2b82368e268a"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Sean McArthur <sean@seanmonstar.com>";
+      description = "hyper utilities";
+      homepage = "https://hyper.rs";
+      repository = "https://github.com/hyperium/hyper-util";
+      license = "MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "hyper_util";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { client = [ "hyper/client" "dep:tracing" "dep:futures-channel" "dep:tower-service" ]; client-legacy = [ "client" "tokio/sync" "dep:futures-util" "dep:httparse" "dep:sync_wrapper" "dep:libc" "dep:socket2" ]; client-pool = [ "client" "dep:futures-util" "dep:slab" "dep:tower-layer" "tokio/sync" ]; client-proxy = [ "client" "dep:base64" "dep:ipnet" "dep:percent-encoding" ]; client-proxy-system = [ "dep:system-configuration" "dep:windows-registry" ]; default = [ ]; full = [ "client" "client-legacy" "client-pool" "client-proxy" "client-proxy-system" "server" "server-auto" "server-graceful" "service" "http1" "http2" "tokio" "tracing" ]; http1 = [ "hyper/http1" ]; http2 = [ "hyper/http2" ]; rt-tracing-exec-force = [ "tokio" "tracing" ]; server = [ "hyper/server" ]; server-auto = [ "server" "http1" "http2" ]; server-graceful = [ "server" "tokio/sync" ]; service = [ "dep:tower-service" ]; tokio = [ "dep:tokio" "tokio/rt" "tokio/time" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "base64";
+          package = "base64-0.23.1";
+          optional = true;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-channel";
+          package = "futures-channel-0.3.34";
+          optional = true;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+        }
+        {
+          name = "httparse";
+          package = "httparse-1.10.1";
+          optional = true;
+        }
+        {
+          name = "hyper";
+          package = "hyper-1.13.1";
+        }
+        {
+          name = "ipnet";
+          package = "ipnet-2.12.3";
+          optional = true;
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "slab";
+          optional = true;
+        }
+        {
+          name = "sync_wrapper";
+          package = "sync_wrapper-1.0.3";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tower-layer";
+          optional = true;
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+          optional = true;
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) || builtins.elem "fuchsia" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "socket2";
+          package = "socket2-0.6.7";
+          optional = true;
+          features = [ "all" ];
+          target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) || builtins.elem "fuchsia" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "net" ];
+          target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) || builtins.elem "fuchsia" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "system-configuration";
+          optional = true;
+          target = cfg: builtins.elem "macos" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "windows-registry";
+          optional = true;
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "iana-time-zone-0.1.65" = {
+      name = "iana-time-zone";
+      version = "0.1.65";
+      source = { sha256 = "e31bc9ad994ba00e440a8aa5c9ef0ec67d5cb5e5cb0cc7f8b744a35b389cc470"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Andrew Straw <strawman@astraw.com>:René Kijewski <rene.kijewski@fu-berlin.de>:Ryan Lopopolo <rjl@hyperbo.la>";
+      description = "get the IANA time zone for the current system";
+      repository = "https://github.com/strawlab/iana-time-zone";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.62.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "iana_time_zone";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { fallback = [ ]; };
+      dependencies = [
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "android_system_properties";
+          package = "android_system_properties-0.1.7";
+          target = cfg: builtins.elem "android" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "iana-time-zone-haiku";
+          package = "iana-time-zone-haiku-0.1.2";
+          target = cfg: builtins.elem "haiku" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "windows-core";
+          package = "windows-core-0.62.2";
+          target = cfg: builtins.elem "windows" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "core-foundation-sys";
+          package = "core-foundation-sys-0.8.7";
+          target = cfg: builtins.elem "apple" (cfg.values."target_vendor" or [ ]);
+        }
+      ];
+    };
+    "iana-time-zone-haiku-0.1.2" = {
+      name = "iana-time-zone-haiku";
+      version = "0.1.2";
+      source = { sha256 = "f31827a206f56af32e590ba56d5d2d085f558508192593743f16b2306495269f"; type = "crates-io"; };
+      edition = "2018";
+      authors = "René Kijewski <crates.io@k6i.de>";
+      description = "iana-time-zone support crate for Haiku OS";
+      repository = "https://github.com/strawlab/iana-time-zone";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "iana_time_zone_haiku";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "cc";
+          package = "cc-1.14.0";
+          kind = "build";
+        }
+      ];
+    };
+    "icu_collections-2.4.0" = {
+      name = "icu_collections";
+      version = "2.4.0";
+      source = { sha256 = "fe090a42a0d3140fed8c63263ed1fecc02422cb2f4bfe55cd8de2de1b8e105dd"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The ICU4X Project Developers";
+      description = "Collection of API for use in ICU libraries.";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "icu_collections";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "serde?/alloc" "zerovec/alloc" ]; databake = [ "dep:databake" "zerovec/databake" ]; serde = [ "dep:serde" "zerovec/serde" "potential_utf/serde" "alloc" ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "displaydoc";
+          package = "displaydoc-0.2.7";
+          uses_default_features = false;
+        }
+        {
+          name = "potential_utf";
+          package = "potential_utf-0.1.6";
+          uses_default_features = false;
+          features = [ "zerovec" ];
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "utf8_iter";
+          package = "utf8_iter-1.1.0";
+          uses_default_features = false;
+        }
+        {
+          name = "yoke";
+          package = "yoke-0.8.4";
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "zerofrom";
+          package = "zerofrom-0.1.8";
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "zerovec";
+          package = "zerovec-0.11.9";
+          uses_default_features = false;
+          features = [ "derive" "yoke" ];
+        }
+      ];
+    };
+    "icu_locale_core-2.4.0" = {
+      name = "icu_locale_core";
+      version = "2.4.0";
+      source = { sha256 = "25d29b57c17c6528d0dc4c2141cfa2d08200465acb537a3909c8b9b8a4a984c0"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The ICU4X Project Developers";
+      description = "API for managing Unicode Language and Locale Identifiers";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "icu_locale_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "litemap/alloc" "tinystr/alloc" "writeable/alloc" "serde?/alloc" ]; databake = [ "dep:databake" "alloc" ]; serde = [ "dep:serde" "tinystr/serde" ]; zerovec = [ "dep:zerovec" "tinystr/zerovec" ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "displaydoc";
+          package = "displaydoc-0.2.7";
+          uses_default_features = false;
+        }
+        {
+          name = "litemap";
+          package = "litemap-0.8.3";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "tinystr";
+          package = "tinystr-0.8.5";
+          uses_default_features = false;
+        }
+        {
+          name = "writeable";
+          package = "writeable-0.6.4";
+          uses_default_features = false;
+        }
+        {
+          name = "zerovec";
+          package = "zerovec-0.11.9";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "icu_normalizer-2.4.0" = {
+      name = "icu_normalizer";
+      version = "2.4.0";
+      source = { sha256 = "404a3b8c486f205c87fe7f23ab6894d84a4ad76d6e4671ae1981ba7def87c599"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The ICU4X Project Developers";
+      description = "API for normalizing text into Unicode Normalization Forms";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "icu_normalizer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { compiled_data = [ "dep:icu_normalizer_data" "icu_properties?/compiled_data" "icu_provider/baked" ]; datagen = [ "serde" "dep:databake" "icu_properties" "icu_collections/databake" "zerovec/databake" "icu_properties?/datagen" "icu_provider/export" ]; default = [ "compiled_data" "utf8_iter" "utf16_iter" ]; harfbuzz_traits = [ "dep:harfbuzz-traits" ]; icu_properties = [ "dep:icu_properties" ]; serde = [ "dep:serde" "icu_collections/serde" "zerovec/serde" "icu_properties?/serde" "icu_provider/serde" ]; utf16_iter = [ "dep:utf16_iter" "dep:write16" ]; utf8_iter = [ "dep:utf8_iter" ]; write16 = [ ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "harfbuzz-traits";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "icu_collections";
+          package = "icu_collections-2.4.0";
+          uses_default_features = false;
+        }
+        {
+          name = "icu_normalizer_data";
+          package = "icu_normalizer_data-2.4.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "icu_properties";
+          package = "icu_properties-2.4.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "icu_provider";
+          package = "icu_provider-2.4.0";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" "alloc" ];
+        }
+        {
+          name = "smallvec";
+          package = "smallvec-1.16.6";
+          uses_default_features = false;
+        }
+        {
+          name = "utf16_iter";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "utf8_iter";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "write16";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "zerovec";
+          package = "zerovec-0.11.9";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "icu_normalizer_data-2.4.0" = {
+      name = "icu_normalizer_data";
+      version = "2.4.0";
+      source = { sha256 = "20f0088bfb7441f7a37fa0c9e20cb1e9cba1cac6b9ce8cd2a6dc44294f8e8cbc"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The ICU4X Project Developers";
+      description = "Data for the icu_normalizer crate";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "icu_normalizer_data";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "icu_properties-2.4.0" = {
+      name = "icu_properties";
+      version = "2.4.0";
+      source = { sha256 = "2ea83d991c56158f7cf898bf86436c1dfe7c07ee82fe88951f2695c9f37a379f"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The ICU4X Project Developers";
+      description = "Definitions for Unicode properties";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "icu_properties";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "zerovec/alloc" "icu_collections/alloc" "serde?/alloc" ]; compiled_data = [ "dep:icu_properties_data" "icu_provider/baked" ]; datagen = [ "serde" "dep:databake" "zerovec/databake" "icu_collections/databake" "icu_locale_core/databake" "zerotrie/databake" "icu_provider/export" ]; default = [ "compiled_data" ]; harfbuzz_traits = [ "dep:harfbuzz-traits" ]; log = [ "dep:log" ]; serde = [ "dep:serde" "icu_locale_core/serde" "zerovec/serde" "icu_collections/serde" "icu_provider/serde" "zerotrie/serde" ]; unicode_bidi = [ "dep:unicode-bidi" ]; unstable = [ ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "displaydoc";
+          package = "displaydoc-0.2.7";
+          uses_default_features = false;
+        }
+        {
+          name = "harfbuzz-traits";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "icu_collections";
+          package = "icu_collections-2.4.0";
+          uses_default_features = false;
+        }
+        {
+          name = "icu_locale_core";
+          package = "icu_locale_core-2.4.0";
+          uses_default_features = false;
+          features = [ "zerovec" ];
+        }
+        {
+          name = "icu_properties_data";
+          package = "icu_properties_data-2.4.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "icu_provider";
+          package = "icu_provider-2.4.0";
+          uses_default_features = false;
+        }
+        {
+          name = "log";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "unicode-bidi";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zerotrie";
+          package = "zerotrie-0.2.5";
+          uses_default_features = false;
+          features = [ "yoke" "zerofrom" ];
+        }
+        {
+          name = "zerovec";
+          package = "zerovec-0.11.9";
+          uses_default_features = false;
+          features = [ "derive" "yoke" ];
+        }
+      ];
+    };
+    "icu_properties_data-2.4.0" = {
+      name = "icu_properties_data";
+      version = "2.4.0";
+      source = { sha256 = "b98f29af82d02b163fe50161388350e743bb3107cc8e8c2f7314cb505faddfcf"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The ICU4X Project Developers";
+      description = "Data for the icu_properties crate";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "icu_properties_data";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "icu_provider-2.4.0" = {
+      name = "icu_provider";
+      version = "2.4.0";
+      source = { sha256 = "413099315636c588ee8f011190b329b971a09a8fae9d157e01dcae8379468514"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The ICU4X Project Developers";
+      description = "Trait and struct definitions for the ICU data provider";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "icu_provider";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "icu_locale_core/alloc" "serde?/alloc" "yoke/alloc" "zerofrom/alloc" "zerovec/alloc" "zerotrie?/alloc" "dep:stable_deref_trait" "dep:writeable" ]; baked = [ "dep:zerotrie" "dep:writeable" ]; deserialize_bincode_1 = [ "serde" "dep:bincode" "std" ]; deserialize_json = [ "serde" "dep:serde_json" ]; deserialize_postcard_1 = [ "serde" "dep:postcard" ]; export = [ "serde" "dep:erased-serde" "dep:databake" "std" "sync" "dep:postcard" "zerovec/databake" ]; logging = [ "dep:log" ]; serde = [ "dep:serde" "yoke/serde" ]; std = [ "alloc" ]; sync = [ ]; zerotrie = [ ]; };
+      dependencies = [
+        {
+          name = "bincode";
+          optional = true;
+        }
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "displaydoc";
+          package = "displaydoc-0.2.7";
+          uses_default_features = false;
+        }
+        {
+          name = "erased-serde";
+          optional = true;
+        }
+        {
+          name = "icu_locale_core";
+          package = "icu_locale_core-2.4.0";
+          uses_default_features = false;
+        }
+        {
+          name = "log";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "postcard";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "stable_deref_trait";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "writeable";
+          package = "writeable-0.6.4";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "yoke";
+          package = "yoke-0.8.4";
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "zerofrom";
+          package = "zerofrom-0.1.8";
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "zerotrie";
+          package = "zerotrie-0.2.5";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zerovec";
+          package = "zerovec-0.11.9";
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "ident_case-1.0.1" = {
+      name = "ident_case";
+      version = "1.0.1";
+      source = { sha256 = "b9e0384b61958566e926dc50660321d12159025e767c18e043daf26b70104c39"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Ted Driggs <ted.driggs@outlook.com>";
+      description = "Utility for applying case rules to Rust identifiers.";
+      repository = "https://github.com/TedDriggs/ident_case";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "ident_case";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "idna-1.1.0" = {
+      name = "idna";
+      version = "1.1.0";
+      source = { sha256 = "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The rust-url developers";
+      description = "IDNA (Internationalizing Domain Names in Applications) and Punycode.";
+      repository = "https://github.com/servo/rust-url/";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.57.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "idna";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; compiled_data = [ "idna_adapter/compiled_data" ]; default = [ "std" "compiled_data" ]; std = [ "alloc" ]; };
+      dependencies = [
+        {
+          name = "idna_adapter";
+          package = "idna_adapter-1.2.2";
+        }
+        {
+          name = "smallvec";
+          package = "smallvec-1.16.6";
+          features = [ "const_generics" ];
+        }
+        {
+          name = "utf8_iter";
+          package = "utf8_iter-1.1.0";
+        }
+      ];
+    };
+    "idna_adapter-1.2.2" = {
+      name = "idna_adapter";
+      version = "1.2.2";
+      source = { sha256 = "cb68373c0d6620ef8105e855e7745e18b0d00d3bdb07fb532e434244cdb9a714"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The rust-url developers";
+      description = "Back end adapter for idna";
+      homepage = "https://docs.rs/crate/idna_adapter/latest";
+      repository = "https://github.com/hsivonen/idna_adapter";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.86.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "idna_adapter";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { compiled_data = [ "icu_normalizer/compiled_data" "icu_properties/compiled_data" ]; };
+      dependencies = [
+        {
+          name = "icu_normalizer";
+          package = "icu_normalizer-2.4.0";
+          uses_default_features = false;
+        }
+        {
+          name = "icu_properties";
+          package = "icu_properties-2.4.0";
+          uses_default_features = false;
+        }
+      ];
+    };
     "include_dir-0.7.4" = {
       name = "include_dir";
       version = "0.7.4";
@@ -1925,6 +8383,149 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "indexmap-2.15.0" = {
+      name = "indexmap";
+      version = "2.15.0";
+      source = { sha256 = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"; type = "crates-io"; };
+      edition = "2024";
+      description = "A hash table with consistent order and fast iteration.";
+      repository = "https://github.com/indexmap-rs/indexmap";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "indexmap";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { arbitrary = [ "dep:arbitrary" ]; borsh = [ "dep:borsh" ]; default = [ "std" ]; quickcheck = [ "dep:quickcheck" ]; rayon = [ "dep:rayon" ]; serde = [ "dep:serde_core" "dep:serde" ]; std = [ ]; sval = [ "dep:sval" ]; test_debug = [ ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "borsh";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "equivalent";
+          package = "equivalent-1.0.3";
+          uses_default_features = false;
+        }
+        {
+          name = "hashbrown";
+          package = "hashbrown-0.17.2";
+          uses_default_features = false;
+        }
+        {
+          name = "quickcheck";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rayon";
+          optional = true;
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sval";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: false;
+        }
+      ];
+    };
+    "indoc-2.0.9" = {
+      name = "indoc";
+      version = "2.0.9";
+      source = { sha256 = "76e7217d10630ccd0e2f599fb4093264334839c620648a103ac60b863438b05d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Indented document literals";
+      repository = "https://github.com/dtolnay/indoc";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "indoc";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "rustversion";
+          package = "rustversion-1.0.23";
+          kind = "build";
+        }
+      ];
+    };
+    "ipnet-2.12.3" = {
+      name = "ipnet";
+      version = "2.12.3";
+      source = { sha256 = "007d6e6b91097094791302ccc6cd0588e0700ddac5c6829035bcd71eff4dc433"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Kris Price <kris@krisprice.nz>";
+      description = "Provides types and useful methods for working with IPv4 and IPv6 network addresses, commonly called IP prefixes. The new `IpNet`, `Ipv4Net`, and `Ipv6Net` types build on the existing `IpAddr`, `Ipv4Addr`, and `Ipv6Addr` types already provided in Rust's standard library and align to their design to stay consistent. The module also provides useful traits that extend `Ipv4Addr` and `Ipv6Addr` with methods for `Add`, `Sub`, `BitAnd`, and `BitOr` operations. The module only uses stable feature so it is guaranteed to compile using the stable toolchain.";
+      repository = "https://github.com/krisprice/ipnet";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "ipnet";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; heapless = [ "dep:heapless" "serde" ]; json = [ "schemars08" "serde" ]; schemars = [ "schemars08" ]; schemars08 = [ "dep:schemars08" ]; schemars1 = [ "dep:schemars1" ]; ser_as_str = [ "dep:heapless" ]; serde = [ "dep:serde" ]; std = [ "alloc" ]; };
+      dependencies = [
+        {
+          name = "heapless";
+          optional = true;
+        }
+        {
+          name = "schemars";
+          rename = "schemars08";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "schemars";
+          rename = "schemars1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          rename = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+      ];
+    };
     "is_terminal_polyfill-1.70.2" = {
       name = "is_terminal_polyfill";
       version = "1.70.2";
@@ -1946,6 +8547,35 @@ cargo-nix.mkWorkspace {
       ];
       features = { default = [ ]; };
       dependencies = [
+      ];
+    };
+    "itertools-0.14.0" = {
+      name = "itertools";
+      version = "0.14.0";
+      source = { sha256 = "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285"; type = "crates-io"; };
+      edition = "2018";
+      authors = "bluss";
+      description = "Extra iterator adaptors, iterator methods, free functions, and macros.";
+      repository = "https://github.com/rust-itertools/itertools";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "itertools";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "use_std" ]; use_alloc = [ ]; use_std = [ "use_alloc" "either/use_std" ]; };
+      dependencies = [
+        {
+          name = "either";
+          package = "either-1.19.0";
+          uses_default_features = false;
+        }
       ];
     };
     "itoa-1.0.19" = {
@@ -1973,6 +8603,412 @@ cargo-nix.mkWorkspace {
         {
           name = "no-panic";
           optional = true;
+        }
+      ];
+    };
+    "jiff-1.1.1" = {
+      name = "jiff";
+      version = "1.1.1";
+      source = { sha256 = "9d5393684dfd5427b4d4082e58d89fcbf1d7ed781ccb099fa4abd2274a77c2ec"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Andrew Gallant <jamslam@gmail.com>";
+      description = "A date-time library that encourages you to jump into the pit of success.\n\nThis library is heavily inspired by the Temporal project.\n";
+      repository = "https://github.com/BurntSushi/jiff";
+      license = "Unlicense OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jiff";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "jcore/alloc" "serde_core?/alloc" "portable-atomic-util/alloc" ]; arbitrary = [ "dep:arbitrary" "jcore/arbitrary" "std" ]; default = [ "std" "tz-system" "tz-fat" "tzdb-bundle-platform" "tzdb-zoneinfo" "tzdb-concatenated" "perf-inline" ]; defmt = [ "dep:defmt" "jcore/defmt" ]; js = [ "dep:wasm-bindgen" "dep:js-sys" ]; logging = [ "dep:log" "jcore/logging" ]; perf-inline = [ ]; serde = [ "dep:serde_core" ]; static = [ "static-tz" "jiff-static?/tzdb" ]; static-tz = [ "dep:jiff-static" ]; std = [ "alloc" "jcore/std" "log?/std" "serde_core?/std" ]; tz-fat = [ "jcore/tz-fat" "jiff-static?/tz-fat" ]; tz-system = [ "std" "dep:windows-link" ]; tzdb-bundle-always = [ "dep:jiff-tzdb" "alloc" ]; tzdb-bundle-platform = [ "dep:jiff-tzdb-platform" "alloc" ]; tzdb-concatenated = [ "std" ]; tzdb-zoneinfo = [ "std" ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "defmt";
+          optional = true;
+        }
+        {
+          name = "jiff-core";
+          rename = "jcore";
+          package = "jiff-core-1.1.1";
+          uses_default_features = false;
+        }
+        {
+          name = "jiff-static";
+          optional = true;
+        }
+        {
+          name = "jiff-tzdb";
+          optional = true;
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          optional = true;
+          target = cfg: ((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) || builtins.elem "wasm64" (cfg.values."target_arch" or [ ])) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          optional = true;
+          target = cfg: ((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) || builtins.elem "wasm64" (cfg.values."target_arch" or [ ])) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "jiff-static";
+          package = "jiff-static-1.1.1";
+          target = cfg: false;
+        }
+        {
+          name = "jiff-tzdb-platform";
+          optional = true;
+          target = cfg: (builtins.elem "windows" cfg.names || builtins.elem "wasm" (cfg.values."target_family" or [ ]));
+        }
+        {
+          name = "portable-atomic";
+          package = "portable-atomic-1.15.0";
+          uses_default_features = false;
+          target = cfg: !(builtins.elem "ptr" (cfg.values."target_has_atomic" or [ ]));
+        }
+        {
+          name = "portable-atomic-util";
+          package = "portable-atomic-util-0.2.8";
+          uses_default_features = false;
+          target = cfg: !(builtins.elem "ptr" (cfg.values."target_has_atomic" or [ ]));
+        }
+        {
+          name = "windows-link";
+          optional = true;
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "jiff-core-1.1.1" = {
+      name = "jiff-core";
+      version = "1.1.1";
+      source = { sha256 = "b1f918f02a7e79250969f68b51dd20caaf737427f9d48d66067690338cbce62c"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Andrew Gallant <jamslam@gmail.com>";
+      description = "Low level datetime primitives for the Jiff library.";
+      homepage = "https://github.com/BurntSushi/jiff/tree/master/crates/jiff-core";
+      repository = "https://github.com/BurntSushi/jiff";
+      license = "Unlicense OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jiff_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ ]; arbitrary = [ "dep:arbitrary" "std" ]; default = [ "std" "tz-fat" ]; defmt = [ "dep:defmt" ]; logging = [ "dep:log" ]; std = [ "alloc" "log?/std" ]; tz-fat = [ ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "defmt";
+          optional = true;
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "jiff-static-1.1.1" = {
+      name = "jiff-static";
+      version = "1.1.1";
+      source = { sha256 = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Andrew Gallant <jamslam@gmail.com>";
+      description = "Create static TimeZone values for Jiff (useful in core-only environments).";
+      homepage = "https://github.com/BurntSushi/jiff/tree/master/crates/jiff-static";
+      repository = "https://github.com/BurntSushi/jiff";
+      license = "Unlicense OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jiff_static";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { default = [ ]; perf-inline = [ ]; tz-fat = [ ]; tzdb = [ "dep:jiff-tzdb" ]; };
+      dependencies = [
+        {
+          name = "jiff-core";
+          rename = "jcore";
+          package = "jiff-core-1.1.1";
+        }
+        {
+          name = "jiff-tzdb";
+          optional = true;
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+        }
+      ];
+    };
+    "jni-0.22.5" = {
+      name = "jni";
+      version = "0.22.5";
+      source = { sha256 = "4248e6ad2d64f22d2571c2797765524dd5b54edb4fa77179bdee2130d85baf34"; type = "crates-io"; };
+      edition = "2024";
+      authors = "jni team";
+      description = "Rust bindings to the JNI";
+      repository = "https://github.com/jni-rs/jni-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jni";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2024";
+        }
+      ];
+      features = { _cfg_test = [ ]; default = [ ]; invocation = [ "dep:java-locator" "dep:libloading" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "jni-macros";
+          package = "jni-macros-0.22.5";
+        }
+        {
+          name = "jni-sys";
+          package = "jni-sys-0.4.1";
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+        }
+        {
+          name = "simd_cesu8";
+          package = "simd_cesu8-1.2.1";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "java-locator";
+          optional = true;
+          target = cfg: !(builtins.elem "android" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libloading";
+          optional = true;
+          target = cfg: !(builtins.elem "android" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "android_system_properties";
+          package = "android_system_properties-0.1.7";
+          target = cfg: builtins.elem "android" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "windows-link";
+          package = "windows-link-0.100.0";
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "jni-macros-0.22.5" = {
+      name = "jni-macros";
+      version = "0.22.5";
+      source = { sha256 = "672258ce91341391d5c8d2cea722d54890592df5f63c388d8316d01814fb38f9"; type = "crates-io"; };
+      edition = "2024";
+      description = "Procedural macros for the jni crate";
+      repository = "https://github.com/jni-rs/jni-rs";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jni_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "simd_cesu8";
+          package = "simd_cesu8-1.2.1";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "full" ];
+        }
+        {
+          name = "rustc_version";
+          package = "rustc_version-0.4.1";
+          kind = "build";
+        }
+      ];
+    };
+    "jni-sys-0.4.1" = {
+      name = "jni-sys";
+      version = "0.4.1";
+      source = { sha256 = "c6377a88cb3910bee9b0fa88d4f42e1d2da8e79915598f65fb0c7ee14c878af2"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Steven Fackler <sfackler@gmail.com>:Robert Bragg <robert@sixbynine.org>";
+      description = "Rust definitions corresponding to jni.h";
+      repository = "https://github.com/jni-rs/jni-sys";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.76.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jni_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "jni-sys-macros";
+          package = "jni-sys-macros-0.4.1";
+        }
+      ];
+    };
+    "jni-sys-macros-0.4.1" = {
+      name = "jni-sys-macros";
+      version = "0.4.1";
+      source = { sha256 = "38c0b942f458fe50cdac086d2f946512305e5631e720728f2a61aabcd47a6264"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Robert Bragg <robert@sixbynine.org>";
+      description = "Macros for jni-sys crate";
+      repository = "https://github.com/jni-rs/jni-sys";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jni_sys_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" ];
+        }
+      ];
+    };
+    "jobserver-0.1.36" = {
+      name = "jobserver";
+      version = "0.1.36";
+      source = { sha256 = "a1cd2b3c7d559deea925c21c9ec750b70fccb124d77d9d66bdaad54796a61be2"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Crichton <alex@alexcrichton.com>";
+      description = "An implementation of the GNU Make jobserver for Rust.\n";
+      homepage = "https://github.com/rust-lang/jobserver-rs";
+      repository = "https://github.com/rust-lang/jobserver-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jobserver";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          features = [ "std" ];
+          target = cfg: builtins.elem "windows" cfg.names;
         }
       ];
     };
@@ -2010,6 +9046,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "futures-util";
+          package = "futures-util-0.3.34";
           optional = true;
           uses_default_features = false;
         }
@@ -2340,6 +9377,353 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "jsonwebtoken-10.4.0" = {
+      name = "jsonwebtoken";
+      version = "10.4.0";
+      source = { sha256 = "eba32bfb4ffdeaca3e34431072faf01745c9b26d25504aa7a6cf5684334fc4fc"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Vincent Prouillet <hello@vincentprouillet.com>";
+      description = "Create and decode JWTs in a strongly typed way.";
+      homepage = "https://github.com/Keats/jsonwebtoken";
+      repository = "https://github.com/Keats/jsonwebtoken";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "jsonwebtoken";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { aws-lc-rs = [ "dep:aws-lc-rs" ]; aws_lc_rs = [ "aws-lc-rs" ]; default = [ "use_pem" ]; ed25519-dalek = [ "dep:ed25519-dalek" ]; hmac = [ "dep:hmac" ]; p256 = [ "dep:p256" ]; p384 = [ "dep:p384" ]; pem = [ "dep:pem" ]; rand = [ "dep:rand" ]; rsa = [ "dep:rsa" ]; rust_crypto = [ "ed25519-dalek" "hmac" "p256" "p384" "rand" "rsa" "sha2" ]; sha2 = [ "dep:sha2" ]; simple_asn1 = [ "dep:simple_asn1" ]; use_pem = [ "pem" "simple_asn1" ]; };
+      dependencies = [
+        {
+          name = "aws-lc-rs";
+          package = "aws-lc-rs-1.20.0";
+          optional = true;
+        }
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+        }
+        {
+          name = "ed25519-dalek";
+          optional = true;
+          features = [ "pkcs8" ];
+        }
+        {
+          name = "hmac";
+          optional = true;
+        }
+        {
+          name = "p256";
+          optional = true;
+          features = [ "ecdsa" ];
+        }
+        {
+          name = "p384";
+          optional = true;
+          features = [ "ecdsa" ];
+        }
+        {
+          name = "pem";
+          package = "pem-3.0.6";
+          optional = true;
+        }
+        {
+          name = "rand";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "rsa";
+          optional = true;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "sha2";
+          optional = true;
+          features = [ "oid" ];
+        }
+        {
+          name = "signature";
+          package = "signature-2.2.0";
+          features = [ "std" ];
+        }
+        {
+          name = "simple_asn1";
+          package = "simple_asn1-0.6.4";
+          optional = true;
+        }
+        {
+          name = "zeroize";
+          package = "zeroize-1.9.2";
+          features = [ "derive" ];
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.2.17";
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+      ];
+    };
+    "lazy_static-1.5.1" = {
+      name = "lazy_static";
+      version = "1.5.1";
+      source = { sha256 = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Marvin Löbel <loebel.marvin@gmail.com>";
+      description = "A macro for declaring lazily evaluated statics in Rust.";
+      repository = "https://github.com/rust-lang-nursery/lazy-static.rs";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "lazy_static";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { spin = [ "dep:spin" ]; spin_no_std = [ "spin" ]; };
+      dependencies = [
+        {
+          name = "spin";
+          optional = true;
+          uses_default_features = false;
+          features = [ "once" ];
+        }
+      ];
+    };
+    "lexical-core-1.0.6" = {
+      name = "lexical-core";
+      version = "1.0.6";
+      source = { sha256 = "7d8d125a277f807e55a77304455eb7b1cb52f2b18c143b60e766c120bd64a594"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Huszagh <ahuszagh@gmail.com>";
+      description = "Lexical, to- and from-string conversion routines.";
+      repository = "https://github.com/Alexhuszagh/rust-lexical";
+      license = "MIT/Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "lexical_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { compact = [ "lexical-write-integer?/compact" "lexical-write-float?/compact" "lexical-parse-integer?/compact" "lexical-parse-float?/compact" ]; default = [ "std" "write-integers" "write-floats" "parse-integers" "parse-floats" ]; f128 = [ "lexical-util/f128" "lexical-parse-float?/f128" "lexical-write-float?/f128" ]; f16 = [ "lexical-util/f16" "lexical-parse-float?/f16" "lexical-write-float?/f16" ]; floats = [ "parse-floats" "write-floats" ]; format = [ "lexical-util/format" "lexical-parse-integer?/format" "lexical-parse-float?/format" "lexical-write-integer?/format" "lexical-write-float?/format" ]; integers = [ "parse-integers" "write-integers" ]; lexical-parse-float = [ "dep:lexical-parse-float" ]; lexical-parse-integer = [ "dep:lexical-parse-integer" ]; lexical-write-float = [ "dep:lexical-write-float" ]; lexical-write-integer = [ "dep:lexical-write-integer" ]; lint = [ "lexical-util/lint" "lexical-write-integer?/lint" "lexical-write-float?/lint" "lexical-parse-integer?/lint" "lexical-parse-float?/lint" ]; parse = [ "parse-integers" "parse-floats" ]; parse-floats = [ "lexical-parse-float" ]; parse-integers = [ "lexical-parse-integer" ]; power-of-two = [ "lexical-util/power-of-two" "lexical-write-integer?/power-of-two" "lexical-write-float?/power-of-two" "lexical-parse-integer?/power-of-two" "lexical-parse-float?/power-of-two" ]; radix = [ "power-of-two" "lexical-util/radix" "lexical-write-integer?/radix" "lexical-write-float?/radix" "lexical-parse-integer?/radix" "lexical-parse-float?/radix" ]; std = [ "lexical-util/std" "lexical-write-integer/std" "lexical-write-float/std" "lexical-parse-integer/std" "lexical-parse-float/std" ]; write = [ "write-integers" "write-floats" ]; write-floats = [ "lexical-write-float" ]; write-integers = [ "lexical-write-integer" ]; };
+      dependencies = [
+        {
+          name = "lexical-parse-float";
+          package = "lexical-parse-float-1.0.6";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "lexical-parse-integer";
+          package = "lexical-parse-integer-1.0.6";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "lexical-util";
+          package = "lexical-util-1.0.7";
+          uses_default_features = false;
+        }
+        {
+          name = "lexical-write-float";
+          package = "lexical-write-float-1.0.6";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "lexical-write-integer";
+          package = "lexical-write-integer-1.0.6";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "lexical-parse-float-1.0.6" = {
+      name = "lexical-parse-float";
+      version = "1.0.6";
+      source = { sha256 = "52a9f232fbd6f550bc0137dcb5f99ab674071ac2d690ac69704593cb4abbea56"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Huszagh <ahuszagh@gmail.com>";
+      description = "Efficient parsing of floats from strings.";
+      repository = "https://github.com/Alexhuszagh/rust-lexical";
+      license = "MIT/Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "lexical_parse_float";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { compact = [ "lexical-util/compact" "lexical-parse-integer/compact" ]; default = [ "std" ]; f128 = [ "lexical-util/f128" ]; f16 = [ "lexical-util/f16" ]; format = [ "lexical-util/format" "lexical-parse-integer/format" ]; lint = [ "lexical-util/lint" "lexical-parse-integer/lint" ]; power-of-two = [ "lexical-util/power-of-two" "lexical-parse-integer/power-of-two" ]; radix = [ "lexical-util/radix" "lexical-parse-integer/radix" "power-of-two" ]; std = [ "lexical-util/std" "lexical-parse-integer/std" ]; };
+      dependencies = [
+        {
+          name = "lexical-parse-integer";
+          package = "lexical-parse-integer-1.0.6";
+          uses_default_features = false;
+        }
+        {
+          name = "lexical-util";
+          package = "lexical-util-1.0.7";
+          uses_default_features = false;
+          features = [ "parse-floats" ];
+        }
+      ];
+    };
+    "lexical-parse-integer-1.0.6" = {
+      name = "lexical-parse-integer";
+      version = "1.0.6";
+      source = { sha256 = "9a7a039f8fb9c19c996cd7b2fcce303c1b2874fe1aca544edc85c4a5f8489b34"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Huszagh <ahuszagh@gmail.com>";
+      description = "Efficient parsing of integers from strings.";
+      repository = "https://github.com/Alexhuszagh/rust-lexical";
+      license = "MIT/Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "lexical_parse_integer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { compact = [ "lexical-util/compact" ]; default = [ "std" ]; format = [ "lexical-util/format" ]; lint = [ "lexical-util/lint" ]; power-of-two = [ "lexical-util/power-of-two" ]; radix = [ "lexical-util/radix" "power-of-two" ]; std = [ "lexical-util/std" ]; };
+      dependencies = [
+        {
+          name = "lexical-util";
+          package = "lexical-util-1.0.7";
+          uses_default_features = false;
+          features = [ "parse-integers" ];
+        }
+      ];
+    };
+    "lexical-util-1.0.7" = {
+      name = "lexical-util";
+      version = "1.0.7";
+      source = { sha256 = "2604dd126bb14f13fb5d1bd6a66155079cb9fa655b37f875b3a742c705dbed17"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Huszagh <ahuszagh@gmail.com>";
+      description = "Shared utilities for lexical creates.";
+      repository = "https://github.com/Alexhuszagh/rust-lexical";
+      license = "MIT/Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "lexical_util";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { compact = [ ]; default = [ "std" ]; f128 = [ "parse-floats" "write-floats" ]; f16 = [ "parse-floats" "write-floats" "float16" ]; float16 = [ "dep:float16" ]; format = [ ]; lint = [ ]; parse-floats = [ ]; parse-integers = [ ]; power-of-two = [ ]; radix = [ "power-of-two" ]; std = [ ]; write-floats = [ ]; write-integers = [ ]; };
+      dependencies = [
+        {
+          name = "float16";
+          optional = true;
+        }
+      ];
+    };
+    "lexical-write-float-1.0.6" = {
+      name = "lexical-write-float";
+      version = "1.0.6";
+      source = { sha256 = "50c438c87c013188d415fbabbb1dceb44249ab81664efbd31b14ae55dabb6361"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Huszagh <ahuszagh@gmail.com>";
+      description = "Efficient formatting of floats to strings.";
+      repository = "https://github.com/Alexhuszagh/rust-lexical";
+      license = "MIT/Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "lexical_write_float";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { compact = [ "lexical-util/compact" "lexical-write-integer/compact" ]; default = [ "std" ]; f128 = [ "lexical-util/f128" ]; f16 = [ "lexical-util/f16" ]; format = [ "lexical-util/format" ]; lint = [ "lexical-util/lint" "lexical-write-integer/lint" ]; power-of-two = [ "lexical-util/power-of-two" "lexical-write-integer/power-of-two" ]; radix = [ "lexical-util/radix" "lexical-write-integer/radix" "power-of-two" ]; std = [ "lexical-util/std" "lexical-write-integer/std" ]; };
+      dependencies = [
+        {
+          name = "lexical-util";
+          package = "lexical-util-1.0.7";
+          uses_default_features = false;
+          features = [ "write-floats" ];
+        }
+        {
+          name = "lexical-write-integer";
+          package = "lexical-write-integer-1.0.6";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "lexical-write-integer-1.0.6" = {
+      name = "lexical-write-integer";
+      version = "1.0.6";
+      source = { sha256 = "409851a618475d2d5796377cad353802345cba92c867d9fbcde9cf4eac4e14df"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Huszagh <ahuszagh@gmail.com>";
+      description = "Efficient formatting of integers to strings.";
+      repository = "https://github.com/Alexhuszagh/rust-lexical";
+      license = "MIT/Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "lexical_write_integer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { compact = [ "lexical-util/compact" ]; default = [ "std" ]; format = [ "lexical-util/format" ]; lint = [ "lexical-util/lint" ]; power-of-two = [ "lexical-util/power-of-two" ]; radix = [ "lexical-util/radix" "power-of-two" ]; std = [ "lexical-util/std" ]; };
+      dependencies = [
+        {
+          name = "lexical-util";
+          package = "lexical-util-1.0.7";
+          uses_default_features = false;
+          features = [ "write-integers" ];
+        }
+      ];
+    };
     "libc-0.2.191" = {
       name = "libc";
       version = "0.2.191";
@@ -2374,6 +9758,163 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "libm-0.2.16" = {
+      name = "libm";
+      version = "0.2.16";
+      source = { sha256 = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Crichton <alex@alexcrichton.com>:Amanieu d'Antras <amanieu@gmail.com>:Jorge Aparicio <japaricious@gmail.com>:Trevor Gross <tg@trevorgross.com>";
+      description = "libm in pure Rust";
+      repository = "https://github.com/rust-lang/compiler-builtins";
+      license = "MIT";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "libm";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arch = [ ]; default = [ "arch" ]; force-soft-floats = [ ]; unstable = [ "unstable-intrinsics" "unstable-float" ]; unstable-float = [ ]; unstable-intrinsics = [ ]; unstable-public-internals = [ ]; };
+      dependencies = [
+      ];
+    };
+    "libredox-0.1.25" = {
+      name = "libredox";
+      version = "0.1.25";
+      source = { sha256 = "61ff90caf6077a803a240f62fdbe88645a890bbca49ef8174c3cb0404362171d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "4lDO2 <4lDO2@protonmail.com>";
+      description = "Redox stable ABI";
+      repository = "https://gitlab.redox-os.org/redox-os/libredox.git";
+      license = "MIT";
+      targets = [
+        {
+          name = "libredox";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { base = [ "libc" ]; bitflags = [ "dep:bitflags" ]; call = [ "base" ]; default = [ "base" "call" "std" "redox_syscall" "protocol" "numa" ]; ioslice = [ "dep:ioslice" ]; libc = [ "dep:libc" ]; mkns = [ "ioslice" ]; numa = [ "redox_syscall" ]; plain = [ "dep:plain" ]; protocol = [ "plain" "bitflags" "redox_syscall" ]; redox_syscall = [ "dep:redox_syscall" ]; std = [ "base" ]; };
+      dependencies = [
+        {
+          name = "bitflags";
+          optional = true;
+        }
+        {
+          name = "ioslice";
+          optional = true;
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+        }
+        {
+          name = "plain";
+          optional = true;
+        }
+        {
+          name = "redox_syscall";
+          optional = true;
+        }
+      ];
+    };
+    "libsqlite3-sys-0.40.0" = {
+      name = "libsqlite3-sys";
+      version = "0.40.0";
+      source = { sha256 = "b06e69070b7e12262b0cd90832f0a7396f142a2b330181255562decf9f0c6215"; type = "crates-io"; };
+      edition = "2024";
+      links = "sqlite3";
+      authors = "The rusqlite developers";
+      description = "Native bindings to the libsqlite3 library";
+      repository = "https://github.com/rusqlite/rusqlite";
+      license = "MIT";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "libsqlite3_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2024";
+        }
+      ];
+      features = { bindgen = [ "dep:bindgen" ]; buildtime_bindgen = [ "bindgen" "pkg-config" "vcpkg" ]; bundled = [ "cc" "bundled_bindings" ]; bundled-sqlcipher = [ "bundled" "dep:sqlcipher-src" ]; bundled-sqlcipher-vendored-openssl = [ "bundled-sqlcipher" "openssl-sys/vendored" ]; bundled-windows = [ "cc" "bundled_bindings" ]; bundled_bindings = [ ]; cc = [ "dep:cc" ]; column_metadata = [ ]; default = [ "min_sqlite_version_3_45_3" ]; in_gecko = [ ]; loadable_extension = [ "prettyplease" "quote" "syn" ]; min_sqlite_version_3_45_3 = [ "pkg-config" "vcpkg" ]; openssl-sys = [ "dep:openssl-sys" ]; pkg-config = [ "dep:pkg-config" ]; prettyplease = [ "dep:prettyplease" ]; preupdate_hook = [ "buildtime_bindgen" ]; quote = [ "dep:quote" ]; session = [ "preupdate_hook" "buildtime_bindgen" ]; sqlcipher = [ ]; syn = [ "dep:syn" ]; unlock_notify = [ ]; vcpkg = [ "dep:vcpkg" ]; wasm32-wasi-vfs = [ ]; with-asan = [ ]; };
+      dependencies = [
+        {
+          name = "openssl-sys";
+          optional = true;
+        }
+        {
+          name = "bindgen";
+          kind = "build";
+          optional = true;
+          uses_default_features = false;
+          features = [ "runtime" ];
+        }
+        {
+          name = "cc";
+          package = "cc-1.14.0";
+          kind = "build";
+          optional = true;
+        }
+        {
+          name = "pkg-config";
+          package = "pkg-config-0.3.34";
+          kind = "build";
+          optional = true;
+        }
+        {
+          name = "prettyplease";
+          kind = "build";
+          optional = true;
+        }
+        {
+          name = "quote";
+          kind = "build";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sqlcipher-src";
+          kind = "build";
+          optional = true;
+        }
+        {
+          name = "syn";
+          kind = "build";
+          optional = true;
+          features = [ "full" "extra-traits" "visit-mut" ];
+        }
+        {
+          name = "vcpkg";
+          package = "vcpkg-0.2.15";
+          kind = "build";
+          optional = true;
+        }
+      ];
+    };
     "linux-raw-sys-0.12.1" = {
       name = "linux-raw-sys";
       version = "0.12.1";
@@ -2400,6 +9941,47 @@ cargo-nix.mkWorkspace {
           name = "rustc-std-workspace-core";
           rename = "core";
           optional = true;
+        }
+      ];
+    };
+    "litemap-0.8.3" = {
+      name = "litemap";
+      version = "0.8.3";
+      source = { sha256 = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The ICU4X Project Developers";
+      description = "A key-value Map implementation based on a flat, sorted Vec.";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "litemap";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; databake = [ "dep:databake" ]; default = [ "alloc" ]; serde = [ "dep:serde_core" "alloc" ]; testing = [ "alloc" ]; yoke = [ "dep:yoke" ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "yoke";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
         }
       ];
     };
@@ -2437,6 +10019,200 @@ cargo-nix.mkWorkspace {
           name = "serde";
           optional = true;
           uses_default_features = false;
+        }
+      ];
+    };
+    "log-0.4.35" = {
+      name = "log";
+      version = "0.4.35";
+      source = { sha256 = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rust Project Developers";
+      description = "A lightweight logging facade for Rust\n";
+      repository = "https://github.com/rust-lang/log";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "log";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; kv = [ ]; kv_serde = [ "kv_std" "value-bag/serde" "serde" ]; kv_std = [ "std" "kv" "value-bag/error" ]; kv_sval = [ "kv" "value-bag/sval" "sval" "sval_ref" ]; kv_unstable = [ "kv" "value-bag" ]; kv_unstable_serde = [ "kv_serde" "kv_unstable_std" ]; kv_unstable_std = [ "kv_std" "kv_unstable" ]; kv_unstable_sval = [ "kv_sval" "kv_unstable" ]; max_level_debug = [ ]; max_level_error = [ ]; max_level_info = [ ]; max_level_off = [ ]; max_level_trace = [ ]; max_level_warn = [ ]; release_max_level_debug = [ ]; release_max_level_error = [ ]; release_max_level_info = [ ]; release_max_level_off = [ ]; release_max_level_trace = [ ]; release_max_level_warn = [ ]; serde = [ "serde_core" ]; serde_core = [ "dep:serde_core" ]; std = [ "alloc" ]; sval = [ "dep:sval" ]; sval_ref = [ "dep:sval_ref" ]; value-bag = [ "dep:value-bag" ]; };
+      dependencies = [
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sval";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sval_ref";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "value-bag";
+          optional = true;
+          uses_default_features = false;
+          features = [ "inline-i128" ];
+        }
+      ];
+    };
+    "lru-slab-0.1.3" = {
+      name = "lru-slab";
+      version = "0.1.3";
+      source = { sha256 = "4050469837a6ff301cd14c1f8f24f88549e6d548f24f64e2148eb0f72cebc51f"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Benjamin Saunders <ben.e.saunders@gmail.com>";
+      description = "Pre-allocated storage with constant-time LRU tracking";
+      repository = "https://github.com/Ralith/lru-slab";
+      license = "MIT OR Apache-2.0 OR Zlib";
+      readme = "README.md";
+      targets = [
+        {
+          name = "lru_slab";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "mac_address-1.2.2" = {
+      name = "mac_address";
+      version = "1.2.2";
+      source = { sha256 = "dc044e573034e3d1f65e0fcee4467a6dc5720951cdb7ac2d16a32301ca9b4a29"; type = "crates-io"; };
+      edition = "2018";
+      authors = "repnop <repnop@repnop.dev>";
+      description = "Cross-platform retrieval of a network interface MAC address.";
+      repository = "https://github.com/repnop/mac_address";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "mac_address";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { serde = [ "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "nix";
+          package = "nix-0.32.0";
+          features = [ "net" ];
+          target = cfg: (builtins.elem "linux" (cfg.values."target_os" or [ ]) || builtins.elem "macos" (cfg.values."target_os" or [ ]) || builtins.elem "freebsd" (cfg.values."target_os" or [ ]) || builtins.elem "netbsd" (cfg.values."target_os" or [ ]) || builtins.elem "openbsd" (cfg.values."target_os" or [ ]) || builtins.elem "android" (cfg.values."target_os" or [ ]) || builtins.elem "illumos" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          features = [ "Win32_Networking_WinSock" "Win32_NetworkManagement_IpHelper" "Win32_NetworkManagement_Ndis" ];
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "matchers-0.2.0" = {
+      name = "matchers";
+      version = "0.2.0";
+      source = { sha256 = "d1525a2a28c7f4fa0fc98bb91ae755d1e2d1505079e05539e35bc876b5d65ae9"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Eliza Weisman <eliza@buoyant.io>";
+      description = "Regex matching on character and byte streams.\n";
+      homepage = "https://github.com/hawkw/matchers";
+      repository = "https://github.com/hawkw/matchers";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "matchers";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { unicode = [ "regex-automata/unicode" ]; };
+      dependencies = [
+        {
+          name = "regex-automata";
+          package = "regex-automata-0.4.19";
+          uses_default_features = false;
+          features = [ "syntax" "dfa-build" "dfa-search" ];
+        }
+      ];
+    };
+    "matchit-0.8.4" = {
+      name = "matchit";
+      version = "0.8.4";
+      source = { sha256 = "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ibraheem Ahmed <ibraheem@ibraheem.ca>";
+      description = "A high performance, zero-copy URL router.";
+      repository = "https://github.com/ibraheemdev/matchit";
+      license = "MIT AND BSD-3-Clause";
+      readme = "README.md";
+      targets = [
+        {
+          name = "matchit";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __test_helpers = [ ]; default = [ ]; };
+      dependencies = [
+      ];
+    };
+    "md-5-0.11.0" = {
+      name = "md-5";
+      version = "0.11.0";
+      source = { sha256 = "69b6441f590336821bb897fb28fc622898ccceb1d6cea3fde5ea86b090c4de98"; type = "crates-io"; };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "MD5 hash function";
+      repository = "https://github.com/RustCrypto/hashes";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "md5";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "digest/alloc" ]; default = [ "alloc" "oid" ]; oid = [ "digest/oid" ]; zeroize = [ "digest/zeroize" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "digest";
+          package = "digest-0.11.3";
         }
       ];
     };
@@ -2538,6 +10314,167 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "mime-0.3.18" = {
+      name = "mime";
+      version = "0.3.18";
+      source = { sha256 = "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Sean McArthur <sean@seanmonstar.com>";
+      description = "Strongly Typed Mimes";
+      repository = "https://github.com/hyperium/mime";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "mime";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "mio-1.2.6" = {
+      name = "mio";
+      version = "1.2.6";
+      source = { sha256 = "2cdc282e00476816b4c0672d24e3cbf09caf9fef4916d8910fd9ffcefaebdc0b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Carl Lerche <me@carllerche.com>:Thomas de Zeeuw <thomasdezeeuw@gmail.com>:Tokio Contributors <team@tokio.rs>";
+      description = "Lightweight non-blocking I/O.";
+      homepage = "https://github.com/tokio-rs/mio";
+      repository = "https://github.com/tokio-rs/mio";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "mio";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "log" ]; log = [ "dep:log" ]; net = [ ]; os-ext = [ "os-poll" "windows-sys/Win32_System_Pipes" "windows-sys/Win32_Security" ]; os-poll = [ ]; };
+      dependencies = [
+        {
+          name = "log";
+          optional = true;
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          target = cfg: (builtins.elem "unix" cfg.names || builtins.elem "hermit" (cfg.values."target_os" or [ ]) || builtins.elem "wasi" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "wasi";
+          package = "wasi-0.11.1+wasi-snapshot-preview1";
+          target = cfg: builtins.elem "wasi" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          features = [ "Wdk_Foundation" "Wdk_Storage_FileSystem" "Wdk_System_IO" "Win32_Foundation" "Win32_Networking_WinSock" "Win32_Storage_FileSystem" "Win32_Security" "Win32_System_IO" "Win32_System_WindowsProgramming" ];
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "nix-0.32.0" = {
+      name = "nix";
+      version = "0.32.0";
+      source = { sha256 = "77730ed34f01f4990cb2ea67fec715ecebc6fab9a6396cf83c5529b13f581bdc"; type = "crates-io"; };
+      edition = "2021";
+      description = "Rust friendly bindings to *nix APIs";
+      repository = "https://github.com/nix-rust/nix";
+      license = "MIT";
+      rust_version = "1.69.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "nix";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { acct = [ ]; aio = [ "pin-project-lite" ]; default = [ ]; dir = [ "fs" ]; env = [ ]; event = [ "poll" ]; fanotify = [ ]; feature = [ ]; fs = [ ]; hostname = [ ]; inotify = [ ]; ioctl = [ ]; kmod = [ ]; memoffset = [ "dep:memoffset" ]; mman = [ ]; mount = [ "uio" ]; mqueue = [ "fs" ]; net = [ "socket" ]; personality = [ ]; pin-project-lite = [ "dep:pin-project-lite" ]; poll = [ ]; process = [ ]; pthread = [ ]; ptrace = [ "process" ]; quota = [ ]; reboot = [ ]; resource = [ ]; sched = [ "process" ]; signal = [ "process" ]; socket = [ "memoffset" ]; syslog = [ ]; term = [ ]; time = [ ]; ucontext = [ "signal" ]; uio = [ ]; user = [ "feature" ]; zerocopy = [ "fs" "uio" ]; };
+      dependencies = [
+        {
+          name = "bitflags";
+          package = "bitflags-2.13.2";
+        }
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          features = [ "extra_traits" ];
+        }
+        {
+          name = "memoffset";
+          package = "memoffset-0.9.1";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          optional = true;
+        }
+        {
+          name = "cfg_aliases";
+          package = "cfg_aliases-0.2.2";
+          kind = "build";
+        }
+      ];
+    };
+    "nu-ansi-term-0.50.3" = {
+      name = "nu-ansi-term";
+      version = "0.50.3";
+      source = { sha256 = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"; type = "crates-io"; };
+      edition = "2021";
+      authors = "ogham@bsago.me:Ryan Scheel (Havvy) <ryan.havvy@gmail.com>:Josh Triplett <josh@joshtriplett.org>:The Nushell Project Developers";
+      description = "Library for ANSI terminal colors and styles (bold, underline)";
+      repository = "https://github.com/nushell/nu-ansi-term";
+      license = "MIT";
+      rust_version = "1.62.1";
+      readme = "README.md";
+      targets = [
+        {
+          name = "nu_ansi_term";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; derive_serde_style = [ "serde" ]; gnu_legacy = [ ]; serde = [ "dep:serde" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "windows-sys";
+          rename = "windows";
+          package = "windows-sys-0.61.2";
+          features = [ "Win32_Foundation" "Win32_System_Console" "Win32_Storage_FileSystem" "Win32_Security" ];
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
     "num-bigint-0.4.8" = {
       name = "num-bigint";
       version = "0.4.8";
@@ -2593,6 +10530,160 @@ cargo-nix.mkWorkspace {
           optional = true;
           uses_default_features = false;
         }
+      ];
+    };
+    "num-bigint-0.5.1" = {
+      name = "num-bigint";
+      version = "0.5.1";
+      source = { sha256 = "93e7820bc0a80a0238e650327316f929ba18d5be054b647490a3a6a339f3e7c0"; type = "crates-io"; };
+      edition = "2021";
+      description = "Big integer implementation for Rust";
+      homepage = "https://github.com/rust-num/num-bigint";
+      repository = "https://github.com/rust-num/num-bigint";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "num_bigint";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arbitrary = [ "dep:arbitrary" ]; default = [ "std" ]; quickcheck = [ "dep:quickcheck" ]; rand_0_10 = [ "rand_core_0_10" "dep:rand_0_10" ]; rand_0_9 = [ "rand_core_0_9" "dep:rand_0_9" ]; rand_core_0_10 = [ "dep:rand_core_0_10" ]; rand_core_0_9 = [ "dep:rand_core_0_9" ]; serde = [ "dep:serde" ]; std = [ "num-integer/std" "num-traits/std" ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "num-integer";
+          package = "num-integer-0.1.47";
+          uses_default_features = false;
+          features = [ "i128" ];
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "i128" ];
+        }
+        {
+          name = "quickcheck";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand_0_10";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand_0_9";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand_core";
+          rename = "rand_core_0_10";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand_core";
+          rename = "rand_core_0_9";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "num-complex-0.4.6" = {
+      name = "num-complex";
+      version = "0.4.6";
+      source = { sha256 = "73f88a1307638156682bada9d7604135552957b7818057dcef22705b4d509495"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rust Project Developers";
+      description = "Complex numbers implementation for Rust";
+      homepage = "https://github.com/rust-num/num-complex";
+      repository = "https://github.com/rust-num/num-complex";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "num_complex";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { bytecheck = [ "dep:bytecheck" ]; bytemuck = [ "dep:bytemuck" ]; default = [ "std" ]; libm = [ "num-traits/libm" ]; rand = [ "dep:rand" ]; rkyv = [ "dep:rkyv" ]; serde = [ "dep:serde" ]; std = [ "num-traits/std" ]; };
+      dependencies = [
+        {
+          name = "bytecheck";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "bytemuck";
+          optional = true;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "i128" ];
+        }
+        {
+          name = "rand";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rkyv";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "num-conv-0.2.2" = {
+      name = "num-conv";
+      version = "0.2.2";
+      source = { sha256 = "521739c6d2bac4aa25192232afe6841231376b2b26d4d9fae5ecf8ca5772e441"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jacob Pratt <jacob@jhpratt.dev>";
+      description = "`num_conv` is a crate to convert between integer types without using `as` casts. This provides\nbetter certainty when refactoring, makes the exact behavior of code more explicit, and allows using\nturbofish syntax.\n";
+      repository = "https://github.com/jhpratt/num-conv";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.57.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "num_conv";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
       ];
     };
     "num-integer-0.1.47" = {
@@ -2658,11 +10749,429 @@ cargo-nix.mkWorkspace {
       dependencies = [
         {
           name = "libm";
+          package = "libm-0.2.16";
           optional = true;
         }
         {
           name = "autocfg";
           package = "autocfg-1.5.2";
+          kind = "build";
+        }
+      ];
+    };
+    "oauth2-5.0.0" = {
+      name = "oauth2";
+      version = "5.0.0";
+      source = { sha256 = "51e219e79014df21a225b1860a479e2dcd7cbd9130f4defd4bd0e191ea31d67d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Crichton <alex@alexcrichton.com>:Florin Lipan <florinlipan@gmail.com>:David A. Ramos <ramos@cs.stanford.edu>";
+      description = "An extensible, strongly-typed implementation of OAuth2";
+      repository = "https://github.com/ramosbugs/oauth2-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "oauth2";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { curl = [ "dep:curl" ]; default = [ "reqwest" "rustls-tls" ]; native-tls = [ "reqwest/native-tls" ]; pkce-plain = [ ]; reqwest = [ "dep:reqwest" ]; reqwest-blocking = [ "reqwest/blocking" ]; rustls-tls = [ "reqwest/rustls-tls" ]; timing-resistant-secret-traits = [ ]; ureq = [ "dep:ureq" ]; };
+      dependencies = [
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          uses_default_features = false;
+          features = [ "clock" "serde" "std" "wasmbind" ];
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "rand";
+          package = "rand-0.8.8";
+        }
+        {
+          name = "reqwest";
+          package = "reqwest-0.12.28";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "serde_path_to_error";
+          package = "serde_path_to_error-0.1.20";
+        }
+        {
+          name = "sha2";
+          package = "sha2-0.10.9";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-1.0.69";
+        }
+        {
+          name = "ureq";
+          optional = true;
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+          features = [ "serde" ];
+        }
+        {
+          name = "curl";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.2.17";
+          features = [ "js" ];
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+      ];
+    };
+    "objc2-core-foundation-0.3.2" = {
+      name = "objc2-core-foundation";
+      version = "0.3.2";
+      source = { sha256 = "2a180dd8642fa45cdb7dd721cd4c11b1cadd4929ce112ebd8b9f5803cc79d536"; type = "crates-io"; };
+      edition = "2021";
+      description = "Bindings to the CoreFoundation framework";
+      repository = "https://github.com/madsmtm/objc2";
+      license = "Zlib OR Apache-2.0 OR MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "objc2_core_foundation";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { CFArray = [ ]; CFAttributedString = [ ]; CFAvailability = [ ]; CFBag = [ ]; CFBase = [ ]; CFBinaryHeap = [ ]; CFBitVector = [ ]; CFBundle = [ ]; CFByteOrder = [ ]; CFCGTypes = [ ]; CFCalendar = [ "bitflags" ]; CFCharacterSet = [ ]; CFData = [ "bitflags" ]; CFDate = [ "bitflags" ]; CFDateFormatter = [ "bitflags" ]; CFDictionary = [ ]; CFError = [ ]; CFFileDescriptor = [ ]; CFFileSecurity = [ "bitflags" ]; CFLocale = [ ]; CFMachPort = [ ]; CFMessagePort = [ ]; CFNotificationCenter = [ ]; CFNumber = [ ]; CFNumberFormatter = [ "bitflags" ]; CFPlugIn = [ ]; CFPlugInCOM = [ ]; CFPreferences = [ ]; CFPropertyList = [ "bitflags" ]; CFRunLoop = [ "bitflags" ]; CFSet = [ ]; CFSocket = [ "bitflags" ]; CFStream = [ "bitflags" ]; CFString = [ "bitflags" ]; CFStringEncodingExt = [ ]; CFStringTokenizer = [ "bitflags" ]; CFTimeZone = [ ]; CFTree = [ ]; CFURL = [ "bitflags" ]; CFURLAccess = [ ]; CFURLEnumerator = [ "bitflags" ]; CFUUID = [ ]; CFUserNotification = [ ]; CFUtilities = [ ]; CFXMLNode = [ ]; CFXMLParser = [ "bitflags" ]; alloc = [ ]; bitflags = [ "dep:bitflags" ]; block2 = [ "dep:block2" ]; default = [ "std" "CFArray" "CFAttributedString" "CFAvailability" "CFBag" "CFBinaryHeap" "CFBitVector" "CFBundle" "CFByteOrder" "CFCGTypes" "CFCalendar" "CFCharacterSet" "CFData" "CFDate" "CFDateFormatter" "CFDictionary" "CFError" "CFFileDescriptor" "CFFileSecurity" "CFLocale" "CFMachPort" "CFMessagePort" "CFNotificationCenter" "CFNumber" "CFNumberFormatter" "CFPlugIn" "CFPlugInCOM" "CFPreferences" "CFPropertyList" "CFRunLoop" "CFSet" "CFSocket" "CFStream" "CFString" "CFStringEncodingExt" "CFStringTokenizer" "CFTimeZone" "CFTree" "CFURL" "CFURLAccess" "CFURLEnumerator" "CFUUID" "CFUserNotification" "CFUtilities" "CFXMLNode" "CFXMLParser" "bitflags" "block2" "dispatch2" "libc" "objc2" ]; dispatch2 = [ "dep:dispatch2" ]; libc = [ "dep:libc" ]; objc2 = [ "dep:objc2" "dispatch2?/objc2" ]; std = [ "alloc" ]; unstable-coerce-pointee = [ ]; unstable-darwin-objc = [ ]; };
+      dependencies = [
+        {
+          name = "bitflags";
+          package = "bitflags-2.13.2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "block2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "dispatch2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "libc";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "objc2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+      ];
+    };
+    "objc2-system-configuration-0.3.2" = {
+      name = "objc2-system-configuration";
+      version = "0.3.2";
+      source = { sha256 = "7216bd11cbda54ccabcab84d523dc93b858ec75ecfb3a7d89513fa22464da396"; type = "crates-io"; };
+      edition = "2021";
+      description = "Bindings to the SystemConfiguration framework";
+      repository = "https://github.com/madsmtm/objc2";
+      license = "Zlib OR Apache-2.0 OR MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "objc2_system_configuration";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { CaptiveNetwork = [ "objc2-core-foundation/CFArray" "objc2-core-foundation/CFDictionary" ]; DHCPClientPreferences = [ ]; SCDynamicStore = [ "objc2-core-foundation/CFArray" "objc2-core-foundation/CFDictionary" "objc2-core-foundation/CFRunLoop" ]; SCDynamicStoreCopyDHCPInfo = [ "objc2-core-foundation/CFData" "objc2-core-foundation/CFDate" "objc2-core-foundation/CFDictionary" ]; SCDynamicStoreCopySpecific = [ "objc2-core-foundation/CFDictionary" "objc2-core-foundation/CFString" ]; SCDynamicStoreKey = [ ]; SCNetwork = [ ]; SCNetworkConfiguration = [ "objc2-core-foundation/CFArray" "objc2-core-foundation/CFDictionary" "objc2-core-foundation/CFNumber" ]; SCNetworkConnection = [ "objc2-core-foundation/CFDictionary" "objc2-core-foundation/CFRunLoop" ]; SCNetworkReachability = [ "bitflags" "objc2-core-foundation/CFRunLoop" ]; SCPreferences = [ "bitflags" "objc2-core-foundation/CFArray" "objc2-core-foundation/CFData" "objc2-core-foundation/CFRunLoop" ]; SCPreferencesPath = [ "objc2-core-foundation/CFDictionary" ]; SCPreferencesSetSpecific = [ "objc2-core-foundation/CFString" ]; SCSchemaDefinitions = [ ]; alloc = [ ]; bitflags = [ "dep:bitflags" ]; default = [ "std" "CaptiveNetwork" "DHCPClientPreferences" "SCDynamicStore" "SCDynamicStoreCopyDHCPInfo" "SCDynamicStoreCopySpecific" "SCDynamicStoreKey" "SCNetwork" "SCNetworkConfiguration" "SCNetworkConnection" "SCNetworkReachability" "SCPreferences" "SCPreferencesPath" "SCPreferencesSetSpecific" "SCSchemaDefinitions" "bitflags" "dispatch2" "libc" "objc2" "objc2-security" ]; dispatch2 = [ "dep:dispatch2" ]; libc = [ "dep:libc" ]; objc2 = [ "dep:objc2" "dispatch2?/objc2" "objc2-core-foundation/objc2" "objc2-security?/objc2" ]; objc2-security = [ "dep:objc2-security" ]; std = [ "alloc" ]; unstable-darwin-objc = [ ]; };
+      dependencies = [
+        {
+          name = "bitflags";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "dispatch2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "libc";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "objc2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "objc2-core-foundation";
+          package = "objc2-core-foundation-0.3.2";
+          uses_default_features = false;
+          features = [ "CFError" ];
+        }
+        {
+          name = "objc2-security";
+          optional = true;
+          uses_default_features = false;
+          features = [ "Authorization" ];
+        }
+      ];
+    };
+    "octocrab-0.55.5" = {
+      name = "octocrab";
+      version = "0.55.5";
+      source = { sha256 = "0bf2046ebcf2f19e74d8c22a923ccc444bbcf9fb71d7ad1f6bf3edaad7d52ca5"; type = "crates-io"; };
+      edition = "2018";
+      authors = "XAMPPRocky <xampprocky@gmail.com>";
+      description = "A modern, extensible GitHub API client.";
+      homepage = "https://github.com/XAMPPRocky/octocrab";
+      repository = "https://github.com/XAMPPRocky/octocrab.git";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "octocrab";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "follow-redirect" "retry" "rustls" "timeout" "tracing" "default-client" "rustls-ring" "jwt-aws-lc-rs" ]; default-client = [ "hyper-util/client-legacy" ]; follow-redirect = [ "tower-http/follow-redirect" ]; futures-core = [ "dep:futures-core" ]; futures-util = [ "dep:futures-util" ]; hyper-rustls = [ "dep:hyper-rustls" ]; hyper-timeout = [ "dep:hyper-timeout" ]; hyper-tls = [ "dep:hyper-tls" ]; jwt = [ "dep:jsonwebtoken" ]; jwt-aws-lc-rs = [ "jwt" "jsonwebtoken/aws_lc_rs" ]; jwt-rust-crypto = [ "jwt" "jsonwebtoken/rust_crypto" ]; opentls = [ "reqwest?/native-tls" "hyper-tls" ]; reqwest = [ "dep:reqwest" ]; retry = [ "tower/retry" "futures-util" "tokio" ]; rustls = [ "reqwest?/rustls" "hyper-rustls" "dep:rustls" ]; rustls-aws-lc-rs = [ "hyper-rustls/aws-lc-rs" "rustls?/aws_lc_rs" ]; rustls-ring = [ "hyper-rustls/ring" "rustls?/ring" ]; rustls-webpki-tokio = [ "hyper-rustls/webpki-tokio" ]; stream = [ "futures-core" "futures-util" ]; timeout = [ "hyper-timeout" "tokio" "tower/timeout" ]; tokio = [ "dep:tokio" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "arc-swap";
+          package = "arc-swap-1.9.5";
+        }
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+        }
+        {
+          name = "futures-core";
+          optional = true;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          optional = true;
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.2.17";
+          features = [ "js" ];
+        }
+        {
+          name = "hex";
+          package = "hex-0.4.3";
+        }
+        {
+          name = "hmac";
+          package = "hmac-0.12.1";
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+        }
+        {
+          name = "http-body-util";
+          package = "http-body-util-0.1.5";
+        }
+        {
+          name = "http-serde";
+          package = "http-serde-2.1.1";
+        }
+        {
+          name = "hyper";
+          package = "hyper-1.13.1";
+        }
+        {
+          name = "hyper-rustls";
+          package = "hyper-rustls-0.27.11";
+          optional = true;
+          uses_default_features = false;
+          features = [ "http1" "logging" "native-tokio" "tls12" ];
+        }
+        {
+          name = "hyper-timeout";
+          package = "hyper-timeout-0.5.2";
+          optional = true;
+        }
+        {
+          name = "hyper-tls";
+          optional = true;
+        }
+        {
+          name = "hyper-util";
+          package = "hyper-util-0.1.22";
+          features = [ "http1" ];
+        }
+        {
+          name = "jiff";
+          package = "jiff-1.1.1";
+          uses_default_features = false;
+          features = [ "std" "serde" "js" ];
+        }
+        {
+          name = "jsonwebtoken";
+          package = "jsonwebtoken-10.4.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "use_pem" ];
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+        }
+        {
+          name = "pin-project";
+          package = "pin-project-1.2.0";
+        }
+        {
+          name = "reqwest";
+          package = "reqwest-0.13.5";
+          optional = true;
+          uses_default_features = false;
+          features = [ "json" ];
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "secrecy";
+          package = "secrecy-0.10.3";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "serde_path_to_error";
+          package = "serde_path_to_error-0.1.20";
+        }
+        {
+          name = "serde_urlencoded";
+          package = "serde_urlencoded-0.7.1";
+        }
+        {
+          name = "sha2";
+          package = "sha2-0.10.9";
+        }
+        {
+          name = "snafu";
+          package = "snafu-0.8.9";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "time" ];
+        }
+        {
+          name = "tower";
+          package = "tower-0.5.3";
+          uses_default_features = false;
+          features = [ "util" "buffer" ];
+        }
+        {
+          name = "tower-http";
+          package = "tower-http-0.6.11";
+          features = [ "map-response-body" "trace" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          features = [ "log" ];
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+          features = [ "serde" ];
+        }
+        {
+          name = "web-time";
+          package = "web-time-1.1.0";
+          features = [ "serde" ];
+        }
+        {
+          name = "cargo_metadata";
+          package = "cargo_metadata-0.23.1";
           kind = "build";
         }
       ];
@@ -2728,6 +11237,189 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "openssl-probe-0.2.2" = {
+      name = "openssl-probe";
+      version = "0.2.2";
+      source = { sha256 = "7e036b411754132fd6b74e94b74e9a13c5cf606fa93d1885c35860d3060820b1"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Crichton <alex@alexcrichton.com>";
+      description = "A library for helping to find system-wide trust anchor (\"root\") certificate\nlocations based on paths typically used by `openssl`.\n";
+      homepage = "https://github.com/rustls/openssl-probe";
+      repository = "https://github.com/rustls/openssl-probe";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "openssl_probe";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "ordered-float-4.6.0" = {
+      name = "ordered-float";
+      version = "4.6.0";
+      source = { sha256 = "7bb71e1b3fa6ca1c61f383464aaf2bb0e2f8e772a1f01d486832464de363b951"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jonathan Reem <jonathan.reem@gmail.com>:Matt Brubeck <mbrubeck@limpet.net>";
+      description = "Wrappers for total ordering on floats";
+      repository = "https://github.com/reem/rust-ordered-float";
+      license = "MIT";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "ordered_float";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arbitrary = [ "dep:arbitrary" ]; borsh = [ "dep:borsh" ]; bytemuck = [ "dep:bytemuck" ]; default = [ "std" ]; derive-visitor = [ "dep:derive-visitor" ]; libm = [ "num-traits/libm" ]; num-cmp = [ "dep:num-cmp" ]; proptest = [ "dep:proptest" ]; rand = [ "dep:rand" ]; randtest = [ "rand/std" "rand/std_rng" ]; rkyv = [ "rkyv_32" ]; rkyv_16 = [ "dep:rkyv" "rkyv?/size_16" ]; rkyv_32 = [ "dep:rkyv" "rkyv?/size_32" ]; rkyv_64 = [ "dep:rkyv" "rkyv?/size_64" ]; rkyv_ck = [ "rkyv?/validation" ]; schemars = [ "dep:schemars" ]; serde = [ "dep:serde" "rand?/serde1" ]; speedy = [ "dep:speedy" ]; std = [ "num-traits/std" ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+        }
+        {
+          name = "borsh";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "bytemuck";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "derive-visitor";
+          optional = true;
+        }
+        {
+          name = "num-cmp";
+          optional = true;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+        }
+        {
+          name = "proptest";
+          optional = true;
+        }
+        {
+          name = "rand";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rkyv";
+          optional = true;
+          uses_default_features = false;
+          features = [ "rend" ];
+        }
+        {
+          name = "schemars";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "speedy";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "ouroboros-0.18.5" = {
+      name = "ouroboros";
+      version = "0.18.5";
+      source = { sha256 = "1e0f050db9c44b97a94723127e6be766ac5c340c48f2c4bb3ffa11713744be59"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Josh <someguynamedjosh@github.com>";
+      description = "Easy, safe self-referential struct generation.";
+      repository = "https://github.com/someguynamedjosh/ouroboros";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "ouroboros";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ "ouroboros_macro/std" ]; };
+      dependencies = [
+        {
+          name = "aliasable";
+          package = "aliasable-0.1.3";
+        }
+        {
+          name = "ouroboros_macro";
+          package = "ouroboros_macro-0.18.5";
+        }
+        {
+          name = "static_assertions";
+          package = "static_assertions-1.1.0";
+        }
+      ];
+    };
+    "ouroboros_macro-0.18.5" = {
+      name = "ouroboros_macro";
+      version = "0.18.5";
+      source = { sha256 = "3c7028bdd3d43083f6d8d4d5187680d0d3560d54df4cc9d752005268b41e64d0"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Josh <someguynamedjosh@github.com>";
+      description = "Proc macro for ouroboros crate.";
+      repository = "https://github.com/someguynamedjosh/ouroboros";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "ouroboros_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { std = [ ]; };
+      dependencies = [
+        {
+          name = "heck";
+          package = "heck-0.4.1";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "proc-macro2-diagnostics";
+          package = "proc-macro2-diagnostics-0.10.1";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" ];
+        }
+      ];
+    };
     "outref-0.5.2" = {
       name = "outref";
       version = "0.5.2";
@@ -2749,6 +11441,36 @@ cargo-nix.mkWorkspace {
       ];
       features = { };
       dependencies = [
+      ];
+    };
+    "parking-2.2.1" = {
+      name = "parking";
+      version = "2.2.1";
+      source = { sha256 = "f38d5652c16fde515bb1ecef450ab0f6a219d619a7274976324d5e377f7dceba"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Stjepan Glavina <stjepang@gmail.com>:The Rust Project Developers";
+      description = "Thread parking and unparking";
+      homepage = "https://github.com/smol-rs/parking";
+      repository = "https://github.com/smol-rs/parking";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.51.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "parking";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { loom = [ "dep:loom" ]; };
+      dependencies = [
+        {
+          name = "loom";
+          optional = true;
+          target = cfg: builtins.elem "loom" cfg.names;
+        }
       ];
     };
     "parking_lot-0.12.5" = {
@@ -2844,6 +11566,69 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "pathdiff-0.2.3" = {
+      name = "pathdiff";
+      version = "0.2.3";
+      source = { sha256 = "df94ce210e5bc13cb6651479fa48d14f601d9858cfe0467f43ae157023b938d3"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Manish Goregaokar <manishsmail@gmail.com>";
+      description = "Library for diffing paths to obtain relative paths";
+      repository = "https://github.com/Manishearth/pathdiff";
+      license = "MIT/Apache-2.0";
+      targets = [
+        {
+          name = "pathdiff";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { camino = [ "dep:camino" ]; };
+      dependencies = [
+        {
+          name = "camino";
+          optional = true;
+        }
+      ];
+    };
+    "pem-3.0.6" = {
+      name = "pem";
+      version = "3.0.6";
+      source = { sha256 = "1d30c53c26bc5b31a98cd02d20f25a7c8567146caf63ed593a9d87b2775291be"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jonathan Creekmore <jonathan@thecreekmores.org>";
+      description = "Parse and encode PEM-encoded data.";
+      homepage = "https://github.com/jcreekmore/pem-rs.git";
+      repository = "https://github.com/jcreekmore/pem-rs.git";
+      license = "MIT";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "pem";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde_core" ]; std = [ "base64/std" "serde_core?/std" ]; };
+      dependencies = [
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
     "percent-encoding-2.3.2" = {
       name = "percent-encoding";
       version = "2.3.2";
@@ -2865,6 +11650,445 @@ cargo-nix.mkWorkspace {
       ];
       features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
       dependencies = [
+      ];
+    };
+    "pgvector-0.4.2" = {
+      name = "pgvector";
+      version = "0.4.2";
+      source = { sha256 = "3673cba5b9a124916096a423b806a9f29620972c6c97b08db5f2053e9428b481"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Andrew Kane <andrew@ankane.org>";
+      description = "pgvector support for Rust";
+      repository = "https://github.com/pgvector/pgvector-rust";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "pgvector";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { diesel = [ "dep:diesel" ]; halfvec = [ "dep:half" ]; postgres = [ "dep:postgres-types" "dep:bytes" ]; serde = [ "dep:serde" ]; sqlx = [ "dep:sqlx" ]; };
+      dependencies = [
+        {
+          name = "bytes";
+          optional = true;
+        }
+        {
+          name = "diesel";
+          optional = true;
+          uses_default_features = false;
+          features = [ "postgres" ];
+        }
+        {
+          name = "half";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "postgres-types";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "sqlx";
+          optional = true;
+          uses_default_features = false;
+          features = [ "postgres" ];
+        }
+      ];
+    };
+    "pin-project-1.2.0" = {
+      name = "pin-project";
+      version = "1.2.0";
+      source = { sha256 = "a6c2123f4708bbd422630a6dae7c03f678b1ce1f1c99e4c4b3beac69c8174cc9"; type = "crates-io"; };
+      edition = "2021";
+      description = "A crate for safe and ergonomic pin-projection.\n";
+      repository = "https://github.com/taiki-e/pin-project";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "pin_project";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "pin-project-internal";
+          package = "pin-project-internal-1.2.0";
+        }
+      ];
+    };
+    "pin-project-internal-1.2.0" = {
+      name = "pin-project-internal";
+      version = "1.2.0";
+      source = { sha256 = "358938fd6df944c1e44bb328b60fb275f13c804aac47ba26a1165d45a3f87756"; type = "crates-io"; };
+      edition = "2021";
+      description = "Implementation detail of the `pin-project` crate.\n";
+      repository = "https://github.com/taiki-e/pin-project";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.71.0";
+      targets = [
+        {
+          name = "pin_project_internal";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          uses_default_features = false;
+          features = [ "parsing" "printing" "clone-impls" "proc-macro" "full" "visit-mut" ];
+        }
+      ];
+    };
+    "pin-project-lite-0.2.19" = {
+      name = "pin-project-lite";
+      version = "0.2.19";
+      source = { sha256 = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"; type = "crates-io"; };
+      edition = "2018";
+      description = "A lightweight version of pin-project written with declarative macros.\n";
+      repository = "https://github.com/taiki-e/pin-project-lite";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.37.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "pin_project_lite";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "pkg-config-0.3.34" = {
+      name = "pkg-config";
+      version = "0.3.34";
+      source = { sha256 = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Crichton <alex@alexcrichton.com>";
+      description = "A library to run the pkg-config system tool at build time in order to be used in\nCargo build scripts.\n";
+      repository = "https://github.com/rust-lang/pkg-config-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "pkg_config";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "pluralizer-0.5.0" = {
+      name = "pluralizer";
+      version = "0.5.0";
+      source = { sha256 = "4b3eba432a00a1f6c16f39147847a870e94e2e9b992759b503e330efec778cbe"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Kenneth Gómez <kennethgomezfdz@gmail.com>";
+      description = "Rust package to pluralize or singularize any word based on a count inspired on pluralize NPM package";
+      repository = "https://github.com/KennethGomez/pluralizer";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "pluralizer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+        }
+        {
+          name = "regex";
+          package = "regex-1.13.2";
+        }
+      ];
+    };
+    "portable-atomic-1.15.0" = {
+      name = "portable-atomic";
+      version = "1.15.0";
+      source = { sha256 = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"; type = "crates-io"; };
+      edition = "2018";
+      description = "Portable atomic types including support for 128-bit atomics, atomic float, etc.\n";
+      repository = "https://github.com/taiki-e/portable-atomic";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.34.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "portable_atomic";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { critical-section = [ "dep:critical-section" ]; default = [ "fallback" ]; disable-fiq = [ ]; fallback = [ ]; float = [ ]; force-amo = [ ]; require-cas = [ ]; s-mode = [ ]; serde = [ "dep:serde" ]; std = [ ]; unsafe-assume-privileged = [ ]; unsafe-assume-single-core = [ ]; };
+      dependencies = [
+        {
+          name = "critical-section";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "portable-atomic-util-0.2.8" = {
+      name = "portable-atomic-util";
+      version = "0.2.8";
+      source = { sha256 = "10ab3eb7f3becc3a1cbc4f2c6f20267996cfc1a6467a873763411b136a122715"; type = "crates-io"; };
+      edition = "2018";
+      description = "Synchronization primitives built with portable-atomic.\n";
+      repository = "https://github.com/taiki-e/portable-atomic-util";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.36.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "portable_atomic_util";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; default = [ ]; serde = [ "dep:serde" ]; std = [ "alloc" ]; };
+      dependencies = [
+        {
+          name = "portable-atomic";
+          package = "portable-atomic-1.15.0";
+          uses_default_features = false;
+          features = [ "require-cas" ];
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "postbag-1.1.0" = {
+      name = "postbag";
+      version = "1.1.0";
+      source = { sha256 = "329a50dbc6808e388cbc5d0ad99333bbc82946a4cc5bd7296901502587bcf4b7"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Sebastian Urban <surban@surban.net>:James Munns <james@onevariable.com>";
+      description = "💼 Postbag is a compact binary serde codec for Rust with built-in support for schema evolution. Fields and enum variants can be added, removed and reordered while old and new programs continue to exchange data.";
+      homepage = "https://remoc.rs/postbag/";
+      repository = "https://github.com/remoc-rs/postbag";
+      license = "Apache-2.0";
+      rust_version = "1.95.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "postbag";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "potential_utf-0.1.6" = {
+      name = "potential_utf";
+      version = "0.1.6";
+      source = { sha256 = "d83eb9bc6d8e5cf568e7a1101d60ee05e81ed50ea106026f3d18deeb046d7661"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The ICU4X Project Developers";
+      description = "Unvalidated string and character types";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "potential_utf";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "serde_core?/alloc" "writeable/alloc" "zerovec?/alloc" ]; databake = [ "dep:databake" ]; default = [ "alloc" ]; serde = [ "dep:serde_core" ]; writeable = [ "dep:writeable" ]; zerovec = [ "dep:zerovec" ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "writeable";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zerovec";
+          package = "zerovec-0.11.9";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "powerfmt-0.2.1" = {
+      name = "powerfmt";
+      version = "0.2.1";
+      source = { sha256 = "4a6394b9e965e73d0a289ee54f589087e2c676aedf60885baf52c76b771e4958"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Jacob Pratt <jacob@jhpratt.dev>";
+      description = "    `powerfmt` is a library that provides utilities for formatting values. This crate makes it\n    significantly easier to support filling to a minimum width with alignment, avoid heap\n    allocation, and avoid repetitive calculations.\n";
+      repository = "https://github.com/jhpratt/powerfmt";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.79.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "powerfmt";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" "macros" ]; macros = [ "dep:powerfmt-macros" ]; std = [ "alloc" ]; };
+      dependencies = [
+        {
+          name = "powerfmt-macros";
+          optional = true;
+        }
+      ];
+    };
+    "ppv-lite86-0.2.21" = {
+      name = "ppv-lite86";
+      version = "0.2.21";
+      source = { sha256 = "85eae3c4ed2f50dcfe72643da4befc30deadb458a9b590d720cde2f2b1e97da9"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The CryptoCorrosion Contributors";
+      description = "Cross-platform cryptography-oriented low-level SIMD library.";
+      repository = "https://github.com/cryptocorrosion/cryptocorrosion";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.61.0";
+      targets = [
+        {
+          name = "ppv_lite86";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; no_simd = [ ]; simd = [ ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "zerocopy";
+          package = "zerocopy-0.8.66";
+          features = [ "simd" ];
+        }
+      ];
+    };
+    "proc-macro-crate-3.5.0" = {
+      name = "proc-macro-crate";
+      version = "3.5.0";
+      source = { sha256 = "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Bastian Köcher <git@kchr.de>";
+      description = "Replacement for crate (macro_rules keyword) in proc-macros\n";
+      repository = "https://github.com/bkchr/proc-macro-crate";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "proc_macro_crate";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "toml_edit";
+          package = "toml_edit-0.25.21+spec-1.1.0";
+          uses_default_features = false;
+          features = [ "parse" ];
+        }
       ];
     };
     "proc-macro2-1.0.107" = {
@@ -2899,6 +12123,353 @@ cargo-nix.mkWorkspace {
         {
           name = "unicode-ident";
           package = "unicode-ident-1.0.27";
+        }
+      ];
+    };
+    "proc-macro2-diagnostics-0.10.1" = {
+      name = "proc-macro2-diagnostics";
+      version = "0.10.1";
+      source = { sha256 = "af066a9c399a26e020ada66a034357a868728e72cd426f3adcd35f80d88d88c8"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Sergio Benitez <sb@sergio.bz>";
+      description = "Diagnostics for proc-macro2.";
+      homepage = "https://github.com/SergioBenitez/proc-macro2-diagnostics";
+      repository = "https://github.com/SergioBenitez/proc-macro2-diagnostics";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "proc_macro2_diagnostics";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { colors = [ "yansi" ]; default = [ "colors" ]; yansi = [ "dep:yansi" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+        }
+        {
+          name = "yansi";
+          package = "yansi-1.0.1";
+          optional = true;
+        }
+        {
+          name = "version_check";
+          package = "version_check-0.9.5";
+          kind = "build";
+        }
+      ];
+    };
+    "quinn-0.11.12" = {
+      name = "quinn";
+      version = "0.11.12";
+      source = { sha256 = "4051e23e9185c255a7e33ef59cdbca87a22d359052eecd22fc6b901fb37d9d11"; type = "crates-io"; };
+      edition = "2021";
+      description = "Versatile QUIC transport protocol implementation";
+      repository = "https://github.com/quinn-rs/quinn";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "quinn";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __rustls-post-quantum-test = [ "rustls/prefer-post-quantum" "rustls-aws-lc-rs" "proto/__rustls-post-quantum-test" ]; async-io = [ "dep:async-io" ]; async-std = [ "dep:async-std" ]; aws-lc-rs = [ "proto/aws-lc-rs" ]; aws-lc-rs-fips = [ "proto/aws-lc-rs-fips" ]; bloom = [ "proto/bloom" ]; default = [ "log" "platform-verifier" "runtime-tokio" "rustls-ring" "bloom" ]; futures-io = [ "dep:futures-io" ]; lock_tracking = [ ]; log = [ "tracing/log" "proto/log" "udp/log" ]; platform-verifier = [ "proto/platform-verifier" ]; qlog = [ "proto/qlog" ]; ring = [ "proto/ring" ]; runtime-async-std = [ "async-io" "async-std" ]; runtime-smol = [ "async-io" "smol" ]; runtime-tokio = [ "tokio/time" "tokio/rt" "tokio/net" ]; rustls = [ "rustls-ring" ]; rustls-aws-lc-rs = [ "dep:rustls" "aws-lc-rs" "proto/rustls-aws-lc-rs" "proto/aws-lc-rs" ]; rustls-aws-lc-rs-fips = [ "dep:rustls" "aws-lc-rs-fips" "proto/rustls-aws-lc-rs-fips" "proto/aws-lc-rs-fips" ]; rustls-log = [ "rustls?/logging" ]; rustls-ring = [ "dep:rustls" "ring" "proto/rustls-ring" "proto/ring" ]; smol = [ "dep:smol" ]; };
+      dependencies = [
+        {
+          name = "async-io";
+          optional = true;
+        }
+        {
+          name = "async-std";
+          optional = true;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-io";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "quinn-proto";
+          rename = "proto";
+          package = "quinn-proto-0.11.19";
+          uses_default_features = false;
+        }
+        {
+          name = "rustc-hash";
+          package = "rustc-hash-2.1.5";
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "smol";
+          optional = true;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "sync" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "quinn-udp";
+          rename = "udp";
+          package = "quinn-udp-0.5.16";
+          uses_default_features = false;
+          features = [ "tracing" ];
+        }
+        {
+          name = "cfg_aliases";
+          package = "cfg_aliases-0.2.2";
+          kind = "build";
+        }
+        {
+          name = "web-time";
+          package = "web-time-1.1.0";
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "socket2";
+          package = "socket2-0.6.7";
+          target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ])));
+        }
+      ];
+    };
+    "quinn-proto-0.11.19" = {
+      name = "quinn-proto";
+      version = "0.11.19";
+      source = { sha256 = "0e750cca55fe4f0439a15d0bb529da9651e79993e8e72c61a899a36d462befbe"; type = "crates-io"; };
+      edition = "2021";
+      description = "State machine for the QUIC transport protocol";
+      repository = "https://github.com/quinn-rs/quinn";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      targets = [
+        {
+          name = "quinn_proto";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __rustls-post-quantum-test = [ ]; arbitrary = [ "dep:arbitrary" ]; aws-lc-rs = [ "dep:aws-lc-rs" "aws-lc-rs?/aws-lc-sys" "aws-lc-rs?/prebuilt-nasm" ]; aws-lc-rs-fips = [ "aws-lc-rs" "aws-lc-rs?/fips" ]; bloom = [ "dep:fastbloom" ]; default = [ "rustls-ring" "log" "bloom" ]; log = [ "tracing/log" ]; platform-verifier = [ "dep:rustls-platform-verifier" ]; qlog = [ "dep:qlog" ]; ring = [ "dep:ring" ]; rustls = [ "rustls-ring" ]; rustls-aws-lc-rs = [ "dep:rustls" "rustls?/aws-lc-rs" "aws-lc-rs" ]; rustls-aws-lc-rs-fips = [ "rustls-aws-lc-rs" "aws-lc-rs-fips" ]; rustls-log = [ "rustls?/logging" ]; rustls-ring = [ "dep:rustls" "rustls?/ring" "ring" ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "aws-lc-rs";
+          package = "aws-lc-rs-1.20.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "fastbloom";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "lru-slab";
+          package = "lru-slab-0.1.3";
+        }
+        {
+          name = "qlog";
+          optional = true;
+        }
+        {
+          name = "rand";
+          package = "rand-0.10.5";
+        }
+        {
+          name = "rand_pcg";
+          package = "rand_pcg-0.10.3";
+        }
+        {
+          name = "ring";
+          package = "ring-0.17.14";
+          optional = true;
+        }
+        {
+          name = "rustc-hash";
+          package = "rustc-hash-2.1.5";
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "rustls-platform-verifier";
+          optional = true;
+        }
+        {
+          name = "slab";
+          package = "slab-0.4.12";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "tinyvec";
+          package = "tinyvec-1.13.3";
+          features = [ "alloc" "alloc" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          uses_default_features = false;
+          features = [ "wasm_js" ];
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "ring";
+          package = "ring-0.17.14";
+          features = [ "wasm32_unknown_unknown_js" ];
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "rustls-pki-types";
+          package = "rustls-pki-types-1.16.0";
+          features = [ "web" ];
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "web-time";
+          package = "web-time-1.1.0";
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+      ];
+    };
+    "quinn-udp-0.5.16" = {
+      name = "quinn-udp";
+      version = "0.5.16";
+      source = { sha256 = "af66907df18639dcf4db56ca65490cabc4b27a97dbadd96f2926cca73298f016"; type = "crates-io"; };
+      edition = "2021";
+      description = "UDP sockets with ECN information for the QUIC transport protocol";
+      repository = "https://github.com/quinn-rs/quinn";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      targets = [
+        {
+          name = "quinn_udp";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "tracing" "log" ]; direct-log = [ "dep:log" ]; fast-apple-datapath = [ ]; log = [ "tracing/log" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+        }
+        {
+          name = "log";
+          optional = true;
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "cfg_aliases";
+          package = "cfg_aliases-0.2.2";
+          kind = "build";
+        }
+        {
+          name = "socket2";
+          package = "socket2-0.6.7";
+          target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          features = [ "Win32_Foundation" "Win32_System_IO" "Win32_Networking_WinSock" ];
+          target = cfg: builtins.elem "windows" cfg.names;
         }
       ];
     };
@@ -2938,6 +12509,35 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "r-efi-5.3.0" = {
+      name = "r-efi";
+      version = "5.3.0";
+      source = { sha256 = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"; type = "crates-io"; };
+      edition = "2018";
+      description = "UEFI Reference Specification Protocol Constants and Definitions";
+      homepage = "https://github.com/r-efi/r-efi/wiki";
+      repository = "https://github.com/r-efi/r-efi";
+      license = "MIT OR Apache-2.0 OR LGPL-2.1-or-later";
+      rust_version = "1.68.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "r_efi";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { core = [ "dep:core" ]; efiapi = [ ]; examples = [ "native" ]; native = [ ]; rustc-dep-of-std = [ "core" ]; };
+      dependencies = [
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+      ];
+    };
     "r-efi-7.2.0" = {
       name = "r-efi";
       version = "7.2.0";
@@ -2964,6 +12564,347 @@ cargo-nix.mkWorkspace {
           name = "rustc-std-workspace-core";
           rename = "core";
           optional = true;
+        }
+      ];
+    };
+    "rand-0.10.5" = {
+      name = "rand";
+      version = "0.10.5";
+      source = { sha256 = "c3c39e495a89562f371647a166266ac5e2e5e1734a9961edbf41222eab2697d7"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The Rand Project Developers:The Rust Project Developers";
+      description = "Random number generators and other randomness functionality.\n";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ ]; chacha = [ "dep:chacha20" ]; default = [ "std" "std_rng" "sys_rng" "thread_rng" ]; log = [ ]; serde = [ "dep:serde" ]; simd_support = [ ]; std = [ "alloc" "getrandom?/std" ]; std_rng = [ "dep:chacha20" ]; sys_rng = [ "dep:getrandom" "getrandom/sys_rng" ]; thread_rng = [ "std" "std_rng" "sys_rng" ]; unbiased = [ ]; };
+      dependencies = [
+        {
+          name = "chacha20";
+          package = "chacha20-0.10.2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "rng" ];
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          optional = true;
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.10.1";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "rand-0.8.8" = {
+      name = "rand";
+      version = "0.8.8";
+      source = { sha256 = "e058c7de0b26af77780c769414d6257830bb240f3c38477dbc2c16e5f54d6d4c"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Rand Project Developers:The Rust Project Developers";
+      description = "Random number generators and other randomness functionality.\n";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ "rand_core/alloc" ]; default = [ "std" "std_rng" ]; getrandom = [ "rand_core/getrandom" ]; libc = [ "dep:libc" ]; log = [ ]; min_const_gen = [ ]; nightly = [ ]; rand_chacha = [ "dep:rand_chacha" ]; serde = [ "dep:serde" ]; serde1 = [ "serde" "rand_core/serde1" ]; small_rng = [ ]; std = [ "rand_core/std" "rand_chacha/std" "alloc" "getrandom" "libc" ]; std_rng = [ "rand_chacha" ]; };
+      dependencies = [
+        {
+          name = "rand_chacha";
+          package = "rand_chacha-0.3.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.6.4";
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+      ];
+    };
+    "rand-0.9.5" = {
+      name = "rand";
+      version = "0.9.5";
+      source = { sha256 = "b9ef1d0d795eb7d84685bca4f72f3649f064e6641543d3a8c415898726a57b41"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rand Project Developers:The Rust Project Developers";
+      description = "Random number generators and other randomness functionality.\n";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" "std_rng" "os_rng" "small_rng" "thread_rng" ]; log = [ ]; nightly = [ ]; os_rng = [ "rand_core/os_rng" ]; serde = [ "dep:serde" "rand_core/serde" ]; simd_support = [ ]; small_rng = [ ]; std = [ "rand_core/std" "rand_chacha?/std" "alloc" ]; std_rng = [ "dep:rand_chacha" ]; thread_rng = [ "std" "std_rng" "os_rng" ]; unbiased = [ ]; };
+      dependencies = [
+        {
+          name = "rand_chacha";
+          package = "rand_chacha-0.9.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.9.5";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "rand_chacha-0.3.1" = {
+      name = "rand_chacha";
+      version = "0.3.1";
+      source = { sha256 = "e6c10a63a0fa32252be49d21e7709d4d4baf8d231c2dbce1eaa8141b9b127d88"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Rand Project Developers:The Rust Project Developers:The CryptoCorrosion Contributors";
+      description = "ChaCha random number generator\n";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand_chacha";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde" ]; serde1 = [ "serde" ]; simd = [ ]; std = [ "ppv-lite86/std" ]; };
+      dependencies = [
+        {
+          name = "ppv-lite86";
+          package = "ppv-lite86-0.2.21";
+          uses_default_features = false;
+          features = [ "simd" ];
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.6.4";
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "rand_chacha-0.9.0" = {
+      name = "rand_chacha";
+      version = "0.9.0";
+      source = { sha256 = "d3022b5f1df60f26e1ffddd6c66e8aa15de382ae63b3a0c1bfc0e4d3e3f325cb"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rand Project Developers:The Rust Project Developers:The CryptoCorrosion Contributors";
+      description = "ChaCha random number generator\n";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand_chacha";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; os_rng = [ "rand_core/os_rng" ]; serde = [ "dep:serde" ]; std = [ "ppv-lite86/std" "rand_core/std" ]; };
+      dependencies = [
+        {
+          name = "ppv-lite86";
+          package = "ppv-lite86-0.2.21";
+          uses_default_features = false;
+          features = [ "simd" ];
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.9.5";
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "rand_core-0.10.1" = {
+      name = "rand_core";
+      version = "0.10.1";
+      source = { sha256 = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The Rand Project Developers";
+      description = "Core random number generation traits and tools for implementation.";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand_core";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "rand_core-0.6.4" = {
+      name = "rand_core";
+      version = "0.6.4";
+      source = { sha256 = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Rand Project Developers:The Rust Project Developers";
+      description = "Core random number generator traits and tools for implementation.\n";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; getrandom = [ "dep:getrandom" ]; serde = [ "dep:serde" ]; serde1 = [ "serde" ]; std = [ "alloc" "getrandom" "getrandom/std" ]; };
+      dependencies = [
+        {
+          name = "getrandom";
+          package = "getrandom-0.2.17";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "rand_core-0.9.5" = {
+      name = "rand_core";
+      version = "0.9.5";
+      source = { sha256 = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rand Project Developers:The Rust Project Developers";
+      description = "Core random number generator traits and tools for implementation.\n";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rand";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { os_rng = [ "dep:getrandom" ]; serde = [ "dep:serde" ]; std = [ "getrandom?/std" ]; };
+      dependencies = [
+        {
+          name = "getrandom";
+          package = "getrandom-0.3.4";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
+        }
+      ];
+    };
+    "rand_pcg-0.10.3" = {
+      name = "rand_pcg";
+      version = "0.10.3";
+      source = { sha256 = "eb95882a1e14462c69aea9984bb261293ccfe6022ef8de0eda18bd5afb0052df"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The Rand Project Developers";
+      description = "Selected PCG random number generators";
+      homepage = "https://rust-random.github.io/book";
+      repository = "https://github.com/rust-random/rngs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rand_pcg";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { serde = [ "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "rand_core";
+          package = "rand_core-0.10.1";
+        }
+        {
+          name = "serde";
+          optional = true;
+          features = [ "derive" ];
         }
       ];
     };
@@ -3261,6 +13202,840 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "remoc-0.20.10" = {
+      name = "remoc";
+      version = "0.20.10";
+      source = { sha256 = "b58ab8d142422f53ff7efbf8f91c00038a1be287816beed7fb03c8805b37defd"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Sebastian Urban <surban@surban.net>:ENQT GmbH <su@enqt.de>:Remoc contributors";
+      description = "🦑 Rust-native RPC and IPC using Rust traits and Serde types, with live channels and remote objects over one multiplexed connection.";
+      homepage = "https://remoc.rs/";
+      repository = "https://github.com/remoc-rs/remoc/";
+      license = "Apache-2.0";
+      rust_version = "1.95.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "remoc";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { bincode = [ "dep:bincode" ]; ciborium = [ "dep:ciborium" ]; codec-bincode = [ "bincode" ]; codec-ciborium = [ "ciborium" ]; codec-json = [ "serde_json" ]; codec-message-pack = [ "rmp-serde" ]; codec-postcard = [ "postcard" ]; default = [ "full" ]; default-codec-bincode = [ "codec-bincode" ]; default-codec-bincode2 = [ "codec-bincode" ]; default-codec-ciborium = [ "codec-ciborium" ]; default-codec-json = [ "codec-json" ]; default-codec-message-pack = [ "codec-message-pack" ]; default-codec-no-warn = [ ]; default-codec-postbag = [ ]; default-codec-postbag-slim = [ ]; default-codec-postcard = [ "codec-postcard" ]; explicit-auto-traits = [ ]; full = [ "otel_0_32" "serde" "rch" "rfn" "robj" "robs" "rtc" ]; full-codecs = [ "codec-bincode" "codec-ciborium" "codec-json" "codec-message-pack" "codec-postcard" ]; js = [ "wokio/web" "dep:getrandom" "dep:js-sys" "dep:web-sys" "dep:wasm-bindgen" "dep:wasm-bindgen-futures" "uuid/rng-rand" ]; otel = [ "otel_0_32" ]; otel_0_32 = [ "otel_common" "dep:opentelemetry_0_32" "dep:tracing-opentelemetry_0_33" ]; otel_0_33 = [ "otel_common" "dep:opentelemetry_0_33" "dep:tracing-opentelemetry_0_34" ]; otel_common = [ ]; postcard = [ "dep:postcard" ]; rch = [ "serde" "tokio-util/io" "tokio/io-util" ]; remoc_macro = [ "dep:remoc_macro" ]; rfn = [ "rch" ]; rmp-serde = [ "dep:rmp-serde" ]; robj = [ "rch" ]; robs = [ "rch" ]; rtc = [ "rch" "remoc_macro" ]; serde = [ "dep:serde" "dep:postbag" ]; serde_json = [ "dep:serde_json" ]; };
+      dependencies = [
+        {
+          name = "bincode";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "serde" ];
+        }
+        {
+          name = "byteorder";
+          package = "byteorder-1.5.1";
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+          features = [ "serde" ];
+        }
+        {
+          name = "ciborium";
+          optional = true;
+        }
+        {
+          name = "custom_debug";
+          package = "custom_debug-0.6.2";
+        }
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "getrandom";
+          optional = true;
+          features = [ "wasm_js" ];
+        }
+        {
+          name = "js-sys";
+          optional = true;
+        }
+        {
+          name = "opentelemetry";
+          rename = "opentelemetry_0_32";
+          optional = true;
+          uses_default_features = false;
+          features = [ "trace" ];
+        }
+        {
+          name = "opentelemetry";
+          rename = "opentelemetry_0_33";
+          optional = true;
+          uses_default_features = false;
+          features = [ "trace" ];
+        }
+        {
+          name = "postbag";
+          package = "postbag-1.1.0";
+          optional = true;
+        }
+        {
+          name = "postcard";
+          optional = true;
+          features = [ "use-std" ];
+        }
+        {
+          name = "remoc_macro";
+          package = "remoc_macro-0.20.10";
+          optional = true;
+        }
+        {
+          name = "rmp-serde";
+          optional = true;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "macros" "rt" "sync" "time" ];
+        }
+        {
+          name = "tokio-util";
+          package = "tokio-util-0.7.20";
+          features = [ "io" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+        }
+        {
+          name = "tracing-opentelemetry";
+          rename = "tracing-opentelemetry_0_33";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tracing-opentelemetry";
+          rename = "tracing-opentelemetry_0_34";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          features = [ "serde" "v4" ];
+        }
+        {
+          name = "wasm-bindgen";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen-futures";
+          optional = true;
+        }
+        {
+          name = "web-sys";
+          optional = true;
+          features = [ "Window" "WorkerGlobalScope" "Performance" ];
+        }
+        {
+          name = "wokio";
+          package = "wokio-0.1.5";
+        }
+      ];
+    };
+    "remoc_macro-0.20.10" = {
+      name = "remoc_macro";
+      version = "0.20.10";
+      source = { sha256 = "4667993a6b6d7bb7210c841066f0aaa6b06334390c51818581622a336a394766"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Sebastian Urban <surban@surban.net>:ENQT GmbH <su@enqt.de>:Remoc contributors";
+      description = "Procedural macros for Remoc";
+      homepage = "https://remoc.rs/";
+      repository = "https://github.com/remoc-rs/remoc/";
+      license = "Apache-2.0";
+      rust_version = "1.95.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "remoc_macro";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "extra-traits" "full" "visit" "visit-mut" ];
+        }
+      ];
+    };
+    "reqwest-0.12.28" = {
+      name = "reqwest";
+      version = "0.12.28";
+      source = { sha256 = "eddd3ca559203180a307f12d114c268abf583f59b03cb906fd0b3ff8646c1147"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Sean McArthur <sean@seanmonstar.com>";
+      description = "higher level HTTP client library";
+      repository = "https://github.com/seanmonstar/reqwest";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.64.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "reqwest";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __rustls = [ "dep:hyper-rustls" "dep:tokio-rustls" "dep:rustls" "__tls" ]; __rustls-ring = [ "hyper-rustls?/ring" "tokio-rustls?/ring" "rustls?/ring" "quinn?/ring" ]; __tls = [ "dep:rustls-pki-types" "tokio/io-util" ]; blocking = [ "dep:futures-channel" "futures-channel?/sink" "dep:futures-util" "futures-util?/io" "futures-util?/sink" "tokio/sync" ]; brotli = [ "tower-http/decompression-br" ]; charset = [ "dep:encoding_rs" "dep:mime" ]; cookies = [ "dep:cookie_crate" "dep:cookie_store" ]; default = [ "default-tls" "charset" "http2" "system-proxy" ]; default-tls = [ "dep:hyper-tls" "dep:native-tls-crate" "__tls" "dep:tokio-native-tls" ]; deflate = [ "tower-http/decompression-deflate" ]; gzip = [ "tower-http/decompression-gzip" ]; h2 = [ "dep:h2" ]; hickory-dns = [ "dep:hickory-resolver" "dep:once_cell" ]; http2 = [ "h2" "hyper/http2" "hyper-util/http2" "hyper-rustls?/http2" ]; http3 = [ "rustls-tls-manual-roots" "dep:h3" "dep:h3-quinn" "dep:quinn" "tokio/macros" ]; json = [ "dep:serde_json" ]; macos-system-configuration = [ "system-proxy" ]; multipart = [ "dep:mime_guess" "dep:futures-util" ]; native-tls = [ "default-tls" ]; native-tls-alpn = [ "native-tls" "native-tls-crate?/alpn" "hyper-tls?/alpn" ]; native-tls-vendored = [ "native-tls" "native-tls-crate?/vendored" ]; rustls-tls = [ "rustls-tls-webpki-roots" ]; rustls-tls-manual-roots = [ "rustls-tls-manual-roots-no-provider" "__rustls-ring" ]; rustls-tls-manual-roots-no-provider = [ "__rustls" ]; rustls-tls-native-roots = [ "rustls-tls-native-roots-no-provider" "__rustls-ring" ]; rustls-tls-native-roots-no-provider = [ "dep:rustls-native-certs" "hyper-rustls?/native-tokio" "__rustls" ]; rustls-tls-no-provider = [ "rustls-tls-manual-roots-no-provider" ]; rustls-tls-webpki-roots = [ "rustls-tls-webpki-roots-no-provider" "__rustls-ring" ]; rustls-tls-webpki-roots-no-provider = [ "dep:webpki-roots" "hyper-rustls?/webpki-tokio" "__rustls" ]; socks = [ ]; stream = [ "tokio/fs" "dep:futures-util" "dep:tokio-util" "dep:wasm-streams" ]; system-proxy = [ "hyper-util/client-proxy-system" ]; trust-dns = [ ]; zstd = [ "tower-http/decompression-zstd" ]; };
+      dependencies = [
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-util";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "mime_guess";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "serde_urlencoded";
+          package = "serde_urlencoded-0.7.1";
+        }
+        {
+          name = "sync_wrapper";
+          package = "sync_wrapper-1.0.3";
+          features = [ "futures" ];
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+        }
+        {
+          name = "cookie";
+          rename = "cookie_crate";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "cookie_store";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "encoding_rs";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "futures-channel";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "h2";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "h3";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "h3-quinn";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "hickory-resolver";
+          optional = true;
+          features = [ "tokio" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "http-body-util";
+          package = "http-body-util-0.1.5";
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "hyper";
+          package = "hyper-1.13.1";
+          features = [ "http1" "client" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "hyper-rustls";
+          package = "hyper-rustls-0.27.11";
+          optional = true;
+          uses_default_features = false;
+          features = [ "http1" "tls12" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "hyper-tls";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "hyper-util";
+          package = "hyper-util-0.1.22";
+          features = [ "http1" "client" "client-legacy" "client-proxy" "tokio" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "mime";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "native-tls";
+          rename = "native-tls-crate";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "once_cell";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "quinn";
+          package = "quinn-0.11.12";
+          optional = true;
+          uses_default_features = false;
+          features = [ "rustls" "runtime-tokio" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "tls12" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "rustls-native-certs";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "rustls-pki-types";
+          package = "rustls-pki-types-1.16.0";
+          optional = true;
+          features = [ "std" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          uses_default_features = false;
+          features = [ "net" "time" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "tokio-native-tls";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "tokio-rustls";
+          package = "tokio-rustls-0.26.6";
+          optional = true;
+          uses_default_features = false;
+          features = [ "tls12" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "tokio-util";
+          optional = true;
+          uses_default_features = false;
+          features = [ "io" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "tower";
+          package = "tower-0.5.3";
+          uses_default_features = false;
+          features = [ "retry" "timeout" "util" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "tower-http";
+          package = "tower-http-0.6.11";
+          uses_default_features = false;
+          features = [ "follow-redirect" ];
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "webpki-roots";
+          package = "webpki-roots-1.0.12";
+          optional = true;
+          target = cfg: !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+        {
+          name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+        {
+          name = "wasm-streams";
+          optional = true;
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "AbortController" "AbortSignal" "Headers" "Request" "RequestInit" "RequestMode" "Response" "Window" "FormData" "Blob" "BlobPropertyBag" "ServiceWorkerGlobalScope" "RequestCredentials" "File" "ReadableStream" "RequestCache" ];
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+      ];
+    };
+    "reqwest-0.13.5" = {
+      name = "reqwest";
+      version = "0.13.5";
+      source = { sha256 = "16a1cfa75cc186dd73d5818e510e042e40927bccc9c236b061cea97e1eb08029"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Sean McArthur <sean@seanmonstar.com>";
+      description = "higher level HTTP client library";
+      repository = "https://github.com/seanmonstar/reqwest";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "reqwest";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __native-tls = [ "dep:hyper-tls" "dep:native-tls-crate" "__tls" "dep:tokio-native-tls" ]; __native-tls-alpn = [ "native-tls-crate?/alpn" "hyper-tls?/alpn" ]; __rustls = [ "dep:hyper-rustls" "dep:tokio-rustls" "dep:rustls" "__tls" ]; __rustls-aws-lc-rs = [ "hyper-rustls?/aws-lc-rs" "tokio-rustls?/aws-lc-rs" "rustls?/aws-lc-rs" "quinn?/rustls-aws-lc-rs" ]; __tls = [ "dep:rustls-pki-types" "tokio/io-util" ]; blocking = [ "dep:futures-channel" "futures-channel?/sink" "dep:futures-util" "futures-util?/io" "futures-util?/sink" "tokio/sync" ]; brotli = [ "tower-http/decompression-br" ]; charset = [ "dep:encoding_rs" "dep:mime" ]; cookies = [ "dep:cookie_crate" "dep:cookie_store" ]; default = [ "default-tls" "charset" "http2" "system-proxy" ]; default-tls = [ "rustls" ]; deflate = [ "tower-http/decompression-deflate" ]; form = [ "dep:serde" "dep:serde_urlencoded" ]; gzip = [ "tower-http/decompression-gzip" ]; hickory-dns = [ "dep:hickory-resolver" "dep:once_cell" ]; http2 = [ "dep:h2" "hyper/http2" "hyper-util/http2" "hyper-rustls?/http2" ]; http3 = [ "rustls" "dep:h3" "dep:h3-quinn" "dep:quinn" "tokio/macros" ]; json = [ "dep:serde" "dep:serde_json" ]; multipart = [ "dep:mime_guess" "dep:futures-util" ]; native-tls = [ "__native-tls" "__native-tls-alpn" ]; native-tls-no-alpn = [ "__native-tls" ]; native-tls-vendored = [ "__native-tls" "native-tls-crate?/vendored" "__native-tls-alpn" ]; native-tls-vendored-no-alpn = [ "__native-tls" "native-tls-crate?/vendored" ]; query = [ "dep:serde" "dep:serde_urlencoded" ]; rustls = [ "__rustls-aws-lc-rs" "dep:rustls-platform-verifier" "__rustls" ]; rustls-no-provider = [ "dep:rustls-platform-verifier" "__rustls" ]; socks = [ ]; stream = [ "tokio/fs" "dep:futures-util" "dep:tokio-util" "dep:wasm-streams" ]; system-proxy = [ "hyper-util/client-proxy-system" ]; zstd = [ "tower-http/decompression-zstd" ]; };
+      dependencies = [
+        {
+          name = "base64";
+          package = "base64-0.23.1";
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-util";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "mime_guess";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+        }
+        {
+          name = "serde_urlencoded";
+          optional = true;
+        }
+        {
+          name = "sync_wrapper";
+          package = "sync_wrapper-1.0.3";
+          features = [ "futures" ];
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "wasm-bindgen-futures";
+          package = "wasm-bindgen-futures-0.4.80";
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "wasm-streams";
+          optional = true;
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          features = [ "AbortController" "AbortSignal" "Headers" "Request" "RequestInit" "RequestMode" "Response" "Window" "FormData" "Blob" "BlobPropertyBag" "ServiceWorkerGlobalScope" "RequestCredentials" "File" "ReadableStream" "ReferrerPolicy" "RequestCache" ];
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "cookie";
+          rename = "cookie_crate";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "cookie_store";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "encoding_rs";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "futures-channel";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "h2";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "h3";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "h3-quinn";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "hickory-resolver";
+          optional = true;
+          features = [ "tokio" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "http-body-util";
+          package = "http-body-util-0.1.5";
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "hyper";
+          package = "hyper-1.13.1";
+          features = [ "http1" "client" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "hyper-rustls";
+          package = "hyper-rustls-0.27.11";
+          optional = true;
+          uses_default_features = false;
+          features = [ "http1" "tls12" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "hyper-tls";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "hyper-util";
+          package = "hyper-util-0.1.22";
+          features = [ "http1" "client" "client-legacy" "client-proxy" "tokio" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "mime";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "native-tls";
+          rename = "native-tls-crate";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "once_cell";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "quinn";
+          package = "quinn-0.11.12";
+          optional = true;
+          uses_default_features = false;
+          features = [ "runtime-tokio" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "tls12" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "rustls-pki-types";
+          package = "rustls-pki-types-1.16.0";
+          optional = true;
+          features = [ "std" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "rustls-platform-verifier";
+          package = "rustls-platform-verifier-0.7.1";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          uses_default_features = false;
+          features = [ "net" "time" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "tokio-native-tls";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "tokio-rustls";
+          package = "tokio-rustls-0.26.6";
+          optional = true;
+          uses_default_features = false;
+          features = [ "tls12" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "tokio-util";
+          optional = true;
+          uses_default_features = false;
+          features = [ "io" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "tower";
+          package = "tower-0.5.3";
+          uses_default_features = false;
+          features = [ "retry" "timeout" "util" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "tower-http";
+          package = "tower-http-0.6.11";
+          uses_default_features = false;
+          features = [ "follow-redirect" ];
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+          target = cfg: !((builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+      ];
+    };
+    "ring-0.17.14" = {
+      name = "ring";
+      version = "0.17.14";
+      source = { sha256 = "a4689e6c2294d81e88dc6261c768b63bc4fcdb852be6d1352498b114f61383b7"; type = "crates-io"; };
+      edition = "2021";
+      links = "ring_core_0_17_14_";
+      description = "An experiment.";
+      repository = "https://github.com/briansmith/ring";
+      license = "Apache-2.0 AND ISC";
+      rust_version = "1.66.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "ring";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "alloc" "dev_urandom_fallback" ]; dev_urandom_fallback = [ ]; less-safe-getrandom-custom-or-rdrand = [ ]; less-safe-getrandom-espidf = [ ]; slow_tests = [ ]; std = [ "alloc" ]; test_logging = [ ]; unstable-testing-arm-no-hw = [ ]; unstable-testing-arm-no-neon = [ ]; wasm32_unknown_unknown_js = [ "getrandom/js" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+          uses_default_features = false;
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.2.17";
+        }
+        {
+          name = "untrusted";
+          package = "untrusted-0.9.0";
+        }
+        {
+          name = "cc";
+          package = "cc-1.14.0";
+          kind = "build";
+          uses_default_features = false;
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.52.0";
+          features = [ "Win32_Foundation" "Win32_System_Threading" ];
+          target = cfg: ((builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) && builtins.elem "little" (cfg.values."target_endian" or [ ])) && builtins.elem "windows" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: ((builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) && builtins.elem "little" (cfg.values."target_endian" or [ ])) && builtins.elem "apple" (cfg.values."target_vendor" or [ ]) && (builtins.elem "ios" (cfg.values."target_os" or [ ]) || builtins.elem "macos" (cfg.values."target_os" or [ ]) || builtins.elem "tvos" (cfg.values."target_os" or [ ]) || builtins.elem "visionos" (cfg.values."target_os" or [ ]) || builtins.elem "watchos" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          uses_default_features = false;
+          target = cfg: (((builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) && builtins.elem "little" (cfg.values."target_endian" or [ ])) || (builtins.elem "arm" (cfg.values."target_arch" or [ ]) && builtins.elem "little" (cfg.values."target_endian" or [ ]))) && (builtins.elem "android" (cfg.values."target_os" or [ ]) || builtins.elem "linux" (cfg.values."target_os" or [ ])));
+        }
+      ];
+    };
     "rnix-0.15.1" = {
       name = "rnix";
       version = "0.15.1";
@@ -3339,6 +14114,149 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "rust_decimal-1.43.0" = {
+      name = "rust_decimal";
+      version = "1.43.0";
+      source = { sha256 = "7653272e75dcac41dc199fbea6f5797633994fafd339943c06c9af16bf29cd3a"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Paul Mason <paul@form1.co.nz>";
+      description = "Decimal number implementation written in pure Rust suitable for financial and fixed-precision calculations.";
+      repository = "https://github.com/paupino/rust-decimal";
+      license = "MIT";
+      rust_version = "1.67.1";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rust_decimal";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { align16 = [ ]; borsh = [ "dep:borsh" "std" ]; bytemuck = [ "c-repr" "dep:bytemuck" "dep:bytemuck_derive" ]; c-repr = [ ]; db-diesel-mysql = [ "diesel/mysql_backend" "std" ]; db-diesel-postgres = [ "diesel/postgres_backend" "std" ]; db-diesel2-mysql = [ "db-diesel-mysql" ]; db-diesel2-postgres = [ "db-diesel-postgres" ]; db-postgres = [ "dep:bytes" "dep:postgres-types" "std" ]; db-tokio-postgres = [ "dep:bytes" "dep:postgres-types" "std" ]; default = [ "serde" "std" ]; diesel = [ "dep:diesel" ]; legacy-ops = [ ]; macros = [ "dep:rust_decimal_macros" ]; maths = [ ]; maths-nopanic = [ "maths" ]; ndarray = [ "dep:ndarray" ]; proptest = [ "dep:proptest" ]; rand = [ "dep:rand" ]; rand-0_9 = [ "dep:rand-0_9" ]; rocket-traits = [ "dep:rocket" "std" ]; rust-fuzz = [ "dep:arbitrary" ]; serde = [ "dep:serde" "wasm-bindgen?/serde" ]; serde-arbitrary-precision = [ "serde-with-arbitrary-precision" ]; serde-bincode = [ "serde-str" ]; serde-float = [ "serde-with-float" ]; serde-str = [ "serde-with-str" ]; serde-with-arbitrary-precision = [ "serde" "serde_json/arbitrary_precision" "serde_json/std" "zmij" ]; serde-with-float = [ "serde" ]; serde-with-str = [ "serde" ]; serde_json = [ "dep:serde_json" ]; std = [ "arrayvec/std" "wasm-bindgen?/std" "borsh?/std" "bytes?/std" "rand?/std" "rand-0_9?/std" "serde?/std" "serde_json?/std" ]; tokio-pg = [ "db-tokio-postgres" ]; tokio-postgres = [ "dep:tokio-postgres" ]; wasm = [ "dep:wasm-bindgen" ]; zmij = [ "dep:zmij" ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "arrayvec";
+          package = "arrayvec-0.7.9";
+          uses_default_features = false;
+        }
+        {
+          name = "borsh";
+          package = "borsh-1.9.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" "unstable__schema" ];
+        }
+        {
+          name = "bytemuck";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "bytemuck_derive";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "diesel";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "ndarray";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+          features = [ "i128" ];
+        }
+        {
+          name = "postgres-types";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "proptest";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "rand";
+          package = "rand-0.8.8";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand-0_9";
+          package = "rand-0.9.5";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rocket";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rust_decimal_macros";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tokio-postgres";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zmij";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+      ];
+    };
     "rustc-hash-1.1.0" = {
       name = "rustc-hash";
       version = "1.1.0";
@@ -3360,6 +14278,61 @@ cargo-nix.mkWorkspace {
       ];
       features = { default = [ "std" ]; std = [ ]; };
       dependencies = [
+      ];
+    };
+    "rustc-hash-2.1.5" = {
+      name = "rustc-hash";
+      version = "2.1.5";
+      source = { sha256 = "2af34bff64b5830c0d8e220b4e63492bc310b6abc7a97cd7dd4e28899b98ffbf"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The Rust Project Developers";
+      description = "A speedy, non-cryptographic hashing algorithm used by rustc";
+      repository = "https://github.com/rust-lang/rustc-hash";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.77.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rustc_hash";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; nightly = [ ]; rand = [ "dep:rand" "std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "rand";
+          optional = true;
+        }
+      ];
+    };
+    "rustc_version-0.4.1" = {
+      name = "rustc_version";
+      version = "0.4.1";
+      source = { sha256 = "cfcb3a22ef46e85b45de6ee7e79d063319ebb6594faafcf1c225ea92ab6e9b92"; type = "crates-io"; };
+      edition = "2018";
+      description = "A library for querying the version of a installed rustc compiler";
+      repository = "https://github.com/djc/rustc-version-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.32.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rustc_version";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "semver";
+          package = "semver-1.0.28";
+        }
       ];
     };
     "rustix-1.1.6" = {
@@ -3462,6 +14435,377 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "rustls-0.23.49" = {
+      name = "rustls";
+      version = "0.23.49";
+      source = { sha256 = "4f50569e424c72a5b49c9f321ca3ecde65f8eb362d4e4c97d651575eb6bec11f"; type = "crates-io"; };
+      edition = "2021";
+      description = "Rustls is a modern TLS library written in Rust.";
+      homepage = "https://github.com/rustls/rustls";
+      repository = "https://github.com/rustls/rustls";
+      license = "Apache-2.0 OR ISC OR MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rustls";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { aws-lc-rs = [ "aws_lc_rs" ]; aws_lc_rs = [ "dep:aws-lc-rs" "webpki/aws-lc-rs" "aws-lc-rs/aws-lc-sys" "aws-lc-rs/prebuilt-nasm" ]; brotli = [ "dep:brotli" "dep:brotli-decompressor" "std" ]; custom-provider = [ ]; default = [ "aws_lc_rs" "logging" "prefer-post-quantum" "std" "tls12" ]; fips = [ "aws_lc_rs" "aws-lc-rs?/fips" "webpki/aws-lc-rs-fips" ]; hashbrown = [ "dep:hashbrown" ]; log = [ "dep:log" ]; logging = [ "log" ]; prefer-post-quantum = [ "aws_lc_rs" ]; read_buf = [ "rustversion" "std" ]; ring = [ "dep:ring" "webpki/ring" ]; rustversion = [ "dep:rustversion" ]; std = [ "webpki/std" "pki-types/std" "once_cell/std" ]; tls12 = [ ]; zlib = [ "dep:zlib-rs" ]; };
+      dependencies = [
+        {
+          name = "aws-lc-rs";
+          package = "aws-lc-rs-1.20.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "brotli";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "brotli-decompressor";
+          optional = true;
+        }
+        {
+          name = "hashbrown";
+          optional = true;
+          uses_default_features = false;
+          features = [ "default-hasher" "inline-more" ];
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          optional = true;
+        }
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+          uses_default_features = false;
+          features = [ "alloc" "race" ];
+        }
+        {
+          name = "rustls-pki-types";
+          rename = "pki-types";
+          package = "rustls-pki-types-1.16.0";
+          features = [ "alloc" ];
+        }
+        {
+          name = "ring";
+          package = "ring-0.17.14";
+          optional = true;
+        }
+        {
+          name = "subtle";
+          package = "subtle-2.6.1";
+          uses_default_features = false;
+        }
+        {
+          name = "rustls-webpki";
+          rename = "webpki";
+          package = "rustls-webpki-0.103.17";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "zeroize";
+          package = "zeroize-1.9.2";
+        }
+        {
+          name = "zlib-rs";
+          optional = true;
+        }
+        {
+          name = "rustversion";
+          kind = "build";
+          optional = true;
+        }
+      ];
+    };
+    "rustls-native-certs-0.8.5" = {
+      name = "rustls-native-certs";
+      version = "0.8.5";
+      source = { sha256 = "4a073f5dc7469f984c52ad2752b63b0807745133b6de880b7b64c1ac4c48aec4"; type = "crates-io"; };
+      edition = "2021";
+      description = "rustls-native-certs allows rustls to use the platform native certificate store";
+      homepage = "https://github.com/rustls/rustls-native-certs";
+      repository = "https://github.com/rustls/rustls-native-certs";
+      license = "Apache-2.0 OR ISC OR MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rustls_native_certs";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "rustls-pki-types";
+          rename = "pki-types";
+          package = "rustls-pki-types-1.16.0";
+          features = [ "std" ];
+        }
+        {
+          name = "openssl-probe";
+          package = "openssl-probe-0.2.2";
+          target = cfg: (builtins.elem "unix" cfg.names && !(builtins.elem "macos" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "security-framework";
+          package = "security-framework-3.7.0";
+          target = cfg: builtins.elem "macos" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "schannel";
+          package = "schannel-0.1.31";
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "rustls-pki-types-1.16.0" = {
+      name = "rustls-pki-types";
+      version = "1.16.0";
+      source = { sha256 = "102f35f7de7b06d8c61f1cff6592f5253e0dea431c74867aad5dfd70f44663fb"; type = "crates-io"; };
+      edition = "2021";
+      description = "Shared types for the rustls PKI ecosystem";
+      homepage = "https://github.com/rustls/pki-types";
+      repository = "https://github.com/rustls/pki-types";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rustls_pki_types";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "dep:zeroize" ]; default = [ "alloc" ]; std = [ "alloc" ]; web = [ "web-time" ]; web-time = [ "dep:web-time" ]; };
+      dependencies = [
+        {
+          name = "zeroize";
+          package = "zeroize-1.9.2";
+          optional = true;
+        }
+        {
+          name = "web-time";
+          package = "web-time-1.1.0";
+          optional = true;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+      ];
+    };
+    "rustls-platform-verifier-0.7.1" = {
+      name = "rustls-platform-verifier";
+      version = "0.7.1";
+      source = { sha256 = "1167586491e2b18b8bfbb293e8180ec17c201c4f076d7cb3070ca964e7598f98"; type = "crates-io"; };
+      edition = "2021";
+      description = "rustls-platform-verifier supports verifying TLS certificates in rustls with the operating system verifier";
+      repository = "https://github.com/rustls/rustls-platform-verifier";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "rustls_platform_verifier";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { android_logger = [ "dep:android_logger" ]; base64 = [ "dep:base64" ]; cert-logging = [ "base64" ]; dbg = [ ]; docsrs = [ "jni" "once_cell" ]; ffi-testing = [ "android_logger" "rustls/aws-lc-rs" ]; jni = [ "dep:jni" ]; once_cell = [ "dep:once_cell" ]; };
+      dependencies = [
+        {
+          name = "base64";
+          optional = true;
+        }
+        {
+          name = "jni";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+        }
+        {
+          name = "once_cell";
+          optional = true;
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "rustls-native-certs";
+          package = "rustls-native-certs-0.8.5";
+          target = cfg: (builtins.elem "unix" cfg.names && !(builtins.elem "android" (cfg.values."target_os" or [ ])) && !(builtins.elem "apple" (cfg.values."target_vendor" or [ ])) && !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ])));
+        }
+        {
+          name = "rustls-webpki";
+          rename = "webpki";
+          package = "rustls-webpki-0.103.17";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "unix" cfg.names && !(builtins.elem "android" (cfg.values."target_os" or [ ])) && !(builtins.elem "apple" (cfg.values."target_vendor" or [ ])) && !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ])));
+        }
+        {
+          name = "core-foundation";
+          package = "core-foundation-0.10.1";
+          target = cfg: (builtins.elem "apple" (cfg.values."target_vendor" or [ ]));
+        }
+        {
+          name = "core-foundation-sys";
+          package = "core-foundation-sys-0.8.7";
+          target = cfg: (builtins.elem "apple" (cfg.values."target_vendor" or [ ]));
+        }
+        {
+          name = "security-framework";
+          package = "security-framework-3.7.0";
+          target = cfg: (builtins.elem "apple" (cfg.values."target_vendor" or [ ]));
+        }
+        {
+          name = "security-framework-sys";
+          package = "security-framework-sys-2.17.0";
+          target = cfg: (builtins.elem "apple" (cfg.values."target_vendor" or [ ]));
+        }
+        {
+          name = "rustls-webpki";
+          rename = "webpki";
+          package = "rustls-webpki-0.103.17";
+          uses_default_features = false;
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+        {
+          name = "webpki-root-certs";
+          package = "webpki-root-certs-1.0.12";
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+        {
+          name = "android_logger";
+          optional = true;
+          target = cfg: builtins.elem "android" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "jni";
+          package = "jni-0.22.5";
+          uses_default_features = false;
+          target = cfg: builtins.elem "android" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+          target = cfg: builtins.elem "android" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "rustls-platform-verifier-android";
+          package = "rustls-platform-verifier-android-0.2.0";
+          target = cfg: builtins.elem "android" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "rustls-webpki";
+          rename = "webpki";
+          package = "rustls-webpki-0.103.17";
+          uses_default_features = false;
+          target = cfg: builtins.elem "android" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          uses_default_features = false;
+          features = [ "Win32_Foundation" "Win32_Security_Cryptography" ];
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "rustls-platform-verifier-android-0.2.0" = {
+      name = "rustls-platform-verifier-android";
+      version = "0.2.0";
+      source = { sha256 = "eec689c0bc40ff2458a5977b6619cb718087084a18e02a131c599b62d05e1a5f"; type = "crates-io"; };
+      edition = "2021";
+      description = "The internal JVM support component of the rustls-platform-verifier crate. You shouldn't depend on this directly.";
+      repository = "https://github.com/rustls/rustls-platform-verifier";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "rustls_platform_verifier_android";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "rustls-webpki-0.103.17" = {
+      name = "rustls-webpki";
+      version = "0.103.17";
+      source = { sha256 = "e3a0760a887c14823fca5a1c970b01d47c328c696c0c64829d1df50e8f853fd5"; type = "crates-io"; };
+      edition = "2021";
+      description = "Web PKI X.509 Certificate Verification.";
+      repository = "https://github.com/rustls/webpki";
+      license = "ISC";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "webpki";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "ring?/alloc" "pki-types/alloc" ]; aws-lc-rs = [ "dep:aws-lc-rs" "aws-lc-rs/aws-lc-sys" "aws-lc-rs/prebuilt-nasm" ]; aws-lc-rs-fips = [ "dep:aws-lc-rs" "aws-lc-rs/fips" ]; aws-lc-rs-unstable = [ "aws-lc-rs" ]; default = [ "std" ]; ring = [ "dep:ring" ]; std = [ "alloc" "pki-types/std" ]; };
+      dependencies = [
+        {
+          name = "aws-lc-rs";
+          package = "aws-lc-rs-1.20.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rustls-pki-types";
+          rename = "pki-types";
+          package = "rustls-pki-types-1.16.0";
+          uses_default_features = false;
+        }
+        {
+          name = "ring";
+          package = "ring-0.17.14";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "untrusted";
+          package = "untrusted-0.9.0";
+        }
+      ];
+    };
     "rustversion-1.0.23" = {
       name = "rustversion";
       version = "1.0.23";
@@ -3486,6 +14830,58 @@ cargo-nix.mkWorkspace {
           kind = "custom-build";
           crate_types = [ "bin" ];
           src_path = "build/build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "ryu-1.0.23" = {
+      name = "ryu";
+      version = "1.0.23";
+      source = { sha256 = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Fast floating point to string conversion";
+      repository = "https://github.com/dtolnay/ryu";
+      license = "Apache-2.0 OR BSL-1.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "ryu";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { no-panic = [ "dep:no-panic" ]; small = [ ]; };
+      dependencies = [
+        {
+          name = "no-panic";
+          optional = true;
+        }
+      ];
+    };
+    "schannel-0.1.31" = {
+      name = "schannel";
+      version = "0.1.31";
+      source = { sha256 = "9d6a5ee0111f29595ffb95fc780133e0761a4482075b081b45b35a75aa526078"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Steven Fackler <sfackler@gmail.com>:Steffen Butzer <steffen.butzer@outlook.com>";
+      description = "Schannel bindings for rust, allowing SSL/TLS (e.g. https) without openssl";
+      repository = "https://github.com/steffengy/schannel-rs";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "schannel";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
           edition = "2018";
         }
       ];
@@ -3689,6 +15085,1010 @@ cargo-nix.mkWorkspace {
       ];
       features = { default = [ "use_std" ]; use_std = [ ]; };
       dependencies = [
+      ];
+    };
+    "sea-bae-0.2.2" = {
+      name = "sea-bae";
+      version = "0.2.2";
+      source = { sha256 = "260bbc7148a8d6818ac5032a1b9970da1a68bdd723d45b12d59f7c1bf3565e24"; type = "crates-io"; };
+      edition = "2018";
+      authors = "David Pedersen <david.pdrsn@gmail.com>";
+      description = "A Rust proc-macro attribute parser";
+      homepage = "https://github.com/SeaQL/sea-bae";
+      repository = "https://github.com/SeaQL/sea-bae.git";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sea_bae";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "heck";
+          package = "heck-0.4.1";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" "extra-traits" ];
+        }
+      ];
+    };
+    "sea-orm-2.0.4" = {
+      name = "sea-orm";
+      version = "2.0.4";
+      source = { sha256 = "40bc08e0aa1963295a30473f98d9b4c9c2b0b3a028381e0143cb2647d0a59a32"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Chris Tsang <chris.2y3@outlook.com>";
+      description = "🐚 An async & dynamic ORM for Rust";
+      homepage = "https://www.sea-ql.org/SeaORM";
+      repository = "https://github.com/SeaQL/sea-orm";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sea_orm";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { bigdecimal = [ "dep:bigdecimal" ]; chrono = [ "dep:chrono" ]; debug-print = [ ]; default = [ "macros" "with-json" "with-chrono" "with-rust_decimal" "with-uuid" "with-time" "sqlite-use-returning-for-3_35" "stream" ]; entity-registry = [ "inventory" "sea-orm-macros/entity-registry" ]; inventory = [ "dep:inventory" ]; ipnetwork = [ "dep:ipnetwork" ]; json-array = [ "postgres-array" ]; mac_address = [ "dep:mac_address" ]; macros = [ "sea-orm-macros/derive" ]; mariadb-use-returning = [ ]; mock = [ ]; pgvector = [ "dep:pgvector" ]; postgres-array = [ "sea-query/postgres-array" "sea-orm-macros/postgres-array" "sea-query-sqlx?/postgres-array" ]; postgres-use-serial-pk = [ "sea-query/option-postgres-use-serial" ]; postgres-vector = [ "pgvector" "sea-query/postgres-vector" "sea-query-sqlx?/postgres-vector" ]; proxy = [ "serde/derive" ]; rbac = [ "sea-query/audit" "macros" ]; runtime-async-std = [ "sqlx?/runtime-async-std" ]; runtime-async-std-native-tls = [ "sqlx?/tls-native-tls" "runtime-async-std" ]; runtime-async-std-rustls = [ "sqlx?/tls-rustls" "runtime-async-std" ]; runtime-tokio = [ "sqlx?/runtime-tokio" ]; runtime-tokio-native-tls = [ "sqlx?/tls-native-tls" "runtime-tokio" ]; runtime-tokio-rustls = [ "sqlx?/tls-rustls" "runtime-tokio" ]; rusqlite = [ ]; rust_decimal = [ "dep:rust_decimal" ]; schema-sync = [ "sea-schema" ]; sea-orm-arrow = [ "dep:sea-orm-arrow" ]; sea-orm-internal = [ ]; sea-query-sqlx = [ "dep:sea-query-sqlx" ]; sea-schema = [ "dep:sea-schema" ]; seaography = [ "sea-orm-macros/seaography" ]; serde = [ "dep:serde" "serde/derive" "uuid?/serde" ]; serde_json = [ "dep:serde_json" ]; sqlite-no-row-value-before-3_15 = [ ]; sqlite-use-returning-for-3_35 = [ ]; sqlx = [ "dep:sqlx" ]; sqlx-all = [ "sqlx-mysql" "sqlx-postgres" "sqlx-sqlite" ]; sqlx-core = [ "dep:sqlx-core" ]; sqlx-dep = [ "sqlx" "sqlx-core" ]; sqlx-mysql = [ "sqlx-dep" "sea-query-sqlx/sqlx-mysql" "sea-schema?/sqlx-mysql" ]; sqlx-postgres = [ "sqlx-dep" "sea-orm-macros/sqlx-postgres" "sea-query-sqlx/sqlx-postgres" "postgres-array" "sea-schema?/sqlx-postgres" ]; sqlx-sqlite = [ "sqlx-dep" "sea-query-sqlx/sqlx-sqlite" "sea-schema?/sqlx-sqlite" ]; stream = [ "dep:ouroboros" ]; sync = [ ]; tests-cfg = [ "serde/derive" ]; tests-features = [ "default" "postgres-array" "rbac" "schema-sync" "with-arrow" "with-bigdecimal" "with-ipnetwork" ]; time = [ "dep:time" ]; tracing-spans = [ ]; uuid = [ "dep:uuid" ]; with-arrow = [ "sea-orm-arrow" "sea-orm-macros/with-arrow" ]; with-bigdecimal = [ "bigdecimal" "sea-query/with-bigdecimal" "sea-query-sqlx?/with-bigdecimal" "sea-orm-arrow?/with-bigdecimal" ]; with-chrono = [ "chrono" "sea-query/with-chrono" "sea-query-sqlx?/with-chrono" "sea-orm-arrow?/with-chrono" ]; with-ipnetwork = [ "ipnetwork" "sea-query/with-ipnetwork" "sea-query-sqlx?/with-ipnetwork" ]; with-json = [ "dep:serde" "serde_json" "sea-query/with-json" "sea-orm-macros/with-json" "chrono?/serde" "rust_decimal?/serde" "bigdecimal?/serde" "uuid?/serde" "time?/serde" "mac_address?/serde" "pgvector?/serde" "sea-query-sqlx?/with-json" ]; with-mac_address = [ "mac_address" "sea-query/with-mac_address" "sea-query-sqlx?/with-mac_address" ]; with-rust_decimal = [ "rust_decimal" "sea-query/with-rust_decimal" "sea-query-sqlx?/with-rust_decimal" "sea-orm-arrow?/with-rust_decimal" ]; with-time = [ "time" "sea-query/with-time" "sea-query-sqlx?/with-time" "sea-orm-arrow?/with-time" ]; with-uuid = [ "uuid" "sea-query/with-uuid" "sea-query-sqlx?/with-uuid" ]; };
+      dependencies = [
+        {
+          name = "async-stream";
+          package = "async-stream-0.3.6";
+          uses_default_features = false;
+        }
+        {
+          name = "async-trait";
+          package = "async-trait-0.1.92";
+          uses_default_features = false;
+        }
+        {
+          name = "bigdecimal";
+          package = "bigdecimal-0.4.11";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "derive-where";
+          package = "derive-where-1.7.0";
+        }
+        {
+          name = "derive_more";
+          package = "derive_more-2.1.1";
+          features = [ "debug" ];
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "inventory";
+          optional = true;
+        }
+        {
+          name = "ipnetwork";
+          optional = true;
+          uses_default_features = false;
+          features = [ "serde" ];
+        }
+        {
+          name = "itertools";
+          package = "itertools-0.14.0";
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          uses_default_features = false;
+        }
+        {
+          name = "mac_address";
+          package = "mac_address-1.2.2";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "ouroboros";
+          package = "ouroboros-0.18.5";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "pgvector";
+          package = "pgvector-0.4.2";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rust_decimal";
+          package = "rust_decimal-1.43.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "sea-orm-arrow";
+          package = "sea-orm-arrow-2.0.0-rc.5";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-orm-macros";
+          package = "sea-orm-macros-2.0.4";
+          uses_default_features = false;
+          features = [ "async" "strum" ];
+        }
+        {
+          name = "sea-query";
+          package = "sea-query-1.0.2";
+          uses_default_features = false;
+          features = [ "thread-safe" "hashable-value" "backend-mysql" "backend-postgres" "backend-sqlite" "sea-orm" ];
+        }
+        {
+          name = "sea-query-sqlx";
+          package = "sea-query-sqlx-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-schema";
+          package = "sea-schema-0.18.1";
+          optional = true;
+          uses_default_features = false;
+          features = [ "discovery" "writer" "probe" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sqlx";
+          package = "sqlx-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sqlx-core";
+          package = "sqlx-core-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "strum";
+          package = "strum-0.28.0";
+          uses_default_features = false;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+          uses_default_features = false;
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          uses_default_features = false;
+          features = [ "attributes" "log" ];
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+          uses_default_features = false;
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "web-time";
+          package = "web-time-1.1.0";
+          uses_default_features = false;
+          target = cfg: builtins.elem "wasm32" (cfg.values."target_arch" or [ ]);
+        }
+      ];
+    };
+    "sea-orm-arrow-2.0.0-rc.5" = {
+      name = "sea-orm-arrow";
+      version = "2.0.0-rc.5";
+      source = { sha256 = "ce2edbdc3c8e00e855d7911b6c6c4048f61c28eba40a1d40456f363d7b4969a4"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Chris Tsang <chris.2y3@outlook.com>";
+      description = "Arrow integration for SeaORM";
+      homepage = "https://www.sea-ql.org/SeaORM";
+      repository = "https://github.com/SeaQL/sea-orm";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      targets = [
+        {
+          name = "sea_orm_arrow";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { prettyprint = [ "arrow/prettyprint" ]; with-bigdecimal = [ "sea-query/with-bigdecimal" ]; with-chrono = [ "sea-query/with-chrono" ]; with-rust_decimal = [ "sea-query/with-rust_decimal" ]; with-time = [ "sea-query/with-time" ]; };
+      dependencies = [
+        {
+          name = "arrow";
+          package = "arrow-60.2.0";
+          uses_default_features = false;
+        }
+        {
+          name = "sea-query";
+          package = "sea-query-1.0.2";
+          uses_default_features = false;
+          features = [ "thread-safe" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "sea-orm-cli-2.0.4" = {
+      name = "sea-orm-cli";
+      version = "2.0.4";
+      source = { sha256 = "04469c4a54e7271fe3fe2b8140102a2cd2eb7e48129a3afcd013b9909ddebc3c"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Chris Tsang <chris.2y3@outlook.com>:Billy Chan <ccw.billy.123@gmail.com>";
+      description = "Command line utility for SeaORM";
+      homepage = "https://www.sea-ql.org/SeaORM";
+      repository = "https://github.com/SeaQL/sea-orm";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sea_orm_cli";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { async-std = [ "dep:async-std" ]; clap = [ "dep:clap" ]; cli = [ "clap" "dotenvy" ]; codegen = [ "cli" "sqlx" "sea-schema" "sea-orm-codegen" ]; default = [ "codegen" "sqlx-mysql" "sqlx-postgres" "sqlx-sqlite" "runtime-tokio-native-tls" ]; dotenvy = [ "dep:dotenvy" ]; postgres-vector = [ "sea-schema/postgres-vector" ]; runtime-actix = [ "runtime-tokio" ]; runtime-actix-native-tls = [ "runtime-tokio-native-tls" ]; runtime-actix-rustls = [ "runtime-tokio-rustls" ]; runtime-async-std = [ "async-std" "sqlx?/runtime-async-std" "sea-schema?/runtime-async-std" ]; runtime-async-std-native-tls = [ "async-std" "sqlx?/runtime-async-std" "sqlx?/tls-native-tls" "sea-schema?/runtime-async-std-native-tls" ]; runtime-async-std-rustls = [ "async-std" "sqlx?/runtime-async-std" "sqlx?/tls-rustls" "sea-schema?/runtime-async-std-rustls" ]; runtime-tokio = [ "tokio" "sqlx?/runtime-tokio" "sea-schema?/runtime-tokio" ]; runtime-tokio-native-tls = [ "tokio" "sqlx?/runtime-tokio" "sqlx?/tls-native-tls" "sea-schema?/runtime-tokio-native-tls" ]; runtime-tokio-rustls = [ "tokio" "sqlx?/runtime-tokio" "sqlx?/tls-rustls" "sea-schema?/runtime-tokio-rustls" ]; sea-orm-codegen = [ "dep:sea-orm-codegen" ]; sea-schema = [ "dep:sea-schema" ]; sqlx = [ "dep:sqlx" ]; sqlx-mysql = [ "sqlx?/mysql" "sea-schema?/sqlx-mysql" "sea-schema?/mysql" ]; sqlx-postgres = [ "sqlx?/postgres" "sea-schema?/sqlx-postgres" "sea-schema?/postgres" ]; sqlx-sqlite = [ "sqlx?/sqlite" "sea-schema?/sqlx-sqlite" "sea-schema?/sqlite" ]; tokio = [ "dep:tokio" ]; };
+      dependencies = [
+        {
+          name = "async-std";
+          optional = true;
+          uses_default_features = false;
+          features = [ "attributes" "tokio1" ];
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          uses_default_features = false;
+          features = [ "clock" ];
+        }
+        {
+          name = "clap";
+          optional = true;
+          features = [ "env" "derive" ];
+        }
+        {
+          name = "dotenvy";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "glob";
+          package = "glob-0.3.4";
+          uses_default_features = false;
+        }
+        {
+          name = "indoc";
+          package = "indoc-2.0.9";
+        }
+        {
+          name = "regex";
+          package = "regex-1.13.2";
+        }
+        {
+          name = "sea-orm-codegen";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-schema";
+          package = "sea-schema-0.18.1";
+          optional = true;
+          uses_default_features = false;
+          features = [ "discovery" "writer" "probe" ];
+        }
+        {
+          name = "sqlx";
+          package = "sqlx-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "rt-multi-thread" "macros" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          uses_default_features = false;
+        }
+        {
+          name = "tracing-subscriber";
+          package = "tracing-subscriber-0.3.24";
+          uses_default_features = false;
+          features = [ "env-filter" "fmt" ];
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "sea-orm-macros-2.0.4" = {
+      name = "sea-orm-macros";
+      version = "2.0.4";
+      source = { sha256 = "91fa8c81c20fc8cfe78d22d9a2721ca5ef151dc4a8a7b372de218aaba33733fa"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Billy Chan <ccw.billy.123@gmail.com>";
+      description = "Derive macros for SeaORM";
+      homepage = "https://www.sea-ql.org/SeaORM";
+      repository = "https://github.com/SeaQL/sea-orm";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      targets = [
+        {
+          name = "sea_orm_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { async = [ ]; bae = [ "dep:bae" ]; default = [ "derive" ]; derive = [ "bae" ]; entity-registry = [ ]; postgres-array = [ ]; proc-macro-crate = [ "dep:proc-macro-crate" ]; seaography = [ "proc-macro-crate" ]; sqlx-postgres = [ ]; strum = [ ]; with-arrow = [ ]; with-json = [ ]; };
+      dependencies = [
+        {
+          name = "sea-bae";
+          rename = "bae";
+          package = "sea-bae-0.2.2";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "heck";
+          package = "heck-0.5.0";
+          uses_default_features = false;
+        }
+        {
+          name = "itertools";
+          package = "itertools-0.14.0";
+        }
+        {
+          name = "pluralizer";
+          package = "pluralizer-0.5.0";
+        }
+        {
+          name = "proc-macro-crate";
+          optional = true;
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          uses_default_features = false;
+          features = [ "parsing" "proc-macro" "derive" "printing" "extra-traits" ];
+        }
+        {
+          name = "unicode-ident";
+          package = "unicode-ident-1.0.27";
+        }
+      ];
+    };
+    "sea-orm-migration-2.0.4" = {
+      name = "sea-orm-migration";
+      version = "2.0.4";
+      source = { sha256 = "07970137dbbed6daf56a2429db349abfb68ed1c79206957c30d4a0e9ea808c08"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Billy Chan <ccw.billy.123@gmail.com>";
+      description = "Migration utility for SeaORM";
+      homepage = "https://www.sea-ql.org/SeaORM";
+      repository = "https://github.com/SeaQL/sea-orm";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sea_orm_migration";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { clap = [ "dep:clap" ]; cli = [ "clap" "dotenvy" "sea-orm-cli/cli" ]; default = [ "cli" ]; dotenvy = [ "dep:dotenvy" ]; entity-registry = [ "sea-orm/entity-registry" ]; runtime-async-std = [ "sea-orm/runtime-async-std" "sea-schema/runtime-async-std" "sea-orm-cli?/runtime-async-std" ]; runtime-async-std-native-tls = [ "sea-orm/runtime-async-std-native-tls" "sea-schema/runtime-async-std-native-tls" "sea-orm-cli?/runtime-async-std-native-tls" ]; runtime-async-std-rustls = [ "sea-orm/runtime-async-std-rustls" "sea-schema/runtime-async-std-rustls" "sea-orm-cli?/runtime-async-std-rustls" ]; runtime-tokio = [ "sea-orm/runtime-tokio" "sea-schema/runtime-tokio" "sea-orm-cli?/runtime-tokio" ]; runtime-tokio-native-tls = [ "sea-orm/runtime-tokio-native-tls" "sea-schema/runtime-tokio-native-tls" "sea-orm-cli?/runtime-tokio-native-tls" ]; runtime-tokio-rustls = [ "sea-orm/runtime-tokio-rustls" "sea-schema/runtime-tokio-rustls" "sea-orm-cli?/runtime-tokio-rustls" ]; sea-orm-cli = [ "dep:sea-orm-cli" ]; sqlite-use-returning-for-3_35 = [ "sea-orm/sqlite-use-returning-for-3_35" ]; sqlx-all = [ "sqlx-mysql" "sqlx-postgres" "sqlx-sqlite" ]; sqlx-dep = [ ]; sqlx-mysql = [ "sqlx-dep" "sea-orm/sqlx-mysql" "sea-schema/sqlx-mysql" "sea-orm-cli?/sqlx-mysql" ]; sqlx-postgres = [ "sqlx-dep" "sea-orm/sqlx-postgres" "sea-schema/sqlx-postgres" "sea-orm-cli?/sqlx-postgres" ]; sqlx-sqlite = [ "sqlx-dep" "sea-orm/sqlx-sqlite" "sea-schema/sqlx-sqlite" "sea-orm-cli?/sqlx-sqlite" ]; with-bigdecimal = [ "sea-orm/with-bigdecimal" ]; with-chrono = [ "sea-orm/with-chrono" ]; with-ipnetwork = [ "sea-orm/with-ipnetwork" ]; with-json = [ "sea-orm/with-json" ]; with-rust_decimal = [ "sea-orm/with-rust_decimal" ]; with-time = [ "sea-orm/with-time" ]; with-uuid = [ "sea-orm/with-uuid" ]; };
+      dependencies = [
+        {
+          name = "async-trait";
+          package = "async-trait-0.1.92";
+          uses_default_features = false;
+        }
+        {
+          name = "clap";
+          optional = true;
+          features = [ "env" "derive" ];
+        }
+        {
+          name = "dotenvy";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-orm";
+          package = "sea-orm-2.0.4";
+          features = [ "schema-sync" ];
+        }
+        {
+          name = "sea-orm-cli";
+          package = "sea-orm-cli-2.0.4";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-schema";
+          package = "sea-schema-0.18.1";
+          uses_default_features = false;
+          features = [ "discovery" "writer" "probe" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          uses_default_features = false;
+          features = [ "log" ];
+        }
+        {
+          name = "tracing-subscriber";
+          package = "tracing-subscriber-0.3.24";
+          uses_default_features = false;
+          features = [ "env-filter" "fmt" ];
+        }
+      ];
+    };
+    "sea-query-1.0.2" = {
+      name = "sea-query";
+      version = "1.0.2";
+      source = { sha256 = "546040c653a705e60ec65ecd3191a809603734bebbc225775916dea9ae409b31"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Chris Tsang <chris.2y3@outlook.com>:Billy Chan <ccw.billy.123@gmail.com>:Ivan Krivosheev <py.krivosheev@gmail.com>";
+      description = "🔱 A dynamic query builder for MySQL, Postgres and SQLite";
+      repository = "https://github.com/SeaQL/sea-query";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sea_query";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { all-features = [ "all-types" "attr" "audit" "backend-mysql" "backend-postgres" "backend-sqlite" "derive" "hashable-value" "serde" "sqlx-utils" "thread-safe" ]; all-types = [ "postgres-array" "postgres-interval" "postgres-vector" "postgres-range" "with-chrono" "with-json" "with-rust_decimal" "with-bigdecimal" "with-uuid" "with-time" "with-jiff" "with-ipnetwork" "with-mac_address" ]; attr = [ "sea-query-derive" ]; audit = [ ]; backend-mysql = [ ]; backend-postgres = [ ]; backend-sqlite = [ ]; bigdecimal = [ "dep:bigdecimal" ]; chrono = [ "dep:chrono" ]; default = [ "derive" "audit" "backend-mysql" "backend-postgres" "backend-sqlite" "itoa" ]; derive = [ "sea-query-derive" ]; hashable-value = [ "ordered-float" ]; ipnetwork = [ "dep:ipnetwork" ]; itoa = [ "dep:itoa" ]; jiff = [ "dep:jiff" ]; mac_address = [ "dep:mac_address" ]; option-more-parentheses = [ ]; option-postgres-use-serial = [ ]; option-sqlite-exact-column-type = [ ]; ordered-float = [ "dep:ordered-float" ]; pgvector = [ "dep:pgvector" ]; postgres-array = [ ]; postgres-interval = [ ]; postgres-range = [ "sea-query-postgres-types/range" ]; postgres-vector = [ "pgvector" ]; rust_decimal = [ "dep:rust_decimal" ]; sea-orm = [ "sea-query-derive" ]; sea-query-derive = [ "dep:sea-query-derive" ]; sea-query-postgres-types = [ "dep:sea-query-postgres-types" ]; serde = [ "dep:serde" "chrono?/serde" "time?/serde" "jiff?/serde" "uuid?/serde" "bigdecimal?/serde" "rust_decimal?/serde" "ipnetwork?/serde" "mac_address?/serde" "pgvector?/serde" "sea-query-postgres-types?/serde" ]; serde_json = [ "dep:serde_json" ]; sqlx-utils = [ "derive" ]; tests-cfg = [ ]; thread-safe = [ ]; time = [ "dep:time" ]; uuid = [ "dep:uuid" ]; with-bigdecimal = [ "bigdecimal" ]; with-chrono = [ "chrono" ]; with-ipnetwork = [ "ipnetwork" ]; with-jiff = [ "jiff" ]; with-json = [ "serde_json" ]; with-mac_address = [ "mac_address" ]; with-rust_decimal = [ "rust_decimal" ]; with-time = [ "time" ]; with-uuid = [ "uuid" ]; };
+      dependencies = [
+        {
+          name = "bigdecimal";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          optional = true;
+          uses_default_features = false;
+          features = [ "clock" ];
+        }
+        {
+          name = "ipnetwork";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "itoa";
+          optional = true;
+        }
+        {
+          name = "jiff";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "perf-inline" ];
+        }
+        {
+          name = "mac_address";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "ordered-float";
+          package = "ordered-float-4.6.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "pgvector";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rust_decimal";
+          package = "rust_decimal-1.43.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-query-derive";
+          package = "sea-query-derive-1.0.0";
+          optional = true;
+        }
+        {
+          name = "sea-query-postgres-types";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "derive" "rc" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          optional = true;
+          uses_default_features = false;
+          features = [ "macros" "formatting" ];
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "sea-query-derive-1.0.0" = {
+      name = "sea-query-derive";
+      version = "1.0.0";
+      source = { sha256 = "a0b0f466921cdd3cf4b89d5c3ac2173dba89a873ab395b123a645de181ec7537"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Follpvosten <wolfi@karpador.xyz>:Rene Leveille <rene@nestingsafe.com>";
+      description = "Derive macro for sea-query's Iden trait";
+      repository = "https://github.com/SeaQL/sea-query";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      targets = [
+        {
+          name = "sea_query_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { darling = [ "dep:darling" ]; default = [ "sea-query" ]; heck = [ "dep:heck" ]; sea-orm = [ ]; sea-query = [ "heck" "darling" "thiserror" ]; thiserror = [ "dep:thiserror" ]; };
+      dependencies = [
+        {
+          name = "darling";
+          package = "darling-0.20.11";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "heck";
+          package = "heck-0.4.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          uses_default_features = false;
+          features = [ "parsing" "proc-macro" "derive" "printing" ];
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "sea-query-sqlx-0.9.1" = {
+      name = "sea-query-sqlx";
+      version = "0.9.1";
+      source = { sha256 = "4eaa419cdb9157da1361186b1959983eb2ea0dcb9a3c69dc45c449ecb2af8fef"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Valentin Tolmer <valentin@tolmer.fr>:Ivan Krivosheev <py.krivosheev@gmail.com>";
+      description = "Driver library for using SeaQuery with SQLx";
+      repository = "https://github.com/SeaQL/sea-query";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      targets = [
+        {
+          name = "sea_query_sqlx";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { ipnetwork = [ "dep:ipnetwork" ]; jiff = [ "dep:jiff" ]; jiff-sqlx = [ "dep:jiff-sqlx" ]; pgvector = [ "dep:pgvector" ]; postgres-array = [ "sea-query/postgres-array" ]; postgres-vector = [ "sea-query/postgres-vector" "pgvector/sqlx" ]; runtime-actix = [ "sqlx?/runtime-tokio" ]; runtime-actix-native-tls = [ "runtime-actix" "tls-native-tls" ]; runtime-actix-rustls = [ "runtime-actix" "tls-rustls" ]; runtime-async-std = [ "sqlx?/runtime-async-std" ]; runtime-async-std-native-tls = [ "runtime-async-std" "tls-native-tls" ]; runtime-async-std-rustls = [ "runtime-async-std" "tls-rustls" ]; runtime-tokio = [ "sqlx?/runtime-tokio" ]; runtime-tokio-native-tls = [ "runtime-tokio" "tls-native-tls" ]; runtime-tokio-rustls = [ "runtime-tokio" "tls-rustls" ]; sqlx = [ "dep:sqlx" ]; sqlx-any = [ "sqlx/any" ]; sqlx-mysql = [ "sqlx/mysql" ]; sqlx-postgres = [ "sqlx/postgres" "sea-query/backend-postgres" ]; sqlx-sqlite = [ "sqlx/sqlite" ]; tls-native-tls = [ "sqlx?/tls-native-tls" ]; tls-none = [ "sqlx?/tls-none" ]; tls-rustls = [ "sqlx?/tls-rustls" ]; tls-rustls-aws-lc-rs = [ "sqlx?/tls-rustls-aws-lc-rs" ]; tls-rustls-ring = [ "sqlx?/tls-rustls-ring" ]; tls-rustls-ring-native-roots = [ "sqlx?/tls-rustls-ring-native-roots" ]; tls-rustls-ring-webpki = [ "sqlx?/tls-rustls-ring-webpki" ]; unimplemented-jiff-sqlx = [ ]; unimplemented-jiff-sqlx-mysql = [ "unimplemented-jiff-sqlx" ]; with-bigdecimal = [ "sqlx?/bigdecimal" "sea-query/with-bigdecimal" ]; with-chrono = [ "sqlx?/chrono" "sea-query/with-chrono" ]; with-ipnetwork = [ "sqlx?/ipnetwork" "sea-query/with-ipnetwork" ]; with-jiff = [ "sea-query/with-jiff" "jiff" ]; with-json = [ "sqlx?/json" "sea-query/with-json" ]; with-mac_address = [ "sqlx?/mac_address" "sea-query/with-mac_address" ]; with-rust_decimal = [ "sqlx?/rust_decimal" "sea-query/with-rust_decimal" ]; with-time = [ "sqlx?/time" "sea-query/with-time" ]; with-uuid = [ "sqlx?/uuid" "sea-query/with-uuid" ]; };
+      dependencies = [
+        {
+          name = "ipnetwork";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "jiff";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "perf-inline" ];
+        }
+        {
+          name = "jiff-sqlx";
+          optional = true;
+        }
+        {
+          name = "pgvector";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-query";
+          package = "sea-query-1.0.2";
+          uses_default_features = false;
+          features = [ "thread-safe" ];
+        }
+        {
+          name = "sqlx";
+          package = "sqlx-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "sea-schema-0.18.1" = {
+      name = "sea-schema";
+      version = "0.18.1";
+      source = { sha256 = "3553c77dceed56e95bece9ea876c4dd67ca879ef51055a0b97a7bb89a8ae4fed"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Chris Tsang <tyt2y7@gmail.com>";
+      description = "🌿 SQL schema definition and discovery";
+      repository = "https://github.com/SeaQL/sea-schema";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sea_schema";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { debug-print = [ "log" ]; def = [ ]; default = [ "mysql" "postgres" "sqlite" "discovery" "writer" "probe" ]; discovery = [ "parser" ]; log = [ "dep:log" ]; mysql = [ "sea-query/backend-mysql" ]; parser = [ "query" ]; planetscale = [ ]; postgres = [ "sea-query/backend-postgres" ]; postgres-vector = [ "sea-query/postgres-vector" "sea-query-sqlx/postgres-vector" ]; probe = [ "query" ]; query = [ "def" ]; runtime-actix = [ "sqlx?/runtime-tokio" "sea-query-sqlx?/runtime-actix" ]; runtime-actix-native-tls = [ "sqlx?/runtime-tokio" "sqlx?/tls-native-tls" "sea-query-sqlx?/runtime-actix-native-tls" ]; runtime-actix-rustls = [ "sqlx?/runtime-tokio" "sqlx?/tls-rustls" "sea-query-sqlx?/runtime-actix-rustls" ]; runtime-async-std = [ "sqlx?/runtime-async-std" "sea-query-sqlx?/runtime-async-std" ]; runtime-async-std-native-tls = [ "sqlx?/runtime-async-std" "sqlx?/tls-native-tls" "sea-query-sqlx?/runtime-async-std-native-tls" ]; runtime-async-std-rustls = [ "sqlx?/runtime-async-std" "sqlx?/tls-rustls" "sea-query-sqlx?/runtime-async-std-rustls" ]; runtime-tokio = [ "sqlx?/runtime-tokio" "sea-query-sqlx?/runtime-tokio" ]; runtime-tokio-native-tls = [ "sqlx?/runtime-tokio" "sqlx?/tls-native-tls" "sea-query-sqlx?/runtime-tokio-native-tls" ]; runtime-tokio-rustls = [ "sqlx?/runtime-tokio" "sqlx?/tls-rustls" "sea-query-sqlx?/runtime-tokio-rustls" ]; rusqlite = [ ]; sea-query-sqlx = [ "dep:sea-query-sqlx" ]; serde = [ "dep:serde" ]; sqlite = [ "sea-query/backend-sqlite" ]; sqlx = [ "dep:sqlx" ]; sqlx-all = [ "sqlx-mysql" "sqlx-postgres" "sqlx-sqlite" ]; sqlx-dep = [ "sqlx" ]; sqlx-mysql = [ "mysql" "sqlx-dep" "sea-query-sqlx/sqlx-mysql" "sqlx/mysql" ]; sqlx-postgres = [ "postgres" "sqlx-dep" "sea-query-sqlx/sqlx-postgres" "sqlx/postgres" ]; sqlx-sqlite = [ "sqlite" "sqlx-dep" "sea-query-sqlx/sqlx-sqlite" "sqlx/sqlite" ]; sync = [ ]; with-serde = [ "serde" ]; writer = [ "def" ]; };
+      dependencies = [
+        {
+          name = "async-trait";
+          package = "async-trait-0.1.92";
+          uses_default_features = false;
+        }
+        {
+          name = "log";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-query";
+          package = "sea-query-1.0.2";
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "sea-query-sqlx";
+          package = "sea-query-sqlx-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sea-schema-derive";
+          package = "sea-schema-derive-0.3.0";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "sqlx";
+          package = "sqlx-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "sea-schema-derive-0.3.0" = {
+      name = "sea-schema-derive";
+      version = "0.3.0";
+      source = { sha256 = "debdc8729c37fdbf88472f97fd470393089f997a909e535ff67c544d18cfccf0"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Chris Tsang <tyt2y7@gmail.com>";
+      description = "Derive macro for sea-schema's Name trait";
+      repository = "https://github.com/SeaQL/sea-schema";
+      license = "MIT OR Apache-2.0";
+      targets = [
+        {
+          name = "sea_schema_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "heck";
+          package = "heck-0.4.1";
+          uses_default_features = false;
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          uses_default_features = false;
+          features = [ "derive" "parsing" "proc-macro" "printing" ];
+        }
+      ];
+    };
+    "secrecy-0.10.3" = {
+      name = "secrecy";
+      version = "0.10.3";
+      source = { sha256 = "e891af845473308773346dc847b2c23ee78fe442e0472ac50e22a18a93d3ae5a"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Tony Arcieri <tony@iqlusion.io>";
+      description = "Wrapper types and traits for secret management which help ensure\nthey aren't accidentally copied, logged, or otherwise exposed\n(as much as possible), and also ensure secrets are securely wiped\nfrom memory when dropped.\n";
+      homepage = "https://github.com/iqlusioninc/crates/";
+      repository = "https://github.com/iqlusioninc/crates/tree/main/secrecy";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "secrecy";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { serde = [ "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "zeroize";
+          package = "zeroize-1.9.2";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+      ];
+    };
+    "security-framework-3.7.0" = {
+      name = "security-framework";
+      version = "3.7.0";
+      source = { sha256 = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Steven Fackler <sfackler@gmail.com>:Kornel <kornel@geekhood.net>";
+      description = "Security.framework bindings for macOS and iOS";
+      homepage = "https://lib.rs/crates/security_framework";
+      repository = "https://github.com/kornelski/rust-security-framework";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "security_framework";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { OSX_10_12 = [ ]; OSX_10_13 = [ ]; OSX_10_14 = [ ]; OSX_10_15 = [ "security-framework-sys/OSX_10_15" ]; alpn = [ ]; default = [ "OSX_10_14" "alpn" "session-tickets" ]; job-bless = [ ]; log = [ "dep:log" ]; macos-12 = [ "security-framework-sys/macos-12" ]; nightly = [ ]; session-tickets = [ ]; sync-keychain = [ "OSX_10_13" ]; };
+      dependencies = [
+        {
+          name = "bitflags";
+          package = "bitflags-2.13.2";
+        }
+        {
+          name = "core-foundation";
+          package = "core-foundation-0.10.1";
+        }
+        {
+          name = "core-foundation-sys";
+          package = "core-foundation-sys-0.8.7";
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+        }
+        {
+          name = "log";
+          optional = true;
+        }
+        {
+          name = "security-framework-sys";
+          package = "security-framework-sys-2.17.0";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "security-framework-sys-2.17.0" = {
+      name = "security-framework-sys";
+      version = "2.17.0";
+      source = { sha256 = "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Steven Fackler <sfackler@gmail.com>:Kornel <kornel@geekhood.net>";
+      description = "Apple `Security.framework` low-level FFI bindings";
+      homepage = "https://lib.rs/crates/security-framework-sys";
+      repository = "https://github.com/kornelski/rust-security-framework";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.70.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "security_framework_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { OSX_10_10 = [ ]; OSX_10_11 = [ ]; OSX_10_12 = [ ]; OSX_10_13 = [ ]; OSX_10_14 = [ ]; OSX_10_15 = [ ]; OSX_10_9 = [ ]; default = [ "OSX_10_13" ]; macos-12 = [ ]; };
+      dependencies = [
+        {
+          name = "core-foundation-sys";
+          package = "core-foundation-sys-0.8.7";
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+        }
+      ];
+    };
+    "semver-1.0.28" = {
+      name = "semver";
+      version = "1.0.28";
+      source = { sha256 = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Parser and evaluator for Cargo's flavor of Semantic Versioning";
+      repository = "https://github.com/dtolnay/semver";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.68.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "semver";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "serde_core";
+          rename = "serde";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: false;
+        }
       ];
     };
     "serde-1.0.230" = {
@@ -3958,6 +16358,188 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "serde_spanned-1.1.3" = {
+      name = "serde_spanned";
+      version = "1.1.3";
+      source = { sha256 = "9c187e0a369471c550af028cba56d4f4fa2a489ad28151ae95a4d340a2a8b782"; type = "crates-io"; };
+      edition = "2024";
+      description = "Serde-compatible spanned Value";
+      repository = "https://github.com/toml-rs/toml";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "serde_spanned";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "serde_core?/alloc" ]; default = [ "std" "serde" ]; serde = [ "dep:serde_core" ]; std = [ "alloc" "serde_core?/std" ]; };
+      dependencies = [
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "serde_urlencoded-0.7.1" = {
+      name = "serde_urlencoded";
+      version = "0.7.1";
+      source = { sha256 = "d3491c14715ca2294c4d6a88f15e84739788c1d030eed8c110436aafdaa2f3fd"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Anthony Ramine <n.oxyde@gmail.com>";
+      description = "`x-www-form-urlencoded` meets Serde";
+      repository = "https://github.com/nox/serde_urlencoded";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "serde_urlencoded";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "form_urlencoded";
+          package = "form_urlencoded-1.2.3";
+        }
+        {
+          name = "itoa";
+          package = "itoa-1.0.19";
+        }
+        {
+          name = "ryu";
+          package = "ryu-1.0.23";
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+        }
+      ];
+    };
+    "sha1-0.10.7" = {
+      name = "sha1";
+      version = "0.10.7";
+      source = { sha256 = "a978451301f4db1d02937a4ab3ccce137717b81826e79b7d49ffe3244a13c3b8"; type = "crates-io"; };
+      edition = "2018";
+      authors = "RustCrypto Developers";
+      description = "SHA-1 hash function";
+      repository = "https://github.com/RustCrypto/hashes";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sha1";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { asm = [ ]; compress = [ ]; default = [ "std" ]; force-soft = [ ]; loongarch64_asm = [ ]; oid = [ "digest/oid" ]; std = [ "digest/std" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "digest";
+          package = "digest-0.10.7";
+        }
+        {
+          name = "cpufeatures";
+          package = "cpufeatures-0.2.17";
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86" (cfg.values."target_arch" or [ ]) || builtins.elem "x86_64" (cfg.values."target_arch" or [ ]));
+        }
+      ];
+    };
+    "sha1-0.11.0" = {
+      name = "sha1";
+      version = "0.11.0";
+      source = { sha256 = "aacc4cc499359472b4abe1bf11d0b12e688af9a805fa5e3016f9a386dc2d0214"; type = "crates-io"; };
+      edition = "2024";
+      authors = "RustCrypto Developers";
+      description = "SHA-1 hash function";
+      repository = "https://github.com/RustCrypto/hashes";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sha1";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "digest/alloc" ]; default = [ "alloc" "oid" ]; oid = [ "digest/oid" ]; zeroize = [ "digest/zeroize" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "digest";
+          package = "digest-0.11.3";
+        }
+        {
+          name = "cpufeatures";
+          package = "cpufeatures-0.3.2";
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86" (cfg.values."target_arch" or [ ]) || builtins.elem "x86_64" (cfg.values."target_arch" or [ ]));
+        }
+      ];
+    };
+    "sha2-0.10.9" = {
+      name = "sha2";
+      version = "0.10.9";
+      source = { sha256 = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"; type = "crates-io"; };
+      edition = "2018";
+      authors = "RustCrypto Developers";
+      description = "Pure Rust implementation of the SHA-2 hash function family\nincluding SHA-224, SHA-256, SHA-384, and SHA-512.\n";
+      repository = "https://github.com/RustCrypto/hashes";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sha2";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { asm = [ "sha2-asm" ]; asm-aarch64 = [ "asm" ]; compress = [ ]; default = [ "std" ]; force-soft = [ ]; force-soft-compact = [ ]; loongarch64_asm = [ ]; oid = [ "digest/oid" ]; sha2-asm = [ "dep:sha2-asm" ]; std = [ "digest/std" ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "digest";
+          package = "digest-0.10.7";
+        }
+        {
+          name = "cpufeatures";
+          package = "cpufeatures-0.2.17";
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86_64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86" (cfg.values."target_arch" or [ ]));
+        }
+        {
+          name = "sha2-asm";
+          optional = true;
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86_64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86" (cfg.values."target_arch" or [ ]));
+        }
+      ];
+    };
     "sha2-0.11.3" = {
       name = "sha2";
       version = "0.11.3";
@@ -3992,6 +16574,264 @@ cargo-nix.mkWorkspace {
           name = "cpufeatures";
           package = "cpufeatures-0.3.2";
           target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86_64" (cfg.values."target_arch" or [ ]) || builtins.elem "x86" (cfg.values."target_arch" or [ ]));
+        }
+      ];
+    };
+    "sharded-slab-0.1.7" = {
+      name = "sharded-slab";
+      version = "0.1.7";
+      source = { sha256 = "f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Eliza Weisman <eliza@buoyant.io>";
+      description = "A lock-free concurrent slab.\n";
+      homepage = "https://github.com/hawkw/sharded-slab";
+      repository = "https://github.com/hawkw/sharded-slab";
+      license = "MIT";
+      rust_version = "1.42.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sharded_slab";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { loom = [ "dep:loom" ]; };
+      dependencies = [
+        {
+          name = "lazy_static";
+          package = "lazy_static-1.5.1";
+        }
+        {
+          name = "loom";
+          optional = true;
+          features = [ "checkpoint" ];
+          target = cfg: builtins.elem "loom" cfg.names;
+        }
+      ];
+    };
+    "shlex-2.0.1" = {
+      name = "shlex";
+      version = "2.0.1";
+      source = { sha256 = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"; type = "crates-io"; };
+      edition = "2018";
+      authors = "comex <comexk@gmail.com>:Fenhl <fenhl@fenhl.net>:Adrian Taylor <adetaylor@chromium.org>:Alex Touchet <alextouchet@outlook.com>:Daniel Parks <dp+git@oxidized.org>:Garrett Berg <googberg@gmail.com>";
+      description = "Split a string into shell words, like Python's shlex.";
+      repository = "https://github.com/comex/rust-shlex";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.46.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "shlex";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
+    "signal-hook-registry-1.4.9" = {
+      name = "signal-hook-registry";
+      version = "1.4.9";
+      source = { sha256 = "e8688983a5d291cd2220e0f2823aa7b29a2c221ae7066b5815408ea3a3808a34"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Michal 'vorner' Vaner <vorner@vorner.cz>:Masaki Hara <ackie.h.gmai@gmail.com>";
+      description = "Backend crate for signal-hook";
+      repository = "https://github.com/vorner/signal-hook";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.26.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "signal_hook_registry";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "errno";
+          package = "errno-0.3.15";
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+        }
+      ];
+    };
+    "signature-2.2.0" = {
+      name = "signature";
+      version = "2.2.0";
+      source = { sha256 = "77549399552de45a898a580c1b41d445bf730df867cc44e6c0233bbc4b8329de"; type = "crates-io"; };
+      edition = "2021";
+      authors = "RustCrypto Developers";
+      description = "Traits for cryptographic signature algorithms (e.g. ECDSA, Ed25519)";
+      repository = "https://github.com/RustCrypto/traits/tree/master/signature";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "signature";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; derive = [ "dep:derive" ]; digest = [ "dep:digest" ]; rand_core = [ "dep:rand_core" ]; std = [ "alloc" "rand_core?/std" ]; };
+      dependencies = [
+        {
+          name = "signature_derive";
+          rename = "derive";
+          optional = true;
+        }
+        {
+          name = "digest";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand_core";
+          package = "rand_core-0.6.4";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "simd_cesu8-1.2.1" = {
+      name = "simd_cesu8";
+      version = "1.2.1";
+      source = { sha256 = "51d61a816cde498a2e06c57cadc42c3f2f149eadcaf9e18ab388d4190d683873"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Sean C. Roach <me@seancroach.dev>";
+      description = "An extremely fast, SIMD accelerated, encoding and decoding library for CESU-8 and Modified UTF-8.";
+      repository = "https://github.com/seancroach/simd_cesu8";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "simd_cesu8";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { bench = [ ]; default = [ "std" ]; nightly = [ ]; std = [ "simdutf8/std" ]; };
+      dependencies = [
+        {
+          name = "simdutf8";
+          package = "simdutf8-0.1.5";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "simdutf8-0.1.5" = {
+      name = "simdutf8";
+      version = "0.1.5";
+      source = { sha256 = "e3a9fe34e3e7a50316060351f37187a3f546bce95496156754b601a5fa71b76e"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Hans Kratz <hans@appfour.com>";
+      description = "SIMD-accelerated UTF-8 validation.";
+      homepage = "https://github.com/rusticstuff/simdutf8";
+      repository = "https://github.com/rusticstuff/simdutf8";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "simdutf8";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { aarch64_neon = [ ]; aarch64_neon_prefetch = [ ]; default = [ "std" ]; hints = [ ]; public_imp = [ ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
+    "simple_asn1-0.6.4" = {
+      name = "simple_asn1";
+      version = "0.6.4";
+      source = { sha256 = "0d585997b0ac10be3c5ee635f1bab02d512760d14b7c468801ac8a01d9ae5f1d"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Adam Wick <awick@uhsure.com>";
+      description = "A simple DER/ASN.1 encoding/decoding library.";
+      repository = "https://github.com/acw/simple_asn1";
+      license = "ISC";
+      readme = "README.md";
+      targets = [
+        {
+          name = "simple_asn1";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "num-bigint";
+          package = "num-bigint-0.4.8";
+          uses_default_features = false;
+        }
+        {
+          name = "num-traits";
+          package = "num-traits-0.2.19";
+          uses_default_features = false;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+          uses_default_features = false;
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          uses_default_features = false;
+          features = [ "formatting" "macros" "parsing" ];
+        }
+      ];
+    };
+    "slab-0.4.12" = {
+      name = "slab";
+      version = "0.4.12";
+      source = { sha256 = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Carl Lerche <me@carllerche.com>";
+      description = "Pre-allocated storage for a uniform data type";
+      repository = "https://github.com/tokio-rs/slab";
+      license = "MIT";
+      rust_version = "1.51.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "slab";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; serde = [ "dep:serde" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
         }
       ];
     };
@@ -4033,6 +16873,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "serde";
+          package = "serde-1.0.230";
           optional = true;
           uses_default_features = false;
         }
@@ -4040,6 +16881,1210 @@ cargo-nix.mkWorkspace {
           name = "unty";
           optional = true;
           uses_default_features = false;
+        }
+      ];
+    };
+    "snafu-0.8.9" = {
+      name = "snafu";
+      version = "0.8.9";
+      source = { sha256 = "6e84b3f4eacbf3a1ce05eac6763b4d629d60cbc94d632e4092c54ade71f1e1a2"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Jake Goulding <jake.goulding@gmail.com>";
+      description = "An ergonomic error handling library";
+      repository = "https://github.com/shepmaster/snafu";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "snafu";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; backtrace = [ "dep:backtrace" ]; backtraces-impl-backtrace-crate = [ "backtrace" ]; default = [ "std" "rust_1_65" ]; futures = [ "futures-core-crate" "pin-project" ]; futures-core-crate = [ "dep:futures-core-crate" ]; futures-crate = [ "dep:futures-crate" ]; guide = [ ]; internal-dev-dependencies = [ "futures-crate" ]; pin-project = [ "dep:pin-project" ]; rust_1_61 = [ "snafu-derive/rust_1_61" ]; rust_1_65 = [ "rust_1_61" ]; rust_1_81 = [ "rust_1_65" ]; std = [ "alloc" ]; unstable-core-error = [ ]; unstable-provider-api = [ "snafu-derive/unstable-provider-api" ]; unstable-try-trait = [ ]; };
+      dependencies = [
+        {
+          name = "backtrace";
+          optional = true;
+        }
+        {
+          name = "futures-core";
+          rename = "futures-core-crate";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures";
+          rename = "futures-crate";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "pin-project";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "snafu-derive";
+          package = "snafu-derive-0.8.9";
+        }
+      ];
+    };
+    "snafu-derive-0.8.9" = {
+      name = "snafu-derive";
+      version = "0.8.9";
+      source = { sha256 = "c1c97747dbf44bb1ca44a561ece23508e99cb592e862f22222dcf42f51d1e451"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Jake Goulding <jake.goulding@gmail.com>";
+      description = "An ergonomic error handling library";
+      repository = "https://github.com/shepmaster/snafu";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "snafu_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { rust_1_61 = [ ]; unstable-provider-api = [ ]; };
+      dependencies = [
+        {
+          name = "heck";
+          package = "heck-0.5.0";
+          uses_default_features = false;
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" ];
+        }
+      ];
+    };
+    "socket2-0.6.7" = {
+      name = "socket2";
+      version = "0.6.7";
+      source = { sha256 = "6c82ecb6d3ec0fdcb95f7888314ae961077031c05fb6977ed0f27dab5433f17b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alex Crichton <alex@alexcrichton.com>:Thomas de Zeeuw <thomasdezeeuw@gmail.com>";
+      description = "Utilities for handling networking sockets with a maximal amount of configuration\npossible intended.\n";
+      homepage = "https://github.com/rust-lang/socket2";
+      repository = "https://github.com/rust-lang/socket2";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.70.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "socket2";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { all = [ ]; };
+      dependencies = [
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          target = cfg: (builtins.elem "unix" cfg.names || builtins.elem "wasi" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          features = [ "Win32_Foundation" "Win32_Networking_WinSock" "Win32_System_IO" "Win32_System_Threading" "Win32_System_WindowsProgramming" ];
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "spin-0.9.9" = {
+      name = "spin";
+      version = "0.9.9";
+      source = { sha256 = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Mathijs van de Nes <git@mathijs.vd-nes.nl>:John Ericson <git@JohnEricson.me>:Joshua Barretto <joshua.s.barretto@gmail.com>";
+      description = "Spin-based synchronization primitives";
+      repository = "https://github.com/mvdnes/spin-rs.git";
+      license = "MIT";
+      rust_version = "1.38.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "spin";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { barrier = [ "mutex" ]; default = [ "lock_api" "mutex" "spin_mutex" "rwlock" "once" "lazy" "barrier" ]; fair_mutex = [ "mutex" ]; lazy = [ "once" ]; lock_api = [ "lock_api_crate" ]; lock_api_crate = [ "dep:lock_api_crate" ]; mutex = [ ]; once = [ ]; portable-atomic = [ "dep:portable-atomic" ]; portable_atomic = [ "portable-atomic" ]; rwlock = [ ]; spin_mutex = [ "mutex" ]; std = [ ]; ticket_mutex = [ "mutex" ]; use_ticket_mutex = [ "mutex" "ticket_mutex" ]; };
+      dependencies = [
+        {
+          name = "lock_api";
+          rename = "lock_api_crate";
+          package = "lock_api-0.4.14";
+          optional = true;
+        }
+        {
+          name = "portable-atomic";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "sqlx-0.9.1" = {
+      name = "sqlx";
+      version = "0.9.1";
+      source = { sha256 = "edb1dddfbdfe5fb99dba0541a87b2edb8adbd59e45815db22d32d4fbbb8813dd"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ryan Leckey <leckey.ryan@gmail.com>:Austin Bonander <austin.bonander@gmail.com>:Chloe Ross <orangesnowfox@gmail.com>:Daniel Akhterov <akhterovd@gmail.com>";
+      description = "🧰 The Rust SQL Toolkit. An async, pure Rust SQL crate featuring compile-time checked queries without a DSL. Supports PostgreSQL, MySQL, and SQLite.";
+      repository = "https://github.com/launchbadge/sqlx";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sqlx";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { _rt-async-global-executor = [ ]; _rt-async-std = [ ]; _rt-smol = [ ]; _rt-tokio = [ ]; _sqlite = [ ]; _unstable-all-types = [ "bigdecimal" "rust_decimal" "json" "time" "chrono" "ipnet" "ipnetwork" "mac_address" "uuid" "bit-vec" "bstr" ]; _unstable-docs = [ "all-databases" "_unstable-all-types" "sqlx-sqlite/_unstable-docs" ]; all-databases = [ "mysql" "sqlite" "postgres" "any" ]; any = [ "sqlx-core/any" "sqlx-mysql?/any" "sqlx-postgres?/any" "sqlx-sqlite?/any" ]; bigdecimal = [ "sqlx-core/bigdecimal" "sqlx-macros?/bigdecimal" "sqlx-mysql?/bigdecimal" "sqlx-postgres?/bigdecimal" ]; bit-vec = [ "sqlx-core/bit-vec" "sqlx-macros?/bit-vec" "sqlx-postgres?/bit-vec" ]; bstr = [ "sqlx-core/bstr" ]; chrono = [ "sqlx-core/chrono" "sqlx-macros?/chrono" "sqlx-mysql?/chrono" "sqlx-postgres?/chrono" "sqlx-sqlite?/chrono" ]; default = [ "any" "macros" "migrate" "json" ]; derive = [ "sqlx-macros/derive" ]; ipnet = [ "sqlx-core/ipnet" "sqlx-macros?/ipnet" "sqlx-postgres?/ipnet" ]; ipnetwork = [ "sqlx-core/ipnetwork" "sqlx-macros?/ipnetwork" "sqlx-postgres?/ipnetwork" ]; json = [ "sqlx-core/json" "sqlx-macros?/json" "sqlx-mysql?/json" "sqlx-postgres?/json" "sqlx-sqlite?/json" ]; mac_address = [ "sqlx-core/mac_address" "sqlx-macros?/mac_address" "sqlx-postgres?/mac_address" ]; macros = [ "derive" "sqlx-macros/macros" "sqlx-core/offline" "sqlx-mysql?/offline" "sqlx-postgres?/offline" "sqlx-sqlite?/offline" ]; migrate = [ "sqlx-core/migrate" "sqlx-macros?/migrate" "sqlx-mysql?/migrate" "sqlx-postgres?/migrate" "sqlx-sqlite?/migrate" ]; mysql = [ "sqlx-mysql" "sqlx-macros?/mysql" ]; mysql-rsa = [ "mysql" "sqlx-mysql/rsa" "sqlx-macros?/mysql-rsa" ]; postgres = [ "sqlx-postgres" "sqlx-macros?/postgres" ]; regexp = [ "sqlx-sqlite?/regexp" ]; runtime-async-global-executor = [ "_rt-async-global-executor" "sqlx-core/_rt-async-global-executor" "sqlx-macros?/_rt-async-global-executor" ]; runtime-async-std = [ "_rt-async-std" "sqlx-core/_rt-async-std" "sqlx-macros?/_rt-async-std" ]; runtime-smol = [ "_rt-smol" "sqlx-core/_rt-smol" "sqlx-macros?/_rt-smol" ]; runtime-tokio = [ "_rt-tokio" "sqlx-core/_rt-tokio" "sqlx-macros?/_rt-tokio" ]; rust_decimal = [ "sqlx-core/rust_decimal" "sqlx-macros?/rust_decimal" "sqlx-mysql?/rust_decimal" "sqlx-postgres?/rust_decimal" ]; sqlite = [ "sqlite-bundled" "sqlite-deserialize" "sqlite-load-extension" "sqlite-unlock-notify" ]; sqlite-bundled = [ "_sqlite" "sqlx-sqlite/bundled" "sqlx-macros?/sqlite" ]; sqlite-deserialize = [ "sqlx-sqlite/deserialize" ]; sqlite-load-extension = [ "sqlx-sqlite/load-extension" "sqlx-macros?/sqlite-load-extension" ]; sqlite-preupdate-hook = [ "sqlx-sqlite/preupdate-hook" ]; sqlite-unbundled = [ "_sqlite" "sqlx-sqlite/unbundled" "sqlx-macros?/sqlite-unbundled" ]; sqlite-unlock-notify = [ "sqlx-sqlite/unlock-notify" ]; sqlx-macros = [ "dep:sqlx-macros" ]; sqlx-mysql = [ "dep:sqlx-mysql" ]; sqlx-postgres = [ "dep:sqlx-postgres" ]; sqlx-sqlite = [ "dep:sqlx-sqlite" ]; sqlx-toml = [ "sqlx-core/sqlx-toml" "sqlx-macros?/sqlx-toml" "sqlx-sqlite?/sqlx-toml" ]; time = [ "sqlx-core/time" "sqlx-macros?/time" "sqlx-mysql?/time" "sqlx-postgres?/time" "sqlx-sqlite?/time" ]; tls-native-tls = [ "sqlx-core/_tls-native-tls" "sqlx-macros?/_tls-native-tls" ]; tls-none = [ ]; tls-rustls = [ "tls-rustls-ring" ]; tls-rustls-aws-lc-rs = [ "sqlx-core/_tls-rustls-aws-lc-rs" "sqlx-macros?/_tls-rustls-aws-lc-rs" ]; tls-rustls-aws-lc-rs-native-roots = [ "sqlx-core/_tls-rustls-aws-lc-rs-native-roots" "sqlx-macros?/_tls-rustls-aws-lc-rs-native-roots" ]; tls-rustls-ring = [ "tls-rustls-ring-webpki" ]; tls-rustls-ring-native-roots = [ "sqlx-core/_tls-rustls-ring-native-roots" "sqlx-macros?/_tls-rustls-ring-native-roots" ]; tls-rustls-ring-webpki = [ "sqlx-core/_tls-rustls-ring-webpki" "sqlx-macros?/_tls-rustls-ring-webpki" ]; uuid = [ "sqlx-core/uuid" "sqlx-macros?/uuid" "sqlx-mysql?/uuid" "sqlx-postgres?/uuid" "sqlx-sqlite?/uuid" ]; };
+      dependencies = [
+        {
+          name = "sqlx-core";
+          package = "sqlx-core-0.9.1";
+          features = [ "migrate" ];
+        }
+        {
+          name = "sqlx-macros";
+          package = "sqlx-macros-0.9.1";
+          optional = true;
+        }
+        {
+          name = "sqlx-mysql";
+          package = "sqlx-mysql-0.9.1";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sqlx-postgres";
+          package = "sqlx-postgres-0.9.1";
+          optional = true;
+        }
+        {
+          name = "sqlx-sqlite";
+          package = "sqlx-sqlite-0.9.1";
+          optional = true;
+        }
+      ];
+    };
+    "sqlx-core-0.9.1" = {
+      name = "sqlx-core";
+      version = "0.9.1";
+      source = { sha256 = "c08f9787cc5aff062567dea2205f8ae37a617b04342633ab4f74944858ea6072"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ryan Leckey <leckey.ryan@gmail.com>:Austin Bonander <austin.bonander@gmail.com>:Chloe Ross <orangesnowfox@gmail.com>:Daniel Akhterov <akhterovd@gmail.com>";
+      description = "Core of SQLx, the rust SQL toolkit. Not intended to be used directly.";
+      repository = "https://github.com/launchbadge/sqlx";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      targets = [
+        {
+          name = "sqlx_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { _rt-async-global-executor = [ "async-global-executor" "_rt-async-io" "_rt-async-task" ]; _rt-async-io = [ "async-io" "async-fs" ]; _rt-async-std = [ "async-std" "_rt-async-io" ]; _rt-async-task = [ "async-task" ]; _rt-smol = [ "smol" "_rt-async-io" "_rt-async-task" ]; _rt-tokio = [ "tokio" "tokio-stream" ]; _tls-native-tls = [ "native-tls" ]; _tls-none = [ ]; _tls-rustls = [ "rustls" ]; _tls-rustls-aws-lc-rs = [ "_tls-rustls" "rustls/aws-lc-rs" "webpki-roots" ]; _tls-rustls-aws-lc-rs-native-roots = [ "_tls-rustls" "rustls/aws-lc-rs" "rustls-native-certs" ]; _tls-rustls-ring-native-roots = [ "_tls-rustls" "rustls/ring" "rustls-native-certs" ]; _tls-rustls-ring-webpki = [ "_tls-rustls" "rustls/ring" "webpki-roots" ]; _unstable-doc = [ "sqlx-toml" ]; any = [ ]; async-fs = [ "dep:async-fs" ]; async-global-executor = [ "dep:async-global-executor" ]; async-io = [ "dep:async-io" ]; async-std = [ "dep:async-std" ]; async-task = [ "dep:async-task" ]; bigdecimal = [ "dep:bigdecimal" ]; bit-vec = [ "dep:bit-vec" ]; bstr = [ "dep:bstr" ]; chrono = [ "dep:chrono" ]; crc = [ "dep:crc" ]; default = [ ]; ipnet = [ "dep:ipnet" ]; ipnetwork = [ "dep:ipnetwork" ]; json = [ "serde" "serde_json" ]; mac_address = [ "dep:mac_address" ]; migrate = [ "sha2" "crc" ]; native-tls = [ "dep:native-tls" ]; offline = [ "serde" "either/serde" ]; rust_decimal = [ "dep:rust_decimal" ]; rustls = [ "dep:rustls" ]; rustls-native-certs = [ "dep:rustls-native-certs" ]; serde = [ "dep:serde" ]; serde_json = [ "dep:serde_json" ]; sha2 = [ "dep:sha2" ]; smol = [ "dep:smol" ]; sqlx-toml = [ "serde" "toml/parse" ]; time = [ "dep:time" ]; tokio = [ "dep:tokio" ]; tokio-stream = [ "dep:tokio-stream" ]; toml = [ "dep:toml" ]; uuid = [ "dep:uuid" ]; webpki-roots = [ "dep:webpki-roots" ]; };
+      dependencies = [
+        {
+          name = "async-fs";
+          optional = true;
+        }
+        {
+          name = "async-global-executor";
+          optional = true;
+          uses_default_features = false;
+          features = [ "async-io" ];
+        }
+        {
+          name = "async-io";
+          optional = true;
+        }
+        {
+          name = "async-std";
+          optional = true;
+        }
+        {
+          name = "async-task";
+          optional = true;
+        }
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "bigdecimal";
+          optional = true;
+        }
+        {
+          name = "bit-vec";
+          optional = true;
+        }
+        {
+          name = "bstr";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "clock" ];
+        }
+        {
+          name = "crc";
+          package = "crc-3.4.0";
+          optional = true;
+        }
+        {
+          name = "crossbeam-queue";
+          package = "crossbeam-queue-0.3.14";
+        }
+        {
+          name = "either";
+          package = "either-1.19.0";
+        }
+        {
+          name = "event-listener";
+          package = "event-listener-5.4.2";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-intrusive";
+          package = "futures-intrusive-0.5.0";
+        }
+        {
+          name = "futures-io";
+          package = "futures-io-0.3.34";
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "alloc" "sink" "io" ];
+        }
+        {
+          name = "hashbrown";
+          package = "hashbrown-0.16.1";
+        }
+        {
+          name = "hashlink";
+          package = "hashlink-0.11.1";
+        }
+        {
+          name = "indexmap";
+          package = "indexmap-2.15.0";
+        }
+        {
+          name = "ipnet";
+          optional = true;
+        }
+        {
+          name = "ipnetwork";
+          optional = true;
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+          uses_default_features = false;
+        }
+        {
+          name = "mac_address";
+          optional = true;
+        }
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+          uses_default_features = false;
+        }
+        {
+          name = "native-tls";
+          optional = true;
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+        }
+        {
+          name = "rust_decimal";
+          package = "rust_decimal-1.43.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "tls12" ];
+        }
+        {
+          name = "rustls-native-certs";
+          optional = true;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          features = [ "derive" "rc" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+          features = [ "raw_value" ];
+        }
+        {
+          name = "sha2";
+          package = "sha2-0.11.3";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "smallvec";
+          package = "smallvec-1.16.6";
+        }
+        {
+          name = "smol";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          optional = true;
+          features = [ "formatting" "parsing" "macros" ];
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "time" "net" "sync" "fs" "io-util" "rt" ];
+        }
+        {
+          name = "tokio-stream";
+          package = "tokio-stream-0.1.19";
+          optional = true;
+          features = [ "fs" ];
+        }
+        {
+          name = "toml";
+          optional = true;
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          features = [ "log" ];
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          optional = true;
+        }
+        {
+          name = "webpki-roots";
+          package = "webpki-roots-1.0.12";
+          optional = true;
+        }
+      ];
+    };
+    "sqlx-macros-0.9.1" = {
+      name = "sqlx-macros";
+      version = "0.9.1";
+      source = { sha256 = "bf62c58a1e7fd6031ee684eee21d07572f5aebe71c273a01ae4f04eeeba47c47"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ryan Leckey <leckey.ryan@gmail.com>:Austin Bonander <austin.bonander@gmail.com>:Chloe Ross <orangesnowfox@gmail.com>:Daniel Akhterov <akhterovd@gmail.com>";
+      description = "Macros for SQLx, the rust SQL toolkit. Not intended to be used directly.";
+      repository = "https://github.com/launchbadge/sqlx";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      targets = [
+        {
+          name = "sqlx_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { _rt-async-global-executor = [ "sqlx-macros-core/_rt-async-global-executor" ]; _rt-async-std = [ "sqlx-macros-core/_rt-async-std" ]; _rt-smol = [ "sqlx-macros-core/_rt-smol" ]; _rt-tokio = [ "sqlx-macros-core/_rt-tokio" ]; _tls-native-tls = [ "sqlx-macros-core/_tls-native-tls" ]; _tls-rustls-aws-lc-rs = [ "sqlx-macros-core/_tls-rustls-aws-lc-rs" ]; _tls-rustls-aws-lc-rs-native-roots = [ "sqlx-macros-core/_tls-rustls-aws-lc-rs-native-roots" ]; _tls-rustls-ring-native-roots = [ "sqlx-macros-core/_tls-rustls-ring-native-roots" ]; _tls-rustls-ring-webpki = [ "sqlx-macros-core/_tls-rustls-ring-webpki" ]; bigdecimal = [ "sqlx-macros-core/bigdecimal" ]; bit-vec = [ "sqlx-macros-core/bit-vec" ]; chrono = [ "sqlx-macros-core/chrono" ]; default = [ ]; derive = [ "sqlx-macros-core/derive" ]; ipnet = [ "sqlx-macros-core/ipnet" ]; ipnetwork = [ "sqlx-macros-core/ipnetwork" ]; json = [ "sqlx-macros-core/json" ]; mac_address = [ "sqlx-macros-core/mac_address" ]; macros = [ "sqlx-macros-core/macros" ]; migrate = [ "sqlx-macros-core/migrate" ]; mysql = [ "sqlx-macros-core/mysql" ]; mysql-rsa = [ "sqlx-macros-core/mysql-rsa" ]; postgres = [ "sqlx-macros-core/postgres" ]; rust_decimal = [ "sqlx-macros-core/rust_decimal" ]; sqlite = [ "sqlx-macros-core/sqlite" ]; sqlite-load-extension = [ "sqlx-macros-core/sqlite-load-extension" ]; sqlite-unbundled = [ "sqlx-macros-core/sqlite-unbundled" ]; sqlx-toml = [ "sqlx-macros-core/sqlx-toml" ]; time = [ "sqlx-macros-core/time" ]; uuid = [ "sqlx-macros-core/uuid" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "sqlx-core";
+          package = "sqlx-core-0.9.1";
+          features = [ "any" ];
+        }
+        {
+          name = "sqlx-macros-core";
+          package = "sqlx-macros-core-0.9.1";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          uses_default_features = false;
+          features = [ "parsing" "proc-macro" ];
+        }
+      ];
+    };
+    "sqlx-macros-core-0.9.1" = {
+      name = "sqlx-macros-core";
+      version = "0.9.1";
+      source = { sha256 = "c1ff75c9d609ac84aa8a3e0d92b5c0c54bf541a7f70db492fb40c9a4bea792c8"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ryan Leckey <leckey.ryan@gmail.com>:Austin Bonander <austin.bonander@gmail.com>:Chloe Ross <orangesnowfox@gmail.com>:Daniel Akhterov <akhterovd@gmail.com>";
+      description = "Macro support core for SQLx, the Rust SQL toolkit. Not intended to be used directly.";
+      repository = "https://github.com/launchbadge/sqlx";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      targets = [
+        {
+          name = "sqlx_macros_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { _rt-async-global-executor = [ "async-global-executor" "sqlx-core/_rt-async-global-executor" ]; _rt-async-std = [ "async-std" "sqlx-core/_rt-async-std" ]; _rt-smol = [ "smol" "sqlx-core/_rt-smol" ]; _rt-tokio = [ "tokio" "sqlx-core/_rt-tokio" ]; _sqlite = [ ]; _tls-native-tls = [ "sqlx-core/_tls-native-tls" ]; _tls-rustls-aws-lc-rs = [ "sqlx-core/_tls-rustls-aws-lc-rs" ]; _tls-rustls-aws-lc-rs-native-roots = [ "sqlx-core/_tls-rustls-aws-lc-rs-native-roots" ]; _tls-rustls-ring-native-roots = [ "sqlx-core/_tls-rustls-ring-native-roots" ]; _tls-rustls-ring-webpki = [ "sqlx-core/_tls-rustls-ring-webpki" ]; async-global-executor = [ "dep:async-global-executor" ]; async-std = [ "dep:async-std" ]; bigdecimal = [ "sqlx-core/bigdecimal" "sqlx-mysql?/bigdecimal" "sqlx-postgres?/bigdecimal" ]; bit-vec = [ "sqlx-core/bit-vec" "sqlx-postgres?/bit-vec" ]; chrono = [ "sqlx-core/chrono" "sqlx-mysql?/chrono" "sqlx-postgres?/chrono" "sqlx-sqlite?/chrono" ]; default = [ ]; derive = [ ]; ipnet = [ "sqlx-core/ipnet" "sqlx-postgres?/ipnet" ]; ipnetwork = [ "sqlx-core/ipnetwork" "sqlx-postgres?/ipnetwork" ]; json = [ "sqlx-core/json" "sqlx-mysql?/json" "sqlx-postgres?/json" "sqlx-sqlite?/json" ]; mac_address = [ "sqlx-core/mac_address" "sqlx-postgres?/mac_address" ]; macros = [ "thiserror" ]; migrate = [ "sqlx-core/migrate" ]; mysql = [ "sqlx-mysql" ]; mysql-rsa = [ "mysql" "sqlx-mysql/rsa" ]; postgres = [ "sqlx-postgres" ]; rust_decimal = [ "sqlx-core/rust_decimal" "sqlx-mysql?/rust_decimal" "sqlx-postgres?/rust_decimal" ]; smol = [ "dep:smol" ]; sqlite = [ "_sqlite" "sqlx-sqlite/bundled" ]; sqlite-load-extension = [ "sqlx-sqlite/load-extension" ]; sqlite-unbundled = [ "_sqlite" "sqlx-sqlite/unbundled" ]; sqlx-mysql = [ "dep:sqlx-mysql" ]; sqlx-postgres = [ "dep:sqlx-postgres" ]; sqlx-sqlite = [ "dep:sqlx-sqlite" ]; sqlx-toml = [ "sqlx-core/sqlx-toml" "sqlx-sqlite?/sqlx-toml" ]; thiserror = [ "dep:thiserror" ]; time = [ "sqlx-core/time" "sqlx-mysql?/time" "sqlx-postgres?/time" "sqlx-sqlite?/time" ]; tokio = [ "dep:tokio" ]; uuid = [ "sqlx-core/uuid" "sqlx-mysql?/uuid" "sqlx-postgres?/uuid" "sqlx-sqlite?/uuid" ]; };
+      dependencies = [
+        {
+          name = "async-global-executor";
+          optional = true;
+          uses_default_features = false;
+          features = [ "async-io" ];
+        }
+        {
+          name = "async-std";
+          optional = true;
+        }
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+        {
+          name = "dotenvy";
+          package = "dotenvy-0.15.7";
+          uses_default_features = false;
+        }
+        {
+          name = "either";
+          package = "either-1.19.0";
+        }
+        {
+          name = "heck";
+          package = "heck-0.5.0";
+        }
+        {
+          name = "hex";
+          package = "hex-0.4.3";
+        }
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+        }
+        {
+          name = "sha2";
+          package = "sha2-0.11.3";
+          uses_default_features = false;
+        }
+        {
+          name = "smol";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sqlx-core";
+          package = "sqlx-core-0.9.1";
+          features = [ "offline" ];
+        }
+        {
+          name = "sqlx-mysql";
+          package = "sqlx-mysql-0.9.1";
+          optional = true;
+          uses_default_features = false;
+          features = [ "offline" "migrate" ];
+        }
+        {
+          name = "sqlx-postgres";
+          package = "sqlx-postgres-0.9.1";
+          optional = true;
+          features = [ "offline" "migrate" ];
+        }
+        {
+          name = "sqlx-sqlite";
+          package = "sqlx-sqlite-0.9.1";
+          optional = true;
+          features = [ "offline" "migrate" ];
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          uses_default_features = false;
+          features = [ "full" "derive" "parsing" "printing" "clone-impls" ];
+        }
+        {
+          name = "thiserror";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "time" "net" "sync" "fs" "io-util" "rt" ];
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+        }
+      ];
+    };
+    "sqlx-mysql-0.9.1" = {
+      name = "sqlx-mysql";
+      version = "0.9.1";
+      source = { sha256 = "19eeb93b96eb10a3a59dfb436f3daf87d2fc41168ed9e9dc153ec8257dd6a761"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ryan Leckey <leckey.ryan@gmail.com>:Austin Bonander <austin.bonander@gmail.com>:Chloe Ross <orangesnowfox@gmail.com>:Daniel Akhterov <akhterovd@gmail.com>";
+      description = "MySQL driver implementation for SQLx. Not for direct use; see the `sqlx` crate for details.";
+      repository = "https://github.com/launchbadge/sqlx";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      targets = [
+        {
+          name = "sqlx_mysql";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { any = [ "sqlx-core/any" ]; bigdecimal = [ "dep:bigdecimal" "sqlx-core/bigdecimal" ]; chrono = [ "dep:chrono" "sqlx-core/chrono" ]; default = [ ]; json = [ "sqlx-core/json" "serde" ]; migrate = [ "sqlx-core/migrate" "dep:crc" ]; offline = [ "sqlx-core/offline" "serde/derive" "bitflags/serde" ]; rsa = [ "dep:rand" "dep:rsa" ]; rust_decimal = [ "dep:rust_decimal" "rust_decimal/maths" "sqlx-core/rust_decimal" ]; serde = [ "dep:serde" ]; time = [ "dep:time" "sqlx-core/time" ]; uuid = [ "dep:uuid" "sqlx-core/uuid" ]; };
+      dependencies = [
+        {
+          name = "bigdecimal";
+          optional = true;
+        }
+        {
+          name = "bitflags";
+          package = "bitflags-2.13.2";
+          uses_default_features = false;
+        }
+        {
+          name = "byteorder";
+          package = "byteorder-1.5.1";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "clock" ];
+        }
+        {
+          name = "crc";
+          package = "crc-3.4.0";
+          optional = true;
+        }
+        {
+          name = "digest";
+          package = "digest-0.11.3";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "dotenvy";
+          package = "dotenvy-0.15.7";
+          uses_default_features = false;
+        }
+        {
+          name = "either";
+          package = "either-1.19.0";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "alloc" "sink" "io" ];
+        }
+        {
+          name = "generic-array";
+          package = "generic-array-0.14.7";
+          uses_default_features = false;
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+        }
+        {
+          name = "rand";
+          optional = true;
+          uses_default_features = false;
+          features = [ "thread_rng" ];
+        }
+        {
+          name = "rsa";
+          optional = true;
+        }
+        {
+          name = "rust_decimal";
+          package = "rust_decimal-1.43.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+        }
+        {
+          name = "sha1";
+          package = "sha1-0.11.0";
+          uses_default_features = false;
+        }
+        {
+          name = "sha2";
+          package = "sha2-0.11.3";
+          uses_default_features = false;
+        }
+        {
+          name = "sqlx-core";
+          package = "sqlx-core-0.9.1";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          optional = true;
+          features = [ "formatting" "parsing" "macros" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          features = [ "log" ];
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          optional = true;
+        }
+      ];
+    };
+    "sqlx-postgres-0.9.1" = {
+      name = "sqlx-postgres";
+      version = "0.9.1";
+      source = { sha256 = "b0e9e02f764a1fe640eeefc8eb33eeddd274204654ec9f2db8ff851a1dee2364"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ryan Leckey <leckey.ryan@gmail.com>:Austin Bonander <austin.bonander@gmail.com>:Chloe Ross <orangesnowfox@gmail.com>:Daniel Akhterov <akhterovd@gmail.com>";
+      description = "PostgreSQL driver implementation for SQLx. Not for direct use; see the `sqlx` crate for details.";
+      repository = "https://github.com/launchbadge/sqlx";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      targets = [
+        {
+          name = "sqlx_postgres";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { any = [ "sqlx-core/any" ]; bigdecimal = [ "dep:bigdecimal" "dep:num-bigint" "sqlx-core/bigdecimal" ]; bit-vec = [ "dep:bit-vec" "sqlx-core/bit-vec" ]; chrono = [ "dep:chrono" "sqlx-core/chrono" ]; ipnet = [ "dep:ipnet" "sqlx-core/ipnet" ]; ipnetwork = [ "dep:ipnetwork" "sqlx-core/ipnetwork" ]; json = [ "dep:serde" "dep:serde_json" "sqlx-core/json" ]; mac_address = [ "dep:mac_address" "sqlx-core/mac_address" ]; migrate = [ "sqlx-core/migrate" "dep:crc" ]; offline = [ "json" "sqlx-core/offline" "smallvec/serde" ]; rust_decimal = [ "dep:rust_decimal" "rust_decimal/maths" "sqlx-core/rust_decimal" ]; time = [ "dep:time" "sqlx-core/time" ]; uuid = [ "dep:uuid" "sqlx-core/uuid" ]; };
+      dependencies = [
+        {
+          name = "atoi";
+          package = "atoi-2.0.0";
+        }
+        {
+          name = "base64";
+          package = "base64-0.22.1";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "bigdecimal";
+          optional = true;
+        }
+        {
+          name = "bit-vec";
+          optional = true;
+        }
+        {
+          name = "bitflags";
+          package = "bitflags-2.13.2";
+          uses_default_features = false;
+        }
+        {
+          name = "byteorder";
+          package = "byteorder-1.5.1";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "clock" ];
+        }
+        {
+          name = "crc";
+          package = "crc-3.4.0";
+          optional = true;
+        }
+        {
+          name = "dotenvy";
+          package = "dotenvy-0.15.7";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-channel";
+          package = "futures-channel-0.3.34";
+          uses_default_features = false;
+          features = [ "sink" "alloc" "std" ];
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "alloc" "sink" "io" ];
+        }
+        {
+          name = "hex";
+          package = "hex-0.4.3";
+        }
+        {
+          name = "hkdf";
+          package = "hkdf-0.13.0";
+        }
+        {
+          name = "hmac";
+          package = "hmac-0.13.0";
+          uses_default_features = false;
+        }
+        {
+          name = "ipnet";
+          optional = true;
+        }
+        {
+          name = "ipnetwork";
+          optional = true;
+        }
+        {
+          name = "itoa";
+          package = "itoa-1.0.19";
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+        }
+        {
+          name = "mac_address";
+          optional = true;
+        }
+        {
+          name = "md-5";
+          package = "md-5-0.11.0";
+          uses_default_features = false;
+        }
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+          uses_default_features = false;
+        }
+        {
+          name = "num-bigint";
+          optional = true;
+        }
+        {
+          name = "rand";
+          package = "rand-0.10.5";
+          uses_default_features = false;
+          features = [ "thread_rng" ];
+        }
+        {
+          name = "rust_decimal";
+          package = "rust_decimal-1.43.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "serde_json";
+          package = "serde_json-1.0.157";
+          optional = true;
+          features = [ "raw_value" ];
+        }
+        {
+          name = "sha2";
+          package = "sha2-0.11.3";
+          uses_default_features = false;
+        }
+        {
+          name = "smallvec";
+          package = "smallvec-1.16.6";
+        }
+        {
+          name = "sqlx-core";
+          package = "sqlx-core-0.9.1";
+        }
+        {
+          name = "stringprep";
+          package = "stringprep-0.1.5";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          optional = true;
+          features = [ "formatting" "parsing" "macros" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          features = [ "log" ];
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          optional = true;
+        }
+        {
+          name = "whoami";
+          package = "whoami-2.1.3";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "etcetera";
+          package = "etcetera-0.11.0";
+          target = cfg: builtins.elem "windows" (cfg.values."target_os" or [ ]);
+        }
+      ];
+    };
+    "sqlx-sqlite-0.9.1" = {
+      name = "sqlx-sqlite";
+      version = "0.9.1";
+      source = { sha256 = "88b6b78a34ddcb1db4046d462db8f79cee811019d7297b99fca8fac5de26672e"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Ryan Leckey <leckey.ryan@gmail.com>:Austin Bonander <austin.bonander@gmail.com>:Chloe Ross <orangesnowfox@gmail.com>:Daniel Akhterov <akhterovd@gmail.com>";
+      description = "SQLite driver implementation for SQLx. Not for direct use; see the `sqlx` crate for details.";
+      repository = "https://github.com/launchbadge/sqlx";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.94.0";
+      targets = [
+        {
+          name = "sqlx_sqlite";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { _unstable-all-sqlite-features = [ "deserialize" "load-extension" "preupdate-hook" "unlock-notify" ]; _unstable-all-types = [ "json" "chrono" "time" "uuid" ]; _unstable-docs = [ "bundled" "any" "_unstable-all-types" "_unstable-all-sqlite-features" ]; any = [ "sqlx-core/any" ]; bigdecimal = [ ]; bundled = [ "libsqlite3-sys/bundled" ]; chrono = [ "dep:chrono" "sqlx-core/chrono" ]; deserialize = [ ]; json = [ "sqlx-core/json" "serde" ]; load-extension = [ ]; migrate = [ "sqlx-core/migrate" ]; offline = [ "sqlx-core/offline" "serde" ]; preupdate-hook = [ "libsqlite3-sys/preupdate_hook" ]; regexp = [ "dep:regex" ]; rust_decimal = [ ]; serde = [ "dep:serde" ]; sqlx-toml = [ "sqlx-core/sqlx-toml" ]; time = [ "dep:time" "sqlx-core/time" ]; unbundled = [ "libsqlite3-sys/buildtime_bindgen" ]; unlock-notify = [ "libsqlite3-sys/unlock_notify" ]; uuid = [ "dep:uuid" "sqlx-core/uuid" ]; };
+      dependencies = [
+        {
+          name = "atoi";
+          package = "atoi-2.0.0";
+        }
+        {
+          name = "chrono";
+          package = "chrono-0.4.46";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" "clock" ];
+        }
+        {
+          name = "flume";
+          package = "flume-0.12.0";
+          uses_default_features = false;
+          features = [ "async" ];
+        }
+        {
+          name = "form_urlencoded";
+          package = "form_urlencoded-1.2.3";
+        }
+        {
+          name = "futures-channel";
+          package = "futures-channel-0.3.34";
+          uses_default_features = false;
+          features = [ "sink" "alloc" "std" ];
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          uses_default_features = false;
+        }
+        {
+          name = "futures-executor";
+          package = "futures-executor-0.3.34";
+        }
+        {
+          name = "futures-intrusive";
+          package = "futures-intrusive-0.5.0";
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "alloc" "sink" ];
+        }
+        {
+          name = "libsqlite3-sys";
+          package = "libsqlite3-sys-0.40.0";
+          uses_default_features = false;
+          features = [ "pkg-config" "vcpkg" ];
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+        }
+        {
+          name = "regex";
+          optional = true;
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "sqlx-core";
+          package = "sqlx-core-0.9.1";
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "time";
+          package = "time-0.3.55";
+          optional = true;
+          features = [ "formatting" "parsing" "macros" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          features = [ "log" ];
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+        }
+        {
+          name = "uuid";
+          package = "uuid-1.29.3";
+          optional = true;
+        }
+      ];
+    };
+    "stable_deref_trait-1.2.1" = {
+      name = "stable_deref_trait";
+      version = "1.2.1";
+      source = { sha256 = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Robert Grosse <n210241048576@gmail.com>";
+      description = "An unsafe marker trait for types like Box and Rc that dereference to a stable address even when moved, and hence can be used with libraries such as owning_ref and rental.\n";
+      repository = "https://github.com/storyyeller/stable_deref_trait";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "stable_deref_trait";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
+      dependencies = [
+      ];
+    };
+    "static_assertions-1.1.0" = {
+      name = "static_assertions";
+      version = "1.1.0";
+      source = { sha256 = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Nikolai Vazquez";
+      description = "Compile-time assertions to ensure that invariants are met.";
+      homepage = "https://github.com/nvzqz/static-assertions-rs";
+      repository = "https://github.com/nvzqz/static-assertions-rs";
+      license = "MIT OR Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "static_assertions";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { nightly = [ ]; };
+      dependencies = [
+      ];
+    };
+    "stringprep-0.1.5" = {
+      name = "stringprep";
+      version = "0.1.5";
+      source = { sha256 = "7b4df3d392d81bd458a8a621b8bffbd2302a12ffe288a9d931670948749463b1"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Steven Fackler <sfackler@gmail.com>";
+      description = "An implementation of the stringprep algorithm";
+      repository = "https://github.com/sfackler/rust-stringprep";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "stringprep";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "unicode-bidi";
+          package = "unicode-bidi-0.3.18";
+        }
+        {
+          name = "unicode-normalization";
+          package = "unicode-normalization-0.1.26";
+        }
+        {
+          name = "unicode-properties";
+          package = "unicode-properties-0.1.5";
         }
       ];
     };
@@ -4145,6 +18190,30 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "subtle-2.6.1" = {
+      name = "subtle";
+      version = "2.6.1";
+      source = { sha256 = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Isis Lovecruft <isis@patternsinthevoid.net>:Henry de Valence <hdevalence@hdevalence.ca>";
+      description = "Pure-Rust traits and utilities for constant-time cryptographic implementations.";
+      homepage = "https://dalek.rs/";
+      repository = "https://github.com/dalek-cryptography/subtle";
+      license = "BSD-3-Clause";
+      readme = "README.md";
+      targets = [
+        {
+          name = "subtle";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { const-generics = [ ]; core_hint_black_box = [ ]; default = [ "std" "i128" ]; i128 = [ ]; nightly = [ ]; std = [ ]; };
+      dependencies = [
+      ];
+    };
     "syn-2.0.119" = {
       name = "syn";
       version = "2.0.119";
@@ -4223,6 +18292,169 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "sync_wrapper-1.0.3" = {
+      name = "sync_wrapper";
+      version = "1.0.3";
+      source = { sha256 = "38e2e59f9899319b8392d162b49e5c1aa92bea310f46378de43eba6e47f5aebb"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Actyx AG <developer@actyx.io>";
+      description = "A tool for enlisting the compiler's help in proving the absence of concurrency";
+      homepage = "https://docs.rs/sync_wrapper";
+      repository = "https://github.com/Actyx/sync_wrapper";
+      license = "Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "sync_wrapper";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { futures = [ "futures-core" ]; futures-core = [ "dep:futures-core" ]; };
+      dependencies = [
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "synstructure-0.13.2" = {
+      name = "synstructure";
+      version = "0.13.2";
+      source = { sha256 = "728a70f3dbaf5bab7f0c4b1ac8d7ae5ea60a4b5549c8a5914361c99147a709d2"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Nika Layzell <nika@thelayzells.com>";
+      description = "Helper methods and macros for custom derives";
+      repository = "https://github.com/mystor/synstructure";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "synstructure";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "proc-macro" ]; proc-macro = [ "proc-macro2/proc-macro" "syn/proc-macro" "quote/proc-macro" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          uses_default_features = false;
+          features = [ "derive" "parsing" "printing" "clone-impls" "visit" "extra-traits" ];
+        }
+      ];
+    };
+    "synstructure-0.14.0" = {
+      name = "synstructure";
+      version = "0.14.0";
+      source = { sha256 = "901704edd0dfe137f1987838ee4f259e4e063c31371bdb423f7ae38ec6f77f02"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Nika Layzell <nika@thelayzells.com>";
+      description = "Helper methods and macros for custom derives";
+      repository = "https://github.com/mystor/synstructure";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "synstructure";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "proc-macro" ]; proc-macro = [ "proc-macro2/proc-macro" "syn/proc-macro" "quote/proc-macro" ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          uses_default_features = false;
+          features = [ "derive" "parsing" "printing" "clone-impls" "visit" "extra-traits" ];
+        }
+      ];
+    };
+    "tempfile-3.27.0" = {
+      name = "tempfile";
+      version = "3.27.0";
+      source = { sha256 = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Steven Allen <steven@stebalien.com>:The Rust Project Developers:Ashley Mannix <ashleymannix@live.com.au>:Jason White <me@jasonwhite.io>";
+      description = "A library for managing temporary files and directories.";
+      homepage = "https://stebalien.com/projects/tempfile-rs/";
+      repository = "https://github.com/Stebalien/tempfile";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tempfile";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "getrandom" ]; getrandom = [ "dep:getrandom" ]; nightly = [ ]; };
+      dependencies = [
+        {
+          name = "fastrand";
+          package = "fastrand-2.5.0";
+        }
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "rustix";
+          package = "rustix-1.1.6";
+          features = [ "fs" ];
+          target = cfg: (builtins.elem "unix" cfg.names || builtins.elem "wasi" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "unix" cfg.names || builtins.elem "windows" cfg.names || builtins.elem "wasi" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          features = [ "Win32_Storage_FileSystem" "Win32_Foundation" ];
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
     "terminal_size-0.4.4" = {
       name = "terminal_size";
       version = "0.4.4";
@@ -4287,6 +18519,1728 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "thiserror-1.0.69" = {
+      name = "thiserror";
+      version = "1.0.69";
+      source = { sha256 = "b6aaf5339b578ea85b50e080feb250a3e8ae8cfcdff9a461c9ec2904bc923f52"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "derive(Error)";
+      repository = "https://github.com/dtolnay/thiserror";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.61.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "thiserror";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "thiserror-impl";
+          package = "thiserror-impl-1.0.69";
+        }
+      ];
+    };
+    "thiserror-2.0.21" = {
+      name = "thiserror";
+      version = "2.0.21";
+      source = { sha256 = "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "derive(Error)";
+      repository = "https://github.com/dtolnay/thiserror";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.77.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "thiserror";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "thiserror-impl";
+          package = "thiserror-impl-2.0.21";
+        }
+      ];
+    };
+    "thiserror-impl-1.0.69" = {
+      name = "thiserror-impl";
+      version = "1.0.69";
+      source = { sha256 = "4fee6c4efc90059e10f81e6d42c60a18f76588c3d74cb83a0b242a2b6c7504c1"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Implementation detail of the `thiserror` crate";
+      repository = "https://github.com/dtolnay/thiserror";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.61.0";
+      targets = [
+        {
+          name = "thiserror_impl";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+        }
+      ];
+    };
+    "thiserror-impl-2.0.21" = {
+      name = "thiserror-impl";
+      version = "2.0.21";
+      source = { sha256 = "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524"; type = "crates-io"; };
+      edition = "2021";
+      authors = "David Tolnay <dtolnay@gmail.com>";
+      description = "Implementation detail of the `thiserror` crate";
+      repository = "https://github.com/dtolnay/thiserror";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.77.0";
+      targets = [
+        {
+          name = "thiserror_impl";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+        }
+      ];
+    };
+    "thread_local-1.1.10" = {
+      name = "thread_local";
+      version = "1.1.10";
+      source = { sha256 = "1ad99c4c6d32803332c548b1af0540b357b3f5fc0be8f6c6bfe8b2e6ae784070"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Amanieu d'Antras <amanieu@gmail.com>";
+      description = "Per-object thread-local storage";
+      repository = "https://github.com/Amanieu/thread_local-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "thread_local";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { nightly = [ ]; };
+      dependencies = [
+        {
+          name = "cfg-if";
+          package = "cfg-if-1.0.5";
+        }
+      ];
+    };
+    "time-0.3.55" = {
+      name = "time";
+      version = "0.3.55";
+      source = { sha256 = "cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Jacob Pratt <open-source@jhpratt.dev>:Time contributors";
+      description = "Date and time library. Fully interoperable with the standard library. Mostly compatible with #![no_std].";
+      homepage = "https://time-rs.github.io";
+      repository = "https://github.com/time-rs/time";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "time";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "serde_core?/alloc" ]; default = [ "std" ]; formatting = [ "std" "time-macros?/formatting" ]; large-dates = [ "time-core/large-dates" "time-macros?/large-dates" ]; local-offset = [ "std" "dep:libc" "dep:num_threads" ]; macros = [ "dep:time-macros" ]; parsing = [ "time-macros?/parsing" ]; quickcheck = [ "dep:quickcheck" "alloc" "deranged/quickcheck" ]; rand = [ "rand08" "rand09" "rand010" ]; rand010 = [ "dep:rand010" "deranged/rand010" ]; rand08 = [ "dep:rand08" "deranged/rand08" ]; rand09 = [ "dep:rand09" "deranged/rand09" ]; serde = [ "dep:serde_core" "time-macros?/serde" "deranged/serde" ]; serde-human-readable = [ "serde" "formatting" "parsing" ]; serde-well-known = [ "serde" "formatting" "parsing" ]; std = [ "alloc" ]; wasm-bindgen = [ "dep:js-sys" ]; };
+      dependencies = [
+        {
+          name = "deranged";
+          package = "deranged-0.5.9";
+        }
+        {
+          name = "num-conv";
+          package = "num-conv-0.2.2";
+        }
+        {
+          name = "powerfmt";
+          package = "powerfmt-0.2.1";
+          uses_default_features = false;
+        }
+        {
+          name = "quickcheck";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand010";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand08";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rand";
+          rename = "rand09";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "time-core";
+          package = "time-core-0.1.9";
+        }
+        {
+          name = "time-macros";
+          package = "time-macros-0.2.32";
+          optional = true;
+        }
+        {
+          name = "js-sys";
+          optional = true;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && !((builtins.elem "emscripten" (cfg.values."target_os" or [ ]) || builtins.elem "wasi" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "libc";
+          optional = true;
+          target = cfg: builtins.elem "unix" (cfg.values."target_family" or [ ]);
+        }
+        {
+          name = "num_threads";
+          optional = true;
+          target = cfg: builtins.elem "unix" (cfg.values."target_family" or [ ]);
+        }
+      ];
+    };
+    "time-core-0.1.9" = {
+      name = "time-core";
+      version = "0.1.9";
+      source = { sha256 = "9e1c906769ad99c88eaa54e728060edef082f8e358ff32030cb7c7d315e81109"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Jacob Pratt <open-source@jhpratt.dev>:Time contributors";
+      description = "This crate is an implementation detail and should not be relied upon directly.";
+      repository = "https://github.com/time-rs/time";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      targets = [
+        {
+          name = "time_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { large-dates = [ ]; };
+      dependencies = [
+      ];
+    };
+    "time-macros-0.2.32" = {
+      name = "time-macros";
+      version = "0.2.32";
+      source = { sha256 = "7e689342a48d2ea927c87ea50cabf8594854bf940e9310208848d680d668ed85"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Jacob Pratt <open-source@jhpratt.dev>:Time contributors";
+      description = "    Procedural macros for the time crate.\n    This crate is an implementation detail and should not be relied upon directly.\n";
+      repository = "https://github.com/time-rs/time";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.88.0";
+      targets = [
+        {
+          name = "time_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { formatting = [ ]; large-dates = [ ]; parsing = [ ]; serde = [ ]; };
+      dependencies = [
+        {
+          name = "num-conv";
+          package = "num-conv-0.2.2";
+        }
+        {
+          name = "time-core";
+          package = "time-core-0.1.9";
+        }
+      ];
+    };
+    "tiny-keccak-2.0.2" = {
+      name = "tiny-keccak";
+      version = "2.0.2";
+      source = { sha256 = "2c9d3793400a45f954c52e73d068316d76b6f4e36977e3fcebb13a2721e80237"; type = "crates-io"; };
+      edition = "2018";
+      authors = "debris <marek.kotewicz@gmail.com>";
+      description = "An implementation of Keccak derived functions.";
+      homepage = "https://github.com/debris/tiny-keccak";
+      license = "CC0-1.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tiny_keccak";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2018";
+        }
+      ];
+      features = { cshake = [ ]; default = [ ]; fips202 = [ "keccak" "shake" "sha3" ]; k12 = [ ]; keccak = [ ]; kmac = [ "cshake" ]; parallel_hash = [ "cshake" ]; sha3 = [ ]; shake = [ ]; sp800 = [ "cshake" "kmac" "tuple_hash" ]; tuple_hash = [ "cshake" ]; };
+      dependencies = [
+        {
+          name = "crunchy";
+          package = "crunchy-0.2.4";
+        }
+      ];
+    };
+    "tinystr-0.8.5" = {
+      name = "tinystr";
+      version = "0.8.5";
+      source = { sha256 = "abc840c238154d58f9e86b2792261edfde565a17696e1cda1a449de27979801a"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The ICU4X Project Developers";
+      description = "A small ASCII-only bounded length string representation.";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tinystr";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "serde_core?/alloc" "zerovec?/alloc" ]; databake = [ "dep:databake" ]; default = [ "alloc" ]; serde = [ "dep:serde_core" ]; std = [ ]; zerovec = [ "dep:zerovec" ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "displaydoc";
+          package = "displaydoc-0.2.7";
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zerovec";
+          package = "zerovec-0.11.9";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "tinyvec-1.13.3" = {
+      name = "tinyvec";
+      version = "1.13.3";
+      source = { sha256 = "fd3ca314f692efd6c868f8408f53fe444634a845f96c028b97d35f6a1f79f0ee"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Lokathor <zefria@gmail.com>";
+      description = "`tinyvec` provides 100% safe vec-like data structures.";
+      repository = "https://github.com/Lokathor/tinyvec";
+      license = "Zlib OR Apache-2.0 OR MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tinyvec";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; arbitrary = [ "dep:arbitrary" ]; bin-proto = [ "dep:bin-proto" ]; borsh = [ "dep:borsh" ]; debugger_visualizer = [ ]; default = [ ]; defmt = [ "dep:defmt" ]; experimental_write_impl = [ ]; generic-array = [ "dep:generic-array" ]; grab_spare_slice = [ ]; latest_stable_rust = [ "rustc_1_61" ]; nightly_slice_partition_dedup = [ ]; real_blackbox = [ "criterion/real_blackbox" ]; rustc_1_40 = [ ]; rustc_1_55 = [ ]; rustc_1_57 = [ ]; rustc_1_61 = [ "rustc_1_57" ]; schemars = [ "dep:schemars" "alloc" ]; serde = [ "dep:serde_core" ]; std = [ "alloc" ]; tinyvec_macros = [ ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+        }
+        {
+          name = "bin-proto";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "borsh";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "defmt";
+          optional = true;
+        }
+        {
+          name = "generic-array";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "schemars";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "tokio-1.54.2" = {
+      name = "tokio";
+      version = "1.54.2";
+      source = { sha256 = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Tokio Contributors <team@tokio.rs>";
+      description = "An event-driven, non-blocking I/O platform for writing asynchronous I/O\nbacked applications.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tokio";
+      license = "MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tokio";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { bytes = [ "dep:bytes" ]; default = [ ]; fs = [ ]; full = [ "fs" "io-util" "io-std" "macros" "net" "parking_lot" "process" "rt" "rt-multi-thread" "signal" "sync" "time" ]; io-std = [ ]; io-uring = [ "dep:io-uring" "libc" "mio/os-poll" "mio/os-ext" "dep:slab" ]; io-util = [ "bytes" ]; libc = [ "dep:libc" ]; macros = [ "tokio-macros" ]; mio = [ "dep:mio" ]; net = [ "libc" "mio/os-poll" "mio/os-ext" "mio/net" "socket2" "windows-sys/Win32_Foundation" "windows-sys/Win32_Security" "windows-sys/Win32_Storage_FileSystem" "windows-sys/Win32_System_Pipes" "windows-sys/Win32_System_SystemServices" ]; parking_lot = [ "dep:parking_lot" ]; process = [ "bytes" "libc" "mio/os-poll" "mio/os-ext" "mio/net" "signal-hook-registry" "windows-sys/Win32_Foundation" "windows-sys/Win32_System_Threading" "windows-sys/Win32_System_WindowsProgramming" ]; rt = [ ]; rt-multi-thread = [ "rt" ]; schedule-latency = [ ]; signal = [ "libc" "mio/os-poll" "mio/net" "mio/os-ext" "signal-hook-registry" "windows-sys/Win32_Foundation" "windows-sys/Win32_System_Console" ]; signal-hook-registry = [ "dep:signal-hook-registry" ]; socket2 = [ "dep:socket2" ]; sync = [ ]; taskdump = [ "dep:backtrace" ]; test-util = [ "rt" "sync" "time" ]; time = [ ]; tokio-macros = [ "dep:tokio-macros" ]; tracing = [ "dep:tracing" ]; windows-sys = [ "dep:windows-sys" ]; };
+      dependencies = [
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+          optional = true;
+        }
+        {
+          name = "mio";
+          package = "mio-1.2.6";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "parking_lot";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "tokio-macros";
+          package = "tokio-macros-2.7.2";
+          optional = true;
+        }
+        {
+          name = "backtrace";
+          optional = true;
+          target = cfg: (builtins.elem "tokio_unstable" cfg.names && builtins.elem "linux" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "io-uring";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "tokio_unstable" cfg.names && builtins.elem "linux" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+          target = cfg: (builtins.elem "tokio_unstable" cfg.names && builtins.elem "linux" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "mio";
+          package = "mio-1.2.6";
+          optional = true;
+          uses_default_features = false;
+          features = [ "os-poll" "os-ext" ];
+          target = cfg: (builtins.elem "tokio_unstable" cfg.names && builtins.elem "linux" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "slab";
+          optional = true;
+          target = cfg: (builtins.elem "tokio_unstable" cfg.names && builtins.elem "linux" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "socket2";
+          package = "socket2-0.6.7";
+          optional = true;
+          features = [ "all" ];
+          target = cfg: (!(builtins.elem "wasm" (cfg.values."target_family" or [ ])) || builtins.elem "emscripten" (cfg.values."target_os" or [ ]) || (builtins.elem "wasi" (cfg.values."target_os" or [ ]) && !(builtins.elem "p1" (cfg.values."target_env" or [ ]))));
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+          target = cfg: builtins.elem "wasi" (cfg.values."target_os" or [ ]);
+        }
+        {
+          name = "tracing";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+          target = cfg: builtins.elem "tokio_unstable" cfg.names;
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+        {
+          name = "signal-hook-registry";
+          package = "signal-hook-registry-1.4.9";
+          optional = true;
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+        {
+          name = "windows-sys";
+          package = "windows-sys-0.61.2";
+          optional = true;
+          target = cfg: builtins.elem "windows" cfg.names;
+        }
+      ];
+    };
+    "tokio-macros-2.7.2" = {
+      name = "tokio-macros";
+      version = "2.7.2";
+      source = { sha256 = "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Tokio Contributors <team@tokio.rs>";
+      description = "Tokio's proc macros.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tokio";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tokio_macros";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "full" ];
+        }
+      ];
+    };
+    "tokio-rustls-0.26.6" = {
+      name = "tokio-rustls";
+      version = "0.26.6";
+      source = { sha256 = "c9cc2678c2cdd569ef8215e2afd7954ada2ae20b4fdd2c5fe6139a3b02d105db"; type = "crates-io"; };
+      edition = "2021";
+      description = "Asynchronous TLS/SSL streams for Tokio using Rustls.";
+      homepage = "https://github.com/rustls/tokio-rustls";
+      repository = "https://github.com/rustls/tokio-rustls";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tokio_rustls";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { aws-lc-rs = [ "aws_lc_rs" ]; aws_lc_rs = [ "rustls/aws_lc_rs" ]; brotli = [ "rustls/brotli" ]; default = [ "logging" "tls12" "aws_lc_rs" ]; early-data = [ ]; fips = [ "rustls/fips" ]; logging = [ "rustls/logging" ]; ring = [ "rustls/ring" ]; tls12 = [ "rustls/tls12" ]; zlib = [ "rustls/zlib" ]; };
+      dependencies = [
+        {
+          name = "rustls";
+          package = "rustls-0.23.49";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+        }
+      ];
+    };
+    "tokio-stream-0.1.19" = {
+      name = "tokio-stream";
+      version = "0.1.19";
+      source = { sha256 = "a3d06f0b082ba57c26b79407372e57cf2a1e28124f78e9479fe80322cf53420b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Tokio Contributors <team@tokio.rs>";
+      description = "Utilities to work with `Stream` and `tokio`.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tokio";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tokio_stream";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "time" ]; fs = [ "tokio/fs" ]; full = [ "time" "net" "io-util" "fs" "rt" "sync" "signal" ]; io-util = [ "tokio/io-util" ]; net = [ "tokio/net" ]; rt = [ "tokio/rt" ]; signal = [ "tokio/signal" ]; sync = [ "tokio/sync" "tokio-util" ]; time = [ "tokio/time" ]; tokio-util = [ "dep:tokio-util" ]; };
+      dependencies = [
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "sync" ];
+        }
+        {
+          name = "tokio-util";
+          package = "tokio-util-0.7.20";
+          optional = true;
+        }
+      ];
+    };
+    "tokio-tungstenite-0.29.0" = {
+      name = "tokio-tungstenite";
+      version = "0.29.0";
+      source = { sha256 = "8f72a05e828585856dacd553fba484c242c46e391fb0e58917c942ee9202915c"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Daniel Abramov <dabramov@snapview.de>:Alexey Galakhov <agalakhov@snapview.de>";
+      description = "Tokio binding for Tungstenite, the Lightweight stream-based WebSocket implementation";
+      homepage = "https://github.com/snapview/tokio-tungstenite";
+      repository = "https://github.com/snapview/tokio-tungstenite";
+      license = "MIT";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tokio_tungstenite";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { __rustls-tls = [ "rustls" "rustls-pki-types" "tokio-rustls" "stream" "tungstenite/__rustls-tls" "handshake" ]; connect = [ "stream" "tokio/net" "handshake" ]; default = [ "connect" "handshake" ]; handshake = [ "tungstenite/handshake" ]; native-tls = [ "native-tls-crate" "tokio-native-tls" "stream" "tungstenite/native-tls" "handshake" ]; native-tls-crate = [ "dep:native-tls-crate" ]; native-tls-vendored = [ "native-tls" "native-tls-crate/vendored" "tungstenite/native-tls-vendored" ]; rustls = [ "dep:rustls" ]; rustls-native-certs = [ "dep:rustls-native-certs" ]; rustls-pki-types = [ "dep:rustls-pki-types" ]; rustls-tls-native-roots = [ "__rustls-tls" "rustls-native-certs" ]; rustls-tls-webpki-roots = [ "__rustls-tls" "webpki-roots" ]; stream = [ ]; tokio-native-tls = [ "dep:tokio-native-tls" ]; tokio-rustls = [ "dep:tokio-rustls" ]; url = [ "tungstenite/url" ]; webpki-roots = [ "dep:webpki-roots" ]; };
+      dependencies = [
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          uses_default_features = false;
+          features = [ "sink" "std" ];
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+        }
+        {
+          name = "native-tls";
+          rename = "native-tls-crate";
+          optional = true;
+        }
+        {
+          name = "rustls";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "rustls-native-certs";
+          optional = true;
+        }
+        {
+          name = "rustls-pki-types";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          uses_default_features = false;
+          features = [ "io-util" ];
+        }
+        {
+          name = "tokio-native-tls";
+          optional = true;
+        }
+        {
+          name = "tokio-rustls";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tungstenite";
+          package = "tungstenite-0.29.0";
+          uses_default_features = false;
+        }
+        {
+          name = "webpki-roots";
+          optional = true;
+        }
+      ];
+    };
+    "tokio-util-0.7.20" = {
+      name = "tokio-util";
+      version = "0.7.20";
+      source = { sha256 = "e464cf451ba96ebfc6f9b6542f17ee8b8956e33f1e40d9690624e59d7a7f8a4b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Tokio Contributors <team@tokio.rs>";
+      description = "Additional utilities for working with Tokio.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tokio";
+      license = "MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tokio_util";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __docs_rs = [ "futures-util" ]; codec = [ "libc" ]; compat = [ "futures-io" ]; default = [ ]; full = [ "codec" "compat" "io-util" "time" "net" "rt" "join-map" ]; futures-io = [ "dep:futures-io" ]; futures-util = [ "dep:futures-util" ]; hashbrown = [ "dep:hashbrown" ]; io = [ ]; io-util = [ "io" "tokio/rt" "tokio/io-util" ]; join-map = [ "rt" "hashbrown" ]; libc = [ "dep:libc" ]; net = [ "tokio/net" ]; rt = [ "tokio/rt" "tokio/sync" "futures-util" ]; slab = [ "dep:slab" ]; time = [ "tokio/time" "slab" ]; tracing = [ "dep:tracing" ]; };
+      dependencies = [
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+        }
+        {
+          name = "futures-io";
+          optional = true;
+        }
+        {
+          name = "futures-sink";
+          package = "futures-sink-0.3.34";
+        }
+        {
+          name = "futures-util";
+          optional = true;
+        }
+        {
+          name = "hashbrown";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "slab";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "sync" ];
+        }
+        {
+          name = "tracing";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+          target = cfg: builtins.elem "unix" cfg.names;
+        }
+      ];
+    };
+    "toml-1.2.3+spec-1.1.0" = {
+      name = "toml";
+      version = "1.2.3+spec-1.1.0";
+      source = { sha256 = "26b1f26e9485c1fa43ee89fe76e9f3fb9e2e52bb227f8594b4d687496b83d073"; type = "crates-io"; };
+      edition = "2024";
+      description = "A native Rust encoder and decoder of TOML-formatted files and streams. Provides\nimplementations of the standard Serialize/Deserialize traits for TOML data to\nfacilitate deserializing and serializing Rust structures.\n";
+      repository = "https://github.com/toml-rs/toml";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "toml";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { debug = [ "std" "toml_parser?/debug" "dep:anstream" "dep:anstyle" ]; default = [ "std" "serde" "parse" "display" ]; display = [ "dep:toml_writer" ]; fast_hash = [ "preserve_order" "dep:foldhash" ]; parse = [ "dep:toml_parser" "dep:winnow" ]; preserve_order = [ "dep:indexmap" "std" ]; serde = [ "dep:serde_core" "toml_datetime/serde" "serde_spanned/serde" ]; std = [ "indexmap?/std" "serde_core?/std" "toml_parser?/std" "toml_writer?/std" "toml_datetime/std" "serde_spanned/std" ]; unbounded = [ ]; };
+      dependencies = [
+        {
+          name = "anstream";
+          optional = true;
+        }
+        {
+          name = "anstyle";
+          optional = true;
+        }
+        {
+          name = "foldhash";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "indexmap";
+          package = "indexmap-2.15.0";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "serde_spanned";
+          package = "serde_spanned-1.1.3";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "toml_datetime";
+          package = "toml_datetime-1.1.3+spec-1.1.0";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "toml_parser";
+          package = "toml_parser-1.1.7+spec-1.1.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "toml_writer";
+          package = "toml_writer-1.2.0+spec-1.1.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "winnow";
+          package = "winnow-1.0.5";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "toml_datetime-1.1.3+spec-1.1.0" = {
+      name = "toml_datetime";
+      version = "1.1.3+spec-1.1.0";
+      source = { sha256 = "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49"; type = "crates-io"; };
+      edition = "2024";
+      description = "A TOML-compatible datetime type";
+      repository = "https://github.com/toml-rs/toml";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "toml_datetime";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ "serde_core?/alloc" ]; default = [ "std" ]; serde = [ "dep:serde_core" ]; std = [ "alloc" "serde_core?/std" ]; };
+      dependencies = [
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "toml_edit-0.25.21+spec-1.1.0" = {
+      name = "toml_edit";
+      version = "0.25.21+spec-1.1.0";
+      source = { sha256 = "88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4"; type = "crates-io"; };
+      edition = "2024";
+      description = "Yet another format-preserving TOML parser.";
+      repository = "https://github.com/toml-rs/toml";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "toml_edit";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { debug = [ "toml_parser?/debug" "dep:anstream" "dep:anstyle" "display" ]; default = [ "parse" "display" ]; display = [ "dep:toml_writer" ]; parse = [ "dep:toml_parser" "dep:winnow" ]; serde = [ "dep:serde_core" "toml_datetime/serde" "dep:serde_spanned" ]; unbounded = [ ]; };
+      dependencies = [
+        {
+          name = "anstream";
+          optional = true;
+        }
+        {
+          name = "anstyle";
+          optional = true;
+        }
+        {
+          name = "indexmap";
+          package = "indexmap-2.15.0";
+          features = [ "std" ];
+        }
+        {
+          name = "serde_core";
+          optional = true;
+        }
+        {
+          name = "serde_spanned";
+          optional = true;
+          features = [ "serde" ];
+        }
+        {
+          name = "toml_datetime";
+          package = "toml_datetime-1.1.3+spec-1.1.0";
+        }
+        {
+          name = "toml_parser";
+          package = "toml_parser-1.1.7+spec-1.1.0";
+          optional = true;
+        }
+        {
+          name = "toml_writer";
+          optional = true;
+        }
+        {
+          name = "winnow";
+          package = "winnow-1.0.5";
+          optional = true;
+        }
+      ];
+    };
+    "toml_parser-1.1.7+spec-1.1.0" = {
+      name = "toml_parser";
+      version = "1.1.7+spec-1.1.0";
+      source = { sha256 = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"; type = "crates-io"; };
+      edition = "2024";
+      description = "Yet another format-preserving TOML parser.";
+      repository = "https://github.com/toml-rs/toml";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "toml_parser";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ ]; debug = [ "std" "dep:anstream" "dep:anstyle" ]; default = [ "std" ]; simd = [ "winnow/simd" ]; std = [ "alloc" ]; unsafe = [ ]; };
+      dependencies = [
+        {
+          name = "anstream";
+          optional = true;
+        }
+        {
+          name = "anstyle";
+          optional = true;
+        }
+        {
+          name = "winnow";
+          package = "winnow-1.0.5";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "toml_writer-1.2.0+spec-1.1.0" = {
+      name = "toml_writer";
+      version = "1.2.0+spec-1.1.0";
+      source = { sha256 = "009dbb7700f11c55ef83aebbe4c0e9cf1f1ac0844bd8d6f00dc38f302026e13a"; type = "crates-io"; };
+      edition = "2024";
+      description = "A low-level interface for writing out TOML\n";
+      repository = "https://github.com/toml-rs/toml";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "toml_writer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; std = [ "alloc" ]; };
+      dependencies = [
+      ];
+    };
+    "tower-0.5.3" = {
+      name = "tower";
+      version = "0.5.3";
+      source = { sha256 = "ebe5ef63511595f1344e2d5cfa636d973292adc0eec1f0ad45fae9f0851ab1d4"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tower Maintainers <team@tower-rs.com>";
+      description = "Tower is a library of modular and reusable components for building robust\nclients and servers.\n";
+      homepage = "https://github.com/tower-rs/tower";
+      repository = "https://github.com/tower-rs/tower";
+      license = "MIT";
+      rust_version = "1.64.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tower";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { balance = [ "discover" "load" "ready-cache" "make" "slab" "util" ]; buffer = [ "tokio/sync" "tokio/rt" "tokio-util" "tracing" "pin-project-lite" ]; discover = [ "futures-core" "pin-project-lite" ]; filter = [ "futures-util" "pin-project-lite" ]; full = [ "balance" "buffer" "discover" "filter" "hedge" "limit" "load" "load-shed" "make" "ready-cache" "reconnect" "retry" "spawn-ready" "steer" "timeout" "util" ]; futures-core = [ "dep:futures-core" ]; futures-util = [ "dep:futures-util" ]; hdrhistogram = [ "dep:hdrhistogram" ]; hedge = [ "util" "filter" "futures-util" "hdrhistogram" "tokio/time" "tracing" ]; indexmap = [ "dep:indexmap" ]; limit = [ "tokio/time" "tokio/sync" "tokio-util" "tracing" "pin-project-lite" ]; load = [ "tokio/time" "tracing" "pin-project-lite" ]; load-shed = [ "pin-project-lite" ]; log = [ "tracing/log" ]; make = [ "pin-project-lite" "tokio" ]; pin-project-lite = [ "dep:pin-project-lite" ]; ready-cache = [ "futures-core" "futures-util" "indexmap" "tokio/sync" "tracing" "pin-project-lite" ]; reconnect = [ "make" "tracing" ]; retry = [ "tokio/time" "util" ]; slab = [ "dep:slab" ]; spawn-ready = [ "futures-util" "tokio/sync" "tokio/rt" "util" "tracing" ]; steer = [ ]; sync_wrapper = [ "dep:sync_wrapper" ]; timeout = [ "pin-project-lite" "tokio/time" ]; tokio = [ "dep:tokio" ]; tokio-stream = [ ]; tokio-util = [ "dep:tokio-util" ]; tracing = [ "dep:tracing" ]; util = [ "futures-core" "futures-util" "pin-project-lite" "sync_wrapper" ]; };
+      dependencies = [
+        {
+          name = "futures-core";
+          package = "futures-core-0.3.34";
+          optional = true;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "hdrhistogram";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "indexmap";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+          optional = true;
+        }
+        {
+          name = "slab";
+          optional = true;
+        }
+        {
+          name = "sync_wrapper";
+          package = "sync_wrapper-1.0.3";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          optional = true;
+        }
+        {
+          name = "tokio-util";
+          package = "tokio-util-0.7.20";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tower-layer";
+          package = "tower-layer-0.3.3";
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+      ];
+    };
+    "tower-http-0.6.11" = {
+      name = "tower-http";
+      version = "0.6.11";
+      source = { sha256 = "4cfcf7e2740e6fc6d4d688b4ef00650406bb94adf4731e43c096c3a19fe40840"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tower Maintainers <team@tower-rs.com>";
+      description = "Tower middleware and utilities for HTTP clients and servers";
+      homepage = "https://github.com/tower-rs/tower-http";
+      repository = "https://github.com/tower-rs/tower-http";
+      license = "MIT";
+      rust_version = "1.64.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tower_http";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { add-extension = [ ]; async-compression = [ ]; auth = [ "base64" "validate-request" ]; base64 = [ "dep:base64" ]; catch-panic = [ "tracing" "futures-util/std" "dep:http-body" "dep:http-body-util" ]; compression-br = [ "dep:async-compression" "async-compression?/brotli" "futures-core" "dep:http-body" "tokio-util" "dep:tokio" ]; compression-deflate = [ "dep:async-compression" "async-compression?/zlib" "futures-core" "dep:http-body" "tokio-util" "dep:tokio" ]; compression-full = [ "compression-br" "compression-deflate" "compression-gzip" "compression-zstd" ]; compression-gzip = [ "dep:async-compression" "async-compression?/gzip" "futures-core" "dep:http-body" "tokio-util" "dep:tokio" ]; compression-zstd = [ "dep:async-compression" "async-compression?/zstd" "futures-core" "dep:http-body" "tokio-util" "dep:tokio" ]; cors = [ ]; decompression-br = [ "dep:async-compression" "async-compression?/brotli" "futures-core" "dep:http-body" "dep:http-body-util" "tokio-util" "dep:tokio" ]; decompression-deflate = [ "dep:async-compression" "async-compression?/zlib" "futures-core" "dep:http-body" "dep:http-body-util" "tokio-util" "dep:tokio" ]; decompression-full = [ "decompression-br" "decompression-deflate" "decompression-gzip" "decompression-zstd" ]; decompression-gzip = [ "dep:async-compression" "async-compression?/gzip" "futures-core" "dep:http-body" "dep:http-body-util" "tokio-util" "dep:tokio" ]; decompression-zstd = [ "dep:async-compression" "async-compression?/zstd" "futures-core" "dep:http-body" "dep:http-body-util" "tokio-util" "dep:tokio" ]; default = [ ]; follow-redirect = [ "futures-util" "dep:http-body" "dep:url" "tower/util" ]; fs = [ "dep:tokio" "tokio?/fs" "tokio?/io-util" "futures-core" "futures-util" "dep:http-body" "dep:http-body-util" "tokio-util/io" "dep:http-range-header" "mime_guess" "mime" "percent-encoding" "httpdate" "set-status" "futures-util/alloc" ]; full = [ "add-extension" "auth" "catch-panic" "compression-full" "cors" "decompression-full" "follow-redirect" "fs" "limit" "map-request-body" "map-response-body" "metrics" "normalize-path" "on-early-drop" "propagate-header" "redirect" "request-id" "sensitive-headers" "set-header" "set-status" "timeout" "trace" "util" "validate-request" ]; futures-core = [ "dep:futures-core" ]; futures-util = [ "dep:futures-util" ]; httpdate = [ "dep:httpdate" ]; limit = [ "dep:http-body" "dep:http-body-util" ]; map-request-body = [ ]; map-response-body = [ ]; metrics = [ "dep:http-body" "dep:tokio" "tokio?/time" ]; mime = [ "dep:mime" ]; mime_guess = [ "dep:mime_guess" ]; normalize-path = [ ]; on-early-drop = [ "dep:http-body" ]; percent-encoding = [ "dep:percent-encoding" ]; propagate-header = [ ]; redirect = [ ]; request-id = [ "uuid" ]; sensitive-headers = [ ]; set-header = [ ]; set-status = [ ]; timeout = [ "dep:http-body" "dep:tokio" "tokio?/time" ]; tokio = [ ]; tokio-util = [ "dep:tokio-util" ]; tower = [ "dep:tower" ]; trace = [ "dep:http-body" "tracing" ]; tracing = [ "dep:tracing" ]; util = [ "tower" ]; uuid = [ "dep:uuid" ]; validate-request = [ "mime" ]; };
+      dependencies = [
+        {
+          name = "async-compression";
+          optional = true;
+          features = [ "tokio" ];
+        }
+        {
+          name = "base64";
+          optional = true;
+        }
+        {
+          name = "bitflags";
+          package = "bitflags-2.13.2";
+        }
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "futures-core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "futures-util";
+          package = "futures-util-0.3.34";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+        }
+        {
+          name = "http-body";
+          package = "http-body-1.1.0";
+          optional = true;
+        }
+        {
+          name = "http-body-util";
+          optional = true;
+        }
+        {
+          name = "http-range-header";
+          optional = true;
+        }
+        {
+          name = "httpdate";
+          optional = true;
+        }
+        {
+          name = "mime";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "mime_guess";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "percent-encoding";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "tokio";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tokio-util";
+          optional = true;
+          uses_default_features = false;
+          features = [ "io" ];
+        }
+        {
+          name = "tower";
+          package = "tower-0.5.3";
+          optional = true;
+        }
+        {
+          name = "tower-layer";
+          package = "tower-layer-0.3.3";
+        }
+        {
+          name = "tower-service";
+          package = "tower-service-0.3.3";
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "url";
+          package = "url-2.5.9";
+          optional = true;
+        }
+        {
+          name = "uuid";
+          optional = true;
+          features = [ "v4" ];
+        }
+      ];
+    };
+    "tower-layer-0.3.3" = {
+      name = "tower-layer";
+      version = "0.3.3";
+      source = { sha256 = "121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tower Maintainers <team@tower-rs.com>";
+      description = "Decorates a `Service` to allow easy composition between `Service`s.\n";
+      homepage = "https://github.com/tower-rs/tower";
+      repository = "https://github.com/tower-rs/tower";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tower_layer";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "tower-service-0.3.3" = {
+      name = "tower-service";
+      version = "0.3.3";
+      source = { sha256 = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tower Maintainers <team@tower-rs.com>";
+      description = "Trait representing an asynchronous, request / response based, client or server.\n";
+      homepage = "https://github.com/tower-rs/tower";
+      repository = "https://github.com/tower-rs/tower";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tower_service";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "tracing-0.1.45" = {
+      name = "tracing";
+      version = "0.1.45";
+      source = { sha256 = "9261c4c33832b1ab2d4467efefbcb48b616461db0bc85dbbb398ef8058d71e77"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Eliza Weisman <eliza@buoyant.io>:Tokio Contributors <team@tokio.rs>";
+      description = "Application-level tracing for Rust.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tracing";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tracing";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { async-await = [ ]; attributes = [ "tracing-attributes" ]; default = [ "std" "attributes" ]; log = [ "dep:log" ]; log-always = [ "log" ]; max_level_debug = [ ]; max_level_error = [ ]; max_level_info = [ ]; max_level_off = [ ]; max_level_trace = [ ]; max_level_warn = [ ]; release_max_level_debug = [ ]; release_max_level_error = [ ]; release_max_level_info = [ ]; release_max_level_off = [ ]; release_max_level_trace = [ ]; release_max_level_warn = [ ]; std = [ "tracing-core/std" ]; tracing-attributes = [ "dep:tracing-attributes" ]; valuable = [ "tracing-core/valuable" ]; };
+      dependencies = [
+        {
+          name = "log";
+          package = "log-0.4.35";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "tracing-attributes";
+          package = "tracing-attributes-0.1.32";
+          optional = true;
+        }
+        {
+          name = "tracing-core";
+          package = "tracing-core-0.1.37";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "tracing-attributes-0.1.32" = {
+      name = "tracing-attributes";
+      version = "0.1.32";
+      source = { sha256 = "a1bf18edb3c3149ac77584ae2b04ad490ff938f9acf35a61296cf105509fef64"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tokio Contributors <team@tokio.rs>:Eliza Weisman <eliza@buoyant.io>:David Barsky <dbarsky@amazon.com>";
+      description = "Procedural macro attributes for automatically instrumenting functions.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tracing";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tracing_attributes";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { async-await = [ ]; };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          uses_default_features = false;
+          features = [ "full" "parsing" "printing" "visit-mut" "clone-impls" "extra-traits" "proc-macro" ];
+        }
+      ];
+    };
+    "tracing-core-0.1.37" = {
+      name = "tracing-core";
+      version = "0.1.37";
+      source = { sha256 = "35ce68ad442924d0ecb5b35745e9f6c4acff2825ebb76cfccafacef9eed5315f"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tokio Contributors <team@tokio.rs>";
+      description = "Core primitives for application-level tracing.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tracing";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tracing_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" "valuable?/std" ]; once_cell = [ ]; std = [ ]; valuable = [ "dep:valuable" ]; };
+      dependencies = [
+        {
+          name = "valuable";
+          package = "valuable-0.1.1";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: builtins.elem "tracing_unstable" cfg.names;
+        }
+      ];
+    };
+    "tracing-log-0.2.0" = {
+      name = "tracing-log";
+      version = "0.2.0";
+      source = { sha256 = "ee855f1f400bd0e5c02d150ae5de3840039a3f54b025156404e34c23c03f47c3"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Tokio Contributors <team@tokio.rs>";
+      description = "Provides compatibility between `tracing` and the `log` crate.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tracing";
+      license = "MIT";
+      rust_version = "1.56.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tracing_log";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { ahash = [ "dep:ahash" ]; default = [ "log-tracer" "std" ]; interest-cache = [ "lru" "ahash" ]; log-tracer = [ ]; lru = [ "dep:lru" ]; std = [ "log/std" ]; };
+      dependencies = [
+        {
+          name = "ahash";
+          optional = true;
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+        }
+        {
+          name = "lru";
+          optional = true;
+        }
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+        }
+        {
+          name = "tracing-core";
+          package = "tracing-core-0.1.37";
+        }
+      ];
+    };
+    "tracing-subscriber-0.3.24" = {
+      name = "tracing-subscriber";
+      version = "0.3.24";
+      source = { sha256 = "9e98ad6ef3fc67ef03a0d0907ced80cb96de58862a9bcca4cb7b97405178c213"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Eliza Weisman <eliza@buoyant.io>:David Barsky <me@davidbarsky.com>:Tokio Contributors <team@tokio.rs>";
+      description = "Utilities for implementing and composing `tracing` subscribers.\n";
+      homepage = "https://tokio.rs";
+      repository = "https://github.com/tokio-rs/tracing";
+      license = "MIT";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tracing_subscriber";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { alloc = [ ]; ansi = [ "fmt" "nu-ansi-term" ]; chrono = [ "dep:chrono" ]; default = [ "smallvec" "fmt" "ansi" "tracing-log" "std" ]; env-filter = [ "matchers" "once_cell" "tracing" "std" "thread_local" "dep:regex-automata" ]; fmt = [ "registry" "std" ]; json = [ "tracing-serde" "serde" "serde_json" ]; local-time = [ "time/local-offset" ]; matchers = [ "dep:matchers" ]; nu-ansi-term = [ "dep:nu-ansi-term" ]; once_cell = [ "dep:once_cell" ]; parking_lot = [ "dep:parking_lot" ]; regex = [ ]; registry = [ "sharded-slab" "thread_local" "std" ]; serde = [ "dep:serde" ]; serde_json = [ "dep:serde_json" ]; sharded-slab = [ "dep:sharded-slab" ]; smallvec = [ "dep:smallvec" ]; std = [ "alloc" "tracing-core/std" ]; thread_local = [ "dep:thread_local" ]; time = [ "dep:time" ]; tracing = [ "dep:tracing" ]; tracing-log = [ "dep:tracing-log" ]; tracing-serde = [ "dep:tracing-serde" ]; valuable = [ "tracing-core/valuable" "valuable_crate" "valuable-serde" "tracing-serde/valuable" ]; valuable-serde = [ "dep:valuable-serde" ]; valuable_crate = [ "dep:valuable_crate" ]; };
+      dependencies = [
+        {
+          name = "chrono";
+          optional = true;
+          uses_default_features = false;
+          features = [ "clock" "std" ];
+        }
+        {
+          name = "matchers";
+          package = "matchers-0.2.0";
+          optional = true;
+        }
+        {
+          name = "nu-ansi-term";
+          package = "nu-ansi-term-0.50.3";
+          optional = true;
+        }
+        {
+          name = "once_cell";
+          package = "once_cell-1.21.4";
+          optional = true;
+        }
+        {
+          name = "parking_lot";
+          optional = true;
+        }
+        {
+          name = "regex-automata";
+          package = "regex-automata-0.4.19";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "serde";
+          optional = true;
+        }
+        {
+          name = "serde_json";
+          optional = true;
+        }
+        {
+          name = "sharded-slab";
+          package = "sharded-slab-0.1.7";
+          optional = true;
+        }
+        {
+          name = "smallvec";
+          package = "smallvec-1.16.6";
+          optional = true;
+        }
+        {
+          name = "thread_local";
+          package = "thread_local-1.1.10";
+          optional = true;
+        }
+        {
+          name = "time";
+          optional = true;
+          features = [ "formatting" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "tracing-core";
+          package = "tracing-core-0.1.37";
+          uses_default_features = false;
+        }
+        {
+          name = "tracing-log";
+          package = "tracing-log-0.2.0";
+          optional = true;
+          uses_default_features = false;
+          features = [ "log-tracer" "std" ];
+        }
+        {
+          name = "tracing-serde";
+          optional = true;
+        }
+        {
+          name = "valuable-serde";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: builtins.elem "tracing_unstable" cfg.names;
+        }
+        {
+          name = "valuable";
+          rename = "valuable_crate";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: builtins.elem "tracing_unstable" cfg.names;
+        }
+      ];
+    };
+    "try-lock-0.2.5" = {
+      name = "try-lock";
+      version = "0.2.5";
+      source = { sha256 = "e421abadd41a4225275504ea4d6566923418b7f05506fbc9c0fe86ba7396114b"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Sean McArthur <sean@seanmonstar.com>";
+      description = "A lightweight atomic lock.";
+      homepage = "https://github.com/seanmonstar/try-lock";
+      repository = "https://github.com/seanmonstar/try-lock";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "try_lock";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "tungstenite-0.29.0" = {
+      name = "tungstenite";
+      version = "0.29.0";
+      source = { sha256 = "6c01152af293afb9c7c2a57e4b559c5620b421f6d133261c60dd2d0cdb38e6b8"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Alexey Galakhov:Daniel Abramov";
+      description = "Lightweight stream-based WebSocket implementation";
+      homepage = "https://github.com/snapview/tungstenite-rs";
+      repository = "https://github.com/snapview/tungstenite-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "tungstenite";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { __rustls-tls = [ "rustls" "rustls-pki-types" ]; data-encoding = [ "dep:data-encoding" ]; default = [ "handshake" ]; handshake = [ "data-encoding" "http" "httparse" "sha1" ]; http = [ "dep:http" ]; httparse = [ "dep:httparse" ]; native-tls = [ "native-tls-crate" ]; native-tls-crate = [ "dep:native-tls-crate" ]; native-tls-vendored = [ "native-tls" "native-tls-crate/vendored" ]; rustls = [ "dep:rustls" ]; rustls-native-certs = [ "dep:rustls-native-certs" ]; rustls-pki-types = [ "dep:rustls-pki-types" ]; rustls-tls-native-roots = [ "__rustls-tls" "rustls-native-certs" ]; rustls-tls-webpki-roots = [ "__rustls-tls" "webpki-roots" ]; sha1 = [ "dep:sha1" ]; url = [ "dep:url" ]; webpki-roots = [ "dep:webpki-roots" ]; };
+      dependencies = [
+        {
+          name = "bytes";
+          package = "bytes-1.12.2";
+        }
+        {
+          name = "data-encoding";
+          package = "data-encoding-2.11.1";
+          optional = true;
+        }
+        {
+          name = "http";
+          package = "http-1.6.0";
+          optional = true;
+        }
+        {
+          name = "httparse";
+          package = "httparse-1.10.1";
+          optional = true;
+        }
+        {
+          name = "log";
+          package = "log-0.4.35";
+        }
+        {
+          name = "native-tls";
+          rename = "native-tls-crate";
+          optional = true;
+        }
+        {
+          name = "rand";
+          package = "rand-0.9.5";
+        }
+        {
+          name = "rustls";
+          optional = true;
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "rustls-native-certs";
+          optional = true;
+        }
+        {
+          name = "rustls-pki-types";
+          optional = true;
+        }
+        {
+          name = "sha1";
+          package = "sha1-0.10.7";
+          optional = true;
+        }
+        {
+          name = "thiserror";
+          package = "thiserror-2.0.21";
+        }
+        {
+          name = "url";
+          optional = true;
+        }
+        {
+          name = "webpki-roots";
+          optional = true;
+        }
+      ];
+    };
     "typenum-1.20.1" = {
       name = "typenum";
       version = "1.20.1";
@@ -4312,6 +20266,49 @@ cargo-nix.mkWorkspace {
           name = "scale-info";
           optional = true;
           uses_default_features = false;
+        }
+      ];
+    };
+    "unicode-bidi-0.3.18" = {
+      name = "unicode-bidi";
+      version = "0.3.18";
+      source = { sha256 = "5c1cb5db39152898a79168971543b1cb5020dff7fe43c8dc468b0885f5e29df5"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Servo Project Developers";
+      description = "Implementation of the Unicode Bidirectional Algorithm";
+      repository = "https://github.com/servo/unicode-bidi";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.47.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "unicode_bidi";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { bench_it = [ ]; default = [ "std" "hardcoded-data" ]; flame = [ "dep:flame" ]; flame_it = [ "flame" "flamer" ]; flamer = [ "dep:flamer" ]; hardcoded-data = [ ]; serde = [ "dep:serde" ]; smallvec = [ "dep:smallvec" ]; std = [ ]; unstable = [ ]; with_serde = [ "serde" ]; };
+      dependencies = [
+        {
+          name = "flame";
+          optional = true;
+        }
+        {
+          name = "flamer";
+          optional = true;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "smallvec";
+          optional = true;
+          features = [ "union" ];
         }
       ];
     };
@@ -4370,6 +20367,60 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "unicode-normalization-0.1.26" = {
+      name = "unicode-normalization";
+      version = "0.1.26";
+      source = { sha256 = "75cd3fb03d5288b3ba9a1ee103ac7e9cbb59f0b03d64f8ddfcc04dd42758a85d"; type = "crates-io"; };
+      edition = "2018";
+      authors = "kwantam <kwantam@gmail.com>:Manish Goregaokar <manishsmail@gmail.com>";
+      description = "This crate provides functions for normalization of\nUnicode strings, including Canonical and Compatible\nDecomposition and Recomposition, as described in\nUnicode Standard Annex #15.\n";
+      homepage = "https://github.com/unicode-rs/unicode-normalization";
+      repository = "https://github.com/unicode-rs/unicode-normalization";
+      license = "(MIT OR Apache-2.0) AND Unicode-3.0";
+      rust_version = "1.36.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "unicode_normalization";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "tinyvec";
+          package = "tinyvec-1.13.3";
+          features = [ "alloc" ];
+        }
+      ];
+    };
+    "unicode-properties-0.1.5" = {
+      name = "unicode-properties";
+      version = "0.1.5";
+      source = { sha256 = "993ad287eb20e8ba755312801cfe1413e0f25d604075863acaddca10b04c1833"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Charles Lew <crlf0710@gmail.com>:Manish Goregaokar <manishsmail@gmail.com>";
+      description = "Query character Unicode properties according to\nUAX #44 and UTR #51.\n";
+      homepage = "https://github.com/unicode-rs/unicode-properties";
+      repository = "https://github.com/unicode-rs/unicode-properties";
+      license = "(MIT OR Apache-2.0) AND Unicode-3.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "unicode_properties";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "general-category" "emoji" ]; emoji = [ ]; general-category = [ ]; };
+      dependencies = [
+      ];
+    };
     "unicode-width-0.2.3" = {
       name = "unicode-width";
       version = "0.2.3";
@@ -4405,6 +20456,160 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "unicode-xid-0.2.6" = {
+      name = "unicode-xid";
+      version = "0.2.6";
+      source = { sha256 = "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"; type = "crates-io"; };
+      edition = "2015";
+      authors = "erick.tryzelaar <erick.tryzelaar@gmail.com>:kwantam <kwantam@gmail.com>:Manish Goregaokar <manishsmail@gmail.com>";
+      description = "Determine whether characters have the XID_Start\nor XID_Continue properties according to\nUnicode Standard Annex #31.\n";
+      homepage = "https://github.com/unicode-rs/unicode-xid";
+      repository = "https://github.com/unicode-rs/unicode-xid";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.17.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "unicode_xid";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { bench = [ ]; default = [ ]; no_std = [ ]; };
+      dependencies = [
+      ];
+    };
+    "untrusted-0.7.1" = {
+      name = "untrusted";
+      version = "0.7.1";
+      source = { sha256 = "a156c684c91ea7d62626509bce3cb4e1d9ed5c4d978f7b4352658f96a4c26b4a"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Brian Smith <brian@briansmith.org>";
+      description = "Safe, fast, zero-panic, zero-crashing, zero-allocation parsing of untrusted inputs in Rust.";
+      repository = "https://github.com/briansmith/untrusted";
+      license = "ISC";
+      readme = "README.md";
+      targets = [
+        {
+          name = "untrusted";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/untrusted.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "untrusted-0.9.0" = {
+      name = "untrusted";
+      version = "0.9.0";
+      source = { sha256 = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Brian Smith <brian@briansmith.org>";
+      description = "Safe, fast, zero-panic, zero-crashing, zero-allocation parsing of untrusted inputs in Rust.";
+      repository = "https://github.com/briansmith/untrusted";
+      license = "ISC";
+      readme = "README.md";
+      targets = [
+        {
+          name = "untrusted";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "url-2.5.9" = {
+      name = "url";
+      version = "2.5.9";
+      source = { sha256 = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The rust-url developers";
+      description = "URL library for Rust, based on the WHATWG URL Standard";
+      repository = "https://github.com/servo/rust-url";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "url";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { debugger_visualizer = [ ]; default = [ "std" ]; expose_internals = [ ]; serde = [ "dep:serde" "dep:serde_derive" ]; std = [ "idna/std" "percent-encoding/std" "form_urlencoded/std" "serde?/std" ]; };
+      dependencies = [
+        {
+          name = "form_urlencoded";
+          package = "form_urlencoded-1.2.3";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "idna";
+          package = "idna-1.1.0";
+          uses_default_features = false;
+          features = [ "alloc" "compiled_data" ];
+        }
+        {
+          name = "percent-encoding";
+          package = "percent-encoding-2.3.2";
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_derive";
+          package = "serde_derive-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "utf8_iter-1.1.0" = {
+      name = "utf8_iter";
+      version = "1.1.0";
+      source = { sha256 = "af3bd9d3e571c26fcce9d033b87ea5ab061b8d2ffe9b7a5675d810d68f03edf0"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Henri Sivonen <hsivonen@hsivonen.fi>";
+      description = "Iterator by char over potentially-invalid UTF-8 in &[u8]";
+      homepage = "https://docs.rs/utf8_iter/";
+      repository = "https://github.com/hsivonen/utf8_iter";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.83.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "utf8_iter";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "utf_types";
+          package = "utf_types-1.0.0";
+        }
+      ];
+    };
     "utf8parse-0.2.2" = {
       name = "utf8parse";
       version = "0.2.2";
@@ -4425,6 +20630,130 @@ cargo-nix.mkWorkspace {
       ];
       features = { default = [ ]; nightly = [ ]; };
       dependencies = [
+      ];
+    };
+    "utf_types-1.0.0" = {
+      name = "utf_types";
+      version = "1.0.0";
+      source = { sha256 = "3a3b425286980a367278453f3b6d28cdcb134b574e5a35824a6ff5eebad50bb6"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Henri Sivonen <hsivonen@hsivonen.fi>";
+      description = "Types for UTF-8 and UTF-16 code units and code unit sequences";
+      homepage = "https://docs.rs/utf_types/";
+      repository = "https://github.com/hsivonen/utf_types";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.83.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "utf_types";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "uuid-1.29.3" = {
+      name = "uuid";
+      version = "1.29.3";
+      source = { sha256 = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"; type = "crates-io"; };
+      edition = "2021";
+      description = "A library to generate and parse UUIDs.";
+      repository = "https://github.com/uuid-rs/uuid";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.89.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "uuid";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { arbitrary = [ "dep:arbitrary" ]; borsh = [ "dep:borsh" "dep:borsh-derive" ]; bytemuck = [ "dep:bytemuck" ]; default = [ "std" ]; fast-rng = [ "rng" "dep:rand" ]; js = [ "dep:wasm-bindgen" "dep:js-sys" ]; macro-diagnostics = [ ]; md5 = [ "dep:md-5" ]; rng = [ "dep:getrandom" ]; rng-getrandom = [ "rng" "dep:getrandom" "uuid-rng-internal-lib" "uuid-rng-internal-lib/getrandom" ]; rng-rand = [ "rng" "dep:rand" "uuid-rng-internal-lib" "uuid-rng-internal-lib/rand" ]; serde = [ "dep:serde_core" ]; sha1 = [ "dep:sha1_smol" ]; slog = [ "dep:slog" ]; std = [ "wasm-bindgen?/std" "js-sys?/std" ]; uuid-rng-internal-lib = [ "dep:uuid-rng-internal-lib" ]; v1 = [ ]; v3 = [ "md5" ]; v4 = [ "rng" ]; v5 = [ "sha1" ]; v6 = [ ]; v7 = [ "rng" ]; v8 = [ ]; zerocopy = [ "dep:zerocopy" ]; };
+      dependencies = [
+        {
+          name = "arbitrary";
+          optional = true;
+        }
+        {
+          name = "borsh";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "borsh-derive";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "bytemuck";
+          optional = true;
+          features = [ "derive" ];
+        }
+        {
+          name = "md-5";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde_core";
+          package = "serde_core-1.0.230";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "sha1_smol";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "slog";
+          optional = true;
+        }
+        {
+          name = "uuid-rng-internal";
+          rename = "uuid-rng-internal-lib";
+          optional = true;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])));
+        }
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ])) && builtins.elem "atomics" (cfg.values."target_feature" or [ ]));
+        }
+        {
+          name = "getrandom";
+          package = "getrandom-0.4.4";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "rand";
+          optional = true;
+          target = cfg: !((builtins.elem "wasm" (cfg.values."target_family" or [ ]) && (builtins.elem "unknown" (cfg.values."target_os" or [ ]) || builtins.elem "none" (cfg.values."target_os" or [ ]))));
+        }
+        {
+          name = "zerocopy";
+          optional = true;
+          features = [ "derive" ];
+          target = cfg: builtins.elem "uuid_unstable" cfg.names;
+        }
       ];
     };
     "uuid-simd-0.8.0" = {
@@ -4460,6 +20789,63 @@ cargo-nix.mkWorkspace {
           name = "vsimd";
           package = "vsimd-0.8.0";
         }
+      ];
+    };
+    "valuable-0.1.1" = {
+      name = "valuable";
+      version = "0.1.1";
+      source = { sha256 = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"; type = "crates-io"; };
+      edition = "2021";
+      description = "Object-safe value inspection, used to pass un-typed structured data across trait-object boundaries.\n";
+      repository = "https://github.com/tokio-rs/valuable";
+      license = "MIT";
+      rust_version = "1.56.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "valuable";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "std" ]; derive = [ "valuable-derive" ]; std = [ "alloc" ]; valuable-derive = [ "dep:valuable-derive" ]; };
+      dependencies = [
+        {
+          name = "valuable-derive";
+          optional = true;
+        }
+      ];
+    };
+    "vcpkg-0.2.15" = {
+      name = "vcpkg";
+      version = "0.2.15";
+      source = { sha256 = "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426"; type = "crates-io"; };
+      edition = "2015";
+      authors = "Jim McGrath <jimmc2@gmail.com>";
+      description = "A library to find native dependencies in a vcpkg tree at build\ntime in order to be used in Cargo build scripts.\n";
+      repository = "https://github.com/mcgoo/vcpkg-rs";
+      license = "MIT/Apache-2.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "vcpkg";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2015";
+        }
+      ];
+      features = { };
+      dependencies = [
       ];
     };
     "version_check-0.9.5" = {
@@ -4508,6 +20894,103 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "want-0.3.2" = {
+      name = "want";
+      version = "0.3.2";
+      source = { sha256 = "ec4cdd0dd910afe868b7ef477227d8d538b46b3075031afee8a9f2acb0a2ed0b"; type = "crates-io"; };
+      edition = "2018";
+      authors = "Sean McArthur <sean@seanmonstar.com>";
+      description = "Detect when another Future wants a result.";
+      repository = "https://github.com/seanmonstar/want";
+      license = "MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "want";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "try-lock";
+          package = "try-lock-0.2.5";
+        }
+      ];
+    };
+    "wasi-0.11.1+wasi-snapshot-preview1" = {
+      name = "wasi";
+      version = "0.11.1+wasi-snapshot-preview1";
+      source = { sha256 = "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b"; type = "crates-io"; };
+      edition = "2018";
+      authors = "The Cranelift Project Developers";
+      description = "Experimental WASI API bindings for Rust";
+      repository = "https://github.com/bytecodealliance/wasi";
+      license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wasi";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2018";
+        }
+      ];
+      features = { core = [ "dep:core" ]; default = [ "std" ]; rustc-dep-of-std = [ "core" "rustc-std-workspace-alloc" ]; rustc-std-workspace-alloc = [ "dep:rustc-std-workspace-alloc" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+        {
+          name = "rustc-std-workspace-alloc";
+          optional = true;
+        }
+      ];
+    };
+    "wasip2-1.0.4+wasi-0.2.12" = {
+      name = "wasip2";
+      version = "1.0.4+wasi-0.2.12";
+      source = { sha256 = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487"; type = "crates-io"; };
+      edition = "2021";
+      description = "WASIp2 API bindings for Rust";
+      repository = "https://github.com/bytecodealliance/wasi-rs";
+      license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT";
+      rust_version = "1.87.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wasip2";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "dep:alloc" ]; bitflags = [ "wit-bindgen/bitflags" ]; core = [ "dep:core" ]; default = [ "std" "bitflags" ]; rustc-dep-of-std = [ "core" "alloc" "wit-bindgen/rustc-dep-of-std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "rustc-std-workspace-alloc";
+          rename = "alloc";
+          optional = true;
+        }
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+        {
+          name = "wit-bindgen";
+          package = "wit-bindgen-0.57.1";
+          uses_default_features = false;
+        }
+      ];
+    };
     "wasm-bindgen-0.2.130" = {
       name = "wasm-bindgen";
       version = "0.2.130";
@@ -4544,6 +21027,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "serde";
+          package = "serde-1.0.230";
           optional = true;
         }
         {
@@ -4563,6 +21047,48 @@ cargo-nix.mkWorkspace {
           rename = "rustversion-compat";
           package = "rustversion-1.0.23";
           kind = "build";
+        }
+      ];
+    };
+    "wasm-bindgen-futures-0.4.80" = {
+      name = "wasm-bindgen-futures";
+      version = "0.4.80";
+      source = { sha256 = "5e14e0327cb5368ad60ccb22d04a9827a693c95a926d8d125e9fa39e0baec501"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The wasm-bindgen Developers";
+      description = "Bridging the gap between Rust Futures and JavaScript Promises";
+      homepage = "https://wasm-bindgen.github.io/wasm-bindgen/";
+      repository = "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.81.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wasm_bindgen_futures";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; futures-core-03-stream = [ "js-sys/futures-core-03-stream" ]; std = [ "wasm-bindgen/std" "js-sys/std" ]; };
+      dependencies = [
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          uses_default_features = false;
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          uses_default_features = false;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          uses_default_features = false;
+          features = [ "rt" "time" ];
+          target = cfg: (builtins.elem "emscripten" (cfg.values."target_os" or [ ]) && builtins.elem "wasm_bindgen_unstable_tokio" cfg.names);
         }
       ];
     };
@@ -4680,6 +21206,351 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "web-sys-0.3.107" = {
+      name = "web-sys";
+      version = "0.3.107";
+      source = { sha256 = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The wasm-bindgen Developers";
+      description = "Bindings for all Web APIs, a procedurally generated crate from WebIDL\n";
+      homepage = "https://wasm-bindgen.github.io/wasm-bindgen/web-sys/index.html";
+      repository = "https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.81.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "web_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { AbortController = [ ]; AbortSignal = [ "EventTarget" ]; AbstractRange = [ ]; AddEventListenerOptions = [ ]; AesCbcParams = [ ]; AesCtrParams = [ ]; AesDerivedKeyParams = [ ]; AesGcmParams = [ ]; AesKeyAlgorithm = [ ]; AesKeyGenParams = [ ]; Algorithm = [ ]; AlignSetting = [ ]; AllowedBluetoothDevice = [ ]; AllowedUsbDevice = [ ]; AlphaOption = [ ]; AnalyserNode = [ "AudioNode" "EventTarget" ]; AnalyserOptions = [ ]; AngleInstancedArrays = [ ]; Animation = [ "EventTarget" ]; AnimationEffect = [ ]; AnimationEvent = [ "Event" ]; AnimationEventInit = [ ]; AnimationPlayState = [ ]; AnimationPlaybackEvent = [ "Event" ]; AnimationPlaybackEventInit = [ ]; AnimationPropertyDetails = [ ]; AnimationPropertyValueDetails = [ ]; AnimationTimeline = [ ]; AssignedNodesOptions = [ ]; AttestationConveyancePreference = [ ]; Attr = [ "EventTarget" "Node" ]; AttributeNameValue = [ ]; AudioBuffer = [ ]; AudioBufferOptions = [ ]; AudioBufferSourceNode = [ "AudioNode" "AudioScheduledSourceNode" "EventTarget" ]; AudioBufferSourceOptions = [ ]; AudioConfiguration = [ ]; AudioContext = [ "BaseAudioContext" "EventTarget" ]; AudioContextLatencyCategory = [ ]; AudioContextOptions = [ ]; AudioContextState = [ ]; AudioData = [ ]; AudioDataCopyToOptions = [ ]; AudioDataInit = [ ]; AudioDecoder = [ "EventTarget" ]; AudioDecoderConfig = [ ]; AudioDecoderInit = [ ]; AudioDecoderSupport = [ ]; AudioDestinationNode = [ "AudioNode" "EventTarget" ]; AudioEncoder = [ "EventTarget" ]; AudioEncoderConfig = [ ]; AudioEncoderInit = [ ]; AudioEncoderSupport = [ ]; AudioListener = [ ]; AudioNode = [ "EventTarget" ]; AudioNodeOptions = [ ]; AudioParam = [ ]; AudioParamMap = [ ]; AudioProcessingEvent = [ "Event" ]; AudioSampleFormat = [ ]; AudioScheduledSourceNode = [ "AudioNode" "EventTarget" ]; AudioSinkInfo = [ ]; AudioSinkOptions = [ ]; AudioSinkType = [ ]; AudioStreamTrack = [ "EventTarget" "MediaStreamTrack" ]; AudioTrack = [ ]; AudioTrackList = [ "EventTarget" ]; AudioWorklet = [ "Worklet" ]; AudioWorkletGlobalScope = [ "WorkletGlobalScope" ]; AudioWorkletNode = [ "AudioNode" "EventTarget" ]; AudioWorkletNodeOptions = [ ]; AudioWorkletProcessor = [ ]; AuthenticationExtensionsClientInputs = [ ]; AuthenticationExtensionsClientInputsJson = [ ]; AuthenticationExtensionsClientOutputs = [ ]; AuthenticationExtensionsClientOutputsJson = [ ]; AuthenticationExtensionsDevicePublicKeyInputs = [ ]; AuthenticationExtensionsDevicePublicKeyOutputs = [ ]; AuthenticationExtensionsLargeBlobInputs = [ ]; AuthenticationExtensionsLargeBlobOutputs = [ ]; AuthenticationExtensionsPrfInputs = [ ]; AuthenticationExtensionsPrfOutputs = [ ]; AuthenticationExtensionsPrfValues = [ ]; AuthenticationResponseJson = [ ]; AuthenticatorAssertionResponse = [ "AuthenticatorResponse" ]; AuthenticatorAssertionResponseJson = [ ]; AuthenticatorAttachment = [ ]; AuthenticatorAttestationResponse = [ "AuthenticatorResponse" ]; AuthenticatorAttestationResponseJson = [ ]; AuthenticatorResponse = [ ]; AuthenticatorSelectionCriteria = [ ]; AuthenticatorTransport = [ ]; AutoKeyword = [ ]; AutocompleteInfo = [ ]; BarProp = [ ]; BaseAudioContext = [ "EventTarget" ]; BaseComputedKeyframe = [ ]; BaseKeyframe = [ ]; BasePropertyIndexedKeyframe = [ ]; BasicCardRequest = [ ]; BasicCardResponse = [ ]; BasicCardType = [ ]; BatteryManager = [ "EventTarget" ]; BeforeUnloadEvent = [ "Event" ]; BinaryType = [ ]; BiquadFilterNode = [ "AudioNode" "EventTarget" ]; BiquadFilterOptions = [ ]; BiquadFilterType = [ ]; BitrateMode = [ ]; Blob = [ ]; BlobEvent = [ "Event" ]; BlobEventInit = [ ]; BlobPropertyBag = [ ]; BlockParsingOptions = [ ]; Bluetooth = [ "EventTarget" ]; BluetoothAdvertisingEvent = [ "Event" ]; BluetoothAdvertisingEventInit = [ ]; BluetoothCharacteristicProperties = [ ]; BluetoothDataFilterInit = [ ]; BluetoothDevice = [ "EventTarget" ]; BluetoothLeScanFilterInit = [ ]; BluetoothManufacturerDataMap = [ ]; BluetoothPermissionDescriptor = [ ]; BluetoothPermissionResult = [ "EventTarget" "PermissionStatus" ]; BluetoothPermissionStorage = [ ]; BluetoothRemoteGattCharacteristic = [ "EventTarget" ]; BluetoothRemoteGattDescriptor = [ ]; BluetoothRemoteGattServer = [ ]; BluetoothRemoteGattService = [ "EventTarget" ]; BluetoothServiceDataMap = [ ]; BluetoothUuid = [ ]; BoxQuadOptions = [ ]; BroadcastChannel = [ "EventTarget" ]; BrowserElementDownloadOptions = [ ]; BrowserElementExecuteScriptOptions = [ ]; BrowserFeedWriter = [ ]; BrowserFindCaseSensitivity = [ ]; BrowserFindDirection = [ ]; ByteLengthQueuingStrategy = [ ]; Cache = [ ]; CacheBatchOperation = [ ]; CacheQueryOptions = [ ]; CacheStorage = [ ]; CacheStorageNamespace = [ ]; CanvasCaptureMediaStream = [ "EventTarget" "MediaStream" ]; CanvasCaptureMediaStreamTrack = [ "EventTarget" "MediaStreamTrack" ]; CanvasGradient = [ ]; CanvasPattern = [ ]; CanvasRenderingContext2d = [ ]; CanvasWindingRule = [ ]; CaretChangedReason = [ ]; CaretPosition = [ ]; CaretStateChangedEventInit = [ ]; CdataSection = [ "CharacterData" "EventTarget" "Node" "Text" ]; ChannelCountMode = [ ]; ChannelInterpretation = [ ]; ChannelMergerNode = [ "AudioNode" "EventTarget" ]; ChannelMergerOptions = [ ]; ChannelSplitterNode = [ "AudioNode" "EventTarget" ]; ChannelSplitterOptions = [ ]; CharacterData = [ "EventTarget" "Node" ]; CheckerboardReason = [ ]; CheckerboardReport = [ ]; CheckerboardReportService = [ ]; ChromeFilePropertyBag = [ ]; ChromeWorker = [ "EventTarget" "Worker" ]; Client = [ ]; ClientQueryOptions = [ ]; ClientRectsAndTexts = [ ]; ClientType = [ ]; Clients = [ ]; Clipboard = [ "EventTarget" ]; ClipboardEvent = [ "Event" ]; ClipboardEventInit = [ ]; ClipboardItem = [ ]; ClipboardItemOptions = [ ]; ClipboardPermissionDescriptor = [ ]; ClipboardUnsanitizedFormats = [ ]; CloseEvent = [ "Event" ]; CloseEventInit = [ ]; CodecState = [ ]; CollectedClientData = [ ]; ColorSpaceConversion = [ ]; CommandEvent = [ "Event" ]; CommandEventInit = [ ]; Comment = [ "CharacterData" "EventTarget" "Node" ]; CompositeOperation = [ ]; CompositionEvent = [ "Event" "UiEvent" ]; CompositionEventInit = [ ]; CompressionFormat = [ ]; CompressionStream = [ ]; ComputedEffectTiming = [ ]; ConnStatusDict = [ ]; ConnectionType = [ ]; ConsoleCounter = [ ]; ConsoleCounterError = [ ]; ConsoleEvent = [ ]; ConsoleInstance = [ ]; ConsoleInstanceOptions = [ ]; ConsoleLevel = [ ]; ConsoleLogLevel = [ ]; ConsoleProfileEvent = [ ]; ConsoleStackEntry = [ ]; ConsoleTimerError = [ ]; ConsoleTimerLogOrEnd = [ ]; ConsoleTimerStart = [ ]; ConstantSourceNode = [ "AudioNode" "AudioScheduledSourceNode" "EventTarget" ]; ConstantSourceOptions = [ ]; ConstrainBooleanParameters = [ ]; ConstrainDomStringParameters = [ ]; ConstrainDoubleRange = [ ]; ConstrainLongRange = [ ]; ContextAttributes2d = [ ]; ConvertCoordinateOptions = [ ]; ConvolverNode = [ "AudioNode" "EventTarget" ]; ConvolverOptions = [ ]; CookieChangeEvent = [ "Event" ]; CookieChangeEventInit = [ ]; CookieInit = [ ]; CookieListItem = [ ]; CookieSameSite = [ ]; CookieStore = [ "EventTarget" ]; CookieStoreDeleteOptions = [ ]; CookieStoreGetOptions = [ ]; CookieStoreManager = [ ]; Coordinates = [ ]; CountQueuingStrategy = [ ]; Credential = [ ]; CredentialCreationOptions = [ ]; CredentialPropertiesOutput = [ ]; CredentialRequestOptions = [ ]; CredentialsContainer = [ ]; Crypto = [ ]; CryptoKey = [ ]; CryptoKeyPair = [ ]; CssAnimation = [ "Animation" "EventTarget" ]; CssBoxType = [ ]; CssConditionRule = [ "CssGroupingRule" "CssRule" ]; CssCounterStyleRule = [ "CssRule" ]; CssFontFaceRule = [ "CssRule" ]; CssFontFeatureValuesRule = [ "CssRule" ]; CssGroupingRule = [ "CssRule" ]; CssImportRule = [ "CssRule" ]; CssKeyframeRule = [ "CssRule" ]; CssKeyframesRule = [ "CssRule" ]; CssMediaRule = [ "CssConditionRule" "CssGroupingRule" "CssRule" ]; CssNamespaceRule = [ "CssRule" ]; CssPageRule = [ "CssRule" ]; CssPseudoElement = [ ]; CssRule = [ ]; CssRuleList = [ ]; CssStyleDeclaration = [ ]; CssStyleRule = [ "CssRule" ]; CssStyleSheet = [ "StyleSheet" ]; CssStyleSheetParsingMode = [ ]; CssSupportsRule = [ "CssConditionRule" "CssGroupingRule" "CssRule" ]; CssTransition = [ "Animation" "EventTarget" ]; CssViewTransitionRule = [ "CssRule" ]; CustomElementRegistry = [ ]; CustomEvent = [ "Event" ]; CustomEventInit = [ ]; DataTransfer = [ ]; DataTransferItem = [ ]; DataTransferItemList = [ ]; DateTimeValue = [ ]; DecoderDoctorNotification = [ ]; DecoderDoctorNotificationType = [ ]; DecompressionStream = [ ]; DedicatedWorkerGlobalScope = [ "EventTarget" "WorkerGlobalScope" ]; DelayNode = [ "AudioNode" "EventTarget" ]; DelayOptions = [ ]; DeviceAcceleration = [ ]; DeviceAccelerationInit = [ ]; DeviceLightEvent = [ "Event" ]; DeviceLightEventInit = [ ]; DeviceMotionEvent = [ "Event" ]; DeviceMotionEventInit = [ ]; DeviceOrientationEvent = [ "Event" ]; DeviceOrientationEventInit = [ ]; DeviceProximityEvent = [ "Event" ]; DeviceProximityEventInit = [ ]; DeviceRotationRate = [ ]; DeviceRotationRateInit = [ ]; DhKeyDeriveParams = [ ]; DirectionSetting = [ ]; Directory = [ ]; DirectoryPickerOptions = [ ]; DisplayMediaStreamConstraints = [ ]; DisplayNameOptions = [ ]; DisplayNameResult = [ ]; DistanceModelType = [ ]; DnsCacheDict = [ ]; DnsCacheEntry = [ ]; DnsLookupDict = [ ]; Document = [ "EventTarget" "Node" ]; DocumentFragment = [ "EventTarget" "Node" ]; DocumentTimeline = [ "AnimationTimeline" ]; DocumentTimelineOptions = [ ]; DocumentType = [ "EventTarget" "Node" ]; DomError = [ ]; DomException = [ ]; DomImplementation = [ ]; DomMatrix = [ "DomMatrixReadOnly" ]; DomMatrix2dInit = [ ]; DomMatrixInit = [ ]; DomMatrixReadOnly = [ ]; DomParser = [ ]; DomPoint = [ "DomPointReadOnly" ]; DomPointInit = [ ]; DomPointReadOnly = [ ]; DomQuad = [ ]; DomQuadInit = [ ]; DomQuadJson = [ ]; DomRect = [ "DomRectReadOnly" ]; DomRectInit = [ ]; DomRectList = [ ]; DomRectReadOnly = [ ]; DomRequest = [ "EventTarget" ]; DomRequestReadyState = [ ]; DomStringList = [ ]; DomStringMap = [ ]; DomTokenList = [ ]; DomWindowResizeEventDetail = [ ]; DoubleRange = [ ]; DragEvent = [ "Event" "MouseEvent" "UiEvent" ]; DragEventInit = [ ]; DynamicsCompressorNode = [ "AudioNode" "EventTarget" ]; DynamicsCompressorOptions = [ ]; EcKeyAlgorithm = [ ]; EcKeyGenParams = [ ]; EcKeyImportParams = [ ]; EcdhKeyDeriveParams = [ ]; EcdsaParams = [ ]; EffectTiming = [ ]; Element = [ "EventTarget" "Node" ]; ElementCreationOptions = [ ]; ElementDefinitionOptions = [ ]; EncodedAudioChunk = [ ]; EncodedAudioChunkInit = [ ]; EncodedAudioChunkMetadata = [ ]; EncodedAudioChunkType = [ ]; EncodedVideoChunk = [ ]; EncodedVideoChunkInit = [ ]; EncodedVideoChunkMetadata = [ ]; EncodedVideoChunkType = [ ]; EndingTypes = [ ]; ErrorCallback = [ ]; ErrorEvent = [ "Event" ]; ErrorEventInit = [ ]; Event = [ ]; EventInit = [ ]; EventListener = [ ]; EventListenerOptions = [ ]; EventModifierInit = [ ]; EventSource = [ "EventTarget" ]; EventSourceInit = [ ]; EventTarget = [ ]; Exception = [ ]; ExtBlendMinmax = [ ]; ExtColorBufferFloat = [ ]; ExtColorBufferHalfFloat = [ ]; ExtDisjointTimerQuery = [ ]; ExtFragDepth = [ ]; ExtPolygonOffsetClamp = [ ]; ExtSRgb = [ ]; ExtShaderTextureLod = [ ]; ExtTextureFilterAnisotropic = [ ]; ExtTextureNorm16 = [ ]; ExtendableCookieChangeEvent = [ "Event" "ExtendableEvent" ]; ExtendableCookieChangeEventInit = [ ]; ExtendableEvent = [ "Event" ]; ExtendableEventInit = [ ]; ExtendableMessageEvent = [ "Event" "ExtendableEvent" ]; ExtendableMessageEventInit = [ ]; External = [ ]; FakePluginMimeEntry = [ ]; FakePluginTagInit = [ ]; FetchEvent = [ "Event" "ExtendableEvent" ]; FetchEventInit = [ ]; FetchObserver = [ "EventTarget" ]; FetchReadableStreamReadDataArray = [ ]; FetchReadableStreamReadDataDone = [ ]; FetchState = [ ]; File = [ "Blob" ]; FileCallback = [ ]; FileList = [ ]; FilePickerAcceptType = [ ]; FilePickerOptions = [ ]; FilePropertyBag = [ ]; FileReader = [ "EventTarget" ]; FileReaderSync = [ ]; FileSystem = [ ]; FileSystemCreateWritableOptions = [ ]; FileSystemDirectoryEntry = [ "FileSystemEntry" ]; FileSystemDirectoryHandle = [ "FileSystemHandle" ]; FileSystemDirectoryReader = [ ]; FileSystemEntriesCallback = [ ]; FileSystemEntry = [ ]; FileSystemEntryCallback = [ ]; FileSystemFileEntry = [ "FileSystemEntry" ]; FileSystemFileHandle = [ "FileSystemHandle" ]; FileSystemFlags = [ ]; FileSystemGetDirectoryOptions = [ ]; FileSystemGetFileOptions = [ ]; FileSystemHandle = [ ]; FileSystemHandleKind = [ ]; FileSystemHandlePermissionDescriptor = [ ]; FileSystemPermissionDescriptor = [ ]; FileSystemPermissionMode = [ ]; FileSystemReadWriteOptions = [ ]; FileSystemRemoveOptions = [ ]; FileSystemSyncAccessHandle = [ ]; FileSystemSyncAccessHandleMode = [ ]; FileSystemSyncAccessHandleOptions = [ ]; FileSystemWritableFileStream = [ "WritableStream" ]; FillLightMode = [ ]; FillMode = [ ]; FlashClassification = [ ]; FlowControlType = [ ]; FocusEvent = [ "Event" "UiEvent" ]; FocusEventInit = [ ]; FocusOptions = [ ]; FontData = [ ]; FontFace = [ ]; FontFaceDescriptors = [ ]; FontFaceLoadStatus = [ ]; FontFaceSet = [ "EventTarget" ]; FontFaceSetIterator = [ ]; FontFaceSetIteratorResult = [ ]; FontFaceSetLoadEvent = [ "Event" ]; FontFaceSetLoadEventInit = [ ]; FontFaceSetLoadStatus = [ ]; FormData = [ ]; FrameType = [ ]; FuzzingFunctions = [ ]; GainNode = [ "AudioNode" "EventTarget" ]; GainOptions = [ ]; Gamepad = [ ]; GamepadButton = [ ]; GamepadEffectParameters = [ ]; GamepadEvent = [ "Event" ]; GamepadEventInit = [ ]; GamepadHand = [ ]; GamepadHapticActuator = [ ]; GamepadHapticActuatorType = [ ]; GamepadHapticEffectType = [ ]; GamepadHapticsResult = [ ]; GamepadMappingType = [ ]; GamepadPose = [ ]; GamepadTouch = [ ]; Geolocation = [ ]; GeolocationCoordinates = [ ]; GeolocationPosition = [ ]; GeolocationPositionError = [ ]; GestureEvent = [ "Event" "UiEvent" ]; GetAnimationsOptions = [ ]; GetRootNodeOptions = [ ]; GetUserMediaRequest = [ ]; Gpu = [ ]; GpuAdapter = [ ]; GpuAdapterInfo = [ ]; GpuAddressMode = [ ]; GpuAutoLayoutMode = [ ]; GpuBindGroup = [ ]; GpuBindGroupDescriptor = [ ]; GpuBindGroupEntry = [ ]; GpuBindGroupLayout = [ ]; GpuBindGroupLayoutDescriptor = [ ]; GpuBindGroupLayoutEntry = [ ]; GpuBlendComponent = [ ]; GpuBlendFactor = [ ]; GpuBlendOperation = [ ]; GpuBlendState = [ ]; GpuBuffer = [ ]; GpuBufferBinding = [ ]; GpuBufferBindingLayout = [ ]; GpuBufferBindingType = [ ]; GpuBufferDescriptor = [ ]; GpuBufferMapState = [ ]; GpuCanvasAlphaMode = [ ]; GpuCanvasConfiguration = [ ]; GpuCanvasContext = [ ]; GpuCanvasToneMapping = [ ]; GpuCanvasToneMappingMode = [ ]; GpuColorDict = [ ]; GpuColorTargetState = [ ]; GpuCommandBuffer = [ ]; GpuCommandBufferDescriptor = [ ]; GpuCommandEncoder = [ ]; GpuCommandEncoderDescriptor = [ ]; GpuCompareFunction = [ ]; GpuCompilationInfo = [ ]; GpuCompilationMessage = [ ]; GpuCompilationMessageType = [ ]; GpuComputePassDescriptor = [ ]; GpuComputePassEncoder = [ ]; GpuComputePassTimestampWrites = [ ]; GpuComputePipeline = [ ]; GpuComputePipelineDescriptor = [ ]; GpuCopyExternalImageDestInfo = [ ]; GpuCopyExternalImageSourceInfo = [ ]; GpuCullMode = [ ]; GpuDepthStencilState = [ ]; GpuDevice = [ "EventTarget" ]; GpuDeviceDescriptor = [ ]; GpuDeviceLostInfo = [ ]; GpuDeviceLostReason = [ ]; GpuError = [ ]; GpuErrorFilter = [ ]; GpuExtent3dDict = [ ]; GpuExternalTexture = [ ]; GpuExternalTextureBindingLayout = [ ]; GpuExternalTextureDescriptor = [ ]; GpuFeatureName = [ ]; GpuFilterMode = [ ]; GpuFragmentState = [ ]; GpuFrontFace = [ ]; GpuIndexFormat = [ ]; GpuInternalError = [ "GpuError" ]; GpuLoadOp = [ ]; GpuMipmapFilterMode = [ ]; GpuMultisampleState = [ ]; GpuObjectDescriptorBase = [ ]; GpuOrigin2dDict = [ ]; GpuOrigin3dDict = [ ]; GpuOutOfMemoryError = [ "GpuError" ]; GpuPipelineDescriptorBase = [ ]; GpuPipelineError = [ "DomException" ]; GpuPipelineErrorInit = [ ]; GpuPipelineErrorReason = [ ]; GpuPipelineLayout = [ ]; GpuPipelineLayoutDescriptor = [ ]; GpuPowerPreference = [ ]; GpuPrimitiveState = [ ]; GpuPrimitiveTopology = [ ]; GpuProgrammableStage = [ ]; GpuQuerySet = [ ]; GpuQuerySetDescriptor = [ ]; GpuQueryType = [ ]; GpuQueue = [ ]; GpuQueueDescriptor = [ ]; GpuRenderBundle = [ ]; GpuRenderBundleDescriptor = [ ]; GpuRenderBundleEncoder = [ ]; GpuRenderBundleEncoderDescriptor = [ ]; GpuRenderPassColorAttachment = [ ]; GpuRenderPassDepthStencilAttachment = [ ]; GpuRenderPassDescriptor = [ ]; GpuRenderPassEncoder = [ ]; GpuRenderPassLayout = [ ]; GpuRenderPassTimestampWrites = [ ]; GpuRenderPipeline = [ ]; GpuRenderPipelineDescriptor = [ ]; GpuRequestAdapterOptions = [ ]; GpuSampler = [ ]; GpuSamplerBindingLayout = [ ]; GpuSamplerBindingType = [ ]; GpuSamplerDescriptor = [ ]; GpuShaderModule = [ ]; GpuShaderModuleCompilationHint = [ ]; GpuShaderModuleDescriptor = [ ]; GpuStencilFaceState = [ ]; GpuStencilOperation = [ ]; GpuStorageTextureAccess = [ ]; GpuStorageTextureBindingLayout = [ ]; GpuStoreOp = [ ]; GpuSupportedFeatures = [ ]; GpuSupportedLimits = [ ]; GpuTexelCopyBufferInfo = [ ]; GpuTexelCopyBufferLayout = [ ]; GpuTexelCopyTextureInfo = [ ]; GpuTexture = [ ]; GpuTextureAspect = [ ]; GpuTextureBindingLayout = [ ]; GpuTextureDescriptor = [ ]; GpuTextureDimension = [ ]; GpuTextureFormat = [ ]; GpuTextureSampleType = [ ]; GpuTextureView = [ ]; GpuTextureViewDescriptor = [ ]; GpuTextureViewDimension = [ ]; GpuUncapturedErrorEvent = [ "Event" ]; GpuUncapturedErrorEventInit = [ ]; GpuValidationError = [ "GpuError" ]; GpuVertexAttribute = [ ]; GpuVertexBufferLayout = [ ]; GpuVertexFormat = [ ]; GpuVertexState = [ ]; GpuVertexStepMode = [ ]; GroupedHistoryEventInit = [ ]; HalfOpenInfoDict = [ ]; HardwareAcceleration = [ ]; HashChangeEvent = [ "Event" ]; HashChangeEventInit = [ ]; Headers = [ ]; HeadersGuardEnum = [ ]; Hid = [ "EventTarget" ]; HidCollectionInfo = [ ]; HidConnectionEvent = [ "Event" ]; HidConnectionEventInit = [ ]; HidDevice = [ "EventTarget" ]; HidDeviceFilter = [ ]; HidDeviceRequestOptions = [ ]; HidInputReportEvent = [ "Event" ]; HidInputReportEventInit = [ ]; HidReportInfo = [ ]; HidReportItem = [ ]; HidUnitSystem = [ ]; HiddenPluginEventInit = [ ]; Highlight = [ ]; HighlightHitResult = [ ]; HighlightRegistry = [ ]; HighlightType = [ ]; HighlightsFromPointOptions = [ ]; History = [ ]; HitRegionOptions = [ ]; HkdfParams = [ ]; HmacDerivedKeyParams = [ ]; HmacImportParams = [ ]; HmacKeyAlgorithm = [ ]; HmacKeyGenParams = [ ]; HtmlAllCollection = [ ]; HtmlAnchorElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlAreaElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlAudioElement = [ "Element" "EventTarget" "HtmlElement" "HtmlMediaElement" "Node" ]; HtmlBaseElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlBodyElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlBrElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlButtonElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlCanvasElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlCollection = [ ]; HtmlDListElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlDataElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlDataListElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlDetailsElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlDialogElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlDirectoryElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlDivElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlDocument = [ "Document" "EventTarget" "Node" ]; HtmlElement = [ "Element" "EventTarget" "Node" ]; HtmlEmbedElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlFieldSetElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlFontElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlFormControlsCollection = [ "HtmlCollection" ]; HtmlFormElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlFrameElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlFrameSetElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlHeadElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlHeadingElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlHrElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlHtmlElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlIFrameElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlImageElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlInputElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlLabelElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlLegendElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlLiElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlLinkElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlMapElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlMediaElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlMenuElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlMenuItemElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlMetaElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlMeterElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlModElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlOListElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlObjectElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlOptGroupElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlOptionElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlOptionsCollection = [ "HtmlCollection" ]; HtmlOutputElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlParagraphElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlParamElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlPictureElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlPreElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlProgressElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlQuoteElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlScriptElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlSelectElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlSlotElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlSourceElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlSpanElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlStyleElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTableCaptionElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTableCellElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTableColElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTableElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTableRowElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTableSectionElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTemplateElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTextAreaElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTimeElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTitleElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlTrackElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlUListElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlUnknownElement = [ "Element" "EventTarget" "HtmlElement" "Node" ]; HtmlVideoElement = [ "Element" "EventTarget" "HtmlElement" "HtmlMediaElement" "Node" ]; HttpConnDict = [ ]; HttpConnInfo = [ ]; HttpConnectionElement = [ ]; IdbCursor = [ ]; IdbCursorDirection = [ ]; IdbCursorWithValue = [ "IdbCursor" ]; IdbDatabase = [ "EventTarget" ]; IdbFactory = [ ]; IdbFileHandle = [ "EventTarget" ]; IdbFileMetadataParameters = [ ]; IdbFileRequest = [ "DomRequest" "EventTarget" ]; IdbIndex = [ ]; IdbIndexParameters = [ ]; IdbKeyRange = [ ]; IdbLocaleAwareKeyRange = [ "IdbKeyRange" ]; IdbMutableFile = [ "EventTarget" ]; IdbObjectStore = [ ]; IdbObjectStoreParameters = [ ]; IdbOpenDbOptions = [ ]; IdbOpenDbRequest = [ "EventTarget" "IdbRequest" ]; IdbRequest = [ "EventTarget" ]; IdbRequestReadyState = [ ]; IdbTransaction = [ "EventTarget" ]; IdbTransactionDurability = [ ]; IdbTransactionMode = [ ]; IdbTransactionOptions = [ ]; IdbVersionChangeEvent = [ "Event" ]; IdbVersionChangeEventInit = [ ]; IdleDeadline = [ ]; IdleRequestOptions = [ ]; IirFilterNode = [ "AudioNode" "EventTarget" ]; IirFilterOptions = [ ]; ImageBitmap = [ ]; ImageBitmapOptions = [ ]; ImageBitmapRenderingContext = [ ]; ImageCapture = [ ]; ImageCaptureError = [ ]; ImageCaptureErrorEvent = [ "Event" ]; ImageCaptureErrorEventInit = [ ]; ImageData = [ ]; ImageDecodeOptions = [ ]; ImageDecodeResult = [ ]; ImageDecoder = [ ]; ImageDecoderInit = [ ]; ImageEncodeOptions = [ ]; ImageOrientation = [ ]; ImageTrack = [ ]; ImageTrackList = [ ]; InputDeviceInfo = [ "MediaDeviceInfo" ]; InputEvent = [ "Event" "UiEvent" ]; InputEventInit = [ ]; IntersectionObserver = [ ]; IntersectionObserverEntry = [ ]; IntersectionObserverEntryInit = [ ]; IntersectionObserverInit = [ ]; IntlUtils = [ ]; IsInputPendingOptions = [ ]; IterableKeyAndValueResult = [ ]; IterableKeyOrValueResult = [ ]; IterationCompositeOperation = [ ]; JsonWebKey = [ ]; KeyAlgorithm = [ ]; KeyEvent = [ ]; KeyFrameRequestEvent = [ "Event" ]; KeyIdsInitData = [ ]; KeyboardEvent = [ "Event" "UiEvent" ]; KeyboardEventInit = [ ]; KeyframeAnimationOptions = [ ]; KeyframeEffect = [ "AnimationEffect" ]; KeyframeEffectOptions = [ ]; L10nElement = [ ]; L10nValue = [ ]; LargeBlobSupport = [ ]; LatencyMode = [ ]; LifecycleCallbacks = [ ]; LineAlignSetting = [ ]; ListBoxObject = [ ]; LocalMediaStream = [ "EventTarget" "MediaStream" ]; LocaleInfo = [ ]; Location = [ ]; Lock = [ ]; LockInfo = [ ]; LockManager = [ ]; LockManagerSnapshot = [ ]; LockMode = [ ]; LockOptions = [ ]; MathMlElement = [ "Element" "EventTarget" "Node" ]; MediaCapabilities = [ ]; MediaCapabilitiesInfo = [ ]; MediaConfiguration = [ ]; MediaDecodingConfiguration = [ ]; MediaDecodingType = [ ]; MediaDeviceInfo = [ ]; MediaDeviceKind = [ ]; MediaDevices = [ "EventTarget" ]; MediaElementAudioSourceNode = [ "AudioNode" "EventTarget" ]; MediaElementAudioSourceOptions = [ ]; MediaEncodingConfiguration = [ ]; MediaEncodingType = [ ]; MediaEncryptedEvent = [ "Event" ]; MediaError = [ ]; MediaImage = [ ]; MediaKeyError = [ "Event" ]; MediaKeyMessageEvent = [ "Event" ]; MediaKeyMessageEventInit = [ ]; MediaKeyMessageType = [ ]; MediaKeyNeededEventInit = [ ]; MediaKeySession = [ "EventTarget" ]; MediaKeySessionType = [ ]; MediaKeyStatus = [ ]; MediaKeyStatusMap = [ ]; MediaKeySystemAccess = [ ]; MediaKeySystemConfiguration = [ ]; MediaKeySystemMediaCapability = [ ]; MediaKeySystemStatus = [ ]; MediaKeys = [ ]; MediaKeysPolicy = [ ]; MediaKeysRequirement = [ ]; MediaList = [ ]; MediaMetadata = [ ]; MediaMetadataInit = [ ]; MediaPositionState = [ ]; MediaQueryList = [ "EventTarget" ]; MediaQueryListEvent = [ "Event" ]; MediaQueryListEventInit = [ ]; MediaRecorder = [ "EventTarget" ]; MediaRecorderErrorEvent = [ "Event" ]; MediaRecorderErrorEventInit = [ ]; MediaRecorderOptions = [ ]; MediaSession = [ ]; MediaSessionAction = [ ]; MediaSessionActionDetails = [ ]; MediaSessionPlaybackState = [ ]; MediaSettingsRange = [ ]; MediaSource = [ "EventTarget" ]; MediaSourceEndOfStreamError = [ ]; MediaSourceEnum = [ ]; MediaSourceReadyState = [ ]; MediaStream = [ "EventTarget" ]; MediaStreamAudioDestinationNode = [ "AudioNode" "EventTarget" ]; MediaStreamAudioSourceNode = [ "AudioNode" "EventTarget" ]; MediaStreamAudioSourceOptions = [ ]; MediaStreamConstraints = [ ]; MediaStreamError = [ ]; MediaStreamEvent = [ "Event" ]; MediaStreamEventInit = [ ]; MediaStreamTrack = [ "EventTarget" ]; MediaStreamTrackEvent = [ "Event" ]; MediaStreamTrackEventInit = [ ]; MediaStreamTrackGenerator = [ "EventTarget" "MediaStreamTrack" ]; MediaStreamTrackGeneratorInit = [ ]; MediaStreamTrackProcessor = [ ]; MediaStreamTrackProcessorInit = [ ]; MediaStreamTrackState = [ ]; MediaTrackCapabilities = [ ]; MediaTrackConstraintSet = [ ]; MediaTrackConstraints = [ ]; MediaTrackSettings = [ ]; MediaTrackSupportedConstraints = [ ]; MemoryAttribution = [ ]; MemoryAttributionContainer = [ ]; MemoryBreakdownEntry = [ ]; MemoryMeasurement = [ ]; MessageChannel = [ ]; MessageEvent = [ "Event" ]; MessageEventInit = [ ]; MessagePort = [ "EventTarget" ]; MeteringMode = [ ]; MidiAccess = [ "EventTarget" ]; MidiConnectionEvent = [ "Event" ]; MidiConnectionEventInit = [ ]; MidiInput = [ "EventTarget" "MidiPort" ]; MidiInputMap = [ ]; MidiMessageEvent = [ "Event" ]; MidiMessageEventInit = [ ]; MidiOptions = [ ]; MidiOutput = [ "EventTarget" "MidiPort" ]; MidiOutputMap = [ ]; MidiPort = [ "EventTarget" ]; MidiPortConnectionState = [ ]; MidiPortDeviceState = [ ]; MidiPortType = [ ]; MimeType = [ ]; MimeTypeArray = [ ]; MouseEvent = [ "Event" "UiEvent" ]; MouseEventInit = [ ]; MouseScrollEvent = [ "Event" "MouseEvent" "UiEvent" ]; MozDebug = [ ]; MutationEvent = [ "Event" ]; MutationObserver = [ ]; MutationObserverInit = [ ]; MutationObservingInfo = [ ]; MutationRecord = [ ]; NamedNodeMap = [ ]; NativeOsFileReadOptions = [ ]; NativeOsFileWriteAtomicOptions = [ ]; NavigateEvent = [ "Event" ]; NavigateEventInit = [ ]; Navigation = [ "EventTarget" ]; NavigationActivation = [ ]; NavigationApiType = [ ]; NavigationCurrentEntryChangeEvent = [ "Event" ]; NavigationCurrentEntryChangeEventInit = [ ]; NavigationDestination = [ ]; NavigationFocusReset = [ ]; NavigationHistoryBehavior = [ ]; NavigationHistoryEntry = [ "EventTarget" ]; NavigationInterceptOptions = [ ]; NavigationNavigateOptions = [ ]; NavigationOptions = [ ]; NavigationReloadOptions = [ ]; NavigationResult = [ ]; NavigationScrollBehavior = [ ]; NavigationTransition = [ ]; NavigationType = [ ]; NavigationUpdateCurrentEntryOptions = [ ]; Navigator = [ ]; NavigatorAutomationInformation = [ ]; NavigatorUaBrandVersion = [ ]; NavigatorUaData = [ ]; NetworkCommandOptions = [ ]; NetworkInformation = [ "EventTarget" ]; NetworkResultOptions = [ ]; Node = [ "EventTarget" ]; NodeFilter = [ ]; NodeIterator = [ ]; NodeList = [ ]; Notification = [ "EventTarget" ]; NotificationAction = [ ]; NotificationDirection = [ ]; NotificationEvent = [ "Event" "ExtendableEvent" ]; NotificationEventInit = [ ]; NotificationOptions = [ ]; NotificationPermission = [ ]; ObserverCallback = [ ]; OesElementIndexUint = [ ]; OesStandardDerivatives = [ ]; OesTextureFloat = [ ]; OesTextureFloatLinear = [ ]; OesTextureHalfFloat = [ ]; OesTextureHalfFloatLinear = [ ]; OesVertexArrayObject = [ ]; OfflineAudioCompletionEvent = [ "Event" ]; OfflineAudioCompletionEventInit = [ ]; OfflineAudioContext = [ "BaseAudioContext" "EventTarget" ]; OfflineAudioContextOptions = [ ]; OfflineResourceList = [ "EventTarget" ]; OffscreenCanvas = [ "EventTarget" ]; OffscreenCanvasRenderingContext2d = [ ]; OpenFilePickerOptions = [ ]; OpenWindowEventDetail = [ ]; OptionalEffectTiming = [ ]; OrientationLockType = [ ]; OrientationType = [ ]; OscillatorNode = [ "AudioNode" "AudioScheduledSourceNode" "EventTarget" ]; OscillatorOptions = [ ]; OscillatorType = [ ]; OverSampleType = [ ]; OvrMultiview2 = [ ]; PageTransitionEvent = [ "Event" ]; PageTransitionEventInit = [ ]; PaintRequest = [ ]; PaintRequestList = [ ]; PaintWorkletGlobalScope = [ "WorkletGlobalScope" ]; PannerNode = [ "AudioNode" "EventTarget" ]; PannerOptions = [ ]; PanningModelType = [ ]; ParityType = [ ]; Path2d = [ ]; PaymentAddress = [ ]; PaymentComplete = [ ]; PaymentMethodChangeEvent = [ "Event" "PaymentRequestUpdateEvent" ]; PaymentMethodChangeEventInit = [ ]; PaymentRequestUpdateEvent = [ "Event" ]; PaymentRequestUpdateEventInit = [ ]; PaymentResponse = [ ]; Pbkdf2Params = [ ]; PcImplIceConnectionState = [ ]; PcImplIceGatheringState = [ ]; PcImplSignalingState = [ ]; PcObserverStateType = [ ]; Performance = [ "EventTarget" ]; PerformanceEntry = [ ]; PerformanceEntryEventInit = [ ]; PerformanceEntryFilterOptions = [ ]; PerformanceMark = [ "PerformanceEntry" ]; PerformanceMarkOptions = [ ]; PerformanceMeasure = [ "PerformanceEntry" ]; PerformanceMeasureOptions = [ ]; PerformanceNavigation = [ ]; PerformanceNavigationTiming = [ "PerformanceEntry" "PerformanceResourceTiming" ]; PerformanceObserver = [ ]; PerformanceObserverEntryList = [ ]; PerformanceObserverInit = [ ]; PerformanceResourceTiming = [ "PerformanceEntry" ]; PerformanceServerTiming = [ ]; PerformanceTiming = [ ]; PeriodicWave = [ ]; PeriodicWaveConstraints = [ ]; PeriodicWaveOptions = [ ]; PermissionDescriptor = [ ]; PermissionName = [ ]; PermissionState = [ ]; PermissionStatus = [ "EventTarget" ]; Permissions = [ ]; PhotoCapabilities = [ ]; PhotoSettings = [ ]; PictureInPictureEvent = [ "Event" ]; PictureInPictureEventInit = [ ]; PictureInPictureWindow = [ "EventTarget" ]; PlaneLayout = [ ]; PlaybackDirection = [ ]; Plugin = [ ]; PluginArray = [ ]; PluginCrashedEventInit = [ ]; Point2d = [ ]; PointerEvent = [ "Event" "MouseEvent" "UiEvent" ]; PointerEventInit = [ ]; PopStateEvent = [ "Event" ]; PopStateEventInit = [ ]; PopupBlockedEvent = [ "Event" ]; PopupBlockedEventInit = [ ]; Position = [ ]; PositionAlignSetting = [ ]; PositionError = [ ]; PositionOptions = [ ]; PremultiplyAlpha = [ ]; Presentation = [ ]; PresentationAvailability = [ "EventTarget" ]; PresentationConnection = [ "EventTarget" ]; PresentationConnectionAvailableEvent = [ "Event" ]; PresentationConnectionAvailableEventInit = [ ]; PresentationConnectionBinaryType = [ ]; PresentationConnectionCloseEvent = [ "Event" ]; PresentationConnectionCloseEventInit = [ ]; PresentationConnectionClosedReason = [ ]; PresentationConnectionList = [ "EventTarget" ]; PresentationConnectionState = [ ]; PresentationReceiver = [ ]; PresentationRequest = [ "EventTarget" ]; PresentationStyle = [ ]; ProcessingInstruction = [ "CharacterData" "EventTarget" "Node" ]; ProfileTimelineLayerRect = [ ]; ProfileTimelineMarker = [ ]; ProfileTimelineMessagePortOperationType = [ ]; ProfileTimelineStackFrame = [ ]; ProfileTimelineWorkerOperationType = [ ]; ProgressEvent = [ "Event" ]; ProgressEventInit = [ ]; PromiseNativeHandler = [ ]; PromiseRejectionEvent = [ "Event" ]; PromiseRejectionEventInit = [ ]; PublicKeyCredential = [ "Credential" ]; PublicKeyCredentialCreationOptions = [ ]; PublicKeyCredentialCreationOptionsJson = [ ]; PublicKeyCredentialDescriptor = [ ]; PublicKeyCredentialDescriptorJson = [ ]; PublicKeyCredentialEntity = [ ]; PublicKeyCredentialHints = [ ]; PublicKeyCredentialParameters = [ ]; PublicKeyCredentialRequestOptions = [ ]; PublicKeyCredentialRequestOptionsJson = [ ]; PublicKeyCredentialRpEntity = [ ]; PublicKeyCredentialType = [ ]; PublicKeyCredentialUserEntity = [ ]; PublicKeyCredentialUserEntityJson = [ ]; PushEncryptionKeyName = [ ]; PushEvent = [ "Event" "ExtendableEvent" ]; PushEventInit = [ ]; PushManager = [ ]; PushMessageData = [ ]; PushPermissionState = [ ]; PushSubscription = [ ]; PushSubscriptionInit = [ ]; PushSubscriptionJson = [ ]; PushSubscriptionKeys = [ ]; PushSubscriptionOptions = [ ]; PushSubscriptionOptionsInit = [ ]; QueryOptions = [ ]; QueuingStrategy = [ ]; QueuingStrategyInit = [ ]; RadioNodeList = [ "NodeList" ]; Range = [ "AbstractRange" ]; RcwnPerfStats = [ ]; RcwnStatus = [ ]; ReadableByteStreamController = [ ]; ReadableStream = [ ]; ReadableStreamByobReader = [ ]; ReadableStreamByobRequest = [ ]; ReadableStreamDefaultController = [ ]; ReadableStreamDefaultReader = [ ]; ReadableStreamGetReaderOptions = [ ]; ReadableStreamIteratorOptions = [ ]; ReadableStreamReadResult = [ ]; ReadableStreamReaderMode = [ ]; ReadableStreamType = [ ]; ReadableWritablePair = [ ]; RecordingState = [ ]; RedEyeReduction = [ ]; ReferrerPolicy = [ ]; RegisterRequest = [ ]; RegisterResponse = [ ]; RegisteredKey = [ ]; RegistrationOptions = [ ]; RegistrationResponseJson = [ ]; Request = [ ]; RequestCache = [ ]; RequestCredentials = [ ]; RequestDestination = [ ]; RequestDeviceOptions = [ ]; RequestInit = [ ]; RequestMediaKeySystemAccessNotification = [ ]; RequestMode = [ ]; RequestRedirect = [ ]; ResidentKeyRequirement = [ ]; ResizeObserver = [ ]; ResizeObserverBoxOptions = [ ]; ResizeObserverEntry = [ ]; ResizeObserverOptions = [ ]; ResizeObserverSize = [ ]; ResizeQuality = [ ]; Response = [ ]; ResponseInit = [ ]; ResponseType = [ ]; RsaHashedImportParams = [ ]; RsaOaepParams = [ ]; RsaOtherPrimesInfo = [ ]; RsaPssParams = [ ]; RtcAnswerOptions = [ ]; RtcBundlePolicy = [ ]; RtcCertificate = [ ]; RtcCertificateExpiration = [ ]; RtcCodecStats = [ ]; RtcConfiguration = [ ]; RtcDataChannel = [ "EventTarget" ]; RtcDataChannelEvent = [ "Event" ]; RtcDataChannelEventInit = [ ]; RtcDataChannelInit = [ ]; RtcDataChannelState = [ ]; RtcDataChannelType = [ ]; RtcDegradationPreference = [ ]; RtcEncodedAudioFrame = [ ]; RtcEncodedAudioFrameMetadata = [ ]; RtcEncodedAudioFrameOptions = [ ]; RtcEncodedVideoFrame = [ ]; RtcEncodedVideoFrameMetadata = [ ]; RtcEncodedVideoFrameOptions = [ ]; RtcEncodedVideoFrameType = [ ]; RtcFecParameters = [ ]; RtcIceCandidate = [ ]; RtcIceCandidateInit = [ ]; RtcIceCandidatePairStats = [ ]; RtcIceCandidateStats = [ ]; RtcIceComponentStats = [ ]; RtcIceConnectionState = [ ]; RtcIceCredentialType = [ ]; RtcIceGatheringState = [ ]; RtcIceServer = [ ]; RtcIceTransportPolicy = [ ]; RtcIdentityAssertion = [ ]; RtcIdentityAssertionResult = [ ]; RtcIdentityProvider = [ ]; RtcIdentityProviderDetails = [ ]; RtcIdentityProviderOptions = [ ]; RtcIdentityProviderRegistrar = [ ]; RtcIdentityValidationResult = [ ]; RtcInboundRtpStreamStats = [ ]; RtcMediaStreamStats = [ ]; RtcMediaStreamTrackStats = [ ]; RtcOfferAnswerOptions = [ ]; RtcOfferOptions = [ ]; RtcOutboundRtpStreamStats = [ ]; RtcPeerConnection = [ "EventTarget" ]; RtcPeerConnectionIceErrorEvent = [ "Event" ]; RtcPeerConnectionIceEvent = [ "Event" ]; RtcPeerConnectionIceEventInit = [ ]; RtcPeerConnectionState = [ ]; RtcPriorityType = [ ]; RtcRtcpParameters = [ ]; RtcRtpCapabilities = [ ]; RtcRtpCodecCapability = [ ]; RtcRtpCodecParameters = [ ]; RtcRtpContributingSource = [ ]; RtcRtpEncodingParameters = [ ]; RtcRtpHeaderExtensionCapability = [ ]; RtcRtpHeaderExtensionParameters = [ ]; RtcRtpParameters = [ ]; RtcRtpReceiver = [ ]; RtcRtpScriptTransform = [ ]; RtcRtpScriptTransformer = [ "EventTarget" ]; RtcRtpSender = [ ]; RtcRtpSourceEntry = [ ]; RtcRtpSourceEntryType = [ ]; RtcRtpSynchronizationSource = [ ]; RtcRtpTransceiver = [ ]; RtcRtpTransceiverDirection = [ ]; RtcRtpTransceiverInit = [ ]; RtcRtxParameters = [ ]; RtcSdpType = [ ]; RtcSessionDescription = [ ]; RtcSessionDescriptionInit = [ ]; RtcSignalingState = [ ]; RtcStats = [ ]; RtcStatsIceCandidatePairState = [ ]; RtcStatsIceCandidateType = [ ]; RtcStatsReport = [ ]; RtcStatsReportInternal = [ ]; RtcStatsType = [ ]; RtcTrackEvent = [ "Event" ]; RtcTrackEventInit = [ ]; RtcTransformEvent = [ "Event" ]; RtcTransportStats = [ ]; RtcdtmfSender = [ "EventTarget" ]; RtcdtmfToneChangeEvent = [ "Event" ]; RtcdtmfToneChangeEventInit = [ ]; RtcrtpContributingSourceStats = [ ]; RtcrtpStreamStats = [ ]; SFrameTransform = [ "EventTarget" ]; SFrameTransformErrorEvent = [ "Event" ]; SFrameTransformErrorEventInit = [ ]; SFrameTransformErrorEventType = [ ]; SFrameTransformOptions = [ ]; SFrameTransformRole = [ ]; SaveFilePickerOptions = [ ]; Scheduler = [ ]; SchedulerPostTaskOptions = [ ]; Scheduling = [ ]; Screen = [ "EventTarget" ]; ScreenColorGamut = [ ]; ScreenDetailed = [ "EventTarget" "Screen" ]; ScreenDetails = [ "EventTarget" ]; ScreenLuminance = [ ]; ScreenOrientation = [ "EventTarget" ]; ScriptProcessorNode = [ "AudioNode" "EventTarget" ]; ScrollAreaEvent = [ "Event" "UiEvent" ]; ScrollBehavior = [ ]; ScrollBoxObject = [ ]; ScrollIntoViewContainer = [ ]; ScrollIntoViewOptions = [ ]; ScrollLogicalPosition = [ ]; ScrollOptions = [ ]; ScrollRestoration = [ ]; ScrollSetting = [ ]; ScrollState = [ ]; ScrollToOptions = [ ]; ScrollViewChangeEventInit = [ ]; SecurityPolicyViolationEvent = [ "Event" ]; SecurityPolicyViolationEventDisposition = [ ]; SecurityPolicyViolationEventInit = [ ]; Selection = [ ]; SelectionMode = [ ]; Serial = [ "EventTarget" ]; SerialInputSignals = [ ]; SerialOptions = [ ]; SerialOutputSignals = [ ]; SerialPort = [ "EventTarget" ]; SerialPortFilter = [ ]; SerialPortInfo = [ ]; SerialPortRequestOptions = [ ]; ServerSocketOptions = [ ]; ServiceWorker = [ "EventTarget" ]; ServiceWorkerContainer = [ "EventTarget" ]; ServiceWorkerGlobalScope = [ "EventTarget" "WorkerGlobalScope" ]; ServiceWorkerRegistration = [ "EventTarget" ]; ServiceWorkerState = [ ]; ServiceWorkerUpdateViaCache = [ ]; ShadowRoot = [ "DocumentFragment" "EventTarget" "Node" ]; ShadowRootInit = [ ]; ShadowRootMode = [ ]; ShareData = [ ]; SharedWorker = [ "EventTarget" ]; SharedWorkerGlobalScope = [ "EventTarget" "WorkerGlobalScope" ]; ShowPopoverOptions = [ ]; SignResponse = [ ]; SocketElement = [ ]; SocketOptions = [ ]; SocketReadyState = [ ]; SocketsDict = [ ]; SourceBuffer = [ "EventTarget" ]; SourceBufferAppendMode = [ ]; SourceBufferList = [ "EventTarget" ]; SpeechGrammar = [ ]; SpeechGrammarList = [ ]; SpeechRecognition = [ "EventTarget" ]; SpeechRecognitionAlternative = [ ]; SpeechRecognitionError = [ "Event" ]; SpeechRecognitionErrorCode = [ ]; SpeechRecognitionErrorInit = [ ]; SpeechRecognitionEvent = [ "Event" ]; SpeechRecognitionEventInit = [ ]; SpeechRecognitionResult = [ ]; SpeechRecognitionResultList = [ ]; SpeechSynthesis = [ "EventTarget" ]; SpeechSynthesisErrorCode = [ ]; SpeechSynthesisErrorEvent = [ "Event" "SpeechSynthesisEvent" ]; SpeechSynthesisErrorEventInit = [ ]; SpeechSynthesisEvent = [ "Event" ]; SpeechSynthesisEventInit = [ ]; SpeechSynthesisUtterance = [ "EventTarget" ]; SpeechSynthesisVoice = [ ]; StartViewTransitionOptions = [ ]; StaticRange = [ "AbstractRange" ]; StaticRangeInit = [ ]; StereoPannerNode = [ "AudioNode" "EventTarget" ]; StereoPannerOptions = [ ]; Storage = [ ]; StorageEstimate = [ ]; StorageEvent = [ "Event" ]; StorageEventInit = [ ]; StorageManager = [ ]; StorageType = [ ]; StreamPipeOptions = [ ]; StyleRuleChangeEventInit = [ ]; StyleSheet = [ ]; StyleSheetApplicableStateChangeEventInit = [ ]; StyleSheetChangeEventInit = [ ]; StyleSheetList = [ ]; SubmitEvent = [ "Event" ]; SubmitEventInit = [ ]; SubtleCrypto = [ ]; SupportedType = [ ]; SvcOutputMetadata = [ ]; SvgAngle = [ ]; SvgAnimateElement = [ "Element" "EventTarget" "Node" "SvgAnimationElement" "SvgElement" ]; SvgAnimateMotionElement = [ "Element" "EventTarget" "Node" "SvgAnimationElement" "SvgElement" ]; SvgAnimateTransformElement = [ "Element" "EventTarget" "Node" "SvgAnimationElement" "SvgElement" ]; SvgAnimatedAngle = [ ]; SvgAnimatedBoolean = [ ]; SvgAnimatedEnumeration = [ ]; SvgAnimatedInteger = [ ]; SvgAnimatedLength = [ ]; SvgAnimatedLengthList = [ ]; SvgAnimatedNumber = [ ]; SvgAnimatedNumberList = [ ]; SvgAnimatedPreserveAspectRatio = [ ]; SvgAnimatedRect = [ ]; SvgAnimatedString = [ ]; SvgAnimatedTransformList = [ ]; SvgAnimationElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgBoundingBoxOptions = [ ]; SvgCircleElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGeometryElement" "SvgGraphicsElement" ]; SvgClipPathElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgComponentTransferFunctionElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgDefsElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgDescElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgElement = [ "Element" "EventTarget" "Node" ]; SvgEllipseElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGeometryElement" "SvgGraphicsElement" ]; SvgFilterElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgForeignObjectElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgGeometryElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgGradientElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgGraphicsElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgImageElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgLength = [ ]; SvgLengthList = [ ]; SvgLineElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGeometryElement" "SvgGraphicsElement" ]; SvgLinearGradientElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGradientElement" ]; SvgMarkerElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgMaskElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgMatrix = [ ]; SvgMetadataElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgNumber = [ ]; SvgNumberList = [ ]; SvgPathElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGeometryElement" "SvgGraphicsElement" ]; SvgPathSeg = [ ]; SvgPathSegArcAbs = [ "SvgPathSeg" ]; SvgPathSegArcRel = [ "SvgPathSeg" ]; SvgPathSegClosePath = [ "SvgPathSeg" ]; SvgPathSegCurvetoCubicAbs = [ "SvgPathSeg" ]; SvgPathSegCurvetoCubicRel = [ "SvgPathSeg" ]; SvgPathSegCurvetoCubicSmoothAbs = [ "SvgPathSeg" ]; SvgPathSegCurvetoCubicSmoothRel = [ "SvgPathSeg" ]; SvgPathSegCurvetoQuadraticAbs = [ "SvgPathSeg" ]; SvgPathSegCurvetoQuadraticRel = [ "SvgPathSeg" ]; SvgPathSegCurvetoQuadraticSmoothAbs = [ "SvgPathSeg" ]; SvgPathSegCurvetoQuadraticSmoothRel = [ "SvgPathSeg" ]; SvgPathSegLinetoAbs = [ "SvgPathSeg" ]; SvgPathSegLinetoHorizontalAbs = [ "SvgPathSeg" ]; SvgPathSegLinetoHorizontalRel = [ "SvgPathSeg" ]; SvgPathSegLinetoRel = [ "SvgPathSeg" ]; SvgPathSegLinetoVerticalAbs = [ "SvgPathSeg" ]; SvgPathSegLinetoVerticalRel = [ "SvgPathSeg" ]; SvgPathSegList = [ ]; SvgPathSegMovetoAbs = [ "SvgPathSeg" ]; SvgPathSegMovetoRel = [ "SvgPathSeg" ]; SvgPatternElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgPoint = [ ]; SvgPointList = [ ]; SvgPolygonElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGeometryElement" "SvgGraphicsElement" ]; SvgPolylineElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGeometryElement" "SvgGraphicsElement" ]; SvgPreserveAspectRatio = [ ]; SvgRadialGradientElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGradientElement" ]; SvgRect = [ ]; SvgRectElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGeometryElement" "SvgGraphicsElement" ]; SvgScriptElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgSetElement = [ "Element" "EventTarget" "Node" "SvgAnimationElement" "SvgElement" ]; SvgStopElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgStringList = [ ]; SvgStyleElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgSwitchElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgSymbolElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgTextContentElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgTextElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" "SvgTextContentElement" "SvgTextPositioningElement" ]; SvgTextPathElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" "SvgTextContentElement" ]; SvgTextPositioningElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" "SvgTextContentElement" ]; SvgTitleElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgTransform = [ ]; SvgTransformList = [ ]; SvgUnitTypes = [ ]; SvgUseElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgViewElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgZoomAndPan = [ ]; SvgaElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgfeBlendElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeColorMatrixElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeComponentTransferElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeCompositeElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeConvolveMatrixElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeDiffuseLightingElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeDisplacementMapElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeDistantLightElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeDropShadowElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeFloodElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeFuncAElement = [ "Element" "EventTarget" "Node" "SvgComponentTransferFunctionElement" "SvgElement" ]; SvgfeFuncBElement = [ "Element" "EventTarget" "Node" "SvgComponentTransferFunctionElement" "SvgElement" ]; SvgfeFuncGElement = [ "Element" "EventTarget" "Node" "SvgComponentTransferFunctionElement" "SvgElement" ]; SvgfeFuncRElement = [ "Element" "EventTarget" "Node" "SvgComponentTransferFunctionElement" "SvgElement" ]; SvgfeGaussianBlurElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeImageElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeMergeElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeMergeNodeElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeMorphologyElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeOffsetElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfePointLightElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeSpecularLightingElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeSpotLightElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeTileElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgfeTurbulenceElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvggElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgmPathElement = [ "Element" "EventTarget" "Node" "SvgElement" ]; SvgsvgElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" ]; SvgtSpanElement = [ "Element" "EventTarget" "Node" "SvgElement" "SvgGraphicsElement" "SvgTextContentElement" "SvgTextPositioningElement" ]; TaskController = [ "AbortController" ]; TaskControllerInit = [ ]; TaskPriority = [ ]; TaskPriorityChangeEvent = [ "Event" ]; TaskPriorityChangeEventInit = [ ]; TaskSignal = [ "AbortSignal" "EventTarget" ]; TaskSignalAnyInit = [ ]; TcpReadyState = [ ]; TcpServerSocket = [ "EventTarget" ]; TcpServerSocketEvent = [ "Event" ]; TcpServerSocketEventInit = [ ]; TcpSocket = [ "EventTarget" ]; TcpSocketBinaryType = [ ]; TcpSocketErrorEvent = [ "Event" ]; TcpSocketErrorEventInit = [ ]; TcpSocketEvent = [ "Event" ]; TcpSocketEventInit = [ ]; Text = [ "CharacterData" "EventTarget" "Node" ]; TextDecodeOptions = [ ]; TextDecoder = [ ]; TextDecoderOptions = [ ]; TextEncoder = [ ]; TextMetrics = [ ]; TextTrack = [ "EventTarget" ]; TextTrackCue = [ "EventTarget" ]; TextTrackCueList = [ ]; TextTrackKind = [ ]; TextTrackList = [ "EventTarget" ]; TextTrackMode = [ ]; TimeEvent = [ "Event" ]; TimeRanges = [ ]; ToggleEvent = [ "Event" ]; ToggleEventInit = [ ]; TogglePopoverOptions = [ ]; TokenBinding = [ ]; TokenBindingStatus = [ ]; Touch = [ ]; TouchEvent = [ "Event" "UiEvent" ]; TouchEventInit = [ ]; TouchInit = [ ]; TouchList = [ ]; TrackEvent = [ "Event" ]; TrackEventInit = [ ]; TransformStream = [ ]; TransformStreamDefaultController = [ ]; Transformer = [ ]; TransitionEvent = [ "Event" ]; TransitionEventInit = [ ]; Transport = [ ]; TreeBoxObject = [ ]; TreeCellInfo = [ ]; TreeView = [ ]; TreeWalker = [ ]; U2f = [ ]; U2fClientData = [ ]; ULongRange = [ ]; UaDataValues = [ ]; UaLowEntropyJson = [ ]; UdpMessageEventInit = [ ]; UdpOptions = [ ]; UiEvent = [ "Event" ]; UiEventInit = [ ]; UnderlyingSink = [ ]; UnderlyingSource = [ ]; Url = [ ]; UrlSearchParams = [ ]; Usb = [ "EventTarget" ]; UsbAlternateInterface = [ ]; UsbConfiguration = [ ]; UsbConnectionEvent = [ "Event" ]; UsbConnectionEventInit = [ ]; UsbControlTransferParameters = [ ]; UsbDevice = [ ]; UsbDeviceFilter = [ ]; UsbDeviceRequestOptions = [ ]; UsbDirection = [ ]; UsbEndpoint = [ ]; UsbEndpointType = [ ]; UsbInTransferResult = [ ]; UsbInterface = [ ]; UsbIsochronousInTransferPacket = [ ]; UsbIsochronousInTransferResult = [ ]; UsbIsochronousOutTransferPacket = [ ]; UsbIsochronousOutTransferResult = [ ]; UsbOutTransferResult = [ ]; UsbPermissionDescriptor = [ ]; UsbPermissionResult = [ "EventTarget" "PermissionStatus" ]; UsbPermissionStorage = [ ]; UsbRecipient = [ ]; UsbRequestType = [ ]; UsbTransferStatus = [ ]; UserActivation = [ ]; UserProximityEvent = [ "Event" ]; UserProximityEventInit = [ ]; UserVerificationRequirement = [ ]; ValidityState = [ ]; ValueEvent = [ "Event" ]; ValueEventInit = [ ]; VideoColorPrimaries = [ ]; VideoColorSpace = [ ]; VideoColorSpaceInit = [ ]; VideoConfiguration = [ ]; VideoDecoder = [ "EventTarget" ]; VideoDecoderConfig = [ ]; VideoDecoderInit = [ ]; VideoDecoderSupport = [ ]; VideoEncoder = [ "EventTarget" ]; VideoEncoderBitrateMode = [ ]; VideoEncoderConfig = [ ]; VideoEncoderEncodeOptions = [ ]; VideoEncoderInit = [ ]; VideoEncoderSupport = [ ]; VideoFacingModeEnum = [ ]; VideoFrame = [ ]; VideoFrameBufferInit = [ ]; VideoFrameCopyToOptions = [ ]; VideoFrameInit = [ ]; VideoFrameMetadata = [ ]; VideoMatrixCoefficients = [ ]; VideoPixelFormat = [ ]; VideoPlaybackQuality = [ ]; VideoStreamTrack = [ "EventTarget" "MediaStreamTrack" ]; VideoTrack = [ ]; VideoTrackList = [ "EventTarget" ]; VideoTransferCharacteristics = [ ]; ViewTransition = [ ]; ViewTransitionTypeSet = [ ]; VisibilityState = [ ]; VisualViewport = [ "EventTarget" ]; VoidCallback = [ ]; VrDisplay = [ "EventTarget" ]; VrDisplayCapabilities = [ ]; VrEye = [ ]; VrEyeParameters = [ ]; VrFieldOfView = [ ]; VrFrameData = [ ]; VrLayer = [ ]; VrMockController = [ ]; VrMockDisplay = [ ]; VrPose = [ ]; VrServiceTest = [ ]; VrStageParameters = [ ]; VrSubmitFrameResult = [ ]; VttCue = [ "EventTarget" "TextTrackCue" ]; VttRegion = [ ]; WakeLock = [ ]; WakeLockSentinel = [ "EventTarget" ]; WakeLockType = [ ]; WatchAdvertisementsOptions = [ ]; WaveShaperNode = [ "AudioNode" "EventTarget" ]; WaveShaperOptions = [ ]; WebGl2RenderingContext = [ ]; WebGlActiveInfo = [ ]; WebGlBuffer = [ ]; WebGlContextAttributes = [ ]; WebGlContextEvent = [ "Event" ]; WebGlContextEventInit = [ ]; WebGlFramebuffer = [ ]; WebGlPowerPreference = [ ]; WebGlProgram = [ ]; WebGlQuery = [ ]; WebGlRenderbuffer = [ ]; WebGlRenderingContext = [ ]; WebGlSampler = [ ]; WebGlShader = [ ]; WebGlShaderPrecisionFormat = [ ]; WebGlSync = [ ]; WebGlTexture = [ ]; WebGlTransformFeedback = [ ]; WebGlUniformLocation = [ ]; WebGlVertexArrayObject = [ ]; WebKitCssMatrix = [ "DomMatrix" "DomMatrixReadOnly" ]; WebSocket = [ "EventTarget" ]; WebSocketDict = [ ]; WebSocketElement = [ ]; WebTransport = [ ]; WebTransportBidirectionalStream = [ ]; WebTransportCloseInfo = [ ]; WebTransportCongestionControl = [ ]; WebTransportDatagramDuplexStream = [ ]; WebTransportDatagramStats = [ ]; WebTransportError = [ "DomException" ]; WebTransportErrorOptions = [ ]; WebTransportErrorSource = [ ]; WebTransportHash = [ ]; WebTransportOptions = [ ]; WebTransportReceiveStream = [ "ReadableStream" ]; WebTransportReceiveStreamStats = [ ]; WebTransportReliabilityMode = [ ]; WebTransportSendStream = [ "WritableStream" ]; WebTransportSendStreamOptions = [ ]; WebTransportSendStreamStats = [ ]; WebTransportStats = [ ]; WebglColorBufferFloat = [ ]; WebglCompressedTextureAstc = [ ]; WebglCompressedTextureAtc = [ ]; WebglCompressedTextureEtc = [ ]; WebglCompressedTextureEtc1 = [ ]; WebglCompressedTexturePvrtc = [ ]; WebglCompressedTextureS3tc = [ ]; WebglCompressedTextureS3tcSrgb = [ ]; WebglDebugRendererInfo = [ ]; WebglDebugShaders = [ ]; WebglDepthTexture = [ ]; WebglDrawBuffers = [ ]; WebglLoseContext = [ ]; WebglMultiDraw = [ ]; WellKnownDirectory = [ ]; WgslLanguageFeatures = [ ]; WheelEvent = [ "Event" "MouseEvent" "UiEvent" ]; WheelEventInit = [ ]; WidevineCdmManifest = [ ]; Window = [ "EventTarget" ]; WindowClient = [ "Client" ]; Worker = [ "EventTarget" ]; WorkerDebuggerGlobalScope = [ "EventTarget" ]; WorkerGlobalScope = [ "EventTarget" ]; WorkerLocation = [ ]; WorkerNavigator = [ ]; WorkerOptions = [ ]; WorkerType = [ ]; Worklet = [ ]; WorkletGlobalScope = [ ]; WorkletOptions = [ ]; WritableStream = [ ]; WritableStreamDefaultController = [ ]; WritableStreamDefaultWriter = [ ]; WriteCommandType = [ ]; WriteParams = [ ]; XPathExpression = [ ]; XPathNsResolver = [ ]; XPathResult = [ ]; XmlDocument = [ "Document" "EventTarget" "Node" ]; XmlHttpRequest = [ "EventTarget" "XmlHttpRequestEventTarget" ]; XmlHttpRequestEventTarget = [ "EventTarget" ]; XmlHttpRequestResponseType = [ ]; XmlHttpRequestUpload = [ "EventTarget" "XmlHttpRequestEventTarget" ]; XmlSerializer = [ ]; XrBoundedReferenceSpace = [ "EventTarget" "XrReferenceSpace" "XrSpace" ]; XrEye = [ ]; XrFrame = [ ]; XrHand = [ ]; XrHandJoint = [ ]; XrHandedness = [ ]; XrInputSource = [ ]; XrInputSourceArray = [ ]; XrInputSourceEvent = [ "Event" ]; XrInputSourceEventInit = [ ]; XrInputSourcesChangeEvent = [ "Event" ]; XrInputSourcesChangeEventInit = [ ]; XrJointPose = [ "XrPose" ]; XrJointSpace = [ "EventTarget" "XrSpace" ]; XrLayer = [ "EventTarget" ]; XrPermissionDescriptor = [ ]; XrPermissionStatus = [ "EventTarget" "PermissionStatus" ]; XrPose = [ ]; XrReferenceSpace = [ "EventTarget" "XrSpace" ]; XrReferenceSpaceEvent = [ "Event" ]; XrReferenceSpaceEventInit = [ ]; XrReferenceSpaceType = [ ]; XrRenderState = [ ]; XrRenderStateInit = [ ]; XrRigidTransform = [ ]; XrSession = [ "EventTarget" ]; XrSessionEvent = [ "Event" ]; XrSessionEventInit = [ ]; XrSessionInit = [ ]; XrSessionMode = [ ]; XrSessionSupportedPermissionDescriptor = [ ]; XrSpace = [ "EventTarget" ]; XrSystem = [ "EventTarget" ]; XrTargetRayMode = [ ]; XrView = [ ]; XrViewerPose = [ "XrPose" ]; XrViewport = [ ]; XrVisibilityState = [ ]; XrWebGlLayer = [ "EventTarget" "XrLayer" ]; XrWebGlLayerInit = [ ]; XsltProcessor = [ ]; console = [ ]; css = [ ]; default = [ "std" ]; gpu_buffer_usage = [ ]; gpu_color_write = [ ]; gpu_map_mode = [ ]; gpu_shader_stage = [ ]; gpu_texture_usage = [ ]; std = [ "wasm-bindgen/std" "js-sys/std" ]; };
+      dependencies = [
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          uses_default_features = false;
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "web-time-1.1.0" = {
+      name = "web-time";
+      version = "1.1.0";
+      source = { sha256 = "5a6580f308b1fad9207618087a65c04e7a10bc77e02c8e84e9b00dd4b12fa0bb"; type = "crates-io"; };
+      edition = "2021";
+      description = "Drop-in replacement for std::time for Wasm in browsers";
+      repository = "https://github.com/daxpedda/web-time";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.60.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "web_time";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { serde = [ "dep:serde" ]; };
+      dependencies = [
+        {
+          name = "js-sys";
+          package = "js-sys-0.3.107";
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "serde";
+          package = "serde-1.0.230";
+          optional = true;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "wasm-bindgen";
+          package = "wasm-bindgen-0.2.130";
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm" (cfg.values."target_family" or [ ]) && builtins.elem "unknown" (cfg.values."target_os" or [ ]));
+        }
+      ];
+    };
+    "webpki-root-certs-1.0.12" = {
+      name = "webpki-root-certs";
+      version = "1.0.12";
+      source = { sha256 = "293198dcebfb821155b5092ab94b5a82ff180eddd7241df3bd6e66a4ffd1a585"; type = "crates-io"; };
+      edition = "2021";
+      description = "Mozilla trusted certificate authorities in self-signed X.509 format for use with crates other than webpki";
+      homepage = "https://github.com/rustls/webpki-roots";
+      repository = "https://github.com/rustls/webpki-roots";
+      license = "CDLA-Permissive-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "webpki_root_certs";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "rustls-pki-types";
+          rename = "pki-types";
+          package = "rustls-pki-types-1.16.0";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "webpki-roots-1.0.12" = {
+      name = "webpki-roots";
+      version = "1.0.12";
+      source = { sha256 = "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"; type = "crates-io"; };
+      edition = "2021";
+      description = "Mozilla's CA root certificates for use with webpki";
+      homepage = "https://github.com/rustls/webpki-roots";
+      repository = "https://github.com/rustls/webpki-roots";
+      license = "CDLA-Permissive-2.0";
+      rust_version = "1.71.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "webpki_roots";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "rustls-pki-types";
+          rename = "pki-types";
+          package = "rustls-pki-types-1.16.0";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "whoami-2.1.3" = {
+      name = "whoami";
+      version = "2.1.3";
+      source = { sha256 = "626c4bac6755d76ffc12cb01b2eac751db1996b9e0041de9aa02c8c211ddc82c"; type = "crates-io"; };
+      edition = "2021";
+      description = "Rust library for getting information about the current user and environment";
+      homepage = "https://github.com/ardaku/whoami/releases";
+      repository = "https://github.com/ardaku/whoami";
+      license = "Apache-2.0 OR BSL-1.0 OR MIT";
+      rust_version = "1.75.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "whoami";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" "wasi-wasite" "wasm-web" ]; force-stub = [ ]; std = [ "dep:libc" "dep:libredox" "dep:objc2-system-configuration" "libc?/std" "web-sys?/std" ]; wasi-wasite = [ "dep:wasite" ]; wasm-web = [ "dep:web-sys" ]; };
+      dependencies = [
+        {
+          name = "libc";
+          package = "libc-0.2.191";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: ((builtins.elem "apple" (cfg.values."target_vendor" or [ ]) || builtins.elem "linux" (cfg.values."target_os" or [ ]) || builtins.elem "dragonfly" (cfg.values."target_os" or [ ]) || builtins.elem "freebsd" (cfg.values."target_os" or [ ]) || builtins.elem "netbsd" (cfg.values."target_os" or [ ]) || builtins.elem "openbsd" (cfg.values."target_os" or [ ]) || builtins.elem "illumos" (cfg.values."target_os" or [ ]) || builtins.elem "hurd" (cfg.values."target_os" or [ ])) && !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ])));
+        }
+        {
+          name = "web-sys";
+          package = "web-sys-0.3.107";
+          optional = true;
+          uses_default_features = false;
+          features = [ "Navigator" "Document" "Window" "Location" ];
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && !(builtins.elem "wasi" (cfg.values."target_os" or [ ])) && !(builtins.elem "daku" cfg.names));
+        }
+        {
+          name = "wasite";
+          optional = true;
+          uses_default_features = false;
+          target = cfg: (builtins.elem "wasm32" (cfg.values."target_arch" or [ ]) && builtins.elem "wasi" (cfg.values."target_os" or [ ]));
+        }
+        {
+          name = "libredox";
+          package = "libredox-0.1.25";
+          optional = true;
+          uses_default_features = false;
+          features = [ "call" ];
+          target = cfg: (builtins.elem "redox" (cfg.values."target_os" or [ ]) && !(builtins.elem "wasm32" (cfg.values."target_arch" or [ ])));
+        }
+        {
+          name = "objc2-system-configuration";
+          package = "objc2-system-configuration-0.3.2";
+          optional = true;
+          uses_default_features = false;
+          features = [ "SCDynamicStore" "SCDynamicStoreCopySpecific" ];
+          target = cfg: builtins.elem "apple" (cfg.values."target_vendor" or [ ]);
+        }
+      ];
+    };
+    "windows-core-0.62.2" = {
+      name = "windows-core";
+      version = "0.62.2";
+      source = { sha256 = "b8e83a14d34d0623b51dce9581199302a221863196a1dde71a7663a4c2be9deb"; type = "crates-io"; };
+      edition = "2021";
+      description = "Core type support for COM and Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.82.0";
+      readme = "readme.md";
+      targets = [
+        {
+          name = "windows_core";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ "windows-result/std" "windows-strings/std" ]; };
+      dependencies = [
+        {
+          name = "windows-implement";
+          package = "windows-implement-0.60.2";
+          uses_default_features = false;
+        }
+        {
+          name = "windows-interface";
+          package = "windows-interface-0.59.3";
+          uses_default_features = false;
+        }
+        {
+          name = "windows-link";
+          package = "windows-link-0.2.1";
+          uses_default_features = false;
+        }
+        {
+          name = "windows-result";
+          package = "windows-result-0.4.1";
+          uses_default_features = false;
+        }
+        {
+          name = "windows-strings";
+          package = "windows-strings-0.5.1";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "windows-implement-0.60.2" = {
+      name = "windows-implement";
+      version = "0.60.2";
+      source = { sha256 = "053e2e040ab57b9dc951b72c264860db7eb3b0200ba345b4e4c3b14f67855ddf"; type = "crates-io"; };
+      edition = "2021";
+      description = "The implement macro for the Windows crates";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.74.0";
+      readme = "readme.md";
+      targets = [
+        {
+          name = "windows_implement";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          uses_default_features = false;
+          features = [ "parsing" "proc-macro" "printing" "full" "clone-impls" ];
+        }
+      ];
+    };
+    "windows-interface-0.59.3" = {
+      name = "windows-interface";
+      version = "0.59.3";
+      source = { sha256 = "3f316c4a2570ba26bbec722032c4099d8c8bc095efccdc15688708623367e358"; type = "crates-io"; };
+      edition = "2021";
+      description = "The interface macro for the Windows crates";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.74.0";
+      readme = "readme.md";
+      targets = [
+        {
+          name = "windows_interface";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+          uses_default_features = false;
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+          uses_default_features = false;
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          uses_default_features = false;
+          features = [ "parsing" "proc-macro" "printing" "full" "clone-impls" ];
+        }
+      ];
+    };
+    "windows-link-0.100.0" = {
+      name = "windows-link";
+      version = "0.100.0";
+      source = { sha256 = "9b39de7c7fe78858b0144c50c3fc000bab3be17d5e9b85b1053871693c7f7415"; type = "crates-io"; };
+      edition = "2024";
+      description = "Linking for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.85.0";
+      readme = "readme.md";
+      targets = [
+        {
+          name = "windows_link";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
     "windows-link-0.101.0" = {
       name = "windows-link";
       version = "0.101.0";
@@ -4726,6 +21597,62 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
+    "windows-result-0.4.1" = {
+      name = "windows-result";
+      version = "0.4.1";
+      source = { sha256 = "7781fa89eaf60850ac3d2da7af8e5242a5ea78d1a11c49bf2910bb5a73853eb5"; type = "crates-io"; };
+      edition = "2021";
+      description = "Windows error handling";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.82.0";
+      readme = "readme.md";
+      targets = [
+        {
+          name = "windows_result";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "windows-link";
+          package = "windows-link-0.2.1";
+          uses_default_features = false;
+        }
+      ];
+    };
+    "windows-strings-0.5.1" = {
+      name = "windows-strings";
+      version = "0.5.1";
+      source = { sha256 = "7837d08f69c77cf6b07689544538e017c1bfcf57e34b4c0ff58e6c2cd3b37091"; type = "crates-io"; };
+      edition = "2021";
+      description = "Windows string types";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.82.0";
+      readme = "readme.md";
+      targets = [
+        {
+          name = "windows_strings";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { default = [ "std" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "windows-link";
+          package = "windows-link-0.2.1";
+          uses_default_features = false;
+        }
+      ];
+    };
     "windows-sys-0.101.0" = {
       name = "windows-sys";
       version = "0.101.0";
@@ -4754,6 +21681,34 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
+    "windows-sys-0.52.0" = {
+      name = "windows-sys";
+      version = "0.52.0";
+      source = { sha256 = "282be5f36a8ce781fad8c8ae18fa3f9beff57ec1b52cb3de0789201425d9a33d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Rust for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      readme = "readme.md";
+      targets = [
+        {
+          name = "windows_sys";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { Wdk = [ ]; Wdk_Foundation = [ "Wdk" ]; Wdk_Graphics = [ "Wdk" ]; Wdk_Graphics_Direct3D = [ "Wdk_Graphics" ]; Wdk_Storage = [ "Wdk" ]; Wdk_Storage_FileSystem = [ "Wdk_Storage" ]; Wdk_Storage_FileSystem_Minifilters = [ "Wdk_Storage_FileSystem" ]; Wdk_System = [ "Wdk" ]; Wdk_System_IO = [ "Wdk_System" ]; Wdk_System_OfflineRegistry = [ "Wdk_System" ]; Wdk_System_Registry = [ "Wdk_System" ]; Wdk_System_SystemInformation = [ "Wdk_System" ]; Wdk_System_SystemServices = [ "Wdk_System" ]; Wdk_System_Threading = [ "Wdk_System" ]; Win32 = [ ]; Win32_Data = [ "Win32" ]; Win32_Data_HtmlHelp = [ "Win32_Data" ]; Win32_Data_RightsManagement = [ "Win32_Data" ]; Win32_Devices = [ "Win32" ]; Win32_Devices_AllJoyn = [ "Win32_Devices" ]; Win32_Devices_BiometricFramework = [ "Win32_Devices" ]; Win32_Devices_Bluetooth = [ "Win32_Devices" ]; Win32_Devices_Communication = [ "Win32_Devices" ]; Win32_Devices_DeviceAndDriverInstallation = [ "Win32_Devices" ]; Win32_Devices_DeviceQuery = [ "Win32_Devices" ]; Win32_Devices_Display = [ "Win32_Devices" ]; Win32_Devices_Enumeration = [ "Win32_Devices" ]; Win32_Devices_Enumeration_Pnp = [ "Win32_Devices_Enumeration" ]; Win32_Devices_Fax = [ "Win32_Devices" ]; Win32_Devices_HumanInterfaceDevice = [ "Win32_Devices" ]; Win32_Devices_PortableDevices = [ "Win32_Devices" ]; Win32_Devices_Properties = [ "Win32_Devices" ]; Win32_Devices_Pwm = [ "Win32_Devices" ]; Win32_Devices_Sensors = [ "Win32_Devices" ]; Win32_Devices_SerialCommunication = [ "Win32_Devices" ]; Win32_Devices_Tapi = [ "Win32_Devices" ]; Win32_Devices_Usb = [ "Win32_Devices" ]; Win32_Devices_WebServicesOnDevices = [ "Win32_Devices" ]; Win32_Foundation = [ "Win32" ]; Win32_Gaming = [ "Win32" ]; Win32_Globalization = [ "Win32" ]; Win32_Graphics = [ "Win32" ]; Win32_Graphics_Dwm = [ "Win32_Graphics" ]; Win32_Graphics_Gdi = [ "Win32_Graphics" ]; Win32_Graphics_GdiPlus = [ "Win32_Graphics" ]; Win32_Graphics_Hlsl = [ "Win32_Graphics" ]; Win32_Graphics_OpenGL = [ "Win32_Graphics" ]; Win32_Graphics_Printing = [ "Win32_Graphics" ]; Win32_Graphics_Printing_PrintTicket = [ "Win32_Graphics_Printing" ]; Win32_Management = [ "Win32" ]; Win32_Management_MobileDeviceManagementRegistration = [ "Win32_Management" ]; Win32_Media = [ "Win32" ]; Win32_Media_Audio = [ "Win32_Media" ]; Win32_Media_DxMediaObjects = [ "Win32_Media" ]; Win32_Media_KernelStreaming = [ "Win32_Media" ]; Win32_Media_Multimedia = [ "Win32_Media" ]; Win32_Media_Streaming = [ "Win32_Media" ]; Win32_Media_WindowsMediaFormat = [ "Win32_Media" ]; Win32_NetworkManagement = [ "Win32" ]; Win32_NetworkManagement_Dhcp = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_Dns = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_InternetConnectionWizard = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_IpHelper = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_Multicast = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_Ndis = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_NetBios = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_NetManagement = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_NetShell = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_NetworkDiagnosticsFramework = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_P2P = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_QoS = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_Rras = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_Snmp = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_WNet = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_WebDav = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_WiFi = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_WindowsConnectionManager = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_WindowsFilteringPlatform = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_WindowsFirewall = [ "Win32_NetworkManagement" ]; Win32_NetworkManagement_WindowsNetworkVirtualization = [ "Win32_NetworkManagement" ]; Win32_Networking = [ "Win32" ]; Win32_Networking_ActiveDirectory = [ "Win32_Networking" ]; Win32_Networking_Clustering = [ "Win32_Networking" ]; Win32_Networking_HttpServer = [ "Win32_Networking" ]; Win32_Networking_Ldap = [ "Win32_Networking" ]; Win32_Networking_WebSocket = [ "Win32_Networking" ]; Win32_Networking_WinHttp = [ "Win32_Networking" ]; Win32_Networking_WinInet = [ "Win32_Networking" ]; Win32_Networking_WinSock = [ "Win32_Networking" ]; Win32_Networking_WindowsWebServices = [ "Win32_Networking" ]; Win32_Security = [ "Win32" ]; Win32_Security_AppLocker = [ "Win32_Security" ]; Win32_Security_Authentication = [ "Win32_Security" ]; Win32_Security_Authentication_Identity = [ "Win32_Security_Authentication" ]; Win32_Security_Authorization = [ "Win32_Security" ]; Win32_Security_Credentials = [ "Win32_Security" ]; Win32_Security_Cryptography = [ "Win32_Security" ]; Win32_Security_Cryptography_Catalog = [ "Win32_Security_Cryptography" ]; Win32_Security_Cryptography_Certificates = [ "Win32_Security_Cryptography" ]; Win32_Security_Cryptography_Sip = [ "Win32_Security_Cryptography" ]; Win32_Security_Cryptography_UI = [ "Win32_Security_Cryptography" ]; Win32_Security_DiagnosticDataQuery = [ "Win32_Security" ]; Win32_Security_DirectoryServices = [ "Win32_Security" ]; Win32_Security_EnterpriseData = [ "Win32_Security" ]; Win32_Security_ExtensibleAuthenticationProtocol = [ "Win32_Security" ]; Win32_Security_Isolation = [ "Win32_Security" ]; Win32_Security_LicenseProtection = [ "Win32_Security" ]; Win32_Security_NetworkAccessProtection = [ "Win32_Security" ]; Win32_Security_WinTrust = [ "Win32_Security" ]; Win32_Security_WinWlx = [ "Win32_Security" ]; Win32_Storage = [ "Win32" ]; Win32_Storage_Cabinets = [ "Win32_Storage" ]; Win32_Storage_CloudFilters = [ "Win32_Storage" ]; Win32_Storage_Compression = [ "Win32_Storage" ]; Win32_Storage_DistributedFileSystem = [ "Win32_Storage" ]; Win32_Storage_FileHistory = [ "Win32_Storage" ]; Win32_Storage_FileSystem = [ "Win32_Storage" ]; Win32_Storage_Imapi = [ "Win32_Storage" ]; Win32_Storage_IndexServer = [ "Win32_Storage" ]; Win32_Storage_InstallableFileSystems = [ "Win32_Storage" ]; Win32_Storage_IscsiDisc = [ "Win32_Storage" ]; Win32_Storage_Jet = [ "Win32_Storage" ]; Win32_Storage_Nvme = [ "Win32_Storage" ]; Win32_Storage_OfflineFiles = [ "Win32_Storage" ]; Win32_Storage_OperationRecorder = [ "Win32_Storage" ]; Win32_Storage_Packaging = [ "Win32_Storage" ]; Win32_Storage_Packaging_Appx = [ "Win32_Storage_Packaging" ]; Win32_Storage_ProjectedFileSystem = [ "Win32_Storage" ]; Win32_Storage_StructuredStorage = [ "Win32_Storage" ]; Win32_Storage_Vhd = [ "Win32_Storage" ]; Win32_Storage_Xps = [ "Win32_Storage" ]; Win32_System = [ "Win32" ]; Win32_System_AddressBook = [ "Win32_System" ]; Win32_System_Antimalware = [ "Win32_System" ]; Win32_System_ApplicationInstallationAndServicing = [ "Win32_System" ]; Win32_System_ApplicationVerifier = [ "Win32_System" ]; Win32_System_ClrHosting = [ "Win32_System" ]; Win32_System_Com = [ "Win32_System" ]; Win32_System_Com_Marshal = [ "Win32_System_Com" ]; Win32_System_Com_StructuredStorage = [ "Win32_System_Com" ]; Win32_System_Com_Urlmon = [ "Win32_System_Com" ]; Win32_System_ComponentServices = [ "Win32_System" ]; Win32_System_Console = [ "Win32_System" ]; Win32_System_CorrelationVector = [ "Win32_System" ]; Win32_System_DataExchange = [ "Win32_System" ]; Win32_System_DeploymentServices = [ "Win32_System" ]; Win32_System_DeveloperLicensing = [ "Win32_System" ]; Win32_System_Diagnostics = [ "Win32_System" ]; Win32_System_Diagnostics_Ceip = [ "Win32_System_Diagnostics" ]; Win32_System_Diagnostics_Debug = [ "Win32_System_Diagnostics" ]; Win32_System_Diagnostics_Debug_Extensions = [ "Win32_System_Diagnostics_Debug" ]; Win32_System_Diagnostics_Etw = [ "Win32_System_Diagnostics" ]; Win32_System_Diagnostics_ProcessSnapshotting = [ "Win32_System_Diagnostics" ]; Win32_System_Diagnostics_ToolHelp = [ "Win32_System_Diagnostics" ]; Win32_System_DistributedTransactionCoordinator = [ "Win32_System" ]; Win32_System_Environment = [ "Win32_System" ]; Win32_System_ErrorReporting = [ "Win32_System" ]; Win32_System_EventCollector = [ "Win32_System" ]; Win32_System_EventLog = [ "Win32_System" ]; Win32_System_EventNotificationService = [ "Win32_System" ]; Win32_System_GroupPolicy = [ "Win32_System" ]; Win32_System_HostCompute = [ "Win32_System" ]; Win32_System_HostComputeNetwork = [ "Win32_System" ]; Win32_System_HostComputeSystem = [ "Win32_System" ]; Win32_System_Hypervisor = [ "Win32_System" ]; Win32_System_IO = [ "Win32_System" ]; Win32_System_Iis = [ "Win32_System" ]; Win32_System_Ioctl = [ "Win32_System" ]; Win32_System_JobObjects = [ "Win32_System" ]; Win32_System_Js = [ "Win32_System" ]; Win32_System_Kernel = [ "Win32_System" ]; Win32_System_LibraryLoader = [ "Win32_System" ]; Win32_System_Mailslots = [ "Win32_System" ]; Win32_System_Mapi = [ "Win32_System" ]; Win32_System_Memory = [ "Win32_System" ]; Win32_System_Memory_NonVolatile = [ "Win32_System_Memory" ]; Win32_System_MessageQueuing = [ "Win32_System" ]; Win32_System_MixedReality = [ "Win32_System" ]; Win32_System_Ole = [ "Win32_System" ]; Win32_System_PasswordManagement = [ "Win32_System" ]; Win32_System_Performance = [ "Win32_System" ]; Win32_System_Performance_HardwareCounterProfiling = [ "Win32_System_Performance" ]; Win32_System_Pipes = [ "Win32_System" ]; Win32_System_Power = [ "Win32_System" ]; Win32_System_ProcessStatus = [ "Win32_System" ]; Win32_System_Recovery = [ "Win32_System" ]; Win32_System_Registry = [ "Win32_System" ]; Win32_System_RemoteDesktop = [ "Win32_System" ]; Win32_System_RemoteManagement = [ "Win32_System" ]; Win32_System_RestartManager = [ "Win32_System" ]; Win32_System_Restore = [ "Win32_System" ]; Win32_System_Rpc = [ "Win32_System" ]; Win32_System_Search = [ "Win32_System" ]; Win32_System_Search_Common = [ "Win32_System_Search" ]; Win32_System_SecurityCenter = [ "Win32_System" ]; Win32_System_Services = [ "Win32_System" ]; Win32_System_SetupAndMigration = [ "Win32_System" ]; Win32_System_Shutdown = [ "Win32_System" ]; Win32_System_StationsAndDesktops = [ "Win32_System" ]; Win32_System_SubsystemForLinux = [ "Win32_System" ]; Win32_System_SystemInformation = [ "Win32_System" ]; Win32_System_SystemServices = [ "Win32_System" ]; Win32_System_Threading = [ "Win32_System" ]; Win32_System_Time = [ "Win32_System" ]; Win32_System_TpmBaseServices = [ "Win32_System" ]; Win32_System_UserAccessLogging = [ "Win32_System" ]; Win32_System_Variant = [ "Win32_System" ]; Win32_System_VirtualDosMachines = [ "Win32_System" ]; Win32_System_WindowsProgramming = [ "Win32_System" ]; Win32_System_Wmi = [ "Win32_System" ]; Win32_UI = [ "Win32" ]; Win32_UI_Accessibility = [ "Win32_UI" ]; Win32_UI_ColorSystem = [ "Win32_UI" ]; Win32_UI_Controls = [ "Win32_UI" ]; Win32_UI_Controls_Dialogs = [ "Win32_UI_Controls" ]; Win32_UI_HiDpi = [ "Win32_UI" ]; Win32_UI_Input = [ "Win32_UI" ]; Win32_UI_Input_Ime = [ "Win32_UI_Input" ]; Win32_UI_Input_KeyboardAndMouse = [ "Win32_UI_Input" ]; Win32_UI_Input_Pointer = [ "Win32_UI_Input" ]; Win32_UI_Input_Touch = [ "Win32_UI_Input" ]; Win32_UI_Input_XboxController = [ "Win32_UI_Input" ]; Win32_UI_InteractionContext = [ "Win32_UI" ]; Win32_UI_Magnification = [ "Win32_UI" ]; Win32_UI_Shell = [ "Win32_UI" ]; Win32_UI_Shell_PropertiesSystem = [ "Win32_UI_Shell" ]; Win32_UI_TabletPC = [ "Win32_UI" ]; Win32_UI_TextServices = [ "Win32_UI" ]; Win32_UI_WindowsAndMessaging = [ "Win32_UI" ]; Win32_Web = [ "Win32" ]; Win32_Web_InternetExplorer = [ "Win32_Web" ]; default = [ ]; docs = [ ]; };
+      dependencies = [
+        {
+          name = "windows-targets";
+          package = "windows-targets-0.52.6";
+        }
+      ];
+    };
     "windows-sys-0.61.2" = {
       name = "windows-sys";
       version = "0.61.2";
@@ -4779,6 +21734,613 @@ cargo-nix.mkWorkspace {
           name = "windows-link";
           package = "windows-link-0.2.1";
           uses_default_features = false;
+        }
+      ];
+    };
+    "windows-targets-0.52.6" = {
+      name = "windows-targets";
+      version = "0.52.6";
+      source = { sha256 = "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import libs for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      readme = "readme.md";
+      targets = [
+        {
+          name = "windows_targets";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "windows_aarch64_gnullvm";
+          package = "windows_aarch64_gnullvm-0.52.6";
+          target = cfg: cfg.triple == "aarch64-pc-windows-gnullvm";
+        }
+        {
+          name = "windows_x86_64_msvc";
+          package = "windows_x86_64_msvc-0.52.6";
+          target = cfg: ((builtins.elem "x86_64" (cfg.values."target_arch" or [ ]) || builtins.elem "arm64ec" (cfg.values."target_arch" or [ ])) && builtins.elem "msvc" (cfg.values."target_env" or [ ]) && !(builtins.elem "windows_raw_dylib" cfg.names));
+        }
+        {
+          name = "windows_aarch64_msvc";
+          package = "windows_aarch64_msvc-0.52.6";
+          target = cfg: (builtins.elem "aarch64" (cfg.values."target_arch" or [ ]) && builtins.elem "msvc" (cfg.values."target_env" or [ ]) && !(builtins.elem "windows_raw_dylib" cfg.names));
+        }
+        {
+          name = "windows_i686_gnu";
+          package = "windows_i686_gnu-0.52.6";
+          target = cfg: (builtins.elem "x86" (cfg.values."target_arch" or [ ]) && builtins.elem "gnu" (cfg.values."target_env" or [ ]) && !(builtins.elem "llvm" (cfg.values."target_abi" or [ ])) && !(builtins.elem "windows_raw_dylib" cfg.names));
+        }
+        {
+          name = "windows_i686_msvc";
+          package = "windows_i686_msvc-0.52.6";
+          target = cfg: (builtins.elem "x86" (cfg.values."target_arch" or [ ]) && builtins.elem "msvc" (cfg.values."target_env" or [ ]) && !(builtins.elem "windows_raw_dylib" cfg.names));
+        }
+        {
+          name = "windows_x86_64_gnu";
+          package = "windows_x86_64_gnu-0.52.6";
+          target = cfg: (builtins.elem "x86_64" (cfg.values."target_arch" or [ ]) && builtins.elem "gnu" (cfg.values."target_env" or [ ]) && !(builtins.elem "llvm" (cfg.values."target_abi" or [ ])) && !(builtins.elem "windows_raw_dylib" cfg.names));
+        }
+        {
+          name = "windows_i686_gnullvm";
+          package = "windows_i686_gnullvm-0.52.6";
+          target = cfg: cfg.triple == "i686-pc-windows-gnullvm";
+        }
+        {
+          name = "windows_x86_64_gnullvm";
+          package = "windows_x86_64_gnullvm-0.52.6";
+          target = cfg: cfg.triple == "x86_64-pc-windows-gnullvm";
+        }
+      ];
+    };
+    "windows_aarch64_gnullvm-0.52.6" = {
+      name = "windows_aarch64_gnullvm";
+      version = "0.52.6";
+      source = { sha256 = "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import lib for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "windows_aarch64_gnullvm";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "windows_aarch64_msvc-0.52.6" = {
+      name = "windows_aarch64_msvc";
+      version = "0.52.6";
+      source = { sha256 = "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import lib for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "windows_aarch64_msvc";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "windows_i686_gnu-0.52.6" = {
+      name = "windows_i686_gnu";
+      version = "0.52.6";
+      source = { sha256 = "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import lib for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "windows_i686_gnu";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "windows_i686_gnullvm-0.52.6" = {
+      name = "windows_i686_gnullvm";
+      version = "0.52.6";
+      source = { sha256 = "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import lib for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "windows_i686_gnullvm";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "windows_i686_msvc-0.52.6" = {
+      name = "windows_i686_msvc";
+      version = "0.52.6";
+      source = { sha256 = "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import lib for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "windows_i686_msvc";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "windows_x86_64_gnu-0.52.6" = {
+      name = "windows_x86_64_gnu";
+      version = "0.52.6";
+      source = { sha256 = "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import lib for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "windows_x86_64_gnu";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "windows_x86_64_gnullvm-0.52.6" = {
+      name = "windows_x86_64_gnullvm";
+      version = "0.52.6";
+      source = { sha256 = "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import lib for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "windows_x86_64_gnullvm";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "windows_x86_64_msvc-0.52.6" = {
+      name = "windows_x86_64_msvc";
+      version = "0.52.6";
+      source = { sha256 = "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Microsoft";
+      description = "Import lib for Windows";
+      repository = "https://github.com/microsoft/windows-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.56.0";
+      targets = [
+        {
+          name = "windows_x86_64_msvc";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+      ];
+    };
+    "winnow-1.0.5" = {
+      name = "winnow";
+      version = "1.0.5";
+      source = { sha256 = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"; type = "crates-io"; };
+      edition = "2021";
+      description = "A byte-oriented, zero-copy, parser combinators library";
+      repository = "https://github.com/winnow-rs/winnow";
+      license = "MIT";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "winnow";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; ascii = [ "parser" ]; binary = [ "parser" ]; debug = [ "std" "dep:anstream" "dep:anstyle" "dep:is_terminal_polyfill" "dep:terminal_size" ]; default = [ "std" "ascii" "binary" ]; parser = [ ]; simd = [ "dep:memchr" ]; std = [ "alloc" "memchr?/std" ]; unstable-doc = [ "alloc" "std" "ascii" "binary" "simd" "unstable-recover" ]; unstable-recover = [ "parser" ]; };
+      dependencies = [
+        {
+          name = "anstream";
+          optional = true;
+        }
+        {
+          name = "anstyle";
+          optional = true;
+        }
+        {
+          name = "is_terminal_polyfill";
+          optional = true;
+        }
+        {
+          name = "memchr";
+          package = "memchr-2.8.4";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "terminal_size";
+          optional = true;
+        }
+      ];
+    };
+    "wit-bindgen-0.57.1" = {
+      name = "wit-bindgen";
+      version = "0.57.1";
+      source = { sha256 = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Alex Crichton <alex@alexcrichton.com>";
+      description = "Rust bindings generator and runtime support for WIT and the component model.\nUsed when compiling Rust programs to the component model.\n";
+      homepage = "https://github.com/bytecodealliance/wit-bindgen";
+      repository = "https://github.com/bytecodealliance/wit-bindgen";
+      license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wit_bindgen";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+        {
+          name = "build-script-build";
+          kind = "custom-build";
+          crate_types = [ "bin" ];
+          src_path = "build.rs";
+          edition = "2024";
+        }
+      ];
+      features = { async = [ ]; async-spawn = [ "async" "dep:futures" "std" ]; bitflags = [ "dep:bitflags" ]; default = [ "macros" "realloc" "async" "std" "bitflags" "macro-string" ]; futures-stream = [ "async" "dep:futures" ]; inter-task-wakeup = [ "async" ]; macro-string = [ "wit-bindgen-rust-macro?/macro-string" ]; macros = [ "dep:wit-bindgen-rust-macro" ]; realloc = [ ]; rustc-dep-of-std = [ "dep:core" "dep:alloc" ]; std = [ ]; };
+      dependencies = [
+        {
+          name = "rustc-std-workspace-alloc";
+          rename = "alloc";
+          optional = true;
+        }
+        {
+          name = "bitflags";
+          optional = true;
+        }
+        {
+          name = "rustc-std-workspace-core";
+          rename = "core";
+          optional = true;
+        }
+        {
+          name = "futures";
+          optional = true;
+        }
+        {
+          name = "wit-bindgen-rust-macro";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "wokio-0.1.5" = {
+      name = "wokio";
+      version = "0.1.5";
+      source = { sha256 = "8b077f068b0ba047d7e63a84a212d6a581e2ad2c52bcaac9ae29f91fb962c0da"; type = "crates-io"; };
+      edition = "2024";
+      authors = "Sebastian Urban <surban@surban.net>";
+      description = "🕸️ Tokio API for the web — async tasks and timers on browsers, web workers and Node.js.";
+      repository = "https://github.com/remoc-rs/wokio/";
+      license = "Apache-2.0";
+      rust_version = "1.95.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "wokio";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { default = [ ]; task-names = [ "tokio/tracing" ]; web = [ "dep:js-sys" "dep:web-sys" "dep:wasm-bindgen" "dep:wasm-bindgen-futures" "dep:sync_wrapper" ]; };
+      dependencies = [
+        {
+          name = "futures";
+          package = "futures-0.3.34";
+          uses_default_features = false;
+          features = [ "std" ];
+        }
+        {
+          name = "js-sys";
+          optional = true;
+        }
+        {
+          name = "pin-project-lite";
+          package = "pin-project-lite-0.2.19";
+        }
+        {
+          name = "sync_wrapper";
+          optional = true;
+        }
+        {
+          name = "tokio";
+          package = "tokio-1.54.2";
+          features = [ "macros" "rt" "sync" "time" ];
+        }
+        {
+          name = "tracing";
+          package = "tracing-0.1.45";
+        }
+        {
+          name = "wasm-bindgen";
+          optional = true;
+        }
+        {
+          name = "wasm-bindgen-futures";
+          optional = true;
+        }
+        {
+          name = "web-sys";
+          optional = true;
+          features = [ "WorkerGlobalScope" ];
+        }
+      ];
+    };
+    "writeable-0.6.4" = {
+      name = "writeable";
+      version = "0.6.4";
+      source = { sha256 = "3ad82d2a33cdc9674dc7465672f271e096168fcdbe0f799d9e6db8c5892679dc"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The ICU4X Project Developers";
+      description = "A more efficient alternative to fmt::Display";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "writeable";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "alloc" ]; either = [ "dep:either" ]; };
+      dependencies = [
+        {
+          name = "either";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "yansi-1.0.1" = {
+      name = "yansi";
+      version = "1.0.1";
+      source = { sha256 = "cfe53a6657fd280eaa890a3bc59152892ffa3e30101319d168b781ed6529b049"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Sergio Benitez <sb@sergio.bz>";
+      description = "A dead simple ANSI terminal color painting library.";
+      repository = "https://github.com/SergioBenitez/yansi";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.63.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "yansi";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { _nightly = [ ]; alloc = [ ]; default = [ "std" ]; detect-env = [ "std" ]; detect-tty = [ "is-terminal" "std" ]; hyperlink = [ "std" ]; is-terminal = [ "dep:is-terminal" ]; std = [ "alloc" ]; };
+      dependencies = [
+        {
+          name = "is-terminal";
+          optional = true;
+        }
+      ];
+    };
+    "yoke-0.8.4" = {
+      name = "yoke";
+      version = "0.8.4";
+      source = { sha256 = "417ef3fcf6c300b7dbd25c85531a746931c02ad536f3cf4786ed1e88223340b3"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Manish Goregaokar <manishsmail@gmail.com>";
+      description = "Abstraction allowing borrowed data to be carried along with the backing data it borrows from";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "yoke";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "stable_deref_trait/alloc" "zerofrom/alloc" ]; default = [ "alloc" "zerofrom" ]; derive = [ "dep:yoke-derive" "zerofrom/derive" ]; serde = [ ]; zerofrom = [ "dep:zerofrom" ]; };
+      dependencies = [
+        {
+          name = "stable_deref_trait";
+          package = "stable_deref_trait-1.2.1";
+          uses_default_features = false;
+        }
+        {
+          name = "yoke-derive";
+          package = "yoke-derive-0.8.4";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zerofrom";
+          package = "zerofrom-0.1.8";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "yoke-derive-0.8.4" = {
+      name = "yoke-derive";
+      version = "0.8.4";
+      source = { sha256 = "ec8ebde2db3681e8c9980cc27822030e68752690ddfa9473e739aeb4dbde6d71"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Manish Goregaokar <manishsmail@gmail.com>";
+      description = "Custom derive for the yoke crate";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "yoke_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "fold" "visit" ];
+        }
+        {
+          name = "synstructure";
+          package = "synstructure-0.14.0";
         }
       ];
     };
@@ -4812,6 +22374,7 @@ cargo-nix.mkWorkspace {
       dependencies = [
         {
           name = "zerocopy-derive";
+          package = "zerocopy-derive-0.8.66";
           optional = true;
         }
         {
@@ -4852,6 +22415,314 @@ cargo-nix.mkWorkspace {
           name = "syn";
           package = "syn-2.0.119";
           features = [ "full" ];
+        }
+      ];
+    };
+    "zerofrom-0.1.8" = {
+      name = "zerofrom";
+      version = "0.1.8";
+      source = { sha256 = "0ec05a11813ea801ff6d75110ad09cd0824ddba17dfe17128ea0d5f68e6c5272"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The ICU4X Project Developers";
+      description = "ZeroFrom trait for constructing";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.71.1";
+      readme = "README.md";
+      targets = [
+        {
+          name = "zerofrom";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ ]; default = [ "alloc" ]; derive = [ "dep:zerofrom-derive" ]; };
+      dependencies = [
+        {
+          name = "zerofrom-derive";
+          package = "zerofrom-derive-0.1.8";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "zerofrom-derive-0.1.8" = {
+      name = "zerofrom-derive";
+      version = "0.1.8";
+      source = { sha256 = "f75b4683f6c7f45248d4d64056a24298c6281e0993356d7d1b4a1a962ef10d4a"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Manish Goregaokar <manishsmail@gmail.com>";
+      description = "Custom derive for the zerofrom crate";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.71.1";
+      readme = "README.md";
+      targets = [
+        {
+          name = "zerofrom_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "fold" "visit" ];
+        }
+        {
+          name = "synstructure";
+          package = "synstructure-0.14.0";
+        }
+      ];
+    };
+    "zeroize-1.9.2" = {
+      name = "zeroize";
+      version = "1.9.2";
+      source = { sha256 = "85ccff8a4805aba1eaa4cd4afcd49f7557dd2cf5fd79ffc37f8959466effc5aa"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The RustCrypto Project Developers";
+      description = "Securely clear secrets from memory with a simple trait built on\nstable Rust primitives which guarantee memory is zeroed using an\noperation will not be 'optimized away' by the compiler.\nUses a portable pure Rust implementation that works everywhere,\neven WASM, with `asm!` optimizations on select platforms\n";
+      repository = "https://github.com/RustCrypto/utils";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "zeroize";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { aarch64 = [ ]; alloc = [ ]; default = [ "alloc" ]; derive = [ "zeroize_derive" ]; serde = [ "dep:serde" ]; simd = [ ]; std = [ "alloc" ]; zeroize_derive = [ "dep:zeroize_derive" ]; };
+      dependencies = [
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zeroize_derive";
+          package = "zeroize_derive-1.5.0";
+          optional = true;
+        }
+      ];
+    };
+    "zeroize_derive-1.5.0" = {
+      name = "zeroize_derive";
+      version = "1.5.0";
+      source = { sha256 = "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328"; type = "crates-io"; };
+      edition = "2024";
+      authors = "The RustCrypto Project Developers";
+      description = "Custom derive support for zeroize";
+      repository = "https://github.com/RustCrypto/utils";
+      license = "Apache-2.0 OR MIT";
+      rust_version = "1.85.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "zeroize_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2024";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-2.0.119";
+          features = [ "full" "extra-traits" "visit" ];
+        }
+      ];
+    };
+    "zerotrie-0.2.5" = {
+      name = "zerotrie";
+      version = "0.2.5";
+      source = { sha256 = "4ea269c3bd32f0a32c321907a2ae912ba6f4649bb0fc764a15627e99a7095a3f"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The ICU4X Project Developers";
+      description = "A data structure that efficiently maps strings to integers";
+      homepage = "https://icu4x.unicode.org";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.82.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "zerotrie";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "zerovec?/alloc" ]; databake = [ "dep:databake" "zerovec?/databake" ]; default = [ ]; dense = [ "dep:zerovec" ]; litemap = [ "dep:litemap" "alloc" ]; serde = [ "dep:serde_core" "dep:litemap" "alloc" "litemap/serde" "zerovec?/serde" ]; yoke = [ "dep:yoke" ]; zerofrom = [ "dep:zerofrom" ]; zerovec = [ "dep:zerovec" ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "displaydoc";
+          package = "displaydoc-0.2.7";
+          uses_default_features = false;
+        }
+        {
+          name = "litemap";
+          optional = true;
+          uses_default_features = false;
+          features = [ "alloc" ];
+        }
+        {
+          name = "serde_core";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "yoke";
+          package = "yoke-0.8.4";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "zerofrom";
+          package = "zerofrom-0.1.8";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zerovec";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "zerovec-0.11.9" = {
+      name = "zerovec";
+      version = "0.11.9";
+      source = { sha256 = "f58a2799cfe9a1670c7ea8edbd52ef8edb93cb37a7f83bf31ba9e35d9dae6a40"; type = "crates-io"; };
+      edition = "2021";
+      authors = "The ICU4X Project Developers";
+      description = "Zero-copy vector backed by a byte array";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.83.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "zerovec";
+          kind = "lib";
+          crate_types = [ "lib" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { alloc = [ "serde?/alloc" ]; databake = [ "dep:databake" ]; derive = [ "dep:zerovec-derive" ]; hashmap = [ "dep:twox-hash" "alloc" ]; schemars = [ "dep:schemars" "alloc" ]; serde = [ "dep:serde" ]; std = [ ]; yoke = [ "dep:yoke" ]; };
+      dependencies = [
+        {
+          name = "databake";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "schemars";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "serde";
+          optional = true;
+          uses_default_features = false;
+          features = [ "derive" ];
+        }
+        {
+          name = "twox-hash";
+          optional = true;
+          uses_default_features = false;
+          features = [ "xxhash64" ];
+        }
+        {
+          name = "yoke";
+          package = "yoke-0.8.4";
+          optional = true;
+          uses_default_features = false;
+        }
+        {
+          name = "zerofrom";
+          package = "zerofrom-0.1.8";
+          uses_default_features = false;
+        }
+        {
+          name = "zerovec-derive";
+          package = "zerovec-derive-0.11.7";
+          optional = true;
+          uses_default_features = false;
+        }
+      ];
+    };
+    "zerovec-derive-0.11.7" = {
+      name = "zerovec-derive";
+      version = "0.11.7";
+      source = { sha256 = "c3743ddbf47738d929cd1ae2e199d40d0162979dfe31aef8ae646d2bf00bf97a"; type = "crates-io"; };
+      edition = "2021";
+      authors = "Manish Goregaokar <manishsmail@gmail.com>";
+      description = "Custom derive for the zerovec crate";
+      repository = "https://github.com/unicode-org/icu4x";
+      license = "Unicode-3.0";
+      rust_version = "1.83.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "zerovec_derive";
+          kind = "lib";
+          crate_types = [ "proc-macro" ];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = { };
+      dependencies = [
+        {
+          name = "proc-macro2";
+          package = "proc-macro2-1.0.107";
+        }
+        {
+          name = "quote";
+          package = "quote-1.0.47";
+        }
+        {
+          name = "syn";
+          package = "syn-3.0.10";
+          features = [ "extra-traits" ];
         }
       ];
     };

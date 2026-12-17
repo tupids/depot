@@ -15,15 +15,29 @@
     perSystem = {
       config,
       pkgs,
+      workspaceShell,
       ...
     }: let
       cargo = workspace.cargo-nix.lib.fromCargoLock {
         inherit src;
         cargoNix = ./Cargo.nix;
         # The command embeds the nix library with `include_str!`.
-        crates.brawl.bin.brawl.src = ./crates/brawl/nix;
-        toolchain.pkgs = pkgs;
+        crates.brawl-cli.bin.brawl.src = ./crates/brawl-cli/nix;
+        # octocrab's build script reads its own manifest with `cargo metadata`.
+        crates.octocrab.buildScript.run.nativeBuildInputs = [pkgs.cargo];
+        # The server's tests read webhook payloads with `include_str!`.
+        crates.brawl-server.test.server.src = ./crates/brawl-server/tests;
+        toolchain = {
+          inherit pkgs;
+          rustToolchain = ./rust-toolchain.toml;
+        };
       };
+      # Every component rust-toolchain.toml lists, for the dev shell.
+      rust =
+        (workspace.cargo-nix.lib.rustToolchain {
+          inherit pkgs;
+          toolchain = ./rust-toolchain.toml;
+        }).full;
       # The nix library as `brawl plan` writes it, for the tests.
       library = pkgs.runCommand "brawl-nix" {} ''
         ${config.packages.default}/bin/brawl library $out
@@ -45,7 +59,7 @@
               pkgs = import (builtins.storePath "${pkgs.path}") {system = "${pkgs.stdenv.hostPlatform.system}";};
               plan = import (builtins.storePath "${library}" + "/plan.nix");
               # The crate's folder, so a test reads where a part was written as `tests/nix/<file>`.
-              tests = builtins.storePath "${./crates/brawl}" + "/tests/nix";
+              tests = builtins.storePath "${./crates/brawl-cli}" + "/tests/nix";
             in
               ${body}
           ''})
@@ -54,11 +68,22 @@
     in {
       packages = {
         # The nix library is built into the command.
-        default = cargo.build {package = "brawl";};
+        default = cargo.build {package = "brawl-cli";};
+        server = cargo.build {package = "brawl-server";};
         docs = import ./docs {inherit pkgs;};
       };
 
-      buildJobs = {inherit (config.packages) default docs;};
+      buildJobs = {inherit (config.packages) default server docs;};
+
+      devShells.default = pkgs.mkShell {
+        inputsFrom = [workspaceShell];
+        packages = [
+          rust
+          # The server's tests start a PostgreSQL and a MySQL of their own.
+          pkgs.postgresql
+          pkgs.mysql84
+        ];
+      };
 
       checks = {
         # The tests of the nix library.
@@ -74,7 +99,16 @@
             then pkgs.emptyFile
             else throw "brawl: these tests fail: ''${toString failed}"
         '';
-        nextest = cargo.nextest {workspace = true;};
+        nextest = cargo.nextest {
+          workspace = true;
+          run = {
+            # The server's tests start a PostgreSQL and a MySQL of their own.
+            nativeBuildInputs = [pkgs.postgresql pkgs.mysql84];
+            # The GitHub client reads the machine's CA certificates when it is made, and a
+            # build has none.
+            env.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+          };
+        };
         clippy = cargo.clippy {
           workspace = true;
           allTargets = true;

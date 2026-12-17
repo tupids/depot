@@ -1,0 +1,57 @@
+[package]
+name = "brawl-server"
+version = "0.1.0"
+edition.workspace = true
+description = "The server of brawl"
+
+[[bin]]
+name = "brawl-server"
+path = "src/main.rs"
+
+# Each feature builds in one backend. The crates below take no part in the choice, because
+# cargo gives every crate the features this one turns on in SeaORM.
+[features]
+default = ["mysql", "postgresql", "sqlite"]
+mysql = ["sea-orm-migration/sqlx-mysql"]
+postgresql = ["sea-orm-migration/sqlx-postgres"]
+sqlite = ["sea-orm-migration/sqlx-sqlite"]
+
+[dependencies]
+anyhow = "1"
+# `http2` lets a proxy open the WebSocket with HTTP/2's extended CONNECT (RFC 8441).
+axum = { version = "0.8", features = ["http2", "ws"] }
+axum-extra = { version = "0.12", features = ["cookie"] }
+brawl-server-api = { path = "../brawl-server-api" }
+brawl-server-events = { path = "../brawl-server-events" }
+brawl-server-events-db = { path = "../brawl-server-events-db" }
+brawl-server-schema = { path = "../brawl-server-schema" }
+brawl-server-db = { path = "../brawl-server-db" }
+bytes = "1"
+chrono = "0.4"
+clap = { version = "4", features = ["derive", "env"] }
+config = { version = "0.15", default-features = false, features = ["toml"] }
+futures = "0.3"
+hex = "0.4"
+hmac = "0.13"
+oauth2 = "5"
+octocrab = "0.55"
+rand = "0.10"
+remoc = { version = "0.20", default-features = false, features = ["rtc"] }
+sea-orm = { version = "2.0", default-features = false, features = ["macros"] }
+sea-orm-migration = { version = "2.0", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+uuid = { version = "1", features = ["serde", "v7"] }
+
+[dev-dependencies]
+hyper = { version = "1", features = ["client", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+tempfile = "3"
+tokio-tungstenite = "0.29"
+
+[lints]
+workspace = true

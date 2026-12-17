@@ -14,8 +14,8 @@ fn needs_are_what_a_step_reads() {
 
 #[test]
 fn secrets_are_traced_to_their_vault() {
-    use crate::graph::UsageSource;
-    use crate::plan::Vault;
+    use brawl_rules::graph::UsageSource;
+    use brawl_rules::plan::Vault;
 
     let made = graph(&secret_flow(HASH_A, HASH_A));
     let steps = &made.projects["/"].jobs["j"].steps;
@@ -92,7 +92,7 @@ fn hashes_follow_what_changed() {
     let first = graph(&secret_flow(HASH_A, HASH_A));
     let data = graph(&secret_flow(HASH_A, HASH_B));
     let built = graph(&secret_flow(HASH_B, HASH_A));
-    let plan_of = |graph: &crate::graph::Graph| {
+    let plan_of = |graph: &brawl_rules::graph::Graph| {
         let node = &graph.projects["/"].jobs["j"].steps["plan"];
 
         (node.definition.clone(), node.usages[0].hash.clone())

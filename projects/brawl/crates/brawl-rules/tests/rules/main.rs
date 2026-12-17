@@ -74,7 +74,7 @@ fn made() -> Value {
 }
 
 fn problems(plan: &Value) -> Vec<String> {
-    match crate::read(plan) {
+    match brawl_rules::read(plan) {
         Ok(_) => Vec::new(),
         Err(problems) => problems
             .into_iter()
@@ -108,8 +108,8 @@ fn command(with: Value) -> Value {
     over(json!({ "run": { "x86_64-linux": "sh" } }), with)
 }
 
-fn graph(plan: &Value) -> crate::graph::Graph {
-    crate::plan(plan).unwrap_or_else(|problems| panic!("{problems:#?}"))
+fn graph(plan: &Value) -> brawl_rules::graph::Graph {
+    brawl_rules::plan(plan).unwrap_or_else(|problems| panic!("{problems:#?}"))
 }
 
 /// A project with a step `plan` that writes a secret output from `app`, a step `apply` that
