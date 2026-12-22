@@ -15,6 +15,7 @@ in {
 
     cosmic-desktop.enable = true;
     cabin.enable = true;
+    penpot.enable = true;
 
     desktop-apps.extraPackages = with pkgs; [
       spotifast

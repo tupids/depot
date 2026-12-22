@@ -1,0 +1,11 @@
+keys:
+  - &troy 2C820D7610E17AF2EDE3F5A63CC55C8CD12DBFB8
+  - &framework age17dym7rwd4qagevvqdhdzw77kdhd6tuldld0yhnpux2k50wwwrutq6q2rwx
+
+creation_rules:
+  - path_regex: secrets/framework\.yaml$
+    key_groups:
+      - pgp:
+          - *troy
+        age:
+          - *framework
