@@ -22,6 +22,7 @@ in {
       slack
       zoom-us
       claude-code
+      antigravity-cli
       openpencil
       technorino.packages.default
     ];
