@@ -22,6 +22,7 @@ in {
       slack
       zoom-us
       claude-code
+      openpencil
       technorino.packages.default
     ];
   };

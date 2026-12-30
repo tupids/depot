@@ -122,6 +122,10 @@
               patches = (old.patches or []) ++ [./patches/cosmic-notifications-unused-name.patch];
             });
 
+            openpencil = final.callPackage ./pkgs/openpencil/package.nix {
+              inherit (inputs) rust-overlay;
+            };
+
             # SSH over QUIC; not in nixpkgs.
             quicssh-rs = final.rustPlatform.buildRustPackage {
               pname = "quicssh-rs";
@@ -277,6 +281,10 @@
       workspaceShell,
       ...
     }: {
+      packages.openpencil = pkgs.callPackage ./pkgs/openpencil/package.nix {
+        inherit (inputs) rust-overlay;
+      };
+
       devShells.default = pkgs.mkShell {
         inputsFrom = [workspaceShell];
         packages = [pkgs.deploy-rs pkgs.just];
