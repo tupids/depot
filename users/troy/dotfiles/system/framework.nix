@@ -21,6 +21,11 @@
     };
     fw16-kbd-uleds.enable = true;
     cabin-ec.enable = true;
+    caddy = {
+      enable = true;
+      caCertFile = ../static/localhost-ca.crt;
+      caKeyFile = config.sops.secrets."caddy/ca-key".path;
+    };
     home-manager.extraGroups = ["plugdev"];
     dns.enable = false;
   };
@@ -40,6 +45,17 @@
 
   services.colord.enable = true;
   environment.etc."color/icc/BOE_CQ_______NE160QDM_NZ6.icc".source = ../static/BOE_CQ_______NE160QDM_NZ6.icc;
+
+  sops = {
+    defaultSopsFile = ../secrets/framework.yaml;
+    age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    secrets."caddy/ca-key" = {
+      owner = config.services.caddy.user;
+      group = config.services.caddy.group;
+      mode = "0400";
+      restartUnits = ["caddy.service"];
+    };
+  };
 
   programs.steam = {
     enable = true;

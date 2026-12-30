@@ -24,6 +24,7 @@
       nix-darwin
       deploy-rs
       helium-browser
+      sops-nix
       ;
 
     nixosSystem = args:
@@ -162,6 +163,7 @@
               programs.nix-ld.enable = true;
             }
             "${home-manager}/nixos"
+            "${sops-nix}/modules/sops"
             "${nix-index-database}/nixos-module.nix"
             "${nixos-vscode-server}/modules/vscode-server"
             (import lanzaboote {
