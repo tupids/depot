@@ -95,8 +95,8 @@ in {
       lib.optionals cfg.rust ["$HOME/.cargo/bin"]
       # uv installs managed Pythons (`uv python install --default`) and `uv tool` binaries here.
       ++ lib.optionals cfg.python ["$HOME/.local/bin"]
-      # `pnpm add -g` binaries.
-      ++ lib.optionals cfg.node ["$HOME/.local/share/pnpm"];
+      # `pnpm add -g` binaries. pnpm puts them in `$PNPM_HOME/bin` and refuses to install globally when that is not on PATH.
+      ++ lib.optionals cfg.node ["$HOME/.local/share/pnpm/bin"];
 
     home.sessionVariables = lib.mkIf cfg.node {PNPM_HOME = "$HOME/.local/share/pnpm";};
   };

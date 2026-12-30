@@ -7,72 +7,36 @@
     docker.enable = true;
     nvidia.enable = true;
     vscode-server.enable = true;
-    grub = {
-      enable = true;
-      efiDirectories = [
-        "/boot/efi1"
-        "/boot/efi2"
-        "/boot/efi3"
-        "/boot/efi4"
-        "/boot/efi5"
-        "/boot/efi6"
-      ];
-    };
     raid = {
       enable = true;
-      rootMdUuid = "2a4d8a6f:3c6b02d7:3f22d8e0:3b2b18bd";
+      rootMdUuid = "f08a4387:654ce14d:b1524993:54e04c78";
+    };
+    luks = {
+      enable = true;
+      device = "/dev/md0";
+    };
+    lanzaboote = {
+      enable = true;
+      espLabels = ["efi1" "efi2" "efi3" "efi4" "efi5" "efi6"];
     };
   };
 
-  # Hardware detection
-  boot = {
-    initrd = {
-      availableKernelModules = ["xhci_pci" "nvme" "ahci" "usbhid" "usb_storage" "sr_mod"];
-      kernelModules = ["dm-snapshot"];
-    };
-    kernelModules = ["kvm-amd"];
-    kernelParams = ["transparent_hugepage=madvise"];
+  # For cargo-nix's dynamic-derivation mode. All three features are
+  # experimental, and `recursive-nix` lets a build call Nix itself.
+  nix.settings = {
+    experimental-features = ["dynamic-derivations" "ca-derivations" "recursive-nix"];
+    extra-system-features = ["recursive-nix"];
   };
 
   # CPU
   hardware.cpu.amd.updateMicrocode = true;
 
-  # This system has a raid on the root and /boot/efi partitions.
-  # Now the root is fine but raid on EFI can be tricky.
-  # Since the /boot/efi partition can be changed outside of the linux os
-  # meaning outside of our software raid. So we need to manually construct the
-  # array after boot to ensure its correctly synced.
-
   fileSystems."/" = {
-    device = "/dev/disk/by-label/NIXROOT";
+    device = "/dev/disk/by-label/nixos";
     fsType = "xfs";
   };
-  fileSystems."/boot/efi1" = {
-    device = "/dev/disk/by-label/EFI1";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi2" = {
-    device = "/dev/disk/by-label/EFI2";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi3" = {
-    device = "/dev/disk/by-label/EFI3";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi4" = {
-    device = "/dev/disk/by-label/EFI4";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi5" = {
-    device = "/dev/disk/by-label/EFI5";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi6" = {
-    device = "/dev/disk/by-label/EFI6";
-    fsType = "vfat";
-  };
 
-  # This server has a BOND LCAP connection
+  # This server has a BOND LACP connection
   networking.networkmanager = {
     ensureProfiles.profiles = {
       "Bond connection 1" = {
@@ -86,10 +50,10 @@
           interface-name = "bond0";
           type = "bond";
         };
-        ipv4 = {
-          method = "manual";
-          addresses = "192.168.1.2/24";
-          gateway = "192.168.1.10";
+        ipv4.method = "auto";
+        ipv6 = {
+          method = "auto";
+          may-fail = true;
         };
       };
       "bond0 port 1" = {
