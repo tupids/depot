@@ -250,6 +250,12 @@
         ./system/mac.nix
       ];
     };
+
+    # deploy-rs' activation script for a NixOS system, built for the server.
+    serverPkgs = import nixpkgs {
+      system = "x86_64-linux";
+      overlays = [(flakes.compat deploy-rs).overlays.default];
+    };
   in {
     flake = {
       inherit nixosConfigurations;
@@ -268,6 +274,18 @@
         tempPath = "/private/tmp";
         remoteBuild = true;
         profiles.system.path = macPkgs.deploy-rs.lib.activate.darwin mac;
+      };
+
+      # Builds on the server itself, which is reached by its tailnet name. system/server.nix gives
+      # the user sudo without a password. The first deploy, before that rule exists, needs
+      # `--interactive-sudo true`. A deploy that cuts the connection is rolled back by deploy-rs'
+      # magic rollback, which matters on a machine with no console at hand.
+      deploy.nodes.server = {
+        hostname = "troy-server";
+        sshUser = variables.username;
+        user = "root";
+        remoteBuild = true;
+        profiles.system.path = serverPkgs.deploy-rs.lib.activate.nixos nixosConfigurations.server;
       };
 
       packages.x86_64-linux.iso = nixosConfigurations.liveIso.config.system.build.isoImage;

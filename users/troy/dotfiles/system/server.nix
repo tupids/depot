@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  variables,
+  ...
+}: {
   imports = [
     ./presets/server.nix
   ];
@@ -36,6 +40,20 @@
     device = "/dev/disk/by-label/nixos";
     fsType = "xfs";
   };
+
+  # deploy-rs activates over SSH without a password prompt. SETENV is what the wheel rule
+  # already grants, and this rule replaces that one for the user.
+  security.sudo.extraRules = [
+    {
+      users = [variables.username];
+      commands = [
+        {
+          command = "ALL";
+          options = ["NOPASSWD" "SETENV"];
+        }
+      ];
+    }
+  ];
 
   # The X710's firmware runs its own LLDP agent on each port, and the UniFi controller lists
   # every one as a client with a placeholder MAC such as 00:00:00:00:01:00.

@@ -12,3 +12,7 @@ switch *args:
 # Build the rented Mac's configuration on the Mac and activate it.
 deploy-mac *args:
     deploy '{{ root }}#"troy/dotfiles/mac".system' {{ args }}
+
+# Build the server's configuration on the server and activate it.
+deploy-server *args:
+    deploy '{{ root }}#"troy/dotfiles/server".system' {{ args }}
