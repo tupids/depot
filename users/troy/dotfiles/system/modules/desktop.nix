@@ -30,6 +30,7 @@ in {
     services.displayManager.autoLogin.user = lib.mkIf (cfg.autoLoginUser != null) cfg.autoLoginUser;
 
     services.gnome.gnome-keyring.enable = true;
+    programs.seahorse.enable = true;
 
     # chiaki-ng: consoles answer its LAN discovery broadcast on the local port
     # it bound (9303-9319); conntrack can't match a reply to a broadcast.
