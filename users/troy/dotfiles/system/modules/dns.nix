@@ -16,9 +16,9 @@ in {
       enable = true;
       settings.Resolve = {
         DNSOverTLS = "opportunistic";
-        dnssec = "true";
-        domains = ["~."];
-        fallbackDns = nameservers;
+        DNSSEC = "true";
+        Domains = ["~."];
+        FallbackDNS = nameservers;
       };
     };
   };

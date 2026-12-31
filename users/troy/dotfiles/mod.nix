@@ -7,6 +7,7 @@
     workspace,
     flakes,
     withSystem,
+    mkDprint,
     mkGitHooks,
     src,
     ...
@@ -298,8 +299,6 @@
       buildJobs.x86_64-linux.framework = nixosConfigurations.framework.config.system.build.toplevel;
     };
 
-    # The monorepo's `nix fmt` runs this with no paths, where alejandra would read stdin.
-    # cargo-nix writes the Cargo.nix files, so they stay as it writes them.
     perSystem = {
       pkgs,
       workspaceShell,
@@ -334,9 +333,11 @@
         };
       };
 
-      formatter = pkgs.writeShellScriptBin "alejandra" ''
-        exec ${pkgs.alejandra}/bin/alejandra --exclude ./home/modules/cabin/Cargo.nix -q --exclude ./system/modules/cabin-ec/Cargo.nix "''${@:-.}"
-      '';
+      # dprint.jsonc holds the settings and the files left alone.
+      formatter = mkDprint {
+        inherit pkgs;
+        plugins = [inputs.dprint-plugin-alejandra];
+      };
     };
   };
 }
