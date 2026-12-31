@@ -97,6 +97,18 @@ in
 
       start_all()
 
+      # CI's runners have no KVM, so the machines are emulated there. Next to other builds one
+      # takes longer to boot than the 300 seconds connect() waits for its shell. connect() leaves
+      # the machine running when it gives up, so calling it again waits on the same boot.
+      for machine in [nixos, gpu, home, both]:
+          for attempt in range(4):
+              try:
+                  machine.connect()
+                  break
+              except RuntimeError as error:
+                  if attempt == 3 or "did not start in time" not in str(error):
+                      raise
+
       with subtest("the NixOS module"):
           system_service(nixos)
           nixos.fail("systemctl cat tetherd-display.service")
@@ -108,13 +120,13 @@ in
       with subtest("the NixOS module with emulators and a display"):
           system_service(gpu)
           gpu.wait_for_unit("tetherd-display.service")
-          gpu.wait_until_succeeds("test -S /run/tetherd/wayland-1", timeout=60)
+          gpu.wait_until_succeeds("test -S /run/tetherd/wayland-1")
 
           # The machine has no GPU, so this cannot show hardware rendering. It
           # shows that tetherd's user can run an X server on the display.
           as_tetherd = "runuser -u tether -- env XDG_RUNTIME_DIR=/run/tetherd"
           gpu.succeed(f"{as_tetherd} WAYLAND_DISPLAY=wayland-1 xwayland-satellite :7 >&2 &")
-          gpu.wait_until_succeeds(f"{as_tetherd} DISPLAY=:7 xdpyinfo | grep -q 'vendor string'", timeout=60)
+          gpu.wait_until_succeeds(f"{as_tetherd} DISPLAY=:7 xdpyinfo | grep -q 'vendor string'")
 
           # No emulator is started, which would need KVM inside this machine.
           # This shows tetherd is given the SDK and its user can run the tools.

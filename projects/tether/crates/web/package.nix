@@ -105,7 +105,7 @@
     installPhase = "mkdir $out && cp -r node_modules $out/";
     outputHashMode = "recursive";
     outputHashAlgo = "sha256";
-    outputHash = "sha256-2qN2v0f9plbg1IJXSuy7Y4NuvlAExrzDxfMThucRYGg=";
+    outputHash = "sha256-0iToDVrMltfcevIlgDFre5Dy407rHUc8LFzMC7yRUMY=";
   };
 
   # stylance reads the crate's manifest and the .module.scss files of its
