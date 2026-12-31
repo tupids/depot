@@ -30,14 +30,20 @@
     nixosSystem = args:
       import "${nixpkgs}/nixos/lib/eval-config.nix" (args
         // {
-          # lib.nixosSystem from nixpkgs' flake sets these. flake.source pins <nixpkgs> and the
-          # nixpkgs registry entry to this nixpkgs (home/modules/cabin/build-dev.sh uses <nixpkgs>).
+          # lib.nixosSystem from nixpkgs' flake sets these. flake.source makes <nixpkgs> read the
+          # nixpkgs registry entry, which `nix-shell -p` and home/modules/cabin/build-dev.sh use.
           # npins has no commit date, so the version suffix is the short revision alone.
           modules =
             args.modules
             ++ [
               {
                 nixpkgs.flake.source = nixpkgs.outPath;
+                # flake.source sets this entry with mkDefault. Determinate's module sets it to
+                # FlakeHub's nixpkgs-weekly at a higher priority, so it is set here again.
+                nix.registry.nixpkgs.to = {
+                  type = "path";
+                  path = nixpkgs.outPath;
+                };
                 system.nixos.revision = nixpkgs.rev;
                 system.nixos.versionSuffix = ".${nixpkgs.shortRev}";
               }

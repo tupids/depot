@@ -53,12 +53,12 @@ in {
       ++ map (mountPoint: "${pkgs.systemd}/bin/bootctl --graceful --esp-path=${mountPoint} random-seed") mountPoints;
 
     fileSystems = lib.listToAttrs (map (label:
-        lib.nameValuePair "/boot/${label}" {
-          device = "/dev/disk/by-label/${label}";
-          fsType = "vfat";
-          options = espOptions;
-        })
-      cfg.espLabels);
+      lib.nameValuePair "/boot/${label}" {
+        device = "/dev/disk/by-label/${label}";
+        fsType = "vfat";
+        options = espOptions;
+      })
+    cfg.espLabels);
 
     systemd.services.bind-boot-efi = {
       description = "Mount /boot/efi to the ESP that was actually booted";
