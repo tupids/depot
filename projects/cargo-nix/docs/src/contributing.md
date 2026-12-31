@@ -6,14 +6,14 @@
 toolchain from `rust-toolchain.toml` and `just`, whose recipes are in the `justfile`:
 
 ```sh
-just                         # list the recipes
-just check                   # every check of cargo-nix
-just check bin-runs          # some checks, by name
-just checks oracle           # the names of checks containing "oracle"
-just generate                # regenerate every Cargo.nix, or `just generate --check`
-just update-targets          # rewrite nix/toolchain/targets.nix
-just docs                    # build this book into result-docs/
-just fmt                     # format every file with dprint
+just                # list the recipes
+just check          # every check of cargo-nix
+just check bin-runs # some checks, by name
+just checks oracle  # the names of checks containing "oracle"
+just generate       # regenerate every Cargo.nix, or `just generate --check`
+just update-targets # rewrite nix/toolchain/targets.nix
+just docs           # build this book into result-docs/
+just fmt            # format every file with dprint
 ```
 
 ## Layout
@@ -54,12 +54,15 @@ Each directory in `tests/cases` is a workspace and a `test.nix`. `tests/default.
 - `selection`: Cargo command lines whose targets must equal cargo's.
 
 ```nix
-{ workspace, prints, ... }:
 {
-  checks.runs = prints "${workspace.build { package = "app"; }}/bin/app" "hello";
-  oracle = [ { arguments.packages = [ "app" ]; } ];
+  workspace,
+  prints,
+  ...
+}: {
+  checks.runs = prints "${workspace.build {package = "app";}}/bin/app" "hello";
+  oracle = [{arguments.packages = ["app"];}];
   mainPackage = "app";
-  selection = [ "build --bins" "test --lib" ];
+  selection = ["build --bins" "test --lib"];
 }
 ```
 

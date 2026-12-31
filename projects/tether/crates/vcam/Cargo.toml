@@ -21,7 +21,10 @@ libc = "0.2"
 memmap2 = "0.9.12"
 rustix = { version = "1.1.6", features = ["net", "fs", "time", "event", "process", "param", "std"] }
 tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", default-features = false, features = ["registry", "std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = [
+    "registry",
+    "std",
+] }
 vcam-wire.workspace = true
 
 [target.'cfg(target_os = "linux")'.build-dependencies]

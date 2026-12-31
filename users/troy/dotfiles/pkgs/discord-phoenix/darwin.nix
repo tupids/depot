@@ -11,7 +11,6 @@
   desktopName,
   wrapperArgs,
 }:
-
 stdenvNoCC.mkDerivation {
   inherit
     pname
@@ -19,9 +18,11 @@ stdenvNoCC.mkDerivation {
     src
     passthru
     ;
-  meta = meta // {
-    mainDarwinApp = "${desktopName}.app";
-  };
+  meta =
+    meta
+    // {
+      mainDarwinApp = "${desktopName}.app";
+    };
   strictDeps = true;
   nativeBuildInputs = [
     brotli

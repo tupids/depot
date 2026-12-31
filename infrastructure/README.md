@@ -14,9 +14,9 @@ OpenTofu deployments in one AWS account (`eu-central-1`), each with its own encr
 An admin applies a deployment from their checkout. There is no CI job for it at the moment:
 
 ```sh
-nix run .#infrastructure/deploy -- runs-on      # flags go to tofu apply
-nix run .#infrastructure/bootstrap              # apply
-nix run .#infrastructure/bootstrap -- plan      # or any other tofu command line
+nix run .#infrastructure/deploy -- runs-on # flags go to tofu apply
+nix run .#infrastructure/bootstrap         # apply
+nix run .#infrastructure/bootstrap -- plan # or any other tofu command line
 ```
 
 ## Admins
@@ -32,8 +32,8 @@ What admins share (the state passphrase, the RunsOn licence key and email, the c
 is in `bootstrap/secrets/secrets.json`, encrypted with sops:
 
 ```sh
-nix run .#infrastructure/bootstrap/secrets           # edit
-nix run .#infrastructure/bootstrap/secrets update    # after a change to .sops.yaml
+nix run .#infrastructure/bootstrap/secrets        # edit
+nix run .#infrastructure/bootstrap/secrets update # after a change to .sops.yaml
 ```
 
 To add an admin, add their key to `.sops.yaml` and run `update`. A PGP key has to be in your keyring

@@ -28,7 +28,15 @@ hyper = { version = "1", features = ["server", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio", "service"] }
 if-addrs = "0.15"
 jpeg-encoder = "0.7"
-libadb = { version = "0.9", default-features = false, features = ["keys", "split", "tokio", "nusb", "host-keys", "tls", "pairing"] }
+libadb = { version = "0.9", default-features = false, features = [
+    "keys",
+    "split",
+    "tokio",
+    "nusb",
+    "host-keys",
+    "tls",
+    "pairing",
+] }
 listenfd = "1"
 mdns-sd = "0.22.0"
 memmap2 = "0.9.12"
@@ -38,14 +46,22 @@ prost = "0.14"
 protocol.workspace = true
 # Signs in to Apple to sign iPhone apps (signing.rs). The keyring is left out
 # because tetherd keeps its own files.
-isideload = { version = "0.6.0", default-features = false, features = ["fs-storage", "install", "tokio-mt"] }
+isideload = { version = "0.6.0", default-features = false, features = [
+    "fs-storage",
+    "install",
+    "tokio-mt",
+] }
 plist = "1"
 rootcause = "0.13"
 # isideload's HTTP and websocket clients need a process-wide crypto provider,
 # which main.rs installs. ring is the one idevice already uses.
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 rustix = { version = "1.1.6", features = ["net", "fs", "time", "process", "std"] }
-sea-orm = { version = "2.0.4", default-features = false, features = ["macros", "sqlx-sqlite", "runtime-tokio"] }
+sea-orm = { version = "2.0.4", default-features = false, features = [
+    "macros",
+    "sqlx-sqlite",
+    "runtime-tokio",
+] }
 serde.workspace = true
 serde_json.workspace = true
 sha2 = "0.10"
@@ -56,7 +72,12 @@ tonic = { version = "0.14", default-features = false, features = ["channel", "co
 tonic-prost = "0.14"
 tower-http = { version = "0.6", features = ["fs"] }
 tracing = "0.1.44"
-tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "env-filter", "ansi", "std"] }
+tracing-subscriber = { version = "0.3.23", default-features = false, features = [
+    "fmt",
+    "env-filter",
+    "ansi",
+    "std",
+] }
 vcam-wire.workspace = true
 yuv-sys = "0.3"
 zip = { version = "2", default-features = false }

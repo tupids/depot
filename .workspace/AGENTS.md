@@ -55,8 +55,8 @@ whether and how agents may work on it.
 - nix only sees files git knows about. Run `git add -N` on a new file before you build.
 - Format a project with its own formatter: `tupids run fmt` in its folder, or `nix fmt` for
   everything.
-- Verify with the checks of what you changed, such as
-  `nix build .#checks.x86_64-linux.tether/clippy`. A project with git hooks has them as its
+- Verify with the checks of what you changed, such as `nix build
+  .#checks.x86_64-linux.tether/clippy`. A project with git hooks has them as its
   `<project>/git-hooks` check. Do not build every check of the repository to test one project.
 - Update the docs and comments your change makes wrong, in the same change.
 - When you remove or rename something, remove it completely. Never add a test that it is gone, or an

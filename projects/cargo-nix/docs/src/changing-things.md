@@ -30,8 +30,8 @@ covered = cargo.extend ({ lib, ... }: {
 shared = cargo.extend { imports = [ ./ci.nix ./coverage.nix ]; };
 ```
 
-A function at this level gets `lib`, `config` (the whole merged workspace) and `options`.
-`cargo // { … }` has no effect, because the commands were made with the original settings.
+A function at this level gets `lib`, `config` (the whole merged workspace) and `options`. `cargo //
+{ … }` has no effect, because the commands were made with the original settings.
 
 ## Merging
 
@@ -209,8 +209,8 @@ crates = { crates, ... }: {
 };
 ```
 
-A crate that reads itself through `crates` loops forever, and Nix stops with
-`infinite recursion encountered`. `--show-trace` names the options involved.
+A crate that reads itself through `crates` loops forever, and Nix stops with `infinite recursion
+encountered`. `--show-trace` names the options involved.
 
 ### Anything else
 
@@ -302,8 +302,8 @@ crates.server = { config, ... }: {
 
 A target's `src` takes a path, a file set or a `cleanSourceWith` source, and each definition is
 added with `lib.fileset.union`. `lib.mkForce` replaces the region. The build script runs in the
-crate's directory, as under cargo, so a file left out fails the build where it is read, with
-`No such file or directory`.
+crate's directory, as under cargo, so a file left out fails the build where it is read, with `No
+such file or directory`.
 
 The crate's `src` replaces its files for every target. A source rooted at the crate's directory,
 such as `cargo-nix.lib.cleanRustSource ./crates/server`, is copied from there. A source produced by

@@ -13,10 +13,10 @@ workspaces:
 | `crate2nix`        | [crate2nix](https://github.com/nix-community/crate2nix), per crate |
 
 ```sh
-just bench ripgrep cargo-nix                 # every bench of one builder on one project
-just bench --runs 3 ripgrep crane            # the median of three runs
-just bench ripgrep cargo build-release       # one bench
-just bench-generate ripgrep                  # rewrite the generated Cargo.nix files
+just bench ripgrep cargo-nix           # every bench of one builder on one project
+just bench --runs 3 ripgrep crane      # the median of three runs
+just bench ripgrep cargo build-release # one bench
+just bench-generate ripgrep            # rewrite the generated Cargo.nix files
 ```
 
 Each run writes `bench/results/<time>-<project>-<builder>/`: `results.tsv` with one line per
@@ -70,8 +70,8 @@ The project's `builders` names a directory for each builder. Its `default.nix` t
   function of `src` and `rustc`, and passes it to `bench.nixFetchDeps`, `bench.nixInstantiate` and
   `bench.nixBuild`. Plain cargo uses `bench.shell` with the command.
 - `files`, `generate`: for cargo-nix and crate2nix, the generated `Cargo.nix` copied into the
-  source, and its generator, which `fetchDeps` reruns. Regenerate them with
-  `just bench-generate <project>` after changing a pin.
+  source, and its generator, which `fetchDeps` reruns. Regenerate them with `just bench-generate
+  <project>` after changing a pin.
 
 ## Differences between builders
 

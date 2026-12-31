@@ -40,27 +40,30 @@ Each call reads like the cargo command it mirrors, and selects what that command
 {
   inputs.cargo-nix.url = "github:troymoder/cargo-nix";
 
-  outputs = { nixpkgs, cargo-nix, ... }:
-    let
-      pkgs = nixpkgs.legacyPackages.x86_64-linux;
-      cargo = cargo-nix.lib.fromCargoLock {
-        src = ./.;
-        cargoNix = ./Cargo.nix;
-        toolchain.pkgs = pkgs;
-      };
-    in {
-      packages.x86_64-linux = {
-        generate = cargo-nix.packages.x86_64-linux.generate;
-        server = cargo.build { package = "server"; };
-      };
-      checks.x86_64-linux.cargo-nix = cargo.cargoNixCheck;
+  outputs = {
+    nixpkgs,
+    cargo-nix,
+    ...
+  }: let
+    pkgs = nixpkgs.legacyPackages.x86_64-linux;
+    cargo = cargo-nix.lib.fromCargoLock {
+      src = ./.;
+      cargoNix = ./Cargo.nix;
+      toolchain.pkgs = pkgs;
     };
+  in {
+    packages.x86_64-linux = {
+      generate = cargo-nix.packages.x86_64-linux.generate;
+      server = cargo.build {package = "server";};
+    };
+    checks.x86_64-linux.cargo-nix = cargo.cargoNixCheck;
+  };
 }
 ```
 
 ```sh
-nix run .#generate   # writes ./Cargo.nix
-git add Cargo.nix    # a flake only sees files git knows
+nix run .#generate # writes ./Cargo.nix
+git add Cargo.nix  # a flake only sees files git knows
 nix build .#server
 ```
 

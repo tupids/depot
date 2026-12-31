@@ -12,8 +12,16 @@ The file is an attribute set with up to five fields, all optional. `{}` is a val
 
   members = [./tools];
 
-  module = {inputs, workspace, ...}: {
-    perSystem = {pkgs, workspaceShell, ...}: {
+  module = {
+    inputs,
+    workspace,
+    ...
+  }: {
+    perSystem = {
+      pkgs,
+      workspaceShell,
+      ...
+    }: {
       packages.default = pkgs.hello;
       checks.builds = pkgs.hello;
       devShells.default = pkgs.mkShell {inputsFrom = [workspaceShell];};
@@ -137,7 +145,8 @@ workspace.depends = ["projects/cargo-nix"];    # with the other projects it uses
 ```nix
 workspace.cargo-nix.lib.fromCargoLock
 workspace.cargo-nix.packages.${system}.generate
-workspace'.cargo-nix.packages.generate    # the same, in perSystem
+workspace'.cargo-nix.packages.generate
+# the same, in perSystem
 ```
 
 A module that is not in `depends` is not in the argument. Never write a path such as `../cargo-nix`,

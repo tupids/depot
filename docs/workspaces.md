@@ -43,8 +43,8 @@ the workspace into a commit on the monorepo, with the paths put back.
 - The projects in `.modules/` build as part of yours and give no outputs of their own.
 - The flake and `.workspace/` are shared with every project. A change to them in a workspace is a
   change to the whole monorepo once pushed.
-- To see another project in your workspace only, add it and lay the workspace out again:
-  `git ws edit add /projects/cargo-nix`, then `git ws switch`
+- To see another project in your workspace only, add it and lay the workspace out again: `git ws
+  edit add /projects/cargo-nix`, then `git ws switch`
   ([git ws](https://github.com/tupids/depot/tree/main/projects/git-ws#only-in-your-checkout)). In a
   workspace of your `users/<login>/` folder, `git ws edit add ./dotfiles` brings one of your
   projects in. The edit stays in your checkout, because `tupids repair` writes `.workspace.toml`.

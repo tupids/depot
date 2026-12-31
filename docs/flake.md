@@ -43,8 +43,8 @@ workspace.
 | `checks.<system>.<name>/git-hooks` | A project's git hooks, run on all of its files                      |
 | `buildJobs.<system>`               | What CI builds besides the checks, such as packages                 |
 
-In a workspace, `nix develop` is the project's own dev shell, which includes the tools shell.
-`nix flake check` does not build `buildJobs`.
+In a workspace, `nix develop` is the project's own dev shell, which includes the tools shell. `nix
+flake check` does not build `buildJobs`.
 
 The flake names `cache.tupids.dev` as a binary cache. nix asks before it uses it.
 

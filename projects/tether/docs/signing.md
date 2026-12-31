@@ -18,8 +18,8 @@ your own machine, run the server yourself:
 
 ```bash
 docker run -d --restart always --name anisette-v3 -p 6969:6969 \
-  --volume anisette-v3_data:/home/Alcoholic/.config/anisette-v3/lib/ \
-  dadoum/anisette-v3-server
+	--volume anisette-v3_data:/home/Alcoholic/.config/anisette-v3/lib/ \
+	dadoum/anisette-v3-server
 ```
 
 and point tetherd at it in its config file:

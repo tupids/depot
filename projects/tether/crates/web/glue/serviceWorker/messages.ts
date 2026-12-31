@@ -8,5 +8,4 @@ export interface Request {
 }
 
 export type Answer =
-	| { size: number; type: string; bytes: Uint8Array<ArrayBufferLike> }
-	| { error: string };
+	{ size: number; type: string; bytes: Uint8Array<ArrayBufferLike> } | { error: string };

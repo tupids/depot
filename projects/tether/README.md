@@ -39,8 +39,8 @@ One tetherd for the machine, as a system service with its own user.
 }
 ```
 
-Open `http://localhost:5175`. The first browser is asked for a setup code, which is in
-`journalctl -u tetherd`.
+Open `http://localhost:5175`. The first browser is asked for a setup code, which is in `journalctl
+-u tetherd`.
 
 ### home-manager
 
@@ -82,7 +82,7 @@ and set `hardware.tether.enable = true`. On another distribution, copy
 ## Work on it
 
 ```sh
-direnv allow    # or: nix develop
+direnv allow # or: nix develop
 just dev up web
 ```
 

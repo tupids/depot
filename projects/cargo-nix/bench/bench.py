@@ -42,7 +42,9 @@ class Result:
 
 
 def output(command: Sequence[str], cwd: Path | None = None) -> str:
-    return subprocess.run(command, check=True, capture_output=True, text=True, cwd=cwd).stdout.strip()
+    return subprocess.run(
+        command, check=True, capture_output=True, text=True, cwd=cwd
+    ).stdout.strip()
 
 
 def run_script(script: str, work: Path, log: IO[str], cwd: Path) -> tuple[bool, float, int]:
@@ -77,7 +79,9 @@ def collect(work: Path, keep: Path) -> dict[str, float]:
 
 def table(rows: list[list[str]]) -> str:
     widths = [max(len(row[column]) for row in rows) for column in range(len(rows[0]))]
-    return "\n".join("  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows)
+    return "\n".join(
+        "  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows
+    )
 
 
 def show(value: float) -> str:
@@ -86,29 +90,48 @@ def show(value: float) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="cargo-nix-bench", description=__doc__)
-    parser.add_argument("--runs", type=int, default=1, help="runs of each bench, of which the median is shown")
+    parser.add_argument(
+        "--runs", type=int, default=1, help="runs of each bench, of which the median is shown"
+    )
     parser.add_argument("project", help="a directory in bench/projects")
     parser.add_argument("builder", help="one of the project's builders")
     parser.add_argument("benches", nargs="*", help="benches to run, all of them by default")
     arguments = parser.parse_args()
 
     repository = Path(output(["git", "rev-parse", "--show-toplevel"]))
-    plan_path = output(["nix", "build", "--no-link", "--print-out-paths", f"{repository}/bench#plans.{arguments.project}.{arguments.builder}"])
+    plan_path = output(
+        [
+            "nix",
+            "build",
+            "--no-link",
+            "--print-out-paths",
+            f"{repository}/bench#plans.{arguments.project}.{arguments.builder}",
+        ]
+    )
     plan = json.loads(Path(plan_path).read_text())
     benches = {name: [Step(**step) for step in steps] for name, steps in plan["benches"].items()}
     unknown = set(arguments.benches) - set(benches)
     if unknown:
-        parser.error(f"no bench {', '.join(sorted(unknown))}. There are {', '.join(sorted(benches))}.")
+        parser.error(
+            f"no bench {', '.join(sorted(unknown))}. There are {', '.join(sorted(benches))}."
+        )
 
     chosen = arguments.benches or sorted(benches)
-    directory = repository / "bench" / "results" / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{arguments.project}-{arguments.builder}"
+    directory = (
+        repository
+        / "bench"
+        / "results"
+        / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{arguments.project}-{arguments.builder}"
+    )
     directory.mkdir(parents=True)
     results = {bench: {step.name: Result() for step in benches[bench]} for bench in chosen}
     with open(directory / "build.log", "w") as log, open(directory / "results.tsv", "w") as tsv:
         revision = output(["git", "rev-parse", "--short", "HEAD"])
         max_jobs = output(["nix", "config", "show", "max-jobs"])
         cores = output(["nix", "config", "show", "cores"])
-        tsv.write(f"# {arguments.project} {arguments.builder} at {revision} on {os.uname().machine}, {os.cpu_count()} cpus, nix max-jobs {max_jobs}, cores {cores}\n")
+        tsv.write(
+            f"# {arguments.project} {arguments.builder} at {revision} on {os.uname().machine}, {os.cpu_count()} cpus, nix max-jobs {max_jobs}, cores {cores}\n"
+        )
         print(f"results in {directory}", file=sys.stderr)
         for bench in chosen:
             for run in range(1, arguments.runs + 1):
@@ -145,16 +168,23 @@ def main() -> None:
                         print(f"  {context}, {step.name}: {seconds:.1f}s", file=sys.stderr)
 
     for bench in chosen:
-        keys = list(dict.fromkeys(key for result in results[bench].values() for key in result.values))
+        keys = list(
+            dict.fromkeys(key for result in results[bench].values() for key in result.values)
+        )
         rows = [["step", *keys]]
         for name, result in results[bench].items():
-            cells = [show(statistics.median(result.values[key])) if key in result.values else "-" for key in keys]
+            cells = [
+                show(statistics.median(result.values[key])) if key in result.values else "-"
+                for key in keys
+            ]
             if result.failed:
                 cells = ["failed" if cell == "-" else cell for cell in cells]
 
             rows.append([name, *cells])
 
-        print(f"\n{arguments.project} {arguments.builder} {bench}, medians of {arguments.runs} runs")
+        print(
+            f"\n{arguments.project} {arguments.builder} {bench}, medians of {arguments.runs} runs"
+        )
         print(table(rows))
 
 

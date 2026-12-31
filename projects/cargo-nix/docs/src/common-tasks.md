@@ -5,8 +5,8 @@ Each recipe is a piece of your own `flake.nix`. They assume the setup from
 and `checks.${system} = { … }` blocks to add entries to.
 
 Add entries inside those blocks rather than writing `packages.${system}.server = …` beside them. Nix
-cannot merge two attributes whose path repeats a `${…}` key, and fails with
-`dynamic attribute already defined`.
+cannot merge two attributes whose path repeats a `${…}` key, and fails with `dynamic attribute
+already defined`.
 
 ## Run a binary with `nix run`
 
@@ -35,14 +35,13 @@ server = cargo.build {
 ```nix
 cargo.build {
   package = "server";
-  bins = [ "server" "migrate" ];
-  features = [ "tls" "postgres" ];
+  bins = ["server" "migrate"];
+  features = ["tls" "postgres"];
 }
 ```
 
-The arguments follow cargo's flags: this is
-`cargo build -p server --bin server --bin migrate --features tls,postgres`. See
-[Commands](commands.md) for every flag.
+The arguments follow cargo's flags: this is `cargo build -p server --bin server --bin migrate
+--features tls,postgres`. See [Commands](commands.md) for every flag.
 
 ## Build the whole workspace
 
@@ -120,12 +119,20 @@ collect coverage. A build that needs anything else fails to evaluate.
 Commands use `release` unless told otherwise. Profiles come from your `Cargo.toml`.
 
 ```nix
-cargo.build { package = "server"; profile = "dev"; }      # cargo build
-cargo.build { package = "server"; profile = "profiling"; } # a [profile.profiling] of yours
+cargo.build {
+  package = "server";
+  profile = "dev";
+} # cargo build
+
+cargo.build {
+  package = "server";
+  profile = "profiling";
+}
+# a [profile.profiling] of yours
 ```
 
-To change the default for every command, set it on the workspace:
-`cargo-nix.lib.fromCargoLock { …; profile = "dev"; }`.
+To change the default for every command, set it on the workspace: `cargo-nix.lib.fromCargoLock { …;
+profile = "dev"; }`.
 
 ## A dependency that needs a C library
 
@@ -221,7 +228,7 @@ image = pkgs.dockerTools.buildLayeredImage {
 ```
 
 ```sh
-nix build .#image && docker load < result
+nix build .#image && docker load <result
 ```
 
 ## Tests in CI with coverage
@@ -235,8 +242,8 @@ tests = (cargo.extend { coverage = true; }).nextest { workspace = true; };
 ```
 
 ```sh
-nix build .#checks.x86_64-linux.tests                         # fails if a test failed
-nix build .#checks.x86_64-linux.tests.coverage -o coverage   # coverage/lcov.info
+nix build .#checks.x86_64-linux.tests                      # fails if a test failed
+nix build .#checks.x86_64-linux.tests.coverage -o coverage # coverage/lcov.info
 ```
 
 The coverage report reuses the run, so the tests run once. See [Testing](testing.md).
