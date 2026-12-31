@@ -346,20 +346,19 @@ cargo-nix.mkWorkspace {
       ];
       lints = ["--warn=unexpected_cfgs" "--check-cfg" "cfg(no_global_oom_handling)" "--check-cfg" "cfg(no_rc)" "--check-cfg" "cfg(no_sync)" "--check-cfg" "cfg(randomized_layouts)"];
     };
-    "cc-1.2.0" = {
+    "cc-1.4.3" = {
       name = "cc";
-      version = "1.2.0";
+      version = "1.4.3";
       source = {
-        sha256 = "1aeb932158bd710538c73702db6945cb68a8fb08c519e6e12706b94263b36db8";
+        sha256 = "509591b7bcd67f4ef775afad7662703b4935daaa6ec0e5605cfb1090b32a2b6d";
         type = "crates-io";
       };
-      edition = "2018";
-      authors = "Alex Crichton <alex@alexcrichton.com>";
+      edition = "2021";
       description = "A build-time dependency for Cargo build scripts to assist in invoking the native\nC compiler to compile native C code into a static archive to be linked into Rust\ncode.\n";
       homepage = "https://github.com/rust-lang/cc-rs";
       repository = "https://github.com/rust-lang/cc-rs";
       license = "MIT OR Apache-2.0";
-      rust_version = "1.63.0";
+      rust_version = "1.65.0";
       readme = "README.md";
       targets = [
         {
@@ -367,14 +366,18 @@ cargo-nix.mkWorkspace {
           kind = "lib";
           crate_types = ["lib"];
           src_path = "src/lib.rs";
-          edition = "2018";
+          edition = "2021";
         }
       ];
       features = {
         jobserver = [];
-        parallel = ["dep:libc" "dep:jobserver"];
+        parallel = ["dep:jobserver" "dep:libc"];
       };
       dependencies = [
+        {
+          name = "find-msvc-tools";
+          package = "find-msvc-tools-0.1.11";
+        }
         {
           name = "jobserver";
           optional = true;
@@ -382,7 +385,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "shlex";
-          package = "shlex-1.3.0";
+          package = "shlex-2.0.1";
         }
         {
           name = "libc";
@@ -487,7 +490,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "cc";
-          package = "cc-1.2.0";
+          package = "cc-1.4.3";
           kind = "build";
           optional = true;
         }
@@ -527,7 +530,7 @@ cargo-nix.mkWorkspace {
       };
       dependencies = [
       ];
-      lints = ["--warn=unexpected_cfgs" "--check-cfg" "cfg(no_fp_fmt_parse)" "--check-cfg" "cfg(feature, values(any()))" "--check-cfg" "cfg(target_has_reliable_f16)" "--check-cfg" "cfg(target_has_reliable_f16_math)" "--check-cfg" "cfg(target_has_reliable_f128)" "--check-cfg" "cfg(target_has_reliable_f128_math)" "--check-cfg" "cfg(no_io_statics)"];
+      lints = ["--warn=unexpected_cfgs" "--check-cfg" "cfg(no_fp_fmt_parse)" "--check-cfg" "cfg(feature, values(any()))" "--check-cfg" "cfg(target_has_reliable_f16)" "--check-cfg" "cfg(target_has_reliable_f16_math)" "--check-cfg" "cfg(target_has_reliable_f16b)" "--check-cfg" "cfg(target_has_reliable_f128)" "--check-cfg" "cfg(target_has_reliable_f128_math)" "--check-cfg" "cfg(no_io_statics)"];
     };
     "coretests-0.0.0" = {
       name = "coretests";
@@ -650,6 +653,32 @@ cargo-nix.mkWorkspace {
           features = ["Win32_Foundation" "Win32_System_Memory" "Win32_System_Threading" "Win32_System_SystemInformation"];
           target = cfg: builtins.elem "windows" (cfg.values."target_os" or []);
         }
+      ];
+    };
+    "find-msvc-tools-0.1.11" = {
+      name = "find-msvc-tools";
+      version = "0.1.11";
+      source = {
+        sha256 = "d45db016d36b838f563236e9193d0ee6ce38f3f68b6c94e914b4929c96bbb890";
+        type = "crates-io";
+      };
+      edition = "2021";
+      description = "Find windows-specific tools, read MSVC versions from the registry and from COM interfaces";
+      repository = "https://github.com/rust-lang/cc-rs";
+      license = "MIT OR Apache-2.0";
+      rust_version = "1.65.0";
+      readme = "README.md";
+      targets = [
+        {
+          name = "find_msvc_tools";
+          kind = "lib";
+          crate_types = ["lib"];
+          src_path = "src/lib.rs";
+          edition = "2021";
+        }
+      ];
+      features = {};
+      dependencies = [
       ];
     };
     "foldhash-0.2.0" = {
@@ -925,15 +954,14 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "hermit-abi-0.5.2" = {
+    "hermit-abi-0.5.3" = {
       name = "hermit-abi";
-      version = "0.5.2";
+      version = "0.5.3";
       source = {
-        sha256 = "fc0fef456e4baa96da950455cd02c081ca953b141298e41db3fc7e36b1da849c";
+        sha256 = "e17592d60ebacc7d5e169f4663c5f84f9161cc90328abcfe8456f41e4dfcb284";
         type = "crates-io";
       };
       edition = "2021";
-      authors = "Stefan Lankes";
       description = "Hermit system calls definitions.";
       repository = "https://github.com/hermit-os/hermit-rs";
       license = "MIT OR Apache-2.0";
@@ -1128,11 +1156,11 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "moto-rt-0.16.4" = {
+    "moto-rt-0.17.4" = {
       name = "moto-rt";
-      version = "0.16.4";
+      version = "0.17.4";
       source = {
-        sha256 = "0aadbab5a5ca5a01ec1ff4bc03c2c3a7643f0e1d97ad5a4a5b58ce78504e17da";
+        sha256 = "9f3c01b588c6d37e3f4f065712c4f33e12fad17ad4152a70e8346991e2bbe92e";
         type = "crates-io";
       };
       edition = "2024";
@@ -1307,14 +1335,13 @@ cargo-nix.mkWorkspace {
       features = {};
       dependencies = [
         {
+          name = "alloc";
+          package = "alloc-0.0.0";
+        }
+        {
           name = "rustc-std-workspace-core";
           rename = "core";
           package = "rustc-std-workspace-core-1.99.0";
-        }
-        {
-          name = "alloc";
-          package = "alloc-0.0.0";
-          target = cfg: (builtins.elem "android" (cfg.values."target_os" or []) || builtins.elem "zkvm" (cfg.values."target_os" or []));
         }
         {
           name = "libc";
@@ -1459,7 +1486,7 @@ cargo-nix.mkWorkspace {
       dependencies = [
         {
           name = "cc";
-          package = "cc-1.2.0";
+          package = "cc-1.4.3";
           kind = "build";
         }
       ];
@@ -1846,14 +1873,14 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "shlex-1.3.0" = {
+    "shlex-2.0.1" = {
       name = "shlex";
-      version = "1.3.0";
+      version = "2.0.1";
       source = {
-        sha256 = "0fda2ff0d084019ba4d7c6f371c95d8fd75ce3524c3cb8fb653a3023f6323e64";
+        sha256 = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba";
         type = "crates-io";
       };
-      edition = "2015";
+      edition = "2018";
       authors = "comex <comexk@gmail.com>:Fenhl <fenhl@fenhl.net>:Adrian Taylor <adetaylor@chromium.org>:Alex Touchet <alextouchet@outlook.com>:Daniel Parks <dp+git@oxidized.org>:Garrett Berg <googberg@gmail.com>";
       description = "Split a string into shell words, like Python's shlex.";
       repository = "https://github.com/comex/rust-shlex";
@@ -1866,7 +1893,7 @@ cargo-nix.mkWorkspace {
           kind = "lib";
           crate_types = ["lib"];
           src_path = "src/lib.rs";
-          edition = "2015";
+          edition = "2018";
         }
       ];
       features = {
@@ -2378,14 +2405,14 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "wasip2";
-          package = "wasip2-1.0.4+wasi-0.2.12";
+          package = "wasip2-2.0.1+wasi-0.2.12";
           uses_default_features = false;
           features = ["rustc-dep-of-std"];
           target = cfg: (builtins.elem "wasi" (cfg.values."target_os" or []) && builtins.elem "p2" (cfg.values."target_env" or []));
         }
         {
           name = "wasip3";
-          package = "wasip3-0.7.0+wasi-0.3.0";
+          package = "wasip3-0.9.0+wasi-0.3.0";
           uses_default_features = false;
           features = ["rustc-dep-of-std"];
           target = cfg: (builtins.elem "wasi" (cfg.values."target_os" or []) && builtins.elem "p3" (cfg.values."target_env" or []));
@@ -2432,13 +2459,13 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "hermit-abi";
-          package = "hermit-abi-0.5.2";
+          package = "hermit-abi-0.5.3";
           features = ["rustc-dep-of-std"];
           target = cfg: builtins.elem "hermit" (cfg.values."target_os" or []);
         }
         {
           name = "moto-rt";
-          package = "moto-rt-0.16.4";
+          package = "moto-rt-0.17.4";
           features = ["rustc-dep-of-std"];
           target = cfg: builtins.elem "motor" (cfg.values."target_os" or []);
         }
@@ -2880,11 +2907,11 @@ cargo-nix.mkWorkspace {
         }
       ];
     };
-    "wasip2-1.0.4+wasi-0.2.12" = {
+    "wasip2-2.0.1+wasi-0.2.12" = {
       name = "wasip2";
-      version = "1.0.4+wasi-0.2.12";
+      version = "2.0.1+wasi-0.2.12";
       source = {
-        sha256 = "b67efb37e106e55ce722a510d6b5f9c17f083e5fc79afc2badeb12cc313d9487";
+        sha256 = "89aafd4b69fb41a64cfd5d7f214cde92ab422ec4d9bcd55fcc816d3f5f49bbf3";
         type = "crates-io";
       };
       edition = "2021";
@@ -2925,16 +2952,16 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "wit-bindgen";
-          package = "wit-bindgen-0.57.1";
+          package = "wit-bindgen-0.62.0";
           uses_default_features = false;
         }
       ];
     };
-    "wasip3-0.7.0+wasi-0.3.0" = {
+    "wasip3-0.9.0+wasi-0.3.0" = {
       name = "wasip3";
-      version = "0.7.0+wasi-0.3.0";
+      version = "0.9.0+wasi-0.3.0";
       source = {
-        sha256 = "07aa681120704bf09828d1f7cf7e763666c1dc6a36e5096efd0ad9aadfb302d3";
+        sha256 = "f1d5749fdf69bb9400562eba50f8f25f5cd800ef4b74300038b6f99ae7409674";
         type = "crates-io";
       };
       edition = "2021";
@@ -2994,7 +3021,7 @@ cargo-nix.mkWorkspace {
         }
         {
           name = "wit-bindgen";
-          package = "wit-bindgen-0.57.1";
+          package = "wit-bindgen-0.62.0";
           uses_default_features = false;
           features = ["async"];
         }
@@ -3048,20 +3075,18 @@ cargo-nix.mkWorkspace {
       dependencies = [
       ];
     };
-    "wit-bindgen-0.57.1" = {
+    "wit-bindgen-0.62.0" = {
       name = "wit-bindgen";
-      version = "0.57.1";
+      version = "0.62.0";
       source = {
-        sha256 = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e";
+        sha256 = "53cb4b5556c3a791e86838ea287782bdafa704d55b0e68b5b81a3a16b9ea5f4b";
         type = "crates-io";
       };
       edition = "2024";
       authors = "Alex Crichton <alex@alexcrichton.com>";
       description = "Rust bindings generator and runtime support for WIT and the component model.\nUsed when compiling Rust programs to the component model.\n";
-      homepage = "https://github.com/bytecodealliance/wit-bindgen";
       repository = "https://github.com/bytecodealliance/wit-bindgen";
       license = "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT";
-      rust_version = "1.85.0";
       readme = "README.md";
       targets = [
         {
@@ -3081,7 +3106,7 @@ cargo-nix.mkWorkspace {
       ];
       features = {
         async = [];
-        async-spawn = ["async" "dep:futures" "std"];
+        async-spawn = ["async" "dep:futures"];
         bitflags = ["dep:bitflags"];
         default = ["macros" "realloc" "async" "std" "bitflags" "macro-string"];
         futures-stream = ["async" "dep:futures"];
@@ -3112,6 +3137,8 @@ cargo-nix.mkWorkspace {
         {
           name = "futures";
           optional = true;
+          uses_default_features = false;
+          features = ["alloc"];
         }
         {
           name = "wit-bindgen-rust-macro";

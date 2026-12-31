@@ -5655,7 +5655,7 @@
     ];
     values = {
       panic = ["unwind"];
-      target_abi = ["vec-extabi"];
+      target_abi = ["vec-default"];
       target_arch = ["powerpc64"];
       target_endian = ["big"];
       target_env = [""];
@@ -5677,6 +5677,33 @@
       target_os = ["aix"];
       target_pointer_width = ["64"];
       target_vendor = ["ibm"];
+    };
+  };
+  "powerpc64-sony-ps3" = {
+    names = ["debug_assertions"];
+    values = {
+      panic = ["abort"];
+      target_abi = ["elfv1"];
+      target_arch = ["powerpc64"];
+      target_endian = ["big"];
+      target_env = [""];
+      target_has_atomic = [
+        "16"
+        "32"
+        "64"
+        "8"
+        "ptr"
+      ];
+      target_has_atomic_primitive_alignment = [
+        "16"
+        "32"
+        "64"
+        "8"
+        "ptr"
+      ];
+      target_os = ["ps3"];
+      target_pointer_width = ["64"];
+      target_vendor = ["sony"];
     };
   };
   "powerpc64-unknown-freebsd" = {
@@ -7434,7 +7461,7 @@
     ];
     values = {
       panic = ["unwind"];
-      target_abi = [""];
+      target_abi = ["v8plus"];
       target_arch = ["sparc"];
       target_endian = ["big"];
       target_env = ["gnu"];

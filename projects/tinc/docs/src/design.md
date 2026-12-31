@@ -6,7 +6,7 @@ The reasoning is because we wanted to support additional features that google di
 
 2. Non-proto3-optional fields are required for JSON.
 
-If a field is not marked as `optional` then it is required by default and not providing it will result in an error returned during deserialization. You can opt-out of this behaviour using `[(tinc.field).json_omittable = TRUE]` which will make it so if the value is not provided it will use the default value (same behaviour as protobuf)`. The rationale behind this is from the way REST apis are typically used. Normally you provide all the fields you want and you do not have default values for rest APIs. So allowing fields to be defaulted may cause some issues related to people not providing required fields but the default value is a valid value for that field and then the endpoint misbehaves.
+If a field is not marked as ``optional`` then it is required by default and not providing it will result in an error returned during deserialization. You can opt-out of this behaviour using ``[(tinc.field).json_omittable = TRUE]`` which will make it so if the value is not provided it will use the default value (same behaviour as protobuf)`. The rationale behind this is from the way REST apis are typically used. Normally you provide all the fields you want and you do not have default values for rest APIs. So allowing fields to be defaulted may cause some issues related to people not providing required fields but the default value is a valid value for that field and then the endpoint misbehaves.
 
 3. Stop on last error.
 

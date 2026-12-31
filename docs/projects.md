@@ -62,9 +62,9 @@ tupids hooks uninstall --all      # turn every one off
 The module names take the same `*` patterns as `run`, and `.` is the module at the top of the
 checkout.
 
-Before each commit, every module that is on runs its hooks on its own staged files.
-`git commit --no-verify` skips them. CI runs the same hooks as each module's `git-hooks` check,
-whether you turned them on or not.
+Before each commit, every module that is on runs its hooks on its own staged files. `git commit
+--no-verify` skips them. CI runs the same hooks as each module's `git-hooks` check, whether you
+turned them on or not.
 
 ### Completion
 

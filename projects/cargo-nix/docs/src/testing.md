@@ -47,7 +47,10 @@ of the target being tested instead: `crates.<name>.lib.test.env` for the lib's u
 Doctests run when no target is chosen, as under `cargo test`, and alone with `doc = true`.
 
 ```nix
-cargo.test { package = "core"; doc = true; }
+cargo.test {
+  package = "core";
+  doc = true;
+}
 ```
 
 Each lib's doctests compile in one derivation and run in another. Every kind works: `should_panic`,
@@ -126,7 +129,7 @@ checks.tests = covering.nextest { workspace = true; };
 ```
 
 ```sh
-nix build .#checks.x86_64-linux.tests.coverage -o coverage   # coverage/lcov.info
+nix build .#checks.x86_64-linux.tests.coverage -o coverage # coverage/lcov.info
 ```
 
 `coverageIgnore` on `test` takes regular expressions for files to leave out of the report.
@@ -164,7 +167,10 @@ They differ in a few defaults:
 To leave those directories out as cargo-llvm-cov does:
 
 ```nix
-cargo.test { workspace = true; coverageIgnore = [ "(^|/)(tests|examples|benches)/" ]; }
+cargo.test {
+  workspace = true;
+  coverageIgnore = ["(^|/)(tests|examples|benches)/"];
+}
 ```
 
 ### Excluding code

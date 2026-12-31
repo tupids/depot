@@ -51,10 +51,10 @@ in {
         "xdg-desktop-portal/portals/cabin.portal".source = "${cabin}/share/xdg-desktop-portal/portals/cabin.portal";
       }
       // lib.listToAttrs (map (name:
-        lib.nameValuePair "dbus-1/services/${name}.service" {
-          source = "${cabin}/share/dbus-1/services/${name}.service";
-        })
-      fileNames);
+          lib.nameValuePair "dbus-1/services/${name}.service" {
+            source = "${cabin}/share/dbus-1/services/${name}.service";
+          })
+        fileNames);
 
     # The file explorer (replacing COSMIC Files): one process for every
     # window and the Open/Save dialogs, up with the session so a window opens

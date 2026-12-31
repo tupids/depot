@@ -18,8 +18,14 @@ def load_file(path: str) -> dict[str, Any]:
 # This replicates the dependency merging logic from Cargo.
 # See `inner_dependency_inherit_with`:
 # https://github.com/rust-lang/cargo/blob/4de0094ac78743d2c8ff682489e35c8a7cafe8e4/src/cargo/util/toml/mod.rs#L982
-def replace_key(workspace_manifest: dict[str, Any], table: dict[str, Any], section: str, key: str) -> bool:
-    if isinstance(table[key], dict) and "workspace" in table[key] and table[key]["workspace"] is True:
+def replace_key(
+    workspace_manifest: dict[str, Any], table: dict[str, Any], section: str, key: str
+) -> bool:
+    if (
+        isinstance(table[key], dict)
+        and "workspace" in table[key]
+        and table[key]["workspace"] is True
+    ):
         print("replacing " + key)
 
         local_dep = table[key]
@@ -44,8 +50,12 @@ def replace_key(workspace_manifest: dict[str, Any], table: dict[str, Any], secti
             if merged_features:
                 final["features"] = merged_features
 
-            local_default_features = local_dep.pop("default-features", local_dep.pop("default_features", None))
-            workspace_default_features = workspace_dep.get("default-features", workspace_dep.get("default_features"))
+            local_default_features = local_dep.pop(
+                "default-features", local_dep.pop("default_features", None)
+            )
+            workspace_default_features = workspace_dep.get(
+                "default-features", workspace_dep.get("default_features")
+            )
 
             if not workspace_default_features and local_default_features:
                 final["default-features"] = True
@@ -114,7 +124,11 @@ def main() -> None:
         for key in crate_manifest["target"].keys():
             changed |= replace_dependencies(workspace_manifest, crate_manifest["target"][key])
 
-    if "lints" in crate_manifest and "workspace" in crate_manifest["lints"] and crate_manifest["lints"]["workspace"] is True:
+    if (
+        "lints" in crate_manifest
+        and "workspace" in crate_manifest["lints"]
+        and crate_manifest["lints"]["workspace"] is True
+    ):
         crate_manifest["lints"] = workspace_manifest["lints"]
         changed = True
 

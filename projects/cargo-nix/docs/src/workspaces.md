@@ -38,7 +38,10 @@ server-debug = debug.build { package = "server"; };
 `profile` is also an argument of every command, for one call alone:
 
 ```nix
-cargo.build { package = "server"; profile = "dev"; }
+cargo.build {
+  package = "server";
+  profile = "dev";
+}
 ```
 
 ## Features
@@ -51,10 +54,22 @@ Features follow the call, as in cargo.
 - A plain feature name goes to every selected package that has it. `pkg/feature` names one.
 
 ```nix
-cargo.build { package = "server"; features = [ "tls" ]; }
-cargo.build { package = "server"; noDefaultFeatures = true; }
-cargo.build { packages = [ "server" "cli" ]; features = [ "server/tls" ]; }
-cargo.build { workspace = true; allFeatures = true; }
+cargo.build {
+  package = "server";
+  features = ["tls"];
+}
+cargo.build {
+  package = "server";
+  noDefaultFeatures = true;
+}
+cargo.build {
+  packages = ["server" "cli"];
+  features = ["server/tls"];
+}
+cargo.build {
+  workspace = true;
+  allFeatures = true;
+}
 ```
 
 ## Feature unification across calls
@@ -101,7 +116,10 @@ without the unification, empty the crate with `manifest`, shown in
 `build-override` in cargo's order.
 
 ```nix
-cargo.build { package = "server"; profile = "profiling"; }
+cargo.build {
+  package = "server";
+  profile = "profiling";
+}
 ```
 
 - The order is the call's `profile`, then the workspace's, then `release`. `bench` defaults to
@@ -144,9 +162,12 @@ its dependents fail to link with E0463.
 Everything in `Cargo.nix` is available during evaluation, with nothing built.
 
 ```nix
-cargo.data.packages.${cargo.data.members.server}   # name, version, features, targets, dependencies
-cargo.resolve { package = "server"; }              # every crate's features, by `target` and `host`
-cargo.crates { package = "server"; }               # the root crate, with `.transitive`
+cargo.data.packages.${cargo.data.members.server} # name, version, features, targets, dependencies
+
+cargo.resolve {package = "server";} # every crate's features, by `target` and `host`
+
+cargo.crates {package = "server";}
+# the root crate, with `.transitive`
 ```
 
 ## Package metadata
@@ -166,11 +187,11 @@ port = 8080
 let
   server = cargo.data.packages.${cargo.data.members.server};
 in
-pkgs.dockerTools.buildLayeredImage {
-  name = "server";
-  config.Cmd = [ (lib.getExe (cargo.build { package = "server"; })) ];
-  config.ExposedPorts."${toString server.metadata.deploy.port}/tcp" = { };
-}
+  pkgs.dockerTools.buildLayeredImage {
+    name = "server";
+    config.Cmd = [(lib.getExe (cargo.build {package = "server";}))];
+    config.ExposedPorts."${toString server.metadata.deploy.port}/tcp" = {};
+  }
 ```
 
 Crate changes can come from it too. Here each member lists the system libraries its build script

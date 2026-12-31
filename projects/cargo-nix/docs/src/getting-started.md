@@ -33,32 +33,36 @@ cargo-nix's generator, the program that writes `Cargo.nix`.
     };
   };
 
-  outputs =
-    { nixpkgs, cargo-nix, ... }:
-    let
-      system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
+  outputs = {
+    nixpkgs,
+    cargo-nix,
+    ...
+  }: let
+    system = "x86_64-linux";
+    pkgs = nixpkgs.legacyPackages.${system};
 
-      # Your workspace. Its dependency graph is read from Cargo.nix.
-      cargo = cargo-nix.lib.fromCargoLock {
-        src = ./.;
-        cargoNix = ./Cargo.nix;
-        # What compiles your code: nixpkgs' rustc for this machine.
-        toolchain.pkgs = pkgs;
-      };
-    in
-    {
-      packages.${system} = {
-        default = cargo.build { workspace = true; };
-        generate = cargo-nix.packages.${system}.generate;
-      };
-
-      checks.${system} = {
-        tests = cargo.test { workspace = true; };
-        clippy = cargo.clippy { workspace = true; allTargets = true; };
-        cargo-nix = cargo.cargoNixCheck;
-      };
+    # Your workspace. Its dependency graph is read from Cargo.nix.
+    cargo = cargo-nix.lib.fromCargoLock {
+      src = ./.;
+      cargoNix = ./Cargo.nix;
+      # What compiles your code: nixpkgs' rustc for this machine.
+      toolchain.pkgs = pkgs;
     };
+  in {
+    packages.${system} = {
+      default = cargo.build {workspace = true;};
+      generate = cargo-nix.packages.${system}.generate;
+    };
+
+    checks.${system} = {
+      tests = cargo.test {workspace = true;};
+      clippy = cargo.clippy {
+        workspace = true;
+        allTargets = true;
+      };
+      cargo-nix = cargo.cargoNixCheck;
+    };
+  };
 }
 ```
 
@@ -79,8 +83,8 @@ missing to Nix.
 ## 4. Build and test
 
 ```sh
-nix build            # every member's binaries, in ./result/bin
-nix flake check      # tests, clippy, and whether Cargo.nix is current
+nix build       # every member's binaries, in ./result/bin
+nix flake check # tests, clippy, and whether Cargo.nix is current
 ```
 
 Each target of each crate is its own derivation, so the second build after a change only recompiles

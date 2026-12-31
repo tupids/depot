@@ -31,7 +31,7 @@ generate = cargo-nix.packages.${system}.generate;
 
 ```sh
 nix run .#generate
-nix run .#generate -- --check   # write nothing, fail if Cargo.nix is stale
+nix run .#generate -- --check # write nothing, fail if Cargo.nix is stale
 ```
 
 ### Formatting
@@ -142,7 +142,6 @@ cargo = cargo-nix.lib.fromCargoLock {
 };
 ```
 
-The cost is import from derivation. Evaluation waits for a build, `nix flake show` and
-`nix flake check --all-systems` need a builder for each system, and some binary caches and CI setups
-refuse it. Only your manifests and lockfile are given to the generator, so editing code does not
-rerun it.
+The cost is import from derivation. Evaluation waits for a build, `nix flake show` and `nix flake
+check --all-systems` need a builder for each system, and some binary caches and CI setups refuse it.
+Only your manifests and lockfile are given to the generator, so editing code does not rerun it.

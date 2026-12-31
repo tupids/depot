@@ -31,10 +31,14 @@ workspace's `default-members`, or every member without them.
 | `src`       | a plain path    |               | the member whose `Cargo.toml` is there   |
 
 ```nix
-cargo.build { package = "server"; }
-cargo.build { packages = [ "server" "cli" ]; }
-cargo.test { workspace = true; exclude = [ "tools" ]; }
-cargo.build { src = ./crates/server; }   # the same as package = "server"
+cargo.build {package = "server";}
+cargo.build {packages = ["server" "cli"];}
+cargo.test {
+  workspace = true;
+  exclude = ["tools"];
+}
+cargo.build {src = ./crates/server;}
+# the same as package = "server"
 ```
 
 `src` only names the member. To change the files a crate is built from, set it once for every call,
@@ -54,8 +58,14 @@ given to a call is refused, since a crate built as another call's dependency wou
 | `doc`        | `--doc`, for `test` |                           |
 
 ```nix
-cargo.build { package = "server"; bins = [ "server" "admin" ]; }
-cargo.clippy { workspace = true; allTargets = true; }
+cargo.build {
+  package = "server";
+  bins = ["server" "admin"];
+}
+cargo.clippy {
+  workspace = true;
+  allTargets = true;
+}
 ```
 
 A flag means what it means for that cargo subcommand:
@@ -90,10 +100,23 @@ A plain feature name goes to every selected package that has it, and `pkg/featur
 `fromCargoLock` sets `profile`, and `bench` uses `bench`.
 
 ```nix
-cargo.build { package = "server"; features = [ "tls" "postgres" ]; profile = "dev"; }
-cargo.build { packages = [ "server" "cli" ]; features = [ "server/tls" ]; }
-cargo.build { workspace = true; allFeatures = true; }
-cargo.build { package = "server"; meta.description = "The API server"; }
+cargo.build {
+  package = "server";
+  features = ["tls" "postgres"];
+  profile = "dev";
+}
+cargo.build {
+  packages = ["server" "cli"];
+  features = ["server/tls"];
+}
+cargo.build {
+  workspace = true;
+  allFeatures = true;
+}
+cargo.build {
+  package = "server";
+  meta.description = "The API server";
+}
 ```
 
 Any other argument is refused, so a typo, or an argument only another command takes, is caught.
@@ -125,27 +148,26 @@ directly. With several, they are only under `.packages`.
 
 ```nix
 let
-  server = cargo.build { package = "server"; };          # bin/server and bin/admin
-  both = cargo.build { packages = [ "server" "cli" ]; };
-  tests = cargo.test { package = "server"; };            # every test, each run on its own
-in
-{
+  server = cargo.build {package = "server";}; # bin/server and bin/admin
+  both = cargo.build {packages = ["server" "cli"];};
+  tests = cargo.test {package = "server";}; # every test, each run on its own
+in {
   packages.${system} = {
     inherit server;
-    admin = server.bins.admin;                           # bin/admin alone
-    cli = both.packages.cli.bins.cli;                    # under .packages with several
+    admin = server.bins.admin; # bin/admin alone
+    cli = both.packages.cli.bins.cli; # under .packages with several
   };
 
   checks.${system} = {
     inherit tests;
-    api = tests.tests.api;                               # only the api integration test
-    unit = tests.libTest;                                # only the lib's unit tests
+    api = tests.tests.api; # only the api integration test
+    unit = tests.libTest; # only the lib's unit tests
   };
 }
 ```
 
 ```sh
-nix build .#checks.x86_64-linux.api   # compiles what api needs, and runs it
+nix build .#checks.x86_64-linux.api # compiles what api needs, and runs it
 ```
 
 Every result also has:

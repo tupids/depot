@@ -9,7 +9,12 @@ readme = "README.md"
 anyhow = "1"
 clap = { version = "4", features = ["derive", "wrap_help"] }
 clap_complete = "4"
-gix = { version = "0.91.0", default-features = false, features = ["anyhow", "max-performance", "revision", "sha1"] }
+gix = { version = "0.91.0", default-features = false, features = [
+    "anyhow",
+    "max-performance",
+    "revision",
+    "sha1",
+] }
 signal-hook = { version = "0.3", default-features = false }
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1"

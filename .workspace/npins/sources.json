@@ -9,9 +9,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "9af89d8dc6de67777f9d58b78106c8add835ea2b",
-      "url": "https://github.com/rustsec/advisory-db/archive/9af89d8dc6de67777f9d58b78106c8add835ea2b.tar.gz",
-      "hash": "sha256-1nBPHXMchNYrQX0EwFAdd0ZdLuZ91HTxK9i4hWu8DMU="
+      "revision": "3231c6234257742c4c9db43aa07cf9eaad7f9279",
+      "url": "https://github.com/rustsec/advisory-db/archive/3231c6234257742c4c9db43aa07cf9eaad7f9279.tar.gz",
+      "hash": "sha256-ViImjM9RKPj0cCpQtGp7maOAYxtOdZ06qKactaal/Gs="
     },
     "certify": {
       "type": "Git",
@@ -94,9 +94,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "56ceacc7431bf090cfdb7ac397b95bc0c5d47f9a",
-      "url": "https://github.com/serokell/deploy-rs/archive/56ceacc7431bf090cfdb7ac397b95bc0c5d47f9a.tar.gz",
-      "hash": "sha256-qXGanHYAkL9Jrm1B95Objemsn1XQRIwNNgLMizboyeM="
+      "revision": "0ce0cab976b2b9fad4ebbe21d366300830f4a67a",
+      "url": "https://github.com/serokell/deploy-rs/archive/0ce0cab976b2b9fad4ebbe21d366300830f4a67a.tar.gz",
+      "hash": "sha256-kGDkmMIvKt7Kiq3tzIa+iHVVG2SPH+6tNcbm57sp65U="
     },
     "determinate": {
       "type": "Url",
@@ -234,9 +234,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "8d7d83c3a3f3ba0b810a211f33664d6e49f4d412",
-      "url": "https://github.com/oxcl/nix-flake-helium-browser/archive/8d7d83c3a3f3ba0b810a211f33664d6e49f4d412.tar.gz",
-      "hash": "sha256-2NkKnliVpp60sgF4/u5adZOU20A3Jfz0x4WuoxfxR7w="
+      "revision": "9db24f88937943a467cf628b225264df0947555b",
+      "url": "https://github.com/oxcl/nix-flake-helium-browser/archive/9db24f88937943a467cf628b225264df0947555b.tar.gz",
+      "hash": "sha256-gfy0WLkhKqyWZ35ar75zTik7xpjmbXxo1ZGZ1Xa2Rjk="
     },
     "home-manager": {
       "type": "Git",
@@ -247,9 +247,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "e07373d2912055ee814b53067971ab098ac153d6",
-      "url": "https://github.com/nix-community/home-manager/archive/e07373d2912055ee814b53067971ab098ac153d6.tar.gz",
-      "hash": "sha256-Pxvay1c8AFqkWxksNkV3MF1vt8HlNSbP+hqBeVnub4U="
+      "revision": "92be9b8251824b857fdc27ace1b413b00a3a53d3",
+      "url": "https://github.com/nix-community/home-manager/archive/92be9b8251824b857fdc27ace1b413b00a3a53d3.tar.gz",
+      "hash": "sha256-UJsOFe6Ii5MK8bjpIAvvWugGlc5MQIulBgBoJhVvVmI="
     },
     "kimageformats": {
       "type": "Git",
@@ -274,9 +274,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "69c7f74b872aae4f360bdd0050106e0fddfed7aa",
-      "url": "https://github.com/nix-community/lanzaboote/archive/69c7f74b872aae4f360bdd0050106e0fddfed7aa.tar.gz",
-      "hash": "sha256-Yb47Gb1KlSGsedQuAqdDz/NNr9goz9PI+uCBDybN9Cs="
+      "revision": "c2b00e2b0e7f3d2610bafd780fe7adbb04b0b5ef",
+      "url": "https://github.com/nix-community/lanzaboote/archive/c2b00e2b0e7f3d2610bafd780fe7adbb04b0b5ef.tar.gz",
+      "hash": "sha256-011KKKIamY6oHaUevxjM/F/uYyP1D1+NKY91ykMzaHI="
     },
     "libcommuni": {
       "type": "Git",
@@ -356,9 +356,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "0f13334274c6c670d300fbe7d1fef7d806e43465",
-      "url": "https://github.com/nix-darwin/nix-darwin/archive/0f13334274c6c670d300fbe7d1fef7d806e43465.tar.gz",
-      "hash": "sha256-amLPYDVKrfowdE02xQ+YUFSn2QRn4NUXAwZWQIaOyL4="
+      "revision": "2f904fcb274fc2a2e3b297779c995e099ec3375e",
+      "url": "https://github.com/nix-darwin/nix-darwin/archive/2f904fcb274fc2a2e3b297779c995e099ec3375e.tar.gz",
+      "hash": "sha256-A9vMSKKByiVxMSOTF5G2j41/QRfhVa3Vaa6WtvkOmMc="
     },
     "nix-gaming": {
       "type": "Git",
@@ -369,9 +369,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "dc465bfbe0a8ddc4787e672879e8f4c2adece9f5",
-      "url": "https://github.com/fufexan/nix-gaming/archive/dc465bfbe0a8ddc4787e672879e8f4c2adece9f5.tar.gz",
-      "hash": "sha256-GaWYMfcVfi9IghHdJFtsdjMk/FqCV9opAg2DL6s8OJE="
+      "revision": "066d78f254f4c9ec9501ba7c07713eec9f9a42dd",
+      "url": "https://github.com/fufexan/nix-gaming/archive/066d78f254f4c9ec9501ba7c07713eec9f9a42dd.tar.gz",
+      "hash": "sha256-jdwqeDA/sMZBN9SdsVxWXUzBilh7rUsZmscecpl7Ceg="
     },
     "nix-index-database": {
       "type": "Git",
@@ -382,9 +382,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "994c41041a6b4f1e58d01fe07f69a881553678e7",
-      "url": "https://github.com/nix-community/nix-index-database/archive/994c41041a6b4f1e58d01fe07f69a881553678e7.tar.gz",
-      "hash": "sha256-hhm/mu8BU4J3NYffSz8I7B/NChaKE8M5kbU0f/xFMGY="
+      "revision": "ba314c10f17fbbf1c07e3138c057b65af9d373cb",
+      "url": "https://github.com/nix-community/nix-index-database/archive/ba314c10f17fbbf1c07e3138c057b65af9d373cb.tar.gz",
+      "hash": "sha256-m4/Px/hEb88eB3JI6fzZzzCkZIYVeFSjzyUIBO4HjLU="
     },
     "nix-topology": {
       "type": "Git",
@@ -408,9 +408,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "30df15cf202a5afb53eb10139ae6b8dc7ab2c920",
-      "url": "https://github.com/NixOS/nixos-hardware/archive/30df15cf202a5afb53eb10139ae6b8dc7ab2c920.tar.gz",
-      "hash": "sha256-9IrIkP24q8lL2Qz/8d5hYRzlhDS9XdkPXGpvbwTc368="
+      "revision": "d53962be76d4a0852b24401eb6c65904cfb3b7fb",
+      "url": "https://github.com/NixOS/nixos-hardware/archive/d53962be76d4a0852b24401eb6c65904cfb3b7fb.tar.gz",
+      "hash": "sha256-NdaCwYweILoRB5oQ0moIzKQt8jEG8iz5RITKekndzqk="
     },
     "nixos-vscode-server": {
       "type": "Git",
@@ -434,9 +434,9 @@
       },
       "branch": "nixos-unstable",
       "submodules": false,
-      "revision": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
-      "url": "https://github.com/NixOS/nixpkgs/archive/a349d4b3ce421fa2a68b233bf13609665ebf0884.tar.gz",
-      "hash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y="
+      "revision": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
+      "url": "https://github.com/NixOS/nixpkgs/archive/0a961f2ba865a8881a7689536f72d7a37a9b0c9b.tar.gz",
+      "hash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs="
     },
     "noctalia": {
       "type": "Git",
@@ -447,9 +447,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "a7117a5f49069c0f539a000b96eadbd76d655309",
-      "url": "https://github.com/noctalia-dev/noctalia-shell/archive/a7117a5f49069c0f539a000b96eadbd76d655309.tar.gz",
-      "hash": "sha256-uu5kOpVL/OS31vIzvd5wbDvdzJjIDEBEzEYIvxVEez4="
+      "revision": "1da7c408fbd34a815b65dc43bbe3d7e399c6338e",
+      "url": "https://github.com/noctalia-dev/noctalia-shell/archive/1da7c408fbd34a815b65dc43bbe3d7e399c6338e.tar.gz",
+      "hash": "sha256-HdhyYSxLeT6eNTXZYVec0yK1mMUg0WnhlzJ4uCCqTj8="
     },
     "nur": {
       "type": "Git",
@@ -460,9 +460,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "2eb1b2713e735bdf1e95362a39bb97824cd1a34e",
-      "url": "https://github.com/nix-community/NUR/archive/2eb1b2713e735bdf1e95362a39bb97824cd1a34e.tar.gz",
-      "hash": "sha256-JCXyLUMhltPdpvfpJPeodNmjxDISIjACbfw6zGs4mbY="
+      "revision": "67d1a4de84bec7ceb3fd8c005ee51fc15d13efb7",
+      "url": "https://github.com/nix-community/NUR/archive/67d1a4de84bec7ceb3fd8c005ee51fc15d13efb7.tar.gz",
+      "hash": "sha256-fD+gz8Gb9XqHdH2xZUfX5Yuf9t7kDSwDW+nzgsf+C5Y="
     },
     "nvf": {
       "type": "Git",
@@ -473,9 +473,9 @@
       },
       "branch": "main",
       "submodules": false,
-      "revision": "fc1f3024469d5e476c5f7662c93909d6af794e98",
-      "url": "https://github.com/NotAShelf/nvf/archive/fc1f3024469d5e476c5f7662c93909d6af794e98.tar.gz",
-      "hash": "sha256-K4VAJDNUGEFtqrarN0vYoBKJU9Fp058j7nW5qVMdzrY="
+      "revision": "9eaf345dcd2cea0cdc7d56112d145e84427e7ac6",
+      "url": "https://github.com/NotAShelf/nvf/archive/9eaf345dcd2cea0cdc7d56112d145e84427e7ac6.tar.gz",
+      "hash": "sha256-ymuXf17TIk0b+JUAj6qxiD42R4ledBO60tS54ZoxWz8="
     },
     "process-compose-flake": {
       "type": "Git",
@@ -501,10 +501,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v3.8.0",
-      "revision": "f356215221ec0124ce3b9c390be2a68f1d124d87",
-      "url": "https://api.github.com/repos/runs-on/terraform-aws-runs-on/tarball/refs/tags/v3.8.0",
-      "hash": "sha256-7FjJwgkNtU/HspDMDM1sKjQhRo2ij/CX6rY2xUda0h8="
+      "version": "v3.8.1",
+      "revision": "f3b7f555693285060fbac5dcde7cbb3488b02148",
+      "url": "https://api.github.com/repos/runs-on/terraform-aws-runs-on/tarball/refs/tags/v3.8.1",
+      "hash": "sha256-1jwTBBSqfn6y00TSxFS5mA3+7iQq38uENoJnIhtNOvc="
     },
     "rust-overlay": {
       "type": "Git",
@@ -515,9 +515,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "620b6d10bec8609fc1978eeab96076a56cbf8221",
-      "url": "https://github.com/oxalica/rust-overlay/archive/620b6d10bec8609fc1978eeab96076a56cbf8221.tar.gz",
-      "hash": "sha256-1UCh4V8vr2l/OrYeVgwVdDHORYG0XsY0PHi1rqJRqpg="
+      "revision": "dc0ed2f6afc305ab037ef68366c83e51af2ad3bf",
+      "url": "https://github.com/oxalica/rust-overlay/archive/dc0ed2f6afc305ab037ef68366c83e51af2ad3bf.tar.gz",
+      "hash": "sha256-1jZdLsenuY5nvU7+WCqmy65/XgqZNudenUdmkUj7R/0="
     },
     "sanitizers-cmake": {
       "type": "Git",
@@ -598,9 +598,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "c60841d57ffe90c58b845298e873b63cca15afdd",
-      "url": "https://github.com/Mic92/sops-nix/archive/c60841d57ffe90c58b845298e873b63cca15afdd.tar.gz",
-      "hash": "sha256-FvrkC+tXHYwaAMUzBfKDwbQIvxBHfwhRmUEOt8Tr8gc="
+      "revision": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
+      "url": "https://github.com/Mic92/sops-nix/archive/031cadb3ecf121a36c6808fd920bc7475e4215e7.tar.gz",
+      "hash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw="
     },
     "stylix": {
       "type": "Git",
@@ -611,9 +611,9 @@
       },
       "branch": "master",
       "submodules": false,
-      "revision": "e58bc9045048a20e8e69198b698924c3eac045e5",
-      "url": "https://github.com/nix-community/stylix/archive/e58bc9045048a20e8e69198b698924c3eac045e5.tar.gz",
-      "hash": "sha256-36R2EmHGmBeV716Au00MlA5Jwnf3nPrmLb2u4BNghdQ="
+      "revision": "49808b874996eaaa83cf252f04768272180b78d6",
+      "url": "https://github.com/nix-community/stylix/archive/49808b874996eaaa83cf252f04768272180b78d6.tar.gz",
+      "hash": "sha256-D1ImdEZeEo4JKvNAq8fOH1mJ2DId03C7IizuLaQ15HE="
     },
     "terranix": {
       "type": "GitRelease",
@@ -680,9 +680,9 @@
       },
       "branch": "beta",
       "submodules": false,
-      "revision": "5232fa8576de46590d681a7ade3e4c9140b7b136",
-      "url": "https://github.com/0xc000022070/zen-browser-flake/archive/5232fa8576de46590d681a7ade3e4c9140b7b136.tar.gz",
-      "hash": "sha256-gynJGCs4lnjbCPnFVV9POZAI87OgrDElg3rI4C6H7zg="
+      "revision": "381367fc438b09f7b01c13d70a459e46ccdf4de5",
+      "url": "https://github.com/0xc000022070/zen-browser-flake/archive/381367fc438b09f7b01c13d70a459e46ccdf4de5.tar.gz",
+      "hash": "sha256-Lwo1QngGoScfLQkmcUl9FvT8jxcRMZJuJV9/oeZAXzY="
     }
   },
   "version": 8

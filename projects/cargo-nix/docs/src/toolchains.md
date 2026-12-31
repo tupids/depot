@@ -30,12 +30,12 @@ cargo.toolchain.wasm.build { package = "web"; }     # for the browser
 module to the whole workspace and returns the same target. To build every target at once:
 
 ```nix
-builtins.mapAttrs (_: target: target.build { package = "server"; }) cargo.toolchain
+builtins.mapAttrs (_: target: target.build {package = "server";}) cargo.toolchain
 ```
 
-The toolchain is a module like the rest, so several workspaces can share one,
-`toolchain = import ./toolchain.nix;`, and `cargo.extend { toolchain = …; }` adds to it. Every
-option is under [Workspace options](api-reference.md#workspace-options), as `toolchain.*`.
+The toolchain is a module like the rest, so several workspaces can share one, `toolchain = import
+./toolchain.nix;`, and `cargo.extend { toolchain = …; }` adds to it. Every option is under
+[Workspace options](api-reference.md#workspace-options), as `toolchain.*`.
 
 ## The compiler
 
@@ -191,8 +191,8 @@ source.
 
 The host or a target can build the standard library from rustc's `rust-src` instead of using the
 prebuilt one, as cargo's `-Zbuild-std` does. That suits a target with no prebuilt std, or std
-rebuilt with your profile: `panic = "abort"` all the way down, LTO with your code, or
-`opt-level = "z"`.
+rebuilt with your profile: `panic = "abort"` all the way down, LTO with your code, or `opt-level =
+"z"`.
 
 ```nix
 toolchain = {
@@ -242,8 +242,8 @@ nix run .#generate-std
 git add Cargo.rust-src.nix
 ```
 
-To generate it during evaluation instead, through import from derivation, set
-`stdCargoNix = cargo-nix.lib.generateCargoNix;`.
+To generate it during evaluation instead, through import from derivation, set `stdCargoNix =
+cargo-nix.lib.generateCargoNix;`.
 
 ## Cargo configuration
 
@@ -360,13 +360,14 @@ take its version from `Cargo.lock`, read through `cargo.data`:
 
 ```nix
 let
-  version = (lib.findFirst (package: package.name == "wasm-bindgen") null
-    (lib.attrValues cargo.data.packages)).version;
-  wasm-bindgen-cli = pkgs."wasm-bindgen-cli_${lib.replaceStrings [ "." ] [ "_" ] version}";
+  version =
+    (lib.findFirst (package: package.name == "wasm-bindgen") null
+      (lib.attrValues cargo.data.packages)).version;
+  wasm-bindgen-cli = pkgs."wasm-bindgen-cli_${lib.replaceStrings ["."] ["_"] version}";
 in
-pkgs.runCommand "web" { nativeBuildInputs = [ wasm-bindgen-cli ]; } ''
-  wasm-bindgen --target web --out-dir $out ${lib.getExe web}
-''
+  pkgs.runCommand "web" {nativeBuildInputs = [wasm-bindgen-cli];} ''
+    wasm-bindgen --target web --out-dir $out ${lib.getExe web}
+  ''
 ```
 
 `$out` then holds `web_bg.wasm` and `web.js`, ready for a page to load. Evaluation fails if nixpkgs

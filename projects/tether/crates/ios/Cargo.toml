@@ -17,7 +17,22 @@ futures-util = { version = "0.3", default-features = false, features = ["std"] }
 # The read, write and seek traits idevice's services take, no runtime.
 tokio = { version = "1", default-features = false, features = ["io-util"] }
 tracing = "0.1"
-idevice = { version = "=0.1.68", default-features = false, features = ["afc", "core_device_proxy", "crashreportcopymobile", "device_info", "display_stream", "house_arrest", "installation_proxy", "location_simulation", "notification_proxy", "pair", "rsd", "springboardservices", "syslog_relay", "tunnel_tcp_stack"] }
+idevice = { version = "=0.1.68", default-features = false, features = [
+    "afc",
+    "core_device_proxy",
+    "crashreportcopymobile",
+    "device_info",
+    "display_stream",
+    "house_arrest",
+    "installation_proxy",
+    "location_simulation",
+    "notification_proxy",
+    "pair",
+    "rsd",
+    "springboardservices",
+    "syslog_relay",
+    "tunnel_tcp_stack",
+] }
 
 # Each target has its own TLS backend. tetherd uses aws-lc, as its str0m
 # does, and the page the pure Rust one with Web Crypto's randomness.

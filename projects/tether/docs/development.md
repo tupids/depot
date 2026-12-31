@@ -6,10 +6,10 @@ the monorepo).
 ## Dev loop
 
 ```sh
-just dev up web       # the page, tetherd and everything they are built from
-just dev up server    # tetherd alone
-just build            # the same builds, once, without watching
-just clean            # removes build outputs, and keeps tetherd's dev data
+just dev up web    # the page, tetherd and everything they are built from
+just dev up server # tetherd alone
+just build         # the same builds, once, without watching
+just clean         # removes build outputs, and keeps tetherd's dev data
 ```
 
 Open the page on the `tether` port. Changes rebuild and reload by themselves. The processes and

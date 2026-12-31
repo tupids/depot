@@ -248,8 +248,8 @@ git ws materialize --allow-dirty    # go on with changed files, which the commit
 git ws materialize --allow-local    # lay the view out as the workspace shows it, with its own mappings
 ```
 
-The commit can go to a branch of the monorepo too. A push through `origin` sends a commit that
-`git ws materialize` made in this clone as it is, with its hash and the files of the view.
+The commit can go to a branch of the monorepo too. A push through `origin` sends a commit that `git
+ws materialize` made in this clone as it is, with its hash and the files of the view.
 
 ```sh
 git push origin "$(git ws materialize)":refs/heads/release
@@ -391,8 +391,8 @@ git ws completions fish > ~/.config/fish/completions/git-ws.fish    # or bash, z
 - After a switch that was killed, git refuses to move HEAD or a branch until `git ws repair`.
 - A refused `git reset` has changed the index already. A refused `git reset --hard` or `git merge`
   has changed the files too. Run `git reset` for the index, or `git reset --hard` for the files.
-- These are not checked for commits that change files outside the view: `git cherry-pick` and
-  `git revert` with `--no-commit`, `git rebase --onto`, and a commit that is checked out without a
+- These are not checked for commits that change files outside the view: `git cherry-pick` and `git
+  revert` with `--no-commit`, `git rebase --onto`, and a commit that is checked out without a
   branch.
 
 ### Worktrees
@@ -416,8 +416,8 @@ git ws completions fish > ~/.config/fish/completions/git-ws.fish    # or bash, z
 - In a workspace made with `--since` or `--fetch-depth`, a branch that left the main line before the
   cut shares no history with it.
 - `--fetch-depth` makes one connection for each doubling of the depth, about 10 for a depth of 1000.
-- Only some options of `git clone` and `git fetch` are passed on. `git ws clone --help` and
-  `git ws fetch --help` list them.
+- Only some options of `git clone` and `git fetch` are passed on. `git ws clone --help` and `git ws
+  fetch --help` list them.
 
 ### Setup
 
