@@ -1,0 +1,13 @@
+{
+  // The plugins are pinned in nix and passed by the formatter in mod.nix, so this file only
+  // holds their settings.
+  "alejandra": {},
+  "excludes": [
+    // The depot's shared files and the linked projects, which their own formatters own.
+    ".modules/",
+    ".workspace/",
+    "flake.nix",
+    // cargo-nix writes these files.
+    "**/Cargo.nix"
+  ]
+}

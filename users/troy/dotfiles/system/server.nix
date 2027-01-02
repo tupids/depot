@@ -1,4 +1,8 @@
-{...}: {
+{
+  pkgs,
+  variables,
+  ...
+}: {
   imports = [
     ./presets/server.nix
   ];
@@ -6,73 +10,55 @@
   modules = {
     docker.enable = true;
     nvidia.enable = true;
+    swap.enable = true;
     vscode-server.enable = true;
-    grub = {
+    luks = {
       enable = true;
-      efiDirectories = [
-        "/boot/efi1"
-        "/boot/efi2"
-        "/boot/efi3"
-        "/boot/efi4"
-        "/boot/efi5"
-        "/boot/efi6"
-      ];
+      device = "/dev/disk/by-partlabel/cryptroot";
     };
-    raid = {
+    lanzaboote = {
       enable = true;
-      rootMdUuid = "2a4d8a6f:3c6b02d7:3f22d8e0:3b2b18bd";
+      espLabels = ["efi1"];
     };
   };
 
-  # Hardware detection
-  boot = {
-    initrd = {
-      availableKernelModules = ["xhci_pci" "nvme" "ahci" "usbhid" "usb_storage" "sr_mod"];
-      kernelModules = ["dm-snapshot"];
-    };
-    kernelModules = ["kvm-amd"];
-    kernelParams = ["transparent_hugepage=madvise"];
+  # For cargo-nix's dynamic-derivation mode. All three features are
+  # experimental, and `recursive-nix` lets a build call Nix itself.
+  nix.settings = {
+    experimental-features = ["dynamic-derivations" "ca-derivations" "recursive-nix"];
+    extra-system-features = ["recursive-nix"];
   };
 
   # CPU
   hardware.cpu.amd.updateMicrocode = true;
 
-  # This system has a raid on the root and /boot/efi partitions.
-  # Now the root is fine but raid on EFI can be tricky.
-  # Since the /boot/efi partition can be changed outside of the linux os
-  # meaning outside of our software raid. So we need to manually construct the
-  # array after boot to ensure its correctly synced.
-
   fileSystems."/" = {
-    device = "/dev/disk/by-label/NIXROOT";
+    device = "/dev/disk/by-label/nixos";
     fsType = "xfs";
   };
-  fileSystems."/boot/efi1" = {
-    device = "/dev/disk/by-label/EFI1";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi2" = {
-    device = "/dev/disk/by-label/EFI2";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi3" = {
-    device = "/dev/disk/by-label/EFI3";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi4" = {
-    device = "/dev/disk/by-label/EFI4";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi5" = {
-    device = "/dev/disk/by-label/EFI5";
-    fsType = "vfat";
-  };
-  fileSystems."/boot/efi6" = {
-    device = "/dev/disk/by-label/EFI6";
-    fsType = "vfat";
-  };
 
-  # This server has a BOND LCAP connection
+  # deploy-rs activates over SSH without a password prompt. SETENV is what the wheel rule
+  # already grants, and this rule replaces that one for the user.
+  security.sudo.extraRules = [
+    {
+      users = [variables.username];
+      commands = [
+        {
+          command = "ALL";
+          options = ["NOPASSWD" "SETENV"];
+        }
+      ];
+    }
+  ];
+
+  # The X710's firmware runs its own LLDP agent on each port, and the UniFi controller lists
+  # every one as a client with a placeholder MAC such as 00:00:00:00:01:00.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="net", DRIVERS=="i40e", RUN+="${pkgs.ethtool}/bin/ethtool --set-priv-flags $name disable-fw-lldp on"
+  '';
+
+  # LACP bond across all Intel X710 (i40e) ports. Matching by driver with
+  # multi-connect keeps the bond working across PCI bus renumbering.
   networking.networkmanager = {
     ensureProfiles.profiles = {
       "Bond connection 1" = {
@@ -82,50 +68,28 @@
           xmit_hash_policy = "layer3+4";
         };
         connection = {
+          autoconnect-ports = 1;
           id = "Bond connection 1";
           interface-name = "bond0";
           type = "bond";
         };
-        ipv4 = {
-          method = "manual";
-          addresses = "192.168.1.2/24";
-          gateway = "192.168.1.10";
+        ipv4.method = "auto";
+        ipv6 = {
+          method = "auto";
+          may-fail = true;
         };
       };
-      "bond0 port 1" = {
+      "bond0 i40e ports" = {
         connection = {
-          id = "bond0 port 1";
-          type = "ethernet";
-          interface-name = "enp133s0f0np0";
+          autoconnect-priority = 10;
           controller = "bond0";
+          id = "bond0 i40e ports";
+          multi-connect = 3;
           port-type = "bond";
+          type = "ethernet";
         };
-      };
-      "bond0 port 2" = {
-        connection = {
-          id = "bond0 port 2";
-          type = "ethernet";
-          interface-name = "enp133s0f1np1";
-          controller = "bond0";
-          port-type = "bond";
-        };
-      };
-      "bond0 port 3" = {
-        connection = {
-          id = "bond0 port 3";
-          type = "ethernet";
-          interface-name = "enp133s0f2np2";
-          controller = "bond0";
-          port-type = "bond";
-        };
-      };
-      "bond0 port 4" = {
-        connection = {
-          id = "bond0 port 4";
-          type = "ethernet";
-          interface-name = "enp133s0f3np3";
-          controller = "bond0";
-          port-type = "bond";
+        match = {
+          driver = "i40e;";
         };
       };
     };

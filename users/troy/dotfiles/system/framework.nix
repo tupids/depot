@@ -2,7 +2,6 @@
   config,
   options,
   pkgs,
-  lib,
   ...
 }: {
   imports = [
@@ -19,8 +18,21 @@
       enable = true;
       rootMdUuid = "cb37143d:d9cb8ef8:f0081246:a0716c23";
     };
+    luks = {
+      enable = true;
+      device = "/dev/md0";
+    };
+    lanzaboote = {
+      enable = true;
+      espLabels = ["efi1" "efi2"];
+    };
     fw16-kbd-uleds.enable = true;
     cabin-ec.enable = true;
+    caddy = {
+      enable = true;
+      caCertFile = ../static/localhost-ca.crt;
+      caKeyFile = config.sops.secrets."caddy/ca-key".path;
+    };
     home-manager.extraGroups = ["plugdev"];
     dns.enable = false;
   };
@@ -41,6 +53,17 @@
   services.colord.enable = true;
   environment.etc."color/icc/BOE_CQ_______NE160QDM_NZ6.icc".source = ../static/BOE_CQ_______NE160QDM_NZ6.icc;
 
+  sops = {
+    defaultSopsFile = ../secrets/framework.yaml;
+    age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    secrets."caddy/ca-key" = {
+      owner = config.services.caddy.user;
+      group = config.services.caddy.group;
+      mode = "0400";
+      restartUnits = ["caddy.service"];
+    };
+  };
+
   programs.steam = {
     enable = true;
     # Steam passes its environment to every game it launches, so re-expose the
@@ -54,18 +77,6 @@
         export __VK_LAYER_NV_optimus=NVIDIA_only
       '';
     };
-  };
-
-  boot.initrd.services.lvm.enable = true;
-  boot.initrd.luks.devices.cryptroot = {
-    device = "/dev/md0";
-    allowDiscards = true;
-    # Unlock order: TPM2 (pcrlock policy from lanzaboote measured boot, hands-free
-    # on an untampered boot chain), then the YubiKey (FIDO2), then after 10s the
-    # passphrase prompt. Enroll once, after a rebuild so the policy is current:
-    #   systemd-cryptenroll --tpm2-device=auto --tpm2-pcrlock=/var/lib/systemd/pcrlock.json /dev/md0
-    #   systemd-cryptenroll --fido2-device=auto /dev/md0
-    crypttabExtraOpts = ["tpm2-device=auto" "fido2-device=auto" "token-timeout=10"];
   };
 
   fileSystems."/" = {
@@ -125,110 +136,6 @@
     appConfig."dev.troy.Cabin.Clock" = {
       isAllowed = true;
       isSystem = true;
-    };
-  };
-
-  boot.loader.systemd-boot.enable = lib.mkForce false;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.efi.efiSysMountPoint = "/boot/efi1";
-  boot.lanzaboote = {
-    enable = true;
-    pkiBundle = "/var/lib/sbctl";
-    extraEfiSysMountPoints = [
-      "/boot/efi2"
-    ];
-    configurationLimit = 4;
-    measuredBoot = {
-      enable = true;
-      pcrs = [
-        0
-        4
-        7
-      ];
-    };
-  };
-
-  environment.systemPackages = [
-    pkgs.sbctl
-  ];
-
-  systemd.services.systemd-boot-random-seed.serviceConfig.ExecStart = [
-    ""
-    "${pkgs.systemd}/bin/bootctl --graceful --esp-path=/boot/efi1 random-seed"
-    "${pkgs.systemd}/bin/bootctl --graceful --esp-path=/boot/efi2 random-seed"
-  ];
-
-  fileSystems."/boot/efi1" = {
-    device = "/dev/disk/by-label/efi1";
-    fsType = "vfat";
-    options = ["fmask=0077" "dmask=0077" "uid=0" "gid=0"];
-  };
-
-  fileSystems."/boot/efi2" = {
-    device = "/dev/disk/by-label/efi2";
-    fsType = "vfat";
-    options = ["fmask=0077" "dmask=0077" "uid=0" "gid=0"];
-  };
-
-  systemd.services.bind-boot-efi = {
-    description = "Mount /boot/efi to the ESP that was actually booted";
-    wantedBy = ["local-fs.target"];
-    before = ["local-fs.target"];
-
-    unitConfig = {
-      DefaultDependencies = false;
-    };
-
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStart = pkgs.writeShellScript "mount-boot-efi" ''
-        set -eu
-
-        LOADER_VAR=/sys/firmware/efi/efivars/LoaderDevicePartUUID-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
-
-        if [ ! -r "$LOADER_VAR" ]; then
-          echo "LoaderDevicePartUUID not available at $LOADER_VAR" >&2
-          exit 1
-        fi
-
-        # Strip 4-byte EFI variable attribute header, decode UTF-16LE to ASCII, lowercase
-        booted_partuuid=$(${pkgs.coreutils}/bin/tail -c +5 "$LOADER_VAR" \
-          | ${pkgs.coreutils}/bin/tr -d '\0' \
-          | ${pkgs.gawk}/bin/awk '{print tolower($0)}')
-
-        if [ -z "$booted_partuuid" ]; then
-          echo "Could not decode booted PARTUUID from $LOADER_VAR" >&2
-          exit 1
-        fi
-
-        device=/dev/disk/by-partuuid/$booted_partuuid
-
-        # Wait briefly for udev to populate the symlink
-        for _ in 1 2 3 4 5; do
-          [ -e "$device" ] && break
-          sleep 1
-        done
-
-        if [ ! -e "$device" ]; then
-          echo "Device $device not found for booted PARTUUID $booted_partuuid" >&2
-          exit 1
-        fi
-
-        echo "Booted PARTUUID: $booted_partuuid"
-        echo "Mounting $device at /boot/efi"
-
-        ${pkgs.coreutils}/bin/mkdir -p /boot/efi
-        if ${pkgs.util-linux}/bin/mountpoint -q /boot/efi; then
-          ${pkgs.util-linux}/bin/umount /boot/efi
-        fi
-        ${pkgs.util-linux}/bin/mount -t vfat \
-          -o fmask=0077,dmask=0077,uid=0,gid=0 \
-          "$device" /boot/efi
-      '';
-      ExecStop = pkgs.writeShellScript "unmount-boot-efi" ''
-        ${pkgs.util-linux}/bin/umount /boot/efi || true
-      '';
     };
   };
 

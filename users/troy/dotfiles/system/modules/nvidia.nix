@@ -9,12 +9,25 @@ in {
   options.modules.nvidia = {
     enable = lib.mkEnableOption "nvidia GPU support";
 
+    open = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Use NVIDIA's open kernel modules (Turing and newer only)";
+    };
+
+    package = lib.mkOption {
+      type = lib.types.nullOr lib.types.package;
+      default = null;
+      description = "Override hardware.nvidia.package (for example legacy_580 on Pascal GPUs)";
+    };
+
     switchable = lib.mkEnableOption "switching the dGPU off and on with supergfxd (Hybrid/Integrated)";
   };
 
   config = lib.mkIf cfg.enable {
     hardware.nvidia = {
-      open = true;
+      inherit (cfg) open;
+      package = lib.mkIf (cfg.package != null) cfg.package;
       # From 620.73.04 the driver leaves runtime D3 off on this laptop unless it is asked for.
       # /proc/driver/nvidia/gpus/*/power then reports "Runtime D3 status: Disabled by default"
       # and the card never suspends. The driver takes a value that is set here as it is

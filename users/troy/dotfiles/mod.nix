@@ -7,6 +7,7 @@
     workspace,
     flakes,
     withSystem,
+    mkDprint,
     mkGitHooks,
     src,
     ...
@@ -24,19 +25,26 @@
       nix-darwin
       deploy-rs
       helium-browser
+      sops-nix
       ;
 
     nixosSystem = args:
       import "${nixpkgs}/nixos/lib/eval-config.nix" (args
         // {
-          # lib.nixosSystem from nixpkgs' flake sets these. flake.source pins <nixpkgs> and the
-          # nixpkgs registry entry to this nixpkgs (home/modules/cabin/build-dev.sh uses <nixpkgs>).
+          # lib.nixosSystem from nixpkgs' flake sets these. flake.source makes <nixpkgs> read the
+          # nixpkgs registry entry, which `nix-shell -p` and home/modules/cabin/build-dev.sh use.
           # npins has no commit date, so the version suffix is the short revision alone.
           modules =
             args.modules
             ++ [
               {
                 nixpkgs.flake.source = nixpkgs.outPath;
+                # flake.source sets this entry with mkDefault. Determinate's module sets it to
+                # FlakeHub's nixpkgs-weekly at a higher priority, so it is set here again.
+                nix.registry.nixpkgs.to = {
+                  type = "path";
+                  path = nixpkgs.outPath;
+                };
                 system.nixos.revision = nixpkgs.rev;
                 system.nixos.versionSuffix = ".${nixpkgs.shortRev}";
               }
@@ -121,6 +129,10 @@
               patches = (old.patches or []) ++ [./patches/cosmic-notifications-unused-name.patch];
             });
 
+            openpencil = final.callPackage ./pkgs/openpencil/package.nix {
+              inherit (inputs) rust-overlay;
+            };
+
             # SSH over QUIC; not in nixpkgs.
             quicssh-rs = final.rustPlatform.buildRustPackage {
               pname = "quicssh-rs";
@@ -162,6 +174,7 @@
               programs.nix-ld.enable = true;
             }
             "${home-manager}/nixos"
+            "${sops-nix}/modules/sops"
             "${nix-index-database}/nixos-module.nix"
             "${nixos-vscode-server}/modules/vscode-server"
             (import lanzaboote {
@@ -206,6 +219,14 @@
         buildName = "server";
         system = "x86_64-linux";
       };
+      server2 = mkSystem {
+        buildName = "server2";
+        system = "x86_64-linux";
+      };
+      server3 = mkSystem {
+        buildName = "server3";
+        system = "x86_64-linux";
+      };
       hetznerVpn = mkSystem {
         buildName = "hetznerVpn";
         system = "x86_64-linux";
@@ -244,6 +265,12 @@
         ./system/mac.nix
       ];
     };
+
+    # deploy-rs' activation script for a NixOS system, built for the server.
+    serverPkgs = import nixpkgs {
+      system = "x86_64-linux";
+      overlays = [(flakes.compat deploy-rs).overlays.default];
+    };
   in {
     flake = {
       inherit nixosConfigurations;
@@ -264,17 +291,45 @@
         profiles.system.path = macPkgs.deploy-rs.lib.activate.darwin mac;
       };
 
+      # Builds on the server itself, which is reached by its tailnet name. system/server.nix gives
+      # the user sudo without a password. The first deploy, before that rule exists, needs
+      # `--interactive-sudo true`. A deploy that cuts the connection is rolled back by deploy-rs'
+      # magic rollback, which matters on a machine with no console at hand.
+      deploy.nodes.server = {
+        hostname = "troy-server";
+        sshUser = variables.username;
+        user = "root";
+        remoteBuild = true;
+        profiles.system.path = serverPkgs.deploy-rs.lib.activate.nixos nixosConfigurations.server;
+      };
+      deploy.nodes.server2 = {
+        hostname = "troy-server2";
+        sshUser = variables.username;
+        user = "root";
+        remoteBuild = true;
+        profiles.system.path = serverPkgs.deploy-rs.lib.activate.nixos nixosConfigurations.server2;
+      };
+      deploy.nodes.server3 = {
+        hostname = "troy-server3";
+        sshUser = variables.username;
+        user = "root";
+        remoteBuild = true;
+        profiles.system.path = serverPkgs.deploy-rs.lib.activate.nixos nixosConfigurations.server3;
+      };
+
       packages.x86_64-linux.iso = nixosConfigurations.liveIso.config.system.build.isoImage;
       buildJobs.x86_64-linux.framework = nixosConfigurations.framework.config.system.build.toplevel;
     };
 
-    # The monorepo's `nix fmt` runs this with no paths, where alejandra would read stdin.
-    # cargo-nix writes the Cargo.nix files, so they stay as it writes them.
     perSystem = {
       pkgs,
       workspaceShell,
       ...
     }: {
+      packages.openpencil = pkgs.callPackage ./pkgs/openpencil/package.nix {
+        inherit (inputs) rust-overlay;
+      };
+
       devShells.default = pkgs.mkShell {
         inputsFrom = [workspaceShell];
         packages = [pkgs.deploy-rs pkgs.just];
@@ -300,9 +355,11 @@
         };
       };
 
-      formatter = pkgs.writeShellScriptBin "alejandra" ''
-        exec ${pkgs.alejandra}/bin/alejandra --exclude ./home/modules/cabin/Cargo.nix -q --exclude ./system/modules/cabin-ec/Cargo.nix "''${@:-.}"
-      '';
+      # dprint.jsonc holds the settings and the files left alone.
+      formatter = mkDprint {
+        inherit pkgs;
+        plugins = [inputs.dprint-plugin-alejandra];
+      };
     };
   };
 }

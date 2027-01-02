@@ -30,16 +30,7 @@ in {
     services.displayManager.autoLogin.user = lib.mkIf (cfg.autoLoginUser != null) cfg.autoLoginUser;
 
     services.gnome.gnome-keyring.enable = true;
-
-    # chiaki-ng: consoles answer its LAN discovery broadcast on the local port
-    # it bound (9303-9319); conntrack can't match a reply to a broadcast.
-    # Streaming and remote holepunch are outbound, so conntrack covers them.
-    networking.firewall.allowedUDPPortRanges = [
-      {
-        from = 9303;
-        to = 9319;
-      }
-    ];
+    programs.seahorse.enable = true;
 
     # Broad font coverage so Chromium and other apps can render
     # non-Latin scripts (CJK, Arabic, Hebrew, Thai, emoji, ...).
