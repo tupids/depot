@@ -12,17 +12,13 @@
     nvidia.enable = true;
     swap.enable = true;
     vscode-server.enable = true;
-    raid = {
-      enable = true;
-      rootMdUuid = "f08a4387:654ce14d:b1524993:54e04c78";
-    };
     luks = {
       enable = true;
-      device = "/dev/md0";
+      device = "/dev/disk/by-partlabel/cryptroot";
     };
     lanzaboote = {
       enable = true;
-      espLabels = ["efi1" "efi2" "efi3" "efi4" "efi5" "efi6"];
+      espLabels = ["efi1"];
     };
   };
 
