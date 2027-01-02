@@ -16,3 +16,11 @@ deploy-mac *args:
 # Build the server's configuration on the server and activate it.
 deploy-server *args:
     deploy '{{ root }}#"troy/dotfiles/server".system' {{ args }}
+
+# Build server2's configuration on server2 and activate it.
+deploy-server2 *args:
+    deploy '{{ root }}#"troy/dotfiles/server2".system' {{ args }}
+
+# Build server3's configuration on server3 and activate it.
+deploy-server3 *args:
+    deploy '{{ root }}#"troy/dotfiles/server3".system' {{ args }}

@@ -57,7 +57,8 @@
     ACTION=="add", SUBSYSTEM=="net", DRIVERS=="i40e", RUN+="${pkgs.ethtool}/bin/ethtool --set-priv-flags $name disable-fw-lldp on"
   '';
 
-  # This server has a BOND LACP connection
+  # LACP bond across all Intel X710 (i40e) ports. Matching by driver with
+  # multi-connect keeps the bond working across PCI bus renumbering.
   networking.networkmanager = {
     ensureProfiles.profiles = {
       "Bond connection 1" = {
@@ -67,6 +68,7 @@
           xmit_hash_policy = "layer3+4";
         };
         connection = {
+          autoconnect-ports = 1;
           id = "Bond connection 1";
           interface-name = "bond0";
           type = "bond";
@@ -77,40 +79,17 @@
           may-fail = true;
         };
       };
-      "bond0 port 1" = {
+      "bond0 i40e ports" = {
         connection = {
-          id = "bond0 port 1";
-          type = "ethernet";
-          interface-name = "enp133s0f0np0";
+          autoconnect-priority = 10;
           controller = "bond0";
+          id = "bond0 i40e ports";
+          multi-connect = 3;
           port-type = "bond";
+          type = "ethernet";
         };
-      };
-      "bond0 port 2" = {
-        connection = {
-          id = "bond0 port 2";
-          type = "ethernet";
-          interface-name = "enp133s0f1np1";
-          controller = "bond0";
-          port-type = "bond";
-        };
-      };
-      "bond0 port 3" = {
-        connection = {
-          id = "bond0 port 3";
-          type = "ethernet";
-          interface-name = "enp133s0f2np2";
-          controller = "bond0";
-          port-type = "bond";
-        };
-      };
-      "bond0 port 4" = {
-        connection = {
-          id = "bond0 port 4";
-          type = "ethernet";
-          interface-name = "enp133s0f3np3";
-          controller = "bond0";
-          port-type = "bond";
+        match = {
+          driver = "i40e;";
         };
       };
     };

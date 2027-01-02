@@ -219,6 +219,14 @@
         buildName = "server";
         system = "x86_64-linux";
       };
+      server2 = mkSystem {
+        buildName = "server2";
+        system = "x86_64-linux";
+      };
+      server3 = mkSystem {
+        buildName = "server3";
+        system = "x86_64-linux";
+      };
       hetznerVpn = mkSystem {
         buildName = "hetznerVpn";
         system = "x86_64-linux";
@@ -293,6 +301,20 @@
         user = "root";
         remoteBuild = true;
         profiles.system.path = serverPkgs.deploy-rs.lib.activate.nixos nixosConfigurations.server;
+      };
+      deploy.nodes.server2 = {
+        hostname = "troy-server2";
+        sshUser = variables.username;
+        user = "root";
+        remoteBuild = true;
+        profiles.system.path = serverPkgs.deploy-rs.lib.activate.nixos nixosConfigurations.server2;
+      };
+      deploy.nodes.server3 = {
+        hostname = "troy-server3";
+        sshUser = variables.username;
+        user = "root";
+        remoteBuild = true;
+        profiles.system.path = serverPkgs.deploy-rs.lib.activate.nixos nixosConfigurations.server3;
       };
 
       packages.x86_64-linux.iso = nixosConfigurations.liveIso.config.system.build.isoImage;
